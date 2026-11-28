@@ -28437,3 +28437,226 @@ def test_containment_guard_attempt_scripted_selection_cannot_enter_default_nativ
     assert reads == []
     with pytest.raises(ValueError):
         _containment_guard_attempt_check(case, output)
+
+
+# Directory/ancestor teardown must retain access to the owned completion inode.
+
+def _containment_guard_attempt_assert_teardown_receipt_not_completed(raw):
+    if not raw:
+        return
+    try:
+        record = json.loads(raw)
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        return
+    assert type(record) is not dict or record.get("status") != "completed"
+
+
+@pytest.mark.parametrize("teardown_target", ["directory", "parent"])
+@pytest.mark.parametrize("public_replacement", [False, True])
+def test_containment_guard_attempt_directory_teardown_consumed_close_invalidates_displaced_receipt(
+        tmp_path, monkeypatch, teardown_target, public_replacement):
+    adapter = containment_guard_attempt_adapter()
+    output, displaced = tmp_path / "attempt", tmp_path / "displaced"
+    bundle = adapter.OwnedBundle(output)
+    bundle.publish("attempt.json", b'{"status":"completed"}\n')
+    selected_fd = bundle.directory if teardown_target == "directory" else bundle.parents[0]
+    real_close = os.close
+    injected = []
+    owner = b"unrelated replacement must remain untouched\n"
+    def moved_then_consumed(fd):
+        if fd == selected_fd and not injected:
+            output.rename(displaced)
+            if public_replacement:
+                output.mkdir()
+                (output / "attempt.json").write_bytes(owner)
+            injected.append(True)
+            real_close(fd)
+            raise OSError(errno.EIO, "authored consumed directory teardown failure")
+        return real_close(fd)
+    try:
+        with pytest.MonkeyPatch.context() as patch:
+            patch.setattr(os, "close", moved_then_consumed)
+            with pytest.raises(OSError):
+                bundle.close()
+        # A repeated invalidation must not be needed to prevent verification of
+        # the displaced completion. It must also leave an unrelated path intact.
+        assert injected == [True]
+        raw = (displaced / "attempt.json").read_bytes()
+        _containment_guard_attempt_assert_teardown_receipt_not_completed(raw)
+        bundle.invalidate_attempt()
+        assert (displaced / "attempt.json").read_bytes() == raw
+        if public_replacement:
+            assert (output / "attempt.json").read_bytes() == owner
+    finally:
+        try:
+            bundle.close()
+        except (ValueError, OSError):
+            pass
+
+
+def test_containment_guard_attempt_normal_directory_teardown_preserves_owned_receipt(tmp_path):
+    adapter = containment_guard_attempt_adapter()
+    output = tmp_path / "attempt"
+    bundle = adapter.OwnedBundle(output)
+    raw = b'{"status":"completed"}\n'
+    bundle.publish("attempt.json", raw)
+    selected_fds = [*bundle.files.values(), bundle.directory, *bundle.parents]
+    guard = bundle.attempt_guard
+    bundle.close()
+    assert guard.closed is True and bundle.attempt_guard is None
+    assert bundle.closed is True
+    assert (output / "attempt.json").read_bytes() == raw
+    for fd in selected_fds:
+        with pytest.raises(OSError) as failure:
+            os.fstat(fd)
+        assert failure.value.errno == errno.EBADF
+    bundle.close()
+    assert (output / "attempt.json").read_bytes() == raw
+
+
+def test_containment_guard_attempt_directory_teardown_failure_cannot_verify_as_completed(
+        containment_guard_attempt_case, tmp_path, monkeypatch):
+    case = containment_guard_attempt_case
+    output, displaced = tmp_path / "attempt", tmp_path / "displaced"
+    bundles, injected = [], []
+    real_init, real_close = case.adapter.OwnedBundle.__init__, os.close
+    def retain_bundle(self, path):
+        real_init(self, path)
+        bundles.append((self, self.directory))
+    def moved_then_consumed(fd):
+        if bundles and fd == bundles[0][1] and not injected:
+            receipt = json.loads((output / "attempt.json").read_bytes())
+            assert receipt["status"] == "completed"
+            injected.append(receipt)
+            output.rename(displaced)
+            real_close(fd)
+            raise OSError(errno.EIO, "authored final directory close failure")
+        return real_close(fd)
+    calls = _containment_guard_attempt_script(case, monkeypatch)
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(case.adapter.OwnedBundle, "__init__", retain_bundle)
+        patch.setattr(os, "close", moved_then_consumed)
+        result = case.adapter.attempt(**_containment_guard_attempt_arguments(case, output))
+    assert len(calls) == len(injected) == 1
+    assert result["status"] == "incomplete"
+    assert result["cleanup_failures"]
+    raw = (displaced / "attempt.json").read_bytes()
+    _containment_guard_attempt_assert_teardown_receipt_not_completed(raw)
+    with pytest.raises((ValueError, OSError)):
+        _containment_guard_attempt_check(case, displaced)
+
+
+def test_containment_guard_attempt_final_directory_check_invalidates_displaced_receipt(
+        tmp_path, monkeypatch):
+    adapter = containment_guard_attempt_adapter()
+    output, displaced = tmp_path / "attempt", tmp_path / "displaced"
+    bundle = adapter.OwnedBundle(output)
+    bundle.publish("attempt.json", b'{"status":"completed"}\n')
+    original_check = adapter.OwnedBundle.check
+    owner = b"unrelated final-check replacement\n"
+    injected = []
+    def replace_at_final_check(self):
+        if self is bundle and self.closed and not injected:
+            output.rename(displaced)
+            output.mkdir()
+            (output / "attempt.json").write_bytes(owner)
+            injected.append(True)
+        return original_check(self)
+    try:
+        with pytest.MonkeyPatch.context() as patch:
+            patch.setattr(adapter.OwnedBundle, "check", replace_at_final_check)
+            with pytest.raises((ValueError, OSError)):
+                bundle.close()
+        assert injected == [True]
+        raw = (displaced / "attempt.json").read_bytes()
+        _containment_guard_attempt_assert_teardown_receipt_not_completed(raw)
+        bundle.invalidate_attempt()
+        assert (displaced / "attempt.json").read_bytes() == raw
+        assert (output / "attempt.json").read_bytes() == owner
+    finally:
+        try:
+            bundle.close()
+        except (ValueError, OSError):
+            pass
+
+
+def test_containment_guard_attempt_truncate_fsync_failure_cannot_revisit_invalidated_mapping(
+        tmp_path, monkeypatch):
+    adapter = containment_guard_attempt_adapter()
+    output = tmp_path / "attempt"
+    bundle = adapter.OwnedBundle(output)
+    bundle.publish("attempt.json", b'{"status":"completed"}\n')
+    selected_fd, guard = bundle.files["attempt.json"], bundle.attempt_guard
+    real_fsync = os.fsync
+    sync_failures, mapping_accesses = [], []
+    class ForbiddenMappingAccess:
+        closed = False
+        def size(self):
+            mapping_accesses.append("size")
+            raise AssertionError("mapping inspected after its inode was truncated")
+        def __setitem__(self, _key, _value):
+            mapping_accesses.append("write")
+            raise AssertionError("mapping written after its inode was truncated")
+        def flush(self):
+            mapping_accesses.append("flush")
+            raise AssertionError("mapping flushed after its inode was truncated")
+    def failed_sync(fd):
+        if fd == selected_fd:
+            sync_failures.append(True)
+            raise OSError(errno.EIO, "authored post-truncate sync failure")
+        return real_fsync(fd)
+    try:
+        bundle.attempt_guard = ForbiddenMappingAccess()
+        with pytest.MonkeyPatch.context() as patch:
+            patch.setattr(os, "fsync", failed_sync)
+            bundle.invalidate_attempt()
+            bundle.invalidate_attempt()
+        assert sync_failures == [True] and mapping_accesses == []
+        assert (output / "attempt.json").read_bytes() == b""
+    finally:
+        bundle.attempt_guard = guard
+        try:
+            bundle.close()
+        except (ValueError, OSError):
+            pass
+    assert guard.closed is True
+
+
+def test_containment_guard_attempt_mapping_creation_failure_cannot_publish_completion(
+        containment_guard_attempt_case, tmp_path, monkeypatch):
+    case = containment_guard_attempt_case
+    output = tmp_path / "attempt"
+    mapping_failures = []
+    def no_mapping(*_args, **_kwargs):
+        mapping_failures.append(True)
+        raise OSError(errno.ENOMEM, "authored completion mapping reservation failure")
+    calls = _containment_guard_attempt_script(case, monkeypatch)
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(case.adapter.mmap, "mmap", no_mapping)
+        result = case.adapter.attempt(**_containment_guard_attempt_arguments(case, output))
+    assert mapping_failures == [True] and len(calls) == 1
+    assert result["status"] == "incomplete" and result["cleanup_failures"]
+    _containment_guard_attempt_assert_teardown_receipt_not_completed(
+        (output / "attempt.json").read_bytes())
+    with pytest.raises((ValueError, OSError)):
+        _containment_guard_attempt_check(case, output)
+
+
+def test_containment_guard_attempt_mapping_release_error_invalidates_then_allows_cleanup_retry(tmp_path):
+    adapter = containment_guard_attempt_adapter()
+    output = tmp_path / "attempt"
+    bundle = adapter.OwnedBundle(output)
+    bundle.publish("attempt.json", b'{"status":"completed"}\n')
+    guard = bundle.attempt_guard
+    exported = memoryview(guard)
+    try:
+        with pytest.raises(BufferError):
+            bundle.close()
+        assert bundle.closed is True and guard.closed is False
+        raw = (output / "attempt.json").read_bytes()
+        _containment_guard_attempt_assert_teardown_receipt_not_completed(raw)
+    finally:
+        exported.release()
+        bundle.close()
+    assert guard.closed is True and bundle.attempt_guard is None
+    assert (output / "attempt.json").read_bytes() == raw

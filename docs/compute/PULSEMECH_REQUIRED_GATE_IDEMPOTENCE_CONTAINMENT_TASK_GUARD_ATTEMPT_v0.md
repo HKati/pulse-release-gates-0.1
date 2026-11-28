@@ -141,6 +141,17 @@ actual bytes, including public-path rechecks. Immutable inputs and raw evidence
 close before the final attempt is published. Late failures invalidate the owned
 completion inode and cannot overwrite a replacement belonging to someone else.
 
+A shared writable mapping of the receipt's first byte remains retained through
+the reported close outcomes for all owned file, directory and ancestor
+descriptors, and through the final public-path check. If descriptor-based
+truncation is no longer possible, the mapping writes and flushes a NUL byte into
+the original receipt: its JSON becomes invalid and cannot verify as completed.
+A directory rename or unrelated replacement does not redirect this mapping.
+An invalidated receipt is never accessed through the mapping after truncation.
+The guard is released only after these checks; a failed release remains
+retryable without reopening the bundle or republishing its receipt. This local
+publication safeguard does not authenticate underlying kernel cleanup.
+
 ## Independent reconstruction
 
 The checker accepts external SHA-256 selections for the attempt, request,
@@ -185,11 +196,23 @@ raw-record tampering, origin separation, fatal observer termination and owned
 publication failures. CLI checks use authored records and a stubbed fatal exit;
 they do not start the qualifier's native backend.
 
-The final focused run passed **68 tests in 161.15 seconds (2 minutes 41 seconds)**.
+The initial focused run passed **68 tests in 161.15 seconds (2 minutes 41 seconds)**.
 It includes two fresh data-only checker CLI processes with byte-identical reports
 and schema validation of the produced request, attempt and report. Two combined
 directory-rename/consumed-descriptor-close regressions first exposed an owned
 completion invalidation defect and passed after the retained-directory fix.
+
+The subsequent directory-teardown review exposed the same failure after the
+owned directory or final ancestor descriptor was consumed. Four new fault cases
+failed before correction. The corrected combined run passed **78 tests in
+244.38 seconds (4 minutes 4 seconds)**, including all 68 preceding adapter cases
+and ten appended regressions. These cover displaced receipts, unrelated public
+replacements, the final path check, normal guard release, mapping allocation
+failure, safe repeated invalidation after truncation and a real exported-buffer
+release failure followed by cleanup retry. The full scripted adapter regression
+also confirms that the independent checker rejects the displaced failed bundle.
+The complete 1,575,711-byte test prefix from reviewed commit `07f056a992` remains
+byte-identical; the attempt checker and schema are unchanged by this correction.
 
 All 922 preceding test functions and decorators retain their ASTs; the complete
 1,535,810-byte prior test prefix remains byte-identical. The sixteen prior bound

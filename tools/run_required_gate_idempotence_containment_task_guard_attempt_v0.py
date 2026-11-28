@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import mmap
 import os
 from pathlib import Path
 import re
@@ -78,13 +79,16 @@ class OwnedBundle:
 
 The attempt file is reserved empty. Every other file is written and closed
 before any completed attempt can be published. A late failure invalidates only
-the owned attempt inode, including an ambiguous close that already closed it.
+the owned attempt inode. A one-byte shared mapping retains that capability
+through every descriptor close and the final public-path check.
 """
     def __init__(self, path):
         self.path = None
         self.parents, self.directory = [], None
         self.directory_info = None
         self.files, self.selected, self.contents = {}, {}, {}
+        self.attempt_guard = None
+        self.attempt_invalidated = False
         self.closed = False
         try:
             self.path, parent, self.parents = selection._parent(path)
@@ -172,6 +176,8 @@ the owned attempt inode, including an ambiguous close that already closed it.
         fd = self.files[name]
         need(self.contents[name] == b"" and os.fstat(fd).st_size == 0,
              "containment_guard_attempt_output_already_written")
+        if name == "attempt.json":
+            self.attempt_invalidated = False
         view = memoryview(data)
         while view:
             count = os.write(fd, view)
@@ -179,6 +185,11 @@ the owned attempt inode, including an ambiguous close that already closed it.
             view = view[count:]
         os.fsync(fd)
         self.contents[name] = data
+        if name == "attempt.json":
+            # A descriptor can be consumed by close() before it raises. A
+            # shared mapping still names this inode after all descriptors and
+            # the public directory path are gone; no replacement is reopened.
+            self.attempt_guard = mmap.mmap(fd, 1, access=mmap.ACCESS_WRITE)
         self.check()
         os.fsync(self.directory)
         self.check()
@@ -208,7 +219,8 @@ the owned attempt inode, including an ambiguous close that already closed it.
 
     def invalidate_attempt(self):
         """Never truncate a replacement or caller-owned inode."""
-        if self.path is None or "attempt.json" not in self.selected:
+        if (self.path is None or "attempt.json" not in self.selected
+                or self.attempt_invalidated):
             return
         selected = self.selected["attempt.json"]
         identity = selected.st_dev, selected.st_ino
@@ -218,10 +230,15 @@ the owned attempt inode, including an ambiguous close that already closed it.
                 current = os.fstat(fd)
                 if stat.S_ISREG(current.st_mode) and (current.st_dev, current.st_ino) == identity:
                     os.ftruncate(fd, 0)
+                    # A later invalidation must not touch a mapping after
+                    # truncation, including when the following fsync fails.
+                    self.attempt_invalidated = True
                     os.fsync(fd)
                     return
             except BaseException:
                 pass
+        if self.attempt_invalidated:
+            return
         # close() can consume the file descriptor and then raise. The public
         # directory may also have been renamed/replaced. Its retained owned
         # directory handle still reaches our original inode in that case.
@@ -235,6 +252,7 @@ the owned attempt inode, including an ambiguous close that already closed it.
                 current = os.fstat(reopened)
                 if stat.S_ISREG(current.st_mode) and (current.st_dev, current.st_ino) == identity:
                     os.ftruncate(reopened, 0)
+                    self.attempt_invalidated = True
                     os.fsync(reopened)
                     return
             except BaseException:
@@ -245,17 +263,50 @@ the owned attempt inode, including an ambiguous close that already closed it.
                         os.close(reopened)
                     except BaseException:
                         pass
+        if self.attempt_invalidated:
+            return
+        guard = self.attempt_guard
+        if guard is not None and not guard.closed:
+            try:
+                if guard.size() > 0:
+                    # NUL is not valid JSON. This fallback invalidates the
+                    # owned receipt even after a renamed directory's last
+                    # descriptor has been consumed; it need not resize it.
+                    guard[0] = 0
+                    self.attempt_invalidated = True
+                    guard.flush()
+                else:
+                    self.attempt_invalidated = True
+                return
+            except BaseException:
+                pass
         try:
             selection._invalidate_owned_output(self.path / "attempt.json",
                 selected)
         except BaseException:
             pass
 
+    def _release_attempt_guard(self):
+        guard = self.attempt_guard
+        if guard is not None:
+            try:
+                guard.close()
+            except BaseException:
+                self.invalidate_attempt()
+                raise
+            finally:
+                if guard.closed:
+                    self.attempt_guard = None
+
     def close(self):
         if self.closed:
+            # A failed mapping release can remain retryable after descriptor
+            # teardown, without reopening or republishing the invalid receipt.
+            self._release_attempt_guard()
             return
         errors = []
-        # Keep the completion inode open until all other owned outputs close.
+        # The mapping remains an independent invalidation handle even when the
+        # final descriptor close consumes its descriptor and then raises.
         names = [name for name in self.files if name != "attempt.json"] + ["attempt.json"]
         for name in names:
             if name not in self.files:
@@ -265,15 +316,28 @@ the owned attempt inode, including an ambiguous close that already closed it.
             except BaseException as exc:
                 errors.append(exc)
         descriptors = ([self.directory] if self.directory is not None else []) + list(reversed(self.parents))
+        self.directory, self.parents = None, []
         for fd in descriptors:
             try:
                 os.close(fd)
             except BaseException as exc:
                 errors.append(exc)
                 self.invalidate_attempt()
-        self.directory, self.parents, self.closed = None, [], True
+        self.closed = True
+        if not errors:
+            try:
+                # Keep the guard until these newly opened read descriptors
+                # and their public-path checks have also completed.
+                self.check()
+            except BaseException as exc:
+                errors.append(exc)
         if errors:
             self.invalidate_attempt()
+        try:
+            self._release_attempt_guard()
+        except BaseException as exc:
+            errors.append(exc)
+        if errors:
             raise errors[0]
 
 
@@ -435,7 +499,6 @@ The one-call limit is per invocation/output set, not global selection consumptio
         finally:
             try:
                 destination.close()
-                destination.check()
             except BaseException as exc:
                 _incomplete(record, exc, cleanup=True)
                 destination.invalidate_attempt()

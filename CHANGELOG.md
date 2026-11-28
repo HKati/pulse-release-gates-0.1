@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Retain owned completion invalidation through the selected containment guard
+  attempt's directory and ancestor teardown. Keep a bounded shared mapping of
+  the receipt until all reported descriptor-close outcomes and the final public
+  path check are handled; invalidate a displaced completion without touching an
+  unrelated replacement. Append consumed-close, final-check and mapping-lifetime
+  regressions while preserving the prior test prefix and source contracts.
+  This correction performs no native qualification; B2 and #2879 remain open,
+  with `metric_pass=null` and `authority_effect=none`.
+
 - Add the [selected containment task-guard attempt adapter](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_GUARD_ATTEMPT_v0.md).
   Freshly reconstruct the selected build, probe, policy and context before at
   most one separately acknowledged qualification invocation. Preserve exact
