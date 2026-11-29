@@ -420,6 +420,57 @@ def classify_workflow(path: Path, *, repo_root: Path) -> dict[str, Any]:
             ),
         )
 
+    if rel == ".github/workflows/required_gate_idempotence_containment_task_probe_build_v0.yml":
+        expected_sha256 = "c9ffb8da9bb3669b960d1fe71a130b6d90b21065d09ab33f61be75fc10a5d618"
+        if (name != "B2 containment task-probe compile-only build v0"
+                or path.is_symlink() or not path.is_file()
+                or hashlib.sha256(path.read_bytes()).hexdigest() != expected_sha256):
+            return entry(
+                name=name, path=rel, surface_type="workflow",
+                primary_role="unclassified workflow", carrier_class="advisory",
+                authority_impacting="conditional",
+                authority_boundary="Changed compile-only task-probe carrier requires exact source review",
+            )
+        return entry(
+            name=name, path=rel, surface_type="workflow",
+            primary_role="non-authorizing containment task-probe compile-only build workflow",
+            carrier_class="audit_preservation", authority_impacting="no",
+            authority_boundary=(
+                "Manual owner-scoped invocation of the unchanged fixed builder for two compile-only "
+                "probe builds under the selected host profile and build policy; no produced probe "
+                "execution, native qualifier, original launcher or model execution, required-gate "
+                "activation or release admission."
+            ),
+            reads_artifacts=[
+                "exact reviewed source/workflow commit and compile-only acknowledgement",
+                "fresh current-host measurements and owner-selected limited host profile",
+                "canonical compiler/Python paths and executable digests selected by that profile",
+                "unchanged fixed probe source, build recipe and independently selected build-policy digest",
+            ],
+            writes_artifacts=[
+                "preserved host preparation and fresh endpoint observations, including profile drift",
+                "two separately retained fixed build outputs and original compile-only build record",
+                "two byte-identical reports from separate data-only build-checker processes",
+                "externally retained original host/build digests, process exit records and final source result",
+                "complete recorded packet receipt or explicitly incomplete workflow prefix",
+            ],
+            publishes_artifacts=[
+                "owner-dispatched compile-only evidence with 90-day Actions retention",
+            ],
+            required_gate_participation=False, attestation_participation=False, release_path_participation=False,
+            notes=(
+                "The host profile selects recorded candidate bytes; it does not establish complete "
+                "compiler or observer-runtime closure. Repeated output equality does not authenticate "
+                "physical compilation or source-to-binary semantics. A later native attempt still needs "
+                "fresh same-context selection and separate owner review. No automatic retry, dependency "
+                "installation or host-policy relaxation. namespace_birth_support=unknown; host_qualified=false; "
+                "probe_output_executed=false; native_qualification_performed=false; native_execution_ready=false; "
+                "execution_authorized=false; independently_accepted_toolchain=false; compiler_closure_verified=false; "
+                "observer_runtime_closure_verified=false; b2_complete=false; metric_pass=null; authority_effect=none; "
+                "keep #2879 open with its complete whole-runtime scope."
+            ),
+        )
+
     if rel == ".github/workflows/pulse_ci.yml":
         return entry(
             name=name,

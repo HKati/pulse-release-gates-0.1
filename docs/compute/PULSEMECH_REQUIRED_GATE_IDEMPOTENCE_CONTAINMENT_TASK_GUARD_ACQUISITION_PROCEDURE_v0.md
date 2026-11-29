@@ -404,7 +404,16 @@ execution acknowledgement; a new hosted context still requires its own fresh
 selection and owner review. The survey does not qualify the positive task births
 or implement the native acquisition route below.
 
-The reviewed procedure can later be carried by a separately reviewed manual
+The separate [compile-only GitHub carrier](PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_PROBE_BUILD_HOSTED_v0.md)
+now carries the limited build stage under an explicitly selected host/tool
+profile and the separate build acknowledgement. It records the new host,
+rejects profile drift, invokes the unchanged build producer once, reconstructs
+the resulting build in two fresh checker processes and preserves the available
+packet. It stops before context selection or native qualification. The original
+[survey checkpoint](PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_GUARD_HOST_SURVEY_RUN_46313538130_v0.md)
+does not supply the identity or authorization of a later host.
+
+The full native procedure can later be carried by a separately reviewed manual
 GitHub workflow after its concrete outer environment is selected. That route
 must preserve the same source/input selections, separate acknowledgements,
 single disposable observer, incomplete-prefix preservation and independent
@@ -416,9 +425,10 @@ path, name and raw-byte digest, and update
 `tests/test_build_normative_shadow_inventory_v0.py`. Update acquisition-hygiene
 exceptions and their fixture only if the selected workflow introduces a new
 requirement, such as a patch-pinned `setup-python` declaration. Acquisition and
-offline checking remain distinct roles. This documentation-only unit adds no
-workflow and needs no speculative inventory entry or change to existing CI
-manifests.
+offline checking remain distinct roles. The original documentation-only unit
+added no workflow. The later survey and compile-only carriers have their own
+exact inventory registrations; the remaining native carrier is not yet added.
+The existing closed CI manifests remain unchanged.
 
 ## Fixed limits and remaining obligations
 

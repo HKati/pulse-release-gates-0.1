@@ -27,9 +27,46 @@ def _failure(exc):
         return "denied", exc.errno
     if isinstance(exc, checker.SurveyError):
         return {"survey_too_large": "too_large", "survey_not_regular": "not_regular",
-                "survey_read_changed": "changed", "survey_read_replaced": "changed"}.get(
+                "survey_read_changed": "changed", "survey_read_replaced": "changed",
+                "survey_directory_replaced": "changed"}.get(
                     exc.code, "unreadable"), None
     return "unreadable", exc.errno if isinstance(exc, OSError) and exc.errno else None
+
+
+def _read_apparmor_enabled():
+    """Read only this fixed virtual attribute, bounded by actual returned bytes.
+
+    Sysfs can advertise a page-sized st_size for a much shorter attribute. Keep
+    that value in the stability comparison, but do not treat it as the returned
+    content length. Ordinary files and all preserved evidence retain the
+    unchanged checker's advertised-size admission rule.
+    """
+    path = "/sys/module/apparmor/parameters/enabled"
+    maximum = 128
+    parent, leaf = checker.open_parent(path)
+    descriptor = None
+    try:
+        descriptor = os.open(leaf, checker.READ_FLAGS, dir_fd=parent)
+        before = os.fstat(descriptor)
+        checker.need(stat.S_ISREG(before.st_mode), "survey_not_regular")
+        checker.need(before.st_size >= 0, "survey_too_large")
+        raw = bytearray()
+        while len(raw) <= maximum:
+            block = os.read(descriptor, maximum + 1 - len(raw))
+            if not block:
+                break
+            raw.extend(block)
+            checker.need(len(raw) <= maximum, "survey_too_large")
+        checker.need(checker.snapshot(before) == checker.snapshot(os.fstat(descriptor)),
+                     "survey_read_changed")
+        checker.need(checker.snapshot(before) == checker.snapshot(
+            os.stat(leaf, dir_fd=parent, follow_symlinks=False)), "survey_read_replaced")
+        checker.directory_is_current(str(Path(path).parent), parent)
+        return bytes(raw)
+    finally:
+        if descriptor is not None:
+            os.close(descriptor)
+        os.close(parent)
 
 
 class NativeReader:
@@ -110,7 +147,10 @@ class NativeReader:
             if name == "os_release":
                 path = os.path.realpath(requested, strict=True)
                 checker.need(path in ("/etc/os-release", "/usr/lib/os-release"), "survey_os_release_target")
-            row["hex"] = checker.read_file(path, maximum).hex()
+            if name == "apparmor_enabled":
+                row["hex"] = _read_apparmor_enabled().hex()
+            else:
+                row["hex"] = checker.read_file(path, maximum).hex()
         except (OSError, checker.SurveyError) as exc:
             row["outcome"], row["errno"] = _failure(exc)
         return row

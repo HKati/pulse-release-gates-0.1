@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import contextlib
 import errno
 import hashlib
 import io
@@ -13,6 +14,7 @@ import stat
 import subprocess
 import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest import mock
 
@@ -158,6 +160,46 @@ class HostSurveyTests(unittest.TestCase):
         raw = (target / "host-survey.json").read_bytes()
         return check.verify_bundle(str(target), expected_record_sha256=check.binding(raw)["sha256"],
                                    expected_source_commit=COMMIT, source_inputs=source_inputs)
+
+    @contextlib.contextmanager
+    def virtual_apparmor_attribute(self, raw=b"Y\n", advertised_size=None):
+        """Redirect the one fixed sysfs path to temporary data; never read sysfs."""
+        virtual_parent = self.directory / "virtual-attribute"
+        virtual_parent.mkdir()
+        candidate = virtual_parent / "enabled"
+        candidate.write_bytes(raw)
+        size = [4096] if advertised_size is None else advertised_size
+        original_parent, original_fstat, original_stat = check.open_parent, os.fstat, os.stat
+        virtual_path = "/sys/module/apparmor/parameters/enabled"
+
+        def redirect_parent(path):
+            value = os.fspath(path)
+            self.assertIn(value, (virtual_path, str(Path(virtual_path).parent)))
+            return original_parent(str(candidate if value == virtual_path else virtual_parent))
+
+        def advertised(info):
+            if not stat.S_ISREG(info.st_mode):
+                return info
+            names = ("st_dev", "st_ino", "st_mode", "st_nlink", "st_uid", "st_gid",
+                     "st_size", "st_mtime_ns", "st_ctime_ns")
+            values = {name: getattr(info, name) for name in names}
+            values["st_size"] = size[0]
+            return SimpleNamespace(**values)
+
+        def fake_fstat(descriptor):
+            return advertised(original_fstat(descriptor))
+
+        def fake_stat(*args, **kwargs):
+            return advertised(original_stat(*args, **kwargs))
+
+        with mock.patch.object(check, "open_parent", side_effect=redirect_parent), \
+             mock.patch.object(os, "fstat", side_effect=fake_fstat), \
+             mock.patch.object(os, "stat", side_effect=fake_stat):
+            yield candidate
+
+    def read_virtual_apparmor(self):
+        return observe.NativeReader().readout("apparmor_enabled",
+            "/sys/module/apparmor/parameters/enabled", 128)
 
     def test_complete_scripted_observation_preserves_unknown_native_support(self):
         report = self.verify()
@@ -562,6 +604,161 @@ class HostSurveyTests(unittest.TestCase):
         with mock.patch.object(os, "read", side_effect=AssertionError("oversize data was read")), \
              self.assertRaises(check.SurveyError):
             check.read_file(str(path), 128)
+
+    def test_virtual_apparmor_page_sized_metadata_allows_tiny_actual_content(self):
+        original_read = os.read
+        with self.virtual_apparmor_attribute(), \
+             mock.patch.object(os, "read", wraps=original_read) as reads:
+            row = self.read_virtual_apparmor()
+        self.assertEqual(row, {"path": "/sys/module/apparmor/parameters/enabled",
+            "outcome": "read", "errno": None, "hex": b"Y\n".hex()})
+        self.assertTrue(reads.call_args_list)
+        self.assertTrue(all(0 < call.args[1] <= 129 for call in reads.call_args_list))
+
+    def test_virtual_apparmor_actual_128_byte_boundary_is_retained(self):
+        with self.virtual_apparmor_attribute(b"x" * 128):
+            row = self.read_virtual_apparmor()
+        self.assertEqual(row["outcome"], "read")
+        self.assertEqual(bytes.fromhex(row["hex"]), b"x" * 128)
+
+    def test_virtual_apparmor_actual_overlimit_is_rejected(self):
+        original_read = os.read
+        with self.virtual_apparmor_attribute(b"x" * 129), \
+             mock.patch.object(os, "read", wraps=original_read) as reads:
+            row = self.read_virtual_apparmor()
+        self.assertEqual(row["outcome"], "too_large")
+        self.assertIsNone(row["hex"])
+        self.assertEqual(len(reads.call_args_list), 1)
+        self.assertEqual(reads.call_args.args[1], 129)
+
+    def test_virtual_apparmor_negative_advertised_size_is_rejected(self):
+        with self.virtual_apparmor_attribute(advertised_size=[-1]), \
+             mock.patch.object(os, "read", side_effect=AssertionError("invalid metadata was read")):
+            row = self.read_virtual_apparmor()
+        self.assertEqual(row["outcome"], "too_large")
+        self.assertIsNone(row["hex"])
+
+    def test_virtual_apparmor_inode_replacement_is_rejected(self):
+        original_read = os.read
+        with self.virtual_apparmor_attribute() as candidate:
+            changed = False
+            def replace_after_read(descriptor, count):
+                nonlocal changed
+                result = original_read(descriptor, count)
+                if result and not changed:
+                    changed = True
+                    replacement = candidate.parent / "replacement"
+                    replacement.write_bytes(b"Y\n")
+                    replacement.replace(candidate)
+                return result
+            with mock.patch.object(os, "read", side_effect=replace_after_read):
+                row = self.read_virtual_apparmor()
+        self.assertEqual(row["outcome"], "changed")
+        self.assertIsNone(row["hex"])
+
+    def test_virtual_apparmor_mode_change_is_rejected(self):
+        original_read = os.read
+        with self.virtual_apparmor_attribute() as candidate:
+            changed = False
+            def chmod_after_read(descriptor, count):
+                nonlocal changed
+                result = original_read(descriptor, count)
+                if result and not changed:
+                    changed = True
+                    candidate.chmod(0o400)
+                return result
+            with mock.patch.object(os, "read", side_effect=chmod_after_read):
+                row = self.read_virtual_apparmor()
+        self.assertEqual(row["outcome"], "changed")
+        self.assertIsNone(row["hex"])
+
+    def test_virtual_apparmor_content_change_is_rejected(self):
+        original_read = os.read
+        with self.virtual_apparmor_attribute() as candidate:
+            changed = False
+            def write_after_read(descriptor, count):
+                nonlocal changed
+                result = original_read(descriptor, count)
+                if result and not changed:
+                    changed = True
+                    candidate.write_bytes(b"N changed\n")
+                return result
+            with mock.patch.object(os, "read", side_effect=write_after_read):
+                row = self.read_virtual_apparmor()
+        self.assertEqual(row["outcome"], "changed")
+        self.assertIsNone(row["hex"])
+
+    def test_virtual_apparmor_advertised_size_changes_are_still_rejected(self):
+        original_read = os.read
+        size = [4096]
+        with self.virtual_apparmor_attribute(advertised_size=size):
+            def resize_metadata_after_read(descriptor, count):
+                result = original_read(descriptor, count)
+                if result:
+                    size[0] = 8192
+                return result
+            with mock.patch.object(os, "read", side_effect=resize_metadata_after_read):
+                row = self.read_virtual_apparmor()
+        self.assertEqual(row["outcome"], "changed")
+        self.assertIsNone(row["hex"])
+
+    def test_virtual_apparmor_nonregular_file_is_rejected_before_read(self):
+        with self.virtual_apparmor_attribute() as candidate:
+            candidate.unlink()
+            os.mkfifo(candidate)
+            with mock.patch.object(os, "read", side_effect=AssertionError("FIFO was read")):
+                row = self.read_virtual_apparmor()
+        self.assertEqual(row["outcome"], "not_regular")
+        self.assertIsNone(row["hex"])
+
+    def test_virtual_apparmor_leaf_symlink_is_not_followed(self):
+        with self.virtual_apparmor_attribute() as candidate:
+            target = candidate.parent / "target"
+            candidate.rename(target)
+            candidate.symlink_to(target)
+            with mock.patch.object(os, "read", side_effect=AssertionError("symlink target was read")):
+                row = self.read_virtual_apparmor()
+        self.assertEqual(row["outcome"], "unreadable")
+        self.assertEqual(row["errno"], errno.ELOOP)
+        self.assertIsNone(row["hex"])
+
+    def test_virtual_apparmor_parent_replacement_is_rejected(self):
+        original_read = os.read
+        with self.virtual_apparmor_attribute() as candidate:
+            changed = False
+            def replace_parent_after_read(descriptor, count):
+                nonlocal changed
+                result = original_read(descriptor, count)
+                if result and not changed:
+                    changed = True
+                    parent = candidate.parent
+                    parent.rename(self.directory / "retired-virtual-attribute")
+                    parent.mkdir()
+                    candidate.write_bytes(b"Y\n")
+                return result
+            with mock.patch.object(os, "read", side_effect=replace_parent_after_read):
+                row = self.read_virtual_apparmor()
+        self.assertEqual(row["outcome"], "changed")
+        self.assertIsNone(row["hex"])
+
+    def test_virtual_exception_does_not_relax_generic_read_file_size_admission(self):
+        with self.virtual_apparmor_attribute(), \
+             mock.patch.object(os, "read", side_effect=AssertionError("generic oversize input was read")), \
+             self.assertRaises(check.SurveyError) as failure:
+            check.read_file("/sys/module/apparmor/parameters/enabled", 128)
+        self.assertEqual(failure.exception.code, "survey_too_large")
+
+    def test_virtual_exception_remains_one_fixed_readout_and_exact_bound(self):
+        reader = observe.NativeReader()
+        with mock.patch.object(observe, "_read_apparmor_enabled", side_effect=AssertionError("virtual reader reached")):
+            with self.assertRaises(check.SurveyError):
+                reader.readout("apparmor_enabled", "/sys/module/apparmor/parameters/other", 128)
+            with self.assertRaises(check.SurveyError):
+                reader.readout("apparmor_enabled", "/sys/module/apparmor/parameters/enabled", 129)
+            with mock.patch.object(check, "read_file", return_value=b"42\n") as ordinary:
+                row = reader.readout("max_user_namespaces", "/proc/sys/user/max_user_namespaces", 128)
+            self.assertEqual(row["hex"], b"42\n".hex())
+            ordinary.assert_called_once_with("/proc/sys/user/max_user_namespaces", 128)
 
     def test_candidate_replacement_after_read_is_recorded_changed(self):
         candidate = self.directory / "candidate.elf"
