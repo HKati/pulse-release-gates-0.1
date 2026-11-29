@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Add the manual [containment task-guard host survey](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_GUARD_HOST_SURVEY_v0.md).
+  Preserve bounded original host observations and candidate Python/compiler bytes
+  from an as-is GitHub-hosted VM, with a data-only checker and two fresh replay
+  processes. Retain incomplete and rejected prefixes, measured original-record
+  digests and explicit read-only limits. Register the exact workflow carrier and
+  add scripted preservation, binding and rejection regressions. Measured tool
+  identities await owner acceptance; positive namespace births, native guard
+  acquisition, full B2 and #2879 remain pending, with `metric_pass=null` and
+  `authority_effect=none`.
+
 - Synchronize the [current README checkpoint](README.md#current-development-checkpoint--2026-11-29)
   with the completed original-loader observation, its scoped selected-policy
   admission, the existing Q3 preflight/capture lineage and containment

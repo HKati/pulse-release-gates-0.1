@@ -1,0 +1,2377 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/HKati/pulse-release-gates-0.1/blob/main/schemas/required_gate_idempotence_containment_task_guard_host_v0.schema.json",
+  "title": "B2 read-only containment task-guard host survey v0",
+  "description": "A byte-bound read-only observation for owner review. Schema validity is not host qualification, independent toolchain acceptance, native execution permission, evidence authentication or B2 completion. The data-only checker additionally enforces raw relationships, source equality and exact bundle contents.",
+  "type": "object",
+  "properties": {
+    "record_type": {
+      "const": "required_gate_idempotence_containment_task_guard_host_survey_v0"
+    },
+    "profile": {
+      "const": "as_is_github_host_read_only_v0"
+    },
+    "evidence_origin": {
+      "enum": [
+        "recorded_read_only_host",
+        "scripted"
+      ]
+    },
+    "source_commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "acknowledgement": {
+      "const": "OBSERVE_CONTAINMENT_TASK_GUARD_HOST_ONLY"
+    },
+    "context": {
+      "type": "object",
+      "properties": {
+        "platform": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "^[^\\u0000]*$"
+        },
+        "uname": {
+          "type": "object",
+          "properties": {
+            "sysname": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096,
+              "pattern": "^[^\\u0000]*$"
+            },
+            "release": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096,
+              "pattern": "^[^\\u0000]*$"
+            },
+            "version": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096,
+              "pattern": "^[^\\u0000]*$"
+            },
+            "machine": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096,
+              "pattern": "^[^\\u0000]*$"
+            }
+          },
+          "required": [
+            "sysname",
+            "release",
+            "version",
+            "machine"
+          ],
+          "additionalProperties": false
+        },
+        "byteorder": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "^[^\\u0000]*$"
+        },
+        "pointer_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "page_size": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "python_version": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 65535
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "pid": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "uid": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9223372036854775807
+        },
+        "euid": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9223372036854775807
+        },
+        "gid": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9223372036854775807
+        },
+        "egid": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9223372036854775807
+        },
+        "sigchld_default": {
+          "type": "boolean"
+        },
+        "fds_valid": {
+          "type": "array",
+          "items": {
+            "type": "boolean"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "threads": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9223372036854775807
+              },
+              "minItems": 0,
+              "maxItems": 65536,
+              "uniqueItems": true
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "current_python_path": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 4096,
+              "pattern": "^/[^\\u0000]*$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "current_python_binding": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "size_bytes": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 67108864
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                }
+              },
+              "required": [
+                "size_bytes",
+                "sha256"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "platform",
+        "uname",
+        "byteorder",
+        "pointer_bytes",
+        "page_size",
+        "python_version",
+        "pid",
+        "uid",
+        "euid",
+        "gid",
+        "egid",
+        "sigchld_default",
+        "fds_valid",
+        "threads",
+        "current_python_path",
+        "current_python_binding"
+      ],
+      "additionalProperties": false
+    },
+    "github": {
+      "type": "object",
+      "properties": {
+        "GITHUB_ACTIONS": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 4096,
+          "pattern": "^[^\\u0000]*$"
+        },
+        "GITHUB_REPOSITORY": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 4096,
+          "pattern": "^[^\\u0000]*$"
+        },
+        "GITHUB_REPOSITORY_ID": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 4096,
+          "pattern": "^[^\\u0000]*$"
+        },
+        "GITHUB_EVENT_NAME": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 4096,
+          "pattern": "^[^\\u0000]*$"
+        },
+        "GITHUB_REF": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 4096,
+          "pattern": "^[^\\u0000]*$"
+        },
+        "GITHUB_SHA": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 4096,
+          "pattern": "^[^\\u0000]*$"
+        },
+        "GITHUB_WORKFLOW_SHA": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 4096,
+          "pattern": "^[^\\u0000]*$"
+        },
+        "GITHUB_WORKFLOW_REF": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 4096,
+          "pattern": "^[^\\u0000]*$"
+        },
+        "GITHUB_WORKFLOW": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 4096,
+          "pattern": "^[^\\u0000]*$"
+        },
+        "GITHUB_RUN_ID": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 4096,
+          "pattern": "^[^\\u0000]*$"
+        },
+        "GITHUB_RUN_NUMBER": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 4096,
+          "pattern": "^[^\\u0000]*$"
+        },
+        "GITHUB_RUN_ATTEMPT": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 4096,
+          "pattern": "^[^\\u0000]*$"
+        },
+        "GITHUB_ACTOR": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 4096,
+          "pattern": "^[^\\u0000]*$"
+        },
+        "GITHUB_TRIGGERING_ACTOR": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 4096,
+          "pattern": "^[^\\u0000]*$"
+        },
+        "RUNNER_OS": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 4096,
+          "pattern": "^[^\\u0000]*$"
+        },
+        "RUNNER_ARCH": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 4096,
+          "pattern": "^[^\\u0000]*$"
+        },
+        "ImageOS": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 4096,
+          "pattern": "^[^\\u0000]*$"
+        },
+        "ImageVersion": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 4096,
+          "pattern": "^[^\\u0000]*$"
+        }
+      },
+      "required": [
+        "GITHUB_ACTIONS",
+        "GITHUB_REPOSITORY",
+        "GITHUB_REPOSITORY_ID",
+        "GITHUB_EVENT_NAME",
+        "GITHUB_REF",
+        "GITHUB_SHA",
+        "GITHUB_WORKFLOW_SHA",
+        "GITHUB_WORKFLOW_REF",
+        "GITHUB_WORKFLOW",
+        "GITHUB_RUN_ID",
+        "GITHUB_RUN_NUMBER",
+        "GITHUB_RUN_ATTEMPT",
+        "GITHUB_ACTOR",
+        "GITHUB_TRIGGERING_ACTOR",
+        "RUNNER_OS",
+        "RUNNER_ARCH",
+        "ImageOS",
+        "ImageVersion"
+      ],
+      "additionalProperties": false
+    },
+    "readouts": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "pattern": "^/proc/[1-9][0-9]*/status$"
+                },
+                "outcome": {
+                  "const": "read"
+                },
+                "errno": {
+                  "const": null
+                },
+                "hex": {
+                  "type": "string",
+                  "maxLength": 131072,
+                  "pattern": "^(?:[0-9a-f]{2})*$"
+                }
+              },
+              "required": [
+                "path",
+                "outcome",
+                "errno",
+                "hex"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "pattern": "^/proc/[1-9][0-9]*/status$"
+                },
+                "outcome": {
+                  "enum": [
+                    "missing",
+                    "denied",
+                    "unreadable",
+                    "too_large",
+                    "changed",
+                    "not_regular"
+                  ]
+                },
+                "errno": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 4095
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "hex": {
+                  "const": null
+                }
+              },
+              "required": [
+                "path",
+                "outcome",
+                "errno",
+                "hex"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "children": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "pattern": "^/proc/[1-9][0-9]*/task/[1-9][0-9]*/children$"
+                },
+                "outcome": {
+                  "const": "read"
+                },
+                "errno": {
+                  "const": null
+                },
+                "hex": {
+                  "type": "string",
+                  "maxLength": 131072,
+                  "pattern": "^(?:[0-9a-f]{2})*$"
+                }
+              },
+              "required": [
+                "path",
+                "outcome",
+                "errno",
+                "hex"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "pattern": "^/proc/[1-9][0-9]*/task/[1-9][0-9]*/children$"
+                },
+                "outcome": {
+                  "enum": [
+                    "missing",
+                    "denied",
+                    "unreadable",
+                    "too_large",
+                    "changed",
+                    "not_regular"
+                  ]
+                },
+                "errno": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 4095
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "hex": {
+                  "const": null
+                }
+              },
+              "required": [
+                "path",
+                "outcome",
+                "errno",
+                "hex"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "lsm_label": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "pattern": "^/proc/[1-9][0-9]*/attr/current$"
+                },
+                "outcome": {
+                  "const": "read"
+                },
+                "errno": {
+                  "const": null
+                },
+                "hex": {
+                  "type": "string",
+                  "maxLength": 8192,
+                  "pattern": "^(?:[0-9a-f]{2})*$"
+                }
+              },
+              "required": [
+                "path",
+                "outcome",
+                "errno",
+                "hex"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "pattern": "^/proc/[1-9][0-9]*/attr/current$"
+                },
+                "outcome": {
+                  "enum": [
+                    "missing",
+                    "denied",
+                    "unreadable",
+                    "too_large",
+                    "changed",
+                    "not_regular"
+                  ]
+                },
+                "errno": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 4095
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "hex": {
+                  "const": null
+                }
+              },
+              "required": [
+                "path",
+                "outcome",
+                "errno",
+                "hex"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "cgroup": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "pattern": "^/proc/[1-9][0-9]*/cgroup$"
+                },
+                "outcome": {
+                  "const": "read"
+                },
+                "errno": {
+                  "const": null
+                },
+                "hex": {
+                  "type": "string",
+                  "maxLength": 131072,
+                  "pattern": "^(?:[0-9a-f]{2})*$"
+                }
+              },
+              "required": [
+                "path",
+                "outcome",
+                "errno",
+                "hex"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "pattern": "^/proc/[1-9][0-9]*/cgroup$"
+                },
+                "outcome": {
+                  "enum": [
+                    "missing",
+                    "denied",
+                    "unreadable",
+                    "too_large",
+                    "changed",
+                    "not_regular"
+                  ]
+                },
+                "errno": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 4095
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "hex": {
+                  "const": null
+                }
+              },
+              "required": [
+                "path",
+                "outcome",
+                "errno",
+                "hex"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "boot_id": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "const": "/proc/sys/kernel/random/boot_id"
+                },
+                "outcome": {
+                  "const": "read"
+                },
+                "errno": {
+                  "const": null
+                },
+                "hex": {
+                  "type": "string",
+                  "maxLength": 256,
+                  "pattern": "^(?:[0-9a-f]{2})*$"
+                }
+              },
+              "required": [
+                "path",
+                "outcome",
+                "errno",
+                "hex"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "const": "/proc/sys/kernel/random/boot_id"
+                },
+                "outcome": {
+                  "enum": [
+                    "missing",
+                    "denied",
+                    "unreadable",
+                    "too_large",
+                    "changed",
+                    "not_regular"
+                  ]
+                },
+                "errno": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 4095
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "hex": {
+                  "const": null
+                }
+              },
+              "required": [
+                "path",
+                "outcome",
+                "errno",
+                "hex"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "unprivileged_userns_clone": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "const": "/proc/sys/kernel/unprivileged_userns_clone"
+                },
+                "outcome": {
+                  "const": "read"
+                },
+                "errno": {
+                  "const": null
+                },
+                "hex": {
+                  "type": "string",
+                  "maxLength": 256,
+                  "pattern": "^(?:[0-9a-f]{2})*$"
+                }
+              },
+              "required": [
+                "path",
+                "outcome",
+                "errno",
+                "hex"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "const": "/proc/sys/kernel/unprivileged_userns_clone"
+                },
+                "outcome": {
+                  "enum": [
+                    "missing",
+                    "denied",
+                    "unreadable",
+                    "too_large",
+                    "changed",
+                    "not_regular"
+                  ]
+                },
+                "errno": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 4095
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "hex": {
+                  "const": null
+                }
+              },
+              "required": [
+                "path",
+                "outcome",
+                "errno",
+                "hex"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "max_user_namespaces": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "const": "/proc/sys/user/max_user_namespaces"
+                },
+                "outcome": {
+                  "const": "read"
+                },
+                "errno": {
+                  "const": null
+                },
+                "hex": {
+                  "type": "string",
+                  "maxLength": 256,
+                  "pattern": "^(?:[0-9a-f]{2})*$"
+                }
+              },
+              "required": [
+                "path",
+                "outcome",
+                "errno",
+                "hex"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "const": "/proc/sys/user/max_user_namespaces"
+                },
+                "outcome": {
+                  "enum": [
+                    "missing",
+                    "denied",
+                    "unreadable",
+                    "too_large",
+                    "changed",
+                    "not_regular"
+                  ]
+                },
+                "errno": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 4095
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "hex": {
+                  "const": null
+                }
+              },
+              "required": [
+                "path",
+                "outcome",
+                "errno",
+                "hex"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "ptrace_scope": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "const": "/proc/sys/kernel/yama/ptrace_scope"
+                },
+                "outcome": {
+                  "const": "read"
+                },
+                "errno": {
+                  "const": null
+                },
+                "hex": {
+                  "type": "string",
+                  "maxLength": 256,
+                  "pattern": "^(?:[0-9a-f]{2})*$"
+                }
+              },
+              "required": [
+                "path",
+                "outcome",
+                "errno",
+                "hex"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "const": "/proc/sys/kernel/yama/ptrace_scope"
+                },
+                "outcome": {
+                  "enum": [
+                    "missing",
+                    "denied",
+                    "unreadable",
+                    "too_large",
+                    "changed",
+                    "not_regular"
+                  ]
+                },
+                "errno": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 4095
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "hex": {
+                  "const": null
+                }
+              },
+              "required": [
+                "path",
+                "outcome",
+                "errno",
+                "hex"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "apparmor_userns": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "const": "/proc/sys/kernel/apparmor_restrict_unprivileged_userns"
+                },
+                "outcome": {
+                  "const": "read"
+                },
+                "errno": {
+                  "const": null
+                },
+                "hex": {
+                  "type": "string",
+                  "maxLength": 256,
+                  "pattern": "^(?:[0-9a-f]{2})*$"
+                }
+              },
+              "required": [
+                "path",
+                "outcome",
+                "errno",
+                "hex"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "const": "/proc/sys/kernel/apparmor_restrict_unprivileged_userns"
+                },
+                "outcome": {
+                  "enum": [
+                    "missing",
+                    "denied",
+                    "unreadable",
+                    "too_large",
+                    "changed",
+                    "not_regular"
+                  ]
+                },
+                "errno": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 4095
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "hex": {
+                  "const": null
+                }
+              },
+              "required": [
+                "path",
+                "outcome",
+                "errno",
+                "hex"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "apparmor_unconfined": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "const": "/proc/sys/kernel/apparmor_restrict_unprivileged_unconfined"
+                },
+                "outcome": {
+                  "const": "read"
+                },
+                "errno": {
+                  "const": null
+                },
+                "hex": {
+                  "type": "string",
+                  "maxLength": 256,
+                  "pattern": "^(?:[0-9a-f]{2})*$"
+                }
+              },
+              "required": [
+                "path",
+                "outcome",
+                "errno",
+                "hex"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "const": "/proc/sys/kernel/apparmor_restrict_unprivileged_unconfined"
+                },
+                "outcome": {
+                  "enum": [
+                    "missing",
+                    "denied",
+                    "unreadable",
+                    "too_large",
+                    "changed",
+                    "not_regular"
+                  ]
+                },
+                "errno": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 4095
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "hex": {
+                  "const": null
+                }
+              },
+              "required": [
+                "path",
+                "outcome",
+                "errno",
+                "hex"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "apparmor_enabled": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "const": "/sys/module/apparmor/parameters/enabled"
+                },
+                "outcome": {
+                  "const": "read"
+                },
+                "errno": {
+                  "const": null
+                },
+                "hex": {
+                  "type": "string",
+                  "maxLength": 256,
+                  "pattern": "^(?:[0-9a-f]{2})*$"
+                }
+              },
+              "required": [
+                "path",
+                "outcome",
+                "errno",
+                "hex"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "const": "/sys/module/apparmor/parameters/enabled"
+                },
+                "outcome": {
+                  "enum": [
+                    "missing",
+                    "denied",
+                    "unreadable",
+                    "too_large",
+                    "changed",
+                    "not_regular"
+                  ]
+                },
+                "errno": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 4095
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "hex": {
+                  "const": null
+                }
+              },
+              "required": [
+                "path",
+                "outcome",
+                "errno",
+                "hex"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "active_lsms": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "const": "/sys/kernel/security/lsm"
+                },
+                "outcome": {
+                  "const": "read"
+                },
+                "errno": {
+                  "const": null
+                },
+                "hex": {
+                  "type": "string",
+                  "maxLength": 8192,
+                  "pattern": "^(?:[0-9a-f]{2})*$"
+                }
+              },
+              "required": [
+                "path",
+                "outcome",
+                "errno",
+                "hex"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "const": "/sys/kernel/security/lsm"
+                },
+                "outcome": {
+                  "enum": [
+                    "missing",
+                    "denied",
+                    "unreadable",
+                    "too_large",
+                    "changed",
+                    "not_regular"
+                  ]
+                },
+                "errno": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 4095
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "hex": {
+                  "const": null
+                }
+              },
+              "required": [
+                "path",
+                "outcome",
+                "errno",
+                "hex"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "os_release": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "const": "/etc/os-release"
+                },
+                "outcome": {
+                  "const": "read"
+                },
+                "errno": {
+                  "const": null
+                },
+                "hex": {
+                  "type": "string",
+                  "maxLength": 131072,
+                  "pattern": "^(?:[0-9a-f]{2})*$"
+                }
+              },
+              "required": [
+                "path",
+                "outcome",
+                "errno",
+                "hex"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "const": "/etc/os-release"
+                },
+                "outcome": {
+                  "enum": [
+                    "missing",
+                    "denied",
+                    "unreadable",
+                    "too_large",
+                    "changed",
+                    "not_regular"
+                  ]
+                },
+                "errno": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 4095
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "hex": {
+                  "const": null
+                }
+              },
+              "required": [
+                "path",
+                "outcome",
+                "errno",
+                "hex"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "required": [
+        "status",
+        "children",
+        "lsm_label",
+        "cgroup",
+        "boot_id",
+        "unprivileged_userns_clone",
+        "max_user_namespaces",
+        "ptrace_scope",
+        "apparmor_userns",
+        "apparmor_unconfined",
+        "apparmor_enabled",
+        "active_lsms",
+        "os_release"
+      ],
+      "additionalProperties": false
+    },
+    "namespaces": {
+      "type": "object",
+      "properties": {
+        "cgroup": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "outcome": {
+                  "const": "read"
+                },
+                "value": {
+                  "type": "string",
+                  "pattern": "^cgroup:\\[[1-9][0-9]*\\]$"
+                },
+                "errno": {
+                  "const": null
+                }
+              },
+              "required": [
+                "outcome",
+                "value",
+                "errno"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "outcome": {
+                  "enum": [
+                    "missing",
+                    "denied",
+                    "unreadable"
+                  ]
+                },
+                "value": {
+                  "const": null
+                },
+                "errno": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 4095
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "outcome",
+                "value",
+                "errno"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "ipc": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "outcome": {
+                  "const": "read"
+                },
+                "value": {
+                  "type": "string",
+                  "pattern": "^ipc:\\[[1-9][0-9]*\\]$"
+                },
+                "errno": {
+                  "const": null
+                }
+              },
+              "required": [
+                "outcome",
+                "value",
+                "errno"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "outcome": {
+                  "enum": [
+                    "missing",
+                    "denied",
+                    "unreadable"
+                  ]
+                },
+                "value": {
+                  "const": null
+                },
+                "errno": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 4095
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "outcome",
+                "value",
+                "errno"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "mnt": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "outcome": {
+                  "const": "read"
+                },
+                "value": {
+                  "type": "string",
+                  "pattern": "^mnt:\\[[1-9][0-9]*\\]$"
+                },
+                "errno": {
+                  "const": null
+                }
+              },
+              "required": [
+                "outcome",
+                "value",
+                "errno"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "outcome": {
+                  "enum": [
+                    "missing",
+                    "denied",
+                    "unreadable"
+                  ]
+                },
+                "value": {
+                  "const": null
+                },
+                "errno": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 4095
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "outcome",
+                "value",
+                "errno"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "net": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "outcome": {
+                  "const": "read"
+                },
+                "value": {
+                  "type": "string",
+                  "pattern": "^net:\\[[1-9][0-9]*\\]$"
+                },
+                "errno": {
+                  "const": null
+                }
+              },
+              "required": [
+                "outcome",
+                "value",
+                "errno"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "outcome": {
+                  "enum": [
+                    "missing",
+                    "denied",
+                    "unreadable"
+                  ]
+                },
+                "value": {
+                  "const": null
+                },
+                "errno": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 4095
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "outcome",
+                "value",
+                "errno"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "pid": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "outcome": {
+                  "const": "read"
+                },
+                "value": {
+                  "type": "string",
+                  "pattern": "^pid:\\[[1-9][0-9]*\\]$"
+                },
+                "errno": {
+                  "const": null
+                }
+              },
+              "required": [
+                "outcome",
+                "value",
+                "errno"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "outcome": {
+                  "enum": [
+                    "missing",
+                    "denied",
+                    "unreadable"
+                  ]
+                },
+                "value": {
+                  "const": null
+                },
+                "errno": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 4095
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "outcome",
+                "value",
+                "errno"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "pid_for_children": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "outcome": {
+                  "const": "read"
+                },
+                "value": {
+                  "type": "string",
+                  "pattern": "^pid:\\[[1-9][0-9]*\\]$"
+                },
+                "errno": {
+                  "const": null
+                }
+              },
+              "required": [
+                "outcome",
+                "value",
+                "errno"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "outcome": {
+                  "enum": [
+                    "missing",
+                    "denied",
+                    "unreadable"
+                  ]
+                },
+                "value": {
+                  "const": null
+                },
+                "errno": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 4095
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "outcome",
+                "value",
+                "errno"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "time": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "outcome": {
+                  "const": "read"
+                },
+                "value": {
+                  "type": "string",
+                  "pattern": "^time:\\[[1-9][0-9]*\\]$"
+                },
+                "errno": {
+                  "const": null
+                }
+              },
+              "required": [
+                "outcome",
+                "value",
+                "errno"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "outcome": {
+                  "enum": [
+                    "missing",
+                    "denied",
+                    "unreadable"
+                  ]
+                },
+                "value": {
+                  "const": null
+                },
+                "errno": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 4095
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "outcome",
+                "value",
+                "errno"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "time_for_children": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "outcome": {
+                  "const": "read"
+                },
+                "value": {
+                  "type": "string",
+                  "pattern": "^time:\\[[1-9][0-9]*\\]$"
+                },
+                "errno": {
+                  "const": null
+                }
+              },
+              "required": [
+                "outcome",
+                "value",
+                "errno"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "outcome": {
+                  "enum": [
+                    "missing",
+                    "denied",
+                    "unreadable"
+                  ]
+                },
+                "value": {
+                  "const": null
+                },
+                "errno": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 4095
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "outcome",
+                "value",
+                "errno"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "user": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "outcome": {
+                  "const": "read"
+                },
+                "value": {
+                  "type": "string",
+                  "pattern": "^user:\\[[1-9][0-9]*\\]$"
+                },
+                "errno": {
+                  "const": null
+                }
+              },
+              "required": [
+                "outcome",
+                "value",
+                "errno"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "outcome": {
+                  "enum": [
+                    "missing",
+                    "denied",
+                    "unreadable"
+                  ]
+                },
+                "value": {
+                  "const": null
+                },
+                "errno": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 4095
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "outcome",
+                "value",
+                "errno"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "uts": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "outcome": {
+                  "const": "read"
+                },
+                "value": {
+                  "type": "string",
+                  "pattern": "^uts:\\[[1-9][0-9]*\\]$"
+                },
+                "errno": {
+                  "const": null
+                }
+              },
+              "required": [
+                "outcome",
+                "value",
+                "errno"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "outcome": {
+                  "enum": [
+                    "missing",
+                    "denied",
+                    "unreadable"
+                  ]
+                },
+                "value": {
+                  "const": null
+                },
+                "errno": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 4095
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "outcome",
+                "value",
+                "errno"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "required": [
+        "cgroup",
+        "ipc",
+        "mnt",
+        "net",
+        "pid",
+        "pid_for_children",
+        "time",
+        "time_for_children",
+        "user",
+        "uts"
+      ],
+      "additionalProperties": false
+    },
+    "candidates": {
+      "type": "object",
+      "properties": {
+        "python": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "requested_path": {
+                  "const": "/usr/bin/python3"
+                },
+                "file": {
+                  "const": "python.elf"
+                },
+                "canonical_path": {
+                  "type": "string",
+                  "minLength": 2,
+                  "maxLength": 4096,
+                  "pattern": "^/[^\\u0000]*$"
+                },
+                "outcome": {
+                  "const": "read"
+                },
+                "errno": {
+                  "const": null
+                },
+                "binding": {
+                  "type": "object",
+                  "properties": {
+                    "size_bytes": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 67108864
+                    },
+                    "sha256": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$"
+                    }
+                  },
+                  "required": [
+                    "size_bytes",
+                    "sha256"
+                  ],
+                  "additionalProperties": false
+                },
+                "stat": {
+                  "type": "object",
+                  "properties": {
+                    "mode": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9223372036854775807
+                    },
+                    "uid": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9223372036854775807
+                    },
+                    "gid": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9223372036854775807
+                    },
+                    "nlink": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9223372036854775807
+                    }
+                  },
+                  "required": [
+                    "mode",
+                    "uid",
+                    "gid",
+                    "nlink"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "requested_path",
+                "file",
+                "canonical_path",
+                "outcome",
+                "errno",
+                "binding",
+                "stat"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "requested_path": {
+                  "const": "/usr/bin/python3"
+                },
+                "file": {
+                  "const": "python.elf"
+                },
+                "canonical_path": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 2,
+                      "maxLength": 4096,
+                      "pattern": "^/[^\\u0000]*$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "outcome": {
+                  "enum": [
+                    "missing",
+                    "denied",
+                    "unreadable",
+                    "too_large",
+                    "changed",
+                    "not_regular"
+                  ]
+                },
+                "errno": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 4095
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "binding": {
+                  "const": null
+                },
+                "stat": {
+                  "const": null
+                }
+              },
+              "required": [
+                "requested_path",
+                "file",
+                "canonical_path",
+                "outcome",
+                "errno",
+                "binding",
+                "stat"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "compiler": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "requested_path": {
+                  "const": "/usr/bin/gcc"
+                },
+                "file": {
+                  "const": "compiler.elf"
+                },
+                "canonical_path": {
+                  "type": "string",
+                  "minLength": 2,
+                  "maxLength": 4096,
+                  "pattern": "^/[^\\u0000]*$"
+                },
+                "outcome": {
+                  "const": "read"
+                },
+                "errno": {
+                  "const": null
+                },
+                "binding": {
+                  "type": "object",
+                  "properties": {
+                    "size_bytes": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 67108864
+                    },
+                    "sha256": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$"
+                    }
+                  },
+                  "required": [
+                    "size_bytes",
+                    "sha256"
+                  ],
+                  "additionalProperties": false
+                },
+                "stat": {
+                  "type": "object",
+                  "properties": {
+                    "mode": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9223372036854775807
+                    },
+                    "uid": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9223372036854775807
+                    },
+                    "gid": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9223372036854775807
+                    },
+                    "nlink": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9223372036854775807
+                    }
+                  },
+                  "required": [
+                    "mode",
+                    "uid",
+                    "gid",
+                    "nlink"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "requested_path",
+                "file",
+                "canonical_path",
+                "outcome",
+                "errno",
+                "binding",
+                "stat"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "requested_path": {
+                  "const": "/usr/bin/gcc"
+                },
+                "file": {
+                  "const": "compiler.elf"
+                },
+                "canonical_path": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 2,
+                      "maxLength": 4096,
+                      "pattern": "^/[^\\u0000]*$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "outcome": {
+                  "enum": [
+                    "missing",
+                    "denied",
+                    "unreadable",
+                    "too_large",
+                    "changed",
+                    "not_regular"
+                  ]
+                },
+                "errno": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 4095
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "binding": {
+                  "const": null
+                },
+                "stat": {
+                  "const": null
+                }
+              },
+              "required": [
+                "requested_path",
+                "file",
+                "canonical_path",
+                "outcome",
+                "errno",
+                "binding",
+                "stat"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "required": [
+        "python",
+        "compiler"
+      ],
+      "additionalProperties": false
+    },
+    "sources": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "object",
+          "properties": {
+            "path": {
+              "const": ".github/workflows/required_gate_idempotence_containment_task_guard_host_survey_v0.yml"
+            },
+            "size_bytes": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1048576
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "path",
+            "size_bytes",
+            "sha256"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "path": {
+              "const": "schemas/required_gate_idempotence_containment_task_guard_host_v0.schema.json"
+            },
+            "size_bytes": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1048576
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "path",
+            "size_bytes",
+            "sha256"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "path": {
+              "const": "tools/check_required_gate_idempotence_containment_task_guard_host_v0.py"
+            },
+            "size_bytes": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1048576
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "path",
+            "size_bytes",
+            "sha256"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "path": {
+              "const": "tools/observe_required_gate_idempotence_containment_task_guard_host_v0.py"
+            },
+            "size_bytes": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1048576
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "path",
+            "size_bytes",
+            "sha256"
+          ],
+          "additionalProperties": false
+        }
+      ],
+      "items": false,
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "boundary": {
+      "type": "object",
+      "properties": {
+        "namespace_birth_support": {
+          "const": "unknown"
+        },
+        "host_qualified": {
+          "const": false
+        },
+        "native_execution_ready": {
+          "const": false
+        },
+        "execution_authorized": {
+          "const": false
+        },
+        "independently_accepted_toolchain": {
+          "const": false
+        },
+        "compiler_invoked": {
+          "const": false
+        },
+        "probe_executed": {
+          "const": false
+        },
+        "native_qualification_performed": {
+          "const": false
+        },
+        "physical_observation_authenticated": {
+          "const": false
+        },
+        "github_identity_authenticated": {
+          "const": false
+        },
+        "compiler_closure_verified": {
+          "const": false
+        },
+        "observer_runtime_closure_verified": {
+          "const": false
+        },
+        "b2_complete": {
+          "const": false
+        },
+        "metric_pass": {
+          "const": null
+        },
+        "authority_effect": {
+          "const": "none"
+        }
+      },
+      "required": [
+        "namespace_birth_support",
+        "host_qualified",
+        "native_execution_ready",
+        "execution_authorized",
+        "independently_accepted_toolchain",
+        "compiler_invoked",
+        "probe_executed",
+        "native_qualification_performed",
+        "physical_observation_authenticated",
+        "github_identity_authenticated",
+        "compiler_closure_verified",
+        "observer_runtime_closure_verified",
+        "b2_complete",
+        "metric_pass",
+        "authority_effect"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "record_type",
+    "profile",
+    "evidence_origin",
+    "source_commit",
+    "acknowledgement",
+    "context",
+    "github",
+    "readouts",
+    "namespaces",
+    "candidates",
+    "sources",
+    "boundary"
+  ],
+  "additionalProperties": false
+}

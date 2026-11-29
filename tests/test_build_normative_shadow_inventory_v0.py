@@ -1316,3 +1316,153 @@ def test_loader_resolution_observation_classification_keeps_unknown_neighbor_war
         'severity': 'warning', 'path': other,
         'finding': 'workflow requires explicit carrier-role classification',
     }]
+
+
+HOST_SURVEY_WORKFLOW = (
+    '.github/workflows/required_gate_idempotence_containment_task_guard_host_survey_v0.yml'
+)
+HOST_SURVEY_WORKFLOW_SHA256 = (
+    '493780abb5e30067812978a775303b8bcc1628a9f000c46c0177649c4a3a50f6'
+)
+HOST_SURVEY_CARRIER_FAULTS = (
+    'name', 'permission', 'trigger', 'action_pin', 'acknowledgement',
+    'source_guard', 'workflow_source_guard', 'owner_guard', 'attempt_guard',
+    'runner', 'survey_command', 'record_digest_preservation', 'checker_command', 'checker_equality',
+    'status_boundary', 'readiness_boundary', 'failure_preservation',
+    'final_source_check', 'retention', 'newline', 'line_endings', 'symlink', 'directory',
+)
+
+
+def test_host_survey_exact_carrier_preserves_observations_without_authority(tmp_path):
+    original = (REPO_ROOT / HOST_SURVEY_WORKFLOW).read_bytes()
+    assert hashlib.sha256(original).hexdigest() == HOST_SURVEY_WORKFLOW_SHA256
+    inventory, markdown = run_builder(tmp_path)
+    item = entry_by_path(inventory, HOST_SURVEY_WORKFLOW)
+    assert item['primary_role'] == 'non-authorizing read-only containment task-guard host survey workflow'
+    assert item['carrier_class'] == 'audit_preservation'
+    assert item['authority_impacting'] == 'no'
+    assert item['required_gate_participation'] is False
+    assert item['attestation_participation'] is False
+    assert item['release_path_participation'] is False
+    assert 'read-only survey of one candidate host as provided' in item['authority_boundary']
+    assert 'no compiler invocation, native probe, namespace creation, host-policy change' in item['authority_boundary']
+    assert 'separate data-only checker processes' in ' '.join(item['writes_artifacts'])
+    assert '90-day Actions retention' in ' '.join(item['publishes_artifacts'])
+    assert 'historical survey cannot authorize a later host or boot' in item['notes']
+    assert 'Incomplete observations remain incomplete' in item['notes']
+    for boundary in (
+        'namespace_birth_support=unknown', 'host_qualified=false',
+        'native_execution_ready=false', 'execution_authorized=false',
+        'independently_accepted_toolchain=false', 'b2_complete=false',
+        'metric_pass=null', 'authority_effect=none',
+        'keep #2879 open with its complete whole-runtime scope',
+    ):
+        assert boundary in item['notes']
+    assert HOST_SURVEY_WORKFLOW in markdown
+    assert not [finding for finding in inventory['drift_findings']
+                if finding['path'] == HOST_SURVEY_WORKFLOW]
+
+
+@pytest.mark.parametrize('fault', HOST_SURVEY_CARRIER_FAULTS)
+def test_host_survey_changed_carrier_requires_exact_review(tmp_path, fault):
+    repo = tmp_path / 'repo'
+    path = repo / HOST_SURVEY_WORKFLOW
+    path.parent.mkdir(parents=True)
+    original = (REPO_ROOT / HOST_SURVEY_WORKFLOW).read_bytes()
+    replacements = {
+        'name': (b'B2 containment task-guard host survey v0', b'Renamed candidate-host survey'),
+        'permission': (b'contents: read', b'contents: write'),
+        'trigger': (b'workflow_dispatch:', b'push:'),
+        'action_pin': (b'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1',
+                       b'actions/checkout@' + b'0' * 40),
+        'acknowledgement': (b'OBSERVE_CONTAINMENT_TASK_GUARD_HOST_ONLY', b'QUALIFY_CONTAINMENT_TASK_GUARD_ONLY'),
+        'source_guard': (b'test "$EXPECTED_SOURCE_COMMIT" = "$GITHUB_SHA"',
+                         b'test "$EXPECTED_SOURCE_COMMIT" != "$GITHUB_SHA"'),
+        'workflow_source_guard': (b'test "$EXPECTED_SOURCE_COMMIT" = "$GITHUB_WORKFLOW_SHA"',
+                                  b'test "$EXPECTED_SOURCE_COMMIT" != "$GITHUB_WORKFLOW_SHA"'),
+        'owner_guard': (b'test "$GITHUB_TRIGGERING_ACTOR" = HKati',
+                        b'test "$GITHUB_TRIGGERING_ACTOR" != HKati'),
+        'attempt_guard': (b'test "$GITHUB_RUN_ATTEMPT" = 1', b'test "$GITHUB_RUN_ATTEMPT" = 2'),
+        'runner': (b'runs-on: ubuntu-24.04', b'runs-on: ubuntu-latest'),
+        'survey_command': (b'tools/observe_required_gate_idempotence_containment_task_guard_host_v0.py',
+                           b'tools/run_required_gate_idempotence_containment_task_guard_attempt_v0.py'),
+        'record_digest_preservation': (b'printf \'%s\\n\' "$PULSE_SURVEY_RECORD_SHA256" > "$survey_root/record-sha256.txt"',
+                                       b'true'),
+        'checker_command': (b'tools/check_required_gate_idempotence_containment_task_guard_host_v0.py',
+                            b'tools/observe_required_gate_idempotence_containment_task_guard_host_v0.py'),
+        'checker_equality': (b'cmp -- "$survey_root/reports/report-1.json" "$survey_root/reports/report-2.json"',
+                             b'true'),
+        'status_boundary': (b'accepted_recorded_host_survey', b'accepted_scripted_host_survey'),
+        'readiness_boundary': (b'if report.get(key) is not False:', b'if report.get(key) is not True:'),
+        'failure_preservation': (b"if: always() && steps.prefix.outputs.root_created == 'true'",
+                                 b"if: success() && steps.prefix.outputs.root_created == 'true'"),
+        'final_source_check': (b'test -z "$PULSE_SOURCE_STATUS" || exit 1', b'test -z "$PULSE_SOURCE_STATUS" || true'),
+        'retention': (b'retention-days: 90', b'retention-days: 91'),
+        'line_endings': (b'\n', b'\r\n'),
+    }
+    if fault in replacements:
+        old, new = replacements[fault]
+        assert old in original
+        changed = original.replace(old, new)
+        assert changed != original
+        path.write_bytes(changed)
+    elif fault == 'newline':
+        path.write_bytes(original + b'\n')
+    elif fault == 'symlink':
+        target = repo / 'saved-workflow.txt'
+        target.write_bytes(original)
+        path.symlink_to(target)
+    elif fault == 'directory':
+        path.mkdir()
+    else:
+        raise AssertionError(f'unhandled carrier fault: {fault}')
+    inventory = run_builder_for_repo(repo, tmp_path)
+    item = entry_by_path(inventory, HOST_SURVEY_WORKFLOW)
+    assert item['primary_role'] == 'unclassified workflow'
+    assert item['carrier_class'] == 'advisory'
+    assert item['authority_impacting'] == 'conditional'
+    assert item['required_gate_participation'] is False
+    assert item['attestation_participation'] is False
+    assert item['release_path_participation'] is False
+    assert inventory['drift_findings'] == [{
+        'severity': 'warning', 'path': HOST_SURVEY_WORKFLOW,
+        'finding': 'workflow requires explicit carrier-role classification',
+    }]
+
+
+@pytest.mark.parametrize('filename', [
+    'other_required_gate_idempotence_containment_task_guard_host_survey_v0.yml',
+    'required_gate_idempotence_containment_task_guard_host_survey_v0.yaml',
+])
+def test_host_survey_exact_bytes_do_not_classify_another_path(tmp_path, filename):
+    repo = tmp_path / 'repo'
+    relative = '.github/workflows/' + filename
+    path = repo / relative
+    path.parent.mkdir(parents=True)
+    path.write_bytes((REPO_ROOT / HOST_SURVEY_WORKFLOW).read_bytes())
+    inventory = run_builder_for_repo(repo, tmp_path)
+    item = entry_by_path(inventory, relative)
+    assert item['primary_role'] == 'unclassified workflow'
+    assert item['authority_impacting'] == 'conditional'
+    assert inventory['drift_findings'] == [{
+        'severity': 'warning', 'path': relative,
+        'finding': 'workflow requires explicit carrier-role classification',
+    }]
+
+
+def test_host_survey_classification_keeps_unknown_neighbor_warning(tmp_path):
+    repo = tmp_path / 'repo'
+    path = repo / HOST_SURVEY_WORKFLOW
+    path.parent.mkdir(parents=True)
+    path.write_bytes((REPO_ROOT / HOST_SURVEY_WORKFLOW).read_bytes())
+    other = '.github/workflows/unreviewed_neighbor.yml'
+    write_workflow(repo / other, name='Unreviewed neighboring workflow')
+    inventory = run_builder_for_repo(repo, tmp_path)
+    assert entry_by_path(inventory, HOST_SURVEY_WORKFLOW)['primary_role'] == (
+        'non-authorizing read-only containment task-guard host survey workflow'
+    )
+    assert entry_by_path(inventory, other)['primary_role'] == 'unclassified workflow'
+    assert inventory['drift_findings'] == [{
+        'severity': 'warning', 'path': other,
+        'finding': 'workflow requires explicit carrier-role classification',
+    }]

@@ -396,6 +396,14 @@ repository write, workflow dispatch or policy relaxation.
 
 ## Future GitHub acquisition route
 
+The separate [host survey](PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_GUARD_HOST_SURVEY_v0.md)
+now provides a manual GitHub carrier for bounded read-only observations of a
+concrete hosted VM and candidate tool bytes. It precedes the build and native
+checkpoints in this procedure. Its survey acknowledgement is not either later
+execution acknowledgement; a new hosted context still requires its own fresh
+selection and owner review. The survey does not qualify the positive task births
+or implement the native acquisition route below.
+
 The reviewed procedure can later be carried by a separately reviewed manual
 GitHub workflow after its concrete outer environment is selected. That route
 must preserve the same source/input selections, separate acknowledgements,
