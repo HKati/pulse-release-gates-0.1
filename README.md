@@ -226,14 +226,15 @@ later source revision.
 | Paradoxon PD-SM-02 source-bound pre-execution impact | Implementation merged through #2957 / `4cb5f7dbe00cfbaf5bd50f77423e4d671fa71905`; bounded local scratch result preserved through #2958 / `5bb3cae1ea562cbfde4b80f7bc3878bf3d92f6be`: 112 recorded regressions, 24/24 declared outcomes, 4/4 eligible exact effects and 20/20 non-eligible attempts stopped before output creation; CPython 3.13.5/Linux x86_64 only; [result and evidence](docs/PULSEMECH_PARADOX_PREEXECUTION_SCRATCH_RESULT_v0.md); `authority_effect = none` |
 
 <a id="current-development-checkpoint--2026-11-20"></a>
+<a id="current-development-checkpoint--2026-11-23"></a>
 
-### Current development checkpoint — 2026-11-23
+### Current development checkpoint — 2026-11-29
 
 This checkpoint describes source
-[`624713608bcf5467c6d4be44cd026f906c45f274`](https://github.com/HKati/pulse-release-gates-0.1/tree/624713608bcf5467c6d4be44cd026f906c45f274),
-including the completed original entry observation and the selected synthetic
-two-slot qualification in
-[owner-dispatched run `45253188286/1`](https://github.com/HKati/pulse-release-gates-0.1/actions/runs/45253188286).
+[`83a7b96d79eb279bec2d51e2201fe536b3b1b556`](https://github.com/HKati/pulse-release-gates-0.1/tree/83a7b96d79eb279bec2d51e2201fe536b3b1b556),
+after [PR #3066](https://github.com/HKati/pulse-release-gates-0.1/pull/3066).
+It includes the preserved original-loader observation, the containment
+task-guard implementation and the manual guard-acquisition procedure.
 Implementation, original execution, independent reconstruction and reference
 acceptance are recorded separately. Historical results retain their original
 run and source identities.
@@ -241,23 +242,33 @@ run and source identities.
 | Workstream | State at this checkpoint | Source and evidence |
 |---|---|---|
 | Bounded admission-rejection verification | Completed and preserved: `43514702328/1`. Two executions of the same independent checker accepted the frozen evidence and produced byte-identical reports. The original candidate remains rejected. | [Preserved verification record](docs/compute/admission_rejection_43445176088_v0/README.md) |
+| Q3 recorded preflight and capture lineage | Hosted token-preflight `43235020126/1` and capture `43237628996/1` completed at `68c6fb199885c99f6a5809866ebd0aaae43b4847`. The collection retains one historical response and 203 continuation responses, not one uninterrupted 204-call session. Accepted response-bound labels, Q3 measurement and release integration remain pending; this checkpoint performs no new native replay or semantic acceptance. | [Recorded lineage and remaining Q3 obligations](docs/compute/PULSEMECH_COMPUTE_REFERENCE_READINESS_v0.md#185-q3-specific-continuation-and-specification-migration) |
 | B2 original launcher exec-stop | Completed and preserved: `44375052171/1`. The selected kernel exec checkpoint, independent capture reconstruction and hosted attestation verification succeeded. The child was stopped before the interpreter's first userspace instruction. | [Completed exec-stop observation](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_EXEC_STOP_GITHUB_v0.md) |
 | B2 guarded original entry collector | Completed bounded hosted observation: `44740993943/1`. Both prerequisite capability qualifications completed before one fresh original cp0-to-entry attempt; the child was terminated at executable entry without a further continuation. | [Collector and verification contract](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_ENTRY_STOP_v0.md) |
 | B2 hosted entry-stop workflow | Acquisition and separate verification succeeded in `44740993943/1`, including preserved capture reconstruction, outer-container cleanup and hosted attestation verification. The original artifacts and bounded repository selection retain separate custody and replay meanings. | [Completed hosted observation and preservation](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_ENTRY_STOP_GITHUB_v0.md#completed-hosted-observation-447409939431) |
 | B2 synthetic loader two-slot qualification | Completed and preserved: `45253188286/1`. One fixed native probe, four byte-identical hosted checker reports, separate replay, owned-container cleanup and hosted attestation verification completed in the selected context. The bounded repository selection omits only the Docker base-save payload; complete original ZIPs retain separate custody. | [Completed qualification and preservation](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_LOADER_TWO_SLOT_HOSTED_v0.md#completed-hosted-qualification-452531882861) |
+| B2 original-loader resolution | Completed and preserved: `45881405789/1`, executed at `f2854184ebb069ed6407874a68a4aaa1c84fea5c`. Nine selected dependency returns and original executable entry were reconstructed in four byte-identical hosted raw-checker reports, with separate replay, owned cleanup and hosted attestation verification. There were zero continuations after entry. | [Completed observation, source bindings and preservation](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_LOADER_RESOLUTION_HOSTED_v0.md#completed-hosted-observation-458814057891) |
+| B2 containment entry and startup source | Data-only plan checking, fixed startup-helper source, the task-guard policy and independent source-contract checking are implemented. Executed-helper admission, complete host qualification and the original containment collector remain pending. | [Containment-entry plan](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_PLAN_v0.md), [startup helper and guard](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_STARTUP_v0.md) |
+| B2 containment task-guard components | The fixed probe, native qualifier, independent raw checker, repeated-build capture, context selection and selected single-attempt adapter are implemented through #3065. Development checks supply no actual native guard result. | [Qualification](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_GUARD_QUALIFICATION_v0.md), [build and context selection](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_GUARD_SELECTION_v0.md), [attempt and independent replay](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_GUARD_ATTEMPT_v0.md) |
+| B2 manual guard acquisition procedure | Documented through #3066: explicit source/input/environment selection, separate build and native acknowledgements, one disposable observer, failure-prefix preservation and two independent checker processes. Concrete environment selection and actual native acquisition remain pending; no hosted carrier is added. | [Manual acquisition procedure and remaining obligations](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_GUARD_ACQUISITION_PROCEDURE_v0.md) |
 | LRM-02–04 measurement core | Source/representation verification, finite relation comparison and finite support/impact evaluation are implemented within their declared evidence and representation boundaries. | [Input verification](docs/PULSEMECH_LANGUAGE_RELATION_INPUT_VERIFIER_v0.md), [relation comparison](docs/PULSEMECH_LANGUAGE_RELATION_COMPARATOR_v0.md), [support and impact](docs/PULSEMECH_LANGUAGE_RELATION_IMPACT_v0.md) |
 | LRM-05 candidate evaluation | Saved candidate-response import and fixed HU/EN source-request evaluation are implemented. The adapter runs LRM-02 verification and publishes inputs for separately invoked LRM-03/04 measurement. | [Candidate import and evaluation](docs/PULSEMECH_LANGUAGE_RELATION_ADAPTER_EVALUATION_v0.md) |
 
-The selected original executable-entry observation and the separate synthetic
-two-slot qualification are complete within their recorded contexts. The next B2
-obligations include an accepted original source/build route, fresh original
-admission and actual per-consumer loader-resolution reconstruction. Observed
-provider mappings alone do not establish consumer resolution, and the synthetic
-probe does not admit a future original-loader host. Complete containment,
-selected-bootstrap integration and actual reference acceptance remain separate.
-B2 remains incomplete, with `metric_pass = null` and `authority_effect = none`.
-Neither bounded observation executed the selected metric runtime or a Q3
-measurement.
+Actual per-consumer loader resolution is complete for the selected nine-return
+attempt. Its fresh original/selected-policy admission and current-observer
+qualifications retain their recorded source/build-policy trust assumptions;
+they do not admit a new containment invocation or a future host.
+
+The next bounded B2 step is concrete environment and outer-policy selection for
+the documented guard-acquisition procedure, followed by separately authorized
+native acquisition, exact preservation and independent checking. The earlier
+two-slot qualification does not establish support for the new containment
+namespace births. Even an accepted native guard result leaves executed-helper
+admission, remaining full-host qualification, the original containment collector,
+selected CPython/bootstrap integration and actual reference acceptance separate.
+B2 retains `b2_complete = false`, `metric_pass = null` and
+`authority_effect = none`. The bounded B2 observations did not execute the
+selected metric runtime or a Q3 measurement.
 
 LRM-05 retains `representation_basis = candidate_only` and
 `scope_selection = not_verified`. It makes no model calls and reports no provider
@@ -659,9 +670,13 @@ GitHub-reported SHA-256 digests matched the preserved reference inventory.
 The record fixes release ID `438650666`, the tag target commit and every
 asset ID, name, size and digest.
 
-The acquisition controller at this documentation base remains unconfigured.
-Publication and this reference do not establish retrieval from the actual
-runner or authorize preflight, capture, model execution or Q3 measurement.
+The [acquisition controller](PULSE_safe_pack_v0/tools/acquire_q3_reference_inputs_v0.py)
+selects `github-release-assets-v0`, with fixed companion-repository, release,
+tag-target and asset identities. The
+[release transport adapter](docs/compute/PULSEMECH_Q3_RUNTIME_RELEASE_TRANSPORT_v0.md)
+is configured; actual-runner retrieval through this route and transport readiness
+remain unverified. Publication and configuration supply no new acquisition
+evidence or authorization for preflight, capture, model execution or Q3 measurement.
 `runtime_transport_ready=false`,
 `actual_runner_retrieval_verified=false`,
 `label_correctness=not_verified`, `authority_effect=none`;
