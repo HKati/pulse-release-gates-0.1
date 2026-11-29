@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Synchronize the [current README checkpoint](README.md#current-development-checkpoint--2026-11-29)
+  with the completed original-loader observation, its scoped selected-policy
+  admission, the existing Q3 preflight/capture lineage and containment
+  implementation through #3066. Correct the current release-transport description
+  to distinguish configured source from verified runner retrieval. Update the
+  [remaining containment obligations](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_LOADER_RESOLUTION_HOSTED_v0.md#next-bounded-b2-obligation)
+  without changing historical run records, source identities or README aliases.
+  Native guard acquisition, full B2 and whole-runtime #2879 remain open;
+  `metric_pass=null` and `authority_effect=none`.
+
 - Document the [manual containment task-guard acquisition procedure](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_GUARD_ACQUISITION_PROCEDURE_v0.md).
   Specify owner-reviewed source, compiler, observer and outer-environment
   selections, the unchanged build/selection/one-attempt CLI sequence, preservation

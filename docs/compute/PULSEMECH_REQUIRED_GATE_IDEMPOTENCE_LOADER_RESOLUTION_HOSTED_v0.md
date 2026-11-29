@@ -524,20 +524,31 @@ artifact service.
 
 ### Next bounded B2 obligation
 
-The selected nine-return original-loader observation is complete. The next
-design task is the observed containment boundary and selected-bootstrap
-integration: declare the exact launcher invocation, namespace/task-creation
-rules, expected process relationships, collector separation, supported terminal
-condition and failure behavior before implementing another acquisition profile.
-The present one-tracee/task-guard profile and entry-stop acknowledgement do not
-authorize continuation beyond entry or establish namespace containment.
+The selected nine-return original-loader observation is complete. The next B2
+boundary is observed containment and selected-bootstrap integration. The
+[containment-entry plan](PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_PLAN_v0.md)
+declares the exact launcher invocation, minimal readonly view, three owned task
+roles, namespace/task-creation rules, separate reaper/payload filter evidence,
+collector separation, terminal static-entry exec stop and cleanup. The present
+one-tracee/task-guard profile and entry-stop acknowledgement do not authorize
+continuation beyond entry or establish namespace containment.
 
-The follow-on [containment-entry plan](PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_PLAN_v0.md)
-now records the source-bound proposal: a new minimal readonly view, three owned
-task roles, separate reaper/payload filter evidence, a terminal static-entry exec
-stop and complete cleanup. Its helper, qualification, collector and independent
-checker remain unimplemented; actual selected-runtime/bootstrap admission is
-separate. The plan supplies no new execution or authorization.
+Data-only plan checking, the
+[startup-helper and task-guard source contract](PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_STARTUP_v0.md),
+the fixed guard-probe qualifier, build/context selection and the
+[selected-attempt adapter with independent replay](PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_GUARD_ATTEMPT_v0.md)
+are implemented. The
+[manual guard-acquisition procedure](PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_GUARD_ACQUISITION_PROCEDURE_v0.md)
+documents exact selections, separate execution acknowledgements, incomplete-prefix
+preservation and two independent checker processes. Source implementation,
+compile-only checks and scripted regressions supply no actual native guard result.
+
+Concrete acquisition-environment selection, native guard qualification,
+executed startup-helper/build admission and complete host qualification remain
+pending. The original containment collector, its independent capture checker and
+the hosted acquisition route remain unimplemented. Actual selected-runtime and
+bootstrap admission are separate later obligations. The plan and procedure
+supply no new execution authorization.
 
 No old capture is a live process prefix. Any later native acquisition requires
 its own reviewed contract and separate owner authorization. This preservation
