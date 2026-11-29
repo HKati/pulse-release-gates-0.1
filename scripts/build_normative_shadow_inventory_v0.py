@@ -377,6 +377,49 @@ def classify_workflow(path: Path, *, repo_root: Path) -> dict[str, Any]:
             ),
         )
 
+    if rel == ".github/workflows/required_gate_idempotence_containment_task_guard_host_survey_v0.yml":
+        expected_sha256 = "493780abb5e30067812978a775303b8bcc1628a9f000c46c0177649c4a3a50f6"
+        if (name != "B2 containment task-guard host survey v0"
+                or path.is_symlink() or not path.is_file()
+                or hashlib.sha256(path.read_bytes()).hexdigest() != expected_sha256):
+            return entry(
+                name=name, path=rel, surface_type="workflow",
+                primary_role="unclassified workflow", carrier_class="advisory",
+                authority_impacting="conditional",
+                authority_boundary="Changed read-only host-survey carrier requires exact source review",
+            )
+        return entry(
+            name=name, path=rel, surface_type="workflow",
+            primary_role="non-authorizing read-only containment task-guard host survey workflow",
+            carrier_class="audit_preservation", authority_impacting="no",
+            authority_boundary=(
+                "Manual owner-scoped read-only survey of one candidate host as provided; "
+                "no compiler invocation, native probe, namespace creation, host-policy change, "
+                "required-gate activation or release admission."
+            ),
+            reads_artifacts=[
+                "exact reviewed source/workflow commit and read-only survey acknowledgement",
+                "bounded candidate-host observations and selected-path executable bytes as data",
+            ],
+            writes_artifacts=[
+                "original recorded host survey and preserved data bytes or explicit incomplete prefix",
+                "two byte-identical reports from separate data-only checker processes",
+                "workflow context, collector/checker exit records and final source-cleanliness result",
+            ],
+            publishes_artifacts=[
+                "owner-dispatched read-only survey evidence with 90-day Actions retention",
+            ],
+            required_gate_participation=False, attestation_participation=False, release_path_participation=False,
+            notes=(
+                "Recorded observations and measured executable digests do not independently accept "
+                "the host or toolchain. A historical survey cannot authorize a later host or boot. "
+                "Incomplete observations remain incomplete; no automatic acquisition or retry. "
+                "namespace_birth_support=unknown; host_qualified=false; native_execution_ready=false; "
+                "execution_authorized=false; independently_accepted_toolchain=false; b2_complete=false; "
+                "metric_pass=null; authority_effect=none; keep #2879 open with its complete whole-runtime scope."
+            ),
+        )
+
     if rel == ".github/workflows/pulse_ci.yml":
         return entry(
             name=name,

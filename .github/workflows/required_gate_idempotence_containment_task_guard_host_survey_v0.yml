@@ -1,0 +1,261 @@
+name: B2 containment task-guard host survey v0
+
+# Manual read-only candidate-host survey. No compiler or native probe is invoked.
+on:
+  workflow_dispatch:
+    inputs:
+      expected_source_commit:
+        description: Exact reviewed main commit containing this workflow (40 lowercase hex digits).
+        required: true
+        type: string
+      acknowledgement:
+        description: Enter OBSERVE_CONTAINMENT_TASK_GUARD_HOST_ONLY for one read-only host survey.
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pulsemech-containment-task-guard-host-survey-v0
+  cancel-in-progress: false
+
+jobs:
+  survey:
+    name: Preserve one read-only candidate-host survey
+    if: github.repository == 'HKati/pulse-release-gates-0.1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      EXPECTED_SOURCE_COMMIT: ${{ inputs.expected_source_commit }}
+      PULSE_HOST_SURVEY_ACKNOWLEDGEMENT: ${{ inputs.acknowledgement }}
+    steps:
+      - name: Require the exact owner and manual survey context
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = HKati/pulse-release-gates-0.1
+          test "$GITHUB_REPOSITORY_ID" = 1061766508
+          test "$GITHUB_EVENT_NAME" = workflow_dispatch
+          test "$GITHUB_REF" = refs/heads/main
+          test "$GITHUB_ACTOR" = HKati
+          test "$GITHUB_TRIGGERING_ACTOR" = HKati
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$PULSE_HOST_SURVEY_ACKNOWLEDGEMENT" = OBSERVE_CONTAINMENT_TASK_GUARD_HOST_ONLY
+          [[ "$EXPECTED_SOURCE_COMMIT" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$GITHUB_RUN_ID" =~ ^[1-9][0-9]*$ ]]
+          [[ "$GITHUB_RUN_NUMBER" =~ ^[1-9][0-9]*$ ]]
+          test "$EXPECTED_SOURCE_COMMIT" = "$GITHUB_SHA"
+          test "$EXPECTED_SOURCE_COMMIT" = "$GITHUB_WORKFLOW_SHA"
+          test "$GITHUB_WORKFLOW_REF" = HKati/pulse-release-gates-0.1/.github/workflows/required_gate_idempotence_containment_task_guard_host_survey_v0.yml@refs/heads/main
+
+      - name: Preserve a private workflow prefix before checkout
+        id: prefix
+        shell: bash
+        run: |
+          set -euo pipefail
+          /usr/bin/python3 -I -B - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          os.umask(0o077)
+          env = os.environ
+          temporary = Path(env["RUNNER_TEMP"])
+          if not temporary.is_absolute() or temporary.resolve(strict=True) != temporary:
+              raise ValueError("host_survey_temporary_path")
+          root = temporary / (
+              "required-gate-containment-task-guard-host-survey-"
+              + env["GITHUB_RUN_ID"] + "-" + env["GITHUB_RUN_ATTEMPT"])
+          root.mkdir(mode=0o700)
+          with open(env["GITHUB_OUTPUT"], "a", encoding="ascii") as stream:
+              stream.write("root_created=true\n")
+          for name in ("logs", "reports"):
+              (root / name).mkdir(mode=0o700)
+          context = {
+              "repository": env["GITHUB_REPOSITORY"],
+              "repository_id": env["GITHUB_REPOSITORY_ID"],
+              "source_commit": env["GITHUB_SHA"],
+              "workflow_sha": env["GITHUB_WORKFLOW_SHA"],
+              "workflow_ref": env["GITHUB_WORKFLOW_REF"],
+              "run_id": int(env["GITHUB_RUN_ID"]),
+              "run_number": int(env["GITHUB_RUN_NUMBER"]),
+              "run_attempt": 1,
+              "event_name": env["GITHUB_EVENT_NAME"],
+              "ref": env["GITHUB_REF"],
+              "actor": env["GITHUB_ACTOR"],
+              "triggering_actor": env["GITHUB_TRIGGERING_ACTOR"],
+              "acknowledgement": env["PULSE_HOST_SURVEY_ACKNOWLEDGEMENT"],
+          }
+          boundary = {
+              "namespace_birth_support": "unknown",
+              "host_qualified": False,
+              "native_execution_ready": False,
+              "execution_authorized": False,
+              "independently_accepted_toolchain": False,
+              "b2_complete": False,
+              "metric_pass": None,
+              "authority_effect": "none",
+          }
+          record = {
+              "record_type": "required_gate_idempotence_containment_task_guard_host_survey_workflow_start_v0",
+              "context": context,
+              "boundary": boundary,
+          }
+          raw = (json.dumps(record, sort_keys=True, separators=(",", ":")) + "\n").encode("ascii")
+          fd = os.open(root / "workflow-start.json", os.O_WRONLY | os.O_CREAT | os.O_EXCL
+                       | os.O_NOFOLLOW | os.O_CLOEXEC, 0o600)
+          try:
+              view = memoryview(raw)
+              while view:
+                  count = os.write(fd, view)
+                  if count <= 0:
+                      raise OSError("host_survey_prefix_write")
+                  view = view[count:]
+              os.fsync(fd)
+          finally:
+              os.close(fd)
+          parent = os.open(root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+          try:
+              os.fsync(parent)
+          finally:
+              os.close(parent)
+          PY
+
+      - name: Checkout the exact reviewed survey implementation
+        id: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Record the unmodified candidate host without executing a probe
+        id: observe
+        shell: bash
+        run: |
+          set -euo pipefail
+          set -o noclobber
+          umask 077
+          survey_root="$RUNNER_TEMP/required-gate-containment-task-guard-host-survey-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          PULSE_SOURCE_HEAD=$(git rev-parse --verify HEAD)
+          test "$PULSE_SOURCE_HEAD" = "$EXPECTED_SOURCE_COMMIT"
+          PULSE_SOURCE_STATUS=$(git status --porcelain --untracked-files=all)
+          test -z "$PULSE_SOURCE_STATUS"
+          PULSE_SURVEY_RC=0
+          /usr/bin/python3 -I -B tools/observe_required_gate_idempotence_containment_task_guard_host_v0.py \
+            --expected-source-commit "$EXPECTED_SOURCE_COMMIT" \
+            --acknowledgement "$PULSE_HOST_SURVEY_ACKNOWLEDGEMENT" \
+            --out-dir "$survey_root/bundle" \
+            > "$survey_root/logs/survey.log" 2>&1 || PULSE_SURVEY_RC=$?
+          printf '%s\n' "$PULSE_SURVEY_RC" > "$survey_root/collector-exit-code.txt"
+          if test -f "$survey_root/bundle/host-survey.json" && ! test -L "$survey_root/bundle/host-survey.json"; then
+            PULSE_SURVEY_RECORD_SHA256=$(sha256sum -- "$survey_root/bundle/host-survey.json" | cut -d ' ' -f 1)
+            printf '%s\n' "$PULSE_SURVEY_RECORD_SHA256" > "$survey_root/record-sha256.txt"
+            printf 'record_sha256=%s\n' "$PULSE_SURVEY_RECORD_SHA256" >> "$GITHUB_OUTPUT"
+          elif test "$PULSE_SURVEY_RC" -eq 0; then
+            exit 2
+          fi
+          exit "$PULSE_SURVEY_RC"
+
+      - name: Reconstruct the preserved survey with two fresh checker processes
+        id: verify
+        if: always() && steps.prefix.outputs.root_created == 'true' && steps.checkout.outcome == 'success' && steps.observe.outputs.record_sha256 != ''
+        env:
+          PULSE_SURVEY_RECORD_SHA256: ${{ steps.observe.outputs.record_sha256 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          set -o noclobber
+          umask 077
+          survey_root="$RUNNER_TEMP/required-gate-containment-task-guard-host-survey-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          [[ "$PULSE_SURVEY_RECORD_SHA256" =~ ^[0-9a-f]{64}$ ]]
+          PULSE_CHECK_1_RC=0
+          /usr/bin/python3 -I -B tools/check_required_gate_idempotence_containment_task_guard_host_v0.py \
+            --bundle "$survey_root/bundle" \
+            --expected-record-sha256 "$PULSE_SURVEY_RECORD_SHA256" \
+            --expected-source-commit "$EXPECTED_SOURCE_COMMIT" \
+            --out "$survey_root/reports/report-1.json" \
+            > "$survey_root/logs/check-1.log" 2>&1 || PULSE_CHECK_1_RC=$?
+          printf '%s\n' "$PULSE_CHECK_1_RC" > "$survey_root/reports/check-1-exit-code.txt"
+          PULSE_CHECK_2_RC=0
+          /usr/bin/python3 -I -B tools/check_required_gate_idempotence_containment_task_guard_host_v0.py \
+            --bundle "$survey_root/bundle" \
+            --expected-record-sha256 "$PULSE_SURVEY_RECORD_SHA256" \
+            --expected-source-commit "$EXPECTED_SOURCE_COMMIT" \
+            --out "$survey_root/reports/report-2.json" \
+            > "$survey_root/logs/check-2.log" 2>&1 || PULSE_CHECK_2_RC=$?
+          printf '%s\n' "$PULSE_CHECK_2_RC" > "$survey_root/reports/check-2-exit-code.txt"
+          test "$PULSE_CHECK_1_RC" -le 1
+          test "$PULSE_CHECK_2_RC" -le 1
+          test "$PULSE_CHECK_1_RC" -eq "$PULSE_CHECK_2_RC"
+          cmp -- "$survey_root/reports/report-1.json" "$survey_root/reports/report-2.json"
+          PULSE_HOST_SURVEY_CHECK_RC="$PULSE_CHECK_1_RC" /usr/bin/python3 -I -B - "$survey_root/reports/report-1.json" <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          import sys
+
+          report = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          complete = os.environ["PULSE_HOST_SURVEY_CHECK_RC"] == "0"
+          expected_status = ("accepted_recorded_host_survey" if complete
+                             else "preserved_incomplete_host_survey")
+          if (report.get("status") != expected_status
+                  or report.get("survey_record_verified") is not True
+                  or report.get("read_only_observation_complete") is not complete
+                  or report.get("evidence_origin") != "recorded_read_only_host"
+                  or report.get("namespace_birth_support") != "unknown"
+                  or report.get("metric_pass", "missing") is not None
+                  or report.get("authority_effect") != "none"):
+              raise ValueError("host_survey_report_boundary")
+          for key in ("host_qualified", "native_execution_ready", "execution_authorized",
+                      "independently_accepted_toolchain", "b2_complete"):
+              if report.get(key) is not False:
+                  raise ValueError("host_survey_report_boundary:" + key)
+          PY
+          exit "$PULSE_CHECK_1_RC"
+
+      - name: Verify the final source snapshot remains clean and exact
+        if: always() && steps.prefix.outputs.root_created == 'true' && steps.checkout.outcome == 'success'
+        shell: bash
+        run: |
+          set -euo pipefail
+          set -o noclobber
+          umask 077
+          survey_root="$RUNNER_TEMP/required-gate-containment-task-guard-host-survey-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          PULSE_SOURCE_RC=0
+          (
+            set -euo pipefail
+            PULSE_SOURCE_HEAD=$(git rev-parse --verify HEAD) || exit 1
+            test "$PULSE_SOURCE_HEAD" = "$EXPECTED_SOURCE_COMMIT" || exit 1
+            PULSE_SOURCE_STATUS=$(git status --porcelain --untracked-files=all) || exit 1
+            test -z "$PULSE_SOURCE_STATUS" || exit 1
+          ) > "$survey_root/logs/source-final.log" 2>&1 || PULSE_SOURCE_RC=$?
+          printf '%s\n' "$PULSE_SOURCE_RC" > "$survey_root/source-final-exit-code.txt"
+          exit "$PULSE_SOURCE_RC"
+
+      - name: Preserve all available survey evidence including failures
+        if: always() && steps.prefix.outputs.root_created == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: required-gate-containment-task-guard-host-survey-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/required-gate-containment-task-guard-host-survey-${{ github.run_id }}-${{ github.run_attempt }}/
+          if-no-files-found: error
+          overwrite: false
+          include-hidden-files: true
+          compression-level: 0
+          retention-days: 90
+
+      - name: State the read-only survey boundary
+        if: always() && steps.prefix.outputs.root_created == 'true'
+        shell: bash
+        run: |
+          printf '%s\n' \
+            'This run records the selected ubuntu-24.04 candidate host as provided.' \
+            'It does not invoke a compiler, run a native probe, create namespaces, or change host policy.' \
+            'Two separate checker processes reconstruct the same recorded survey; this is not physical execution authentication.' \
+            'Namespace birth support remains unknown. Host qualification, toolchain acceptance, native readiness and execution authorization remain false.' \
+            'The recorded context is historical and cannot authorize a later host or boot.' \
+            'Keep #2879 open; b2_complete=false; metric_pass=null; authority_effect=none.' >> "$GITHUB_STEP_SUMMARY"
