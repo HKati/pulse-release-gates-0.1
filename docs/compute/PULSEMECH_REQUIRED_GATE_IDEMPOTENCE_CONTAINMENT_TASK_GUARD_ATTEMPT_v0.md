@@ -18,8 +18,12 @@ independent checker reconstructs those relationships from the preserved bytes.
 Development validation uses authored raw records and substituted backends. It
 does not execute a native probe, startup helper, original launcher, static entry,
 selected runtime, container or workflow. The implementation supplies no actual
-qualification result. Native acquisition and its complete execution procedure
-require a later owner-reviewed step.
+qualification result. The separate
+[manual acquisition procedure](PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_GUARD_ACQUISITION_PROCEDURE_v0.md)
+now documents the owner-reviewed source, input and environment selections,
+unchanged CLI sequence, failure preservation and independent replay. Concrete
+environment selection, separate execution authorization and native acquisition
+remain pending.
 
 Keep `b2_complete=false`, `metric_pass=null`, `authority_effect=none` and
 [#2879](https://github.com/HKati/pulse-release-gates-0.1/issues/2879) open.
@@ -228,12 +232,14 @@ hosted PR CI remains the owner's subsequent gate.
 
 ## Remaining acceptance boundary
 
-A later owner-reviewed acquisition route must fix the actual source revision,
-build inputs, compiler selection, environment and outer restrictions, prepare a
-fresh selection and start this adapter as a disposable observer. Its complete
-original evidence must then be preserved and independently checked in separate
-processes. This unit introduces no hosted controller or workflow and performs
-no such acquisition.
+The [manual acquisition procedure](PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_GUARD_ACQUISITION_PROCEDURE_v0.md)
+specifies how a later owner-reviewed acquisition fixes the actual source
+revision, build inputs, compiler selection, environment and outer restrictions,
+prepares a fresh selection and starts this adapter as a disposable observer.
+Its complete original evidence must then be preserved and independently checked
+in separate processes. Documenting that procedure does not select a concrete
+host, authorize execution or supply a native result. No hosted controller or
+workflow is introduced by the procedure.
 
 Even a future accepted native guard-probe record does not admit the executed
 startup helper, compiler dependencies, original namespace/mount/openat2 setup,
