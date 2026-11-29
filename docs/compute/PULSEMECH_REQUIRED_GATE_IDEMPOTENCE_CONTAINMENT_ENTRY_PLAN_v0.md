@@ -48,6 +48,7 @@ boundaries.
 | Guard-probe qualification component | Fixed authored probe, bounded native observer and independent raw-record checking implemented; no native attempt performed. |
 | Guard-probe build and context selection | Fixed compile-only repeated-build capture and independent probe/policy/context selection implemented; no qualification attempt or full-host acceptance. |
 | Selected guard-probe attempt adapter | [Fresh request admission, single invocation and independent preserved-byte replay](PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_GUARD_ATTEMPT_v0.md) implemented; actual owner-run acquisition remains pending. |
+| Manual guard-probe acquisition procedure | [Exact source/input selection, separate execution acknowledgement and failure-preserving CLI sequence](PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_GUARD_ACQUISITION_PROCEDURE_v0.md) documented for owner review; concrete host and outer-policy selection, native execution and any hosted carrier remain pending. |
 | Complete host qualification and new observation | Remaining qualification components and original collector are pending; no execution authorized by source implementation. |
 | Static-entry instructions | Zero execution in the proposed terminal profile. |
 | Real selected CPython capsule | Still requires new original inputs and selection. |
@@ -203,9 +204,11 @@ execution/network entry points.
 
 The subsequent startup source contract, guard-probe qualifier, build/context
 selection and selected-attempt adapter are implemented as separately documented
-units. Actual owner-run guard qualification and its preserved evidence remain
-pending. The original observation collector and its hosted workflow follow their
-own implementation and review gates.
+units. A separate manual acquisition procedure now records the required owner
+selections, unchanged command sequence, incomplete-prefix preservation and
+independent replay. Actual owner-run guard qualification and its preserved
+evidence remain pending. The original observation collector and its hosted
+workflow follow their own implementation and review gates.
 
 ### Exact selected objects
 
@@ -637,6 +640,7 @@ remain pending:
 | Startup and guard source contract | Implemented freestanding `containment_startup_v0.c`, pure task-guard policy, independent data-only source-contract checker and closed schema; no subject execution. |
 | Native qualification | The [first guard-probe component](PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_GUARD_QUALIFICATION_v0.md) implements the fixed probe, native qualifier and independent checker for the selected guard, two births, inheritance and owned cleanup. Its separate [build and context selection](PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_GUARD_SELECTION_v0.md) binds repeated compiler outputs, explicit limited policy and the exact observer context. Actual native execution, executed startup-helper/build admission and the remaining complete host qualification are still required; source, compile-only and scripted checks are insufficient. |
 | Selected qualification attempt | The [single-attempt adapter and independent checker](PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_GUARD_ATTEMPT_v0.md) bind fresh admission to at most one qualifier invocation and exact preserved request/input/raw evidence. Scripted implementation validation supplies no actual native result; an owner-reviewed acquisition route remains required. |
+| Manual qualification acquisition | The [owner-reviewable procedure](PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_GUARD_ACQUISITION_PROCEDURE_v0.md) documents the exact CLI sequence and preservation duties. It leaves concrete source/compiler/observer/environment selections, execution authorization, native evidence and a future hosted carrier open. |
 | Original observation | New entry core, preparation tool, collector, independent checker and capture schema. No change to old single-tracee meanings. |
 | Hosted route, after implementation review | New workflow, hosted controller/checker/schema, exact environment JSON, Dockerfile, lock, build and run helpers; separate acquisition and offline verification roles. |
 | Regression and carrier integration | Append meaningful cases to the already registered containment test module; update the normative inventory classifier and its mutation coverage when the new workflow is actually introduced. |

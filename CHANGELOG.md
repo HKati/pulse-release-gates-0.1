@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Document the [manual containment task-guard acquisition procedure](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_GUARD_ACQUISITION_PROCEDURE_v0.md).
+  Specify owner-reviewed source, compiler, observer and outer-environment
+  selections, the unchanged build/selection/one-attempt CLI sequence, preservation
+  of incomplete prefixes and two independent checker processes. Keep exact
+  adapter-bundle membership separate from logs and derived reports. The procedure
+  supplies no execution authorization or native result and introduces no workflow
+  or source-contract change; B2 and #2879 remain open, with `metric_pass=null` and
+  `authority_effect=none`.
+
 - Retain owned completion invalidation through the selected containment guard
   attempt's directory and ancestor teardown. Keep a bounded shared mapping of
   the receipt until all reported descriptor-close outcomes and the final public
