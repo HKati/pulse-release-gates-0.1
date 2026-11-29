@@ -1466,3 +1466,18 @@ def test_host_survey_classification_keeps_unknown_neighbor_warning(tmp_path):
         'severity': 'warning', 'path': other,
         'finding': 'workflow requires explicit carrier-role classification',
     }]
+
+
+def test_host_survey_scripted_regressions_run_from_registered_inventory_suite():
+    """Run the companion suite while preserving the closed 190/41 manifests."""
+    result = subprocess.run(
+        [sys.executable, '-I', '-B', str(
+            REPO_ROOT / 'tests/test_required_gate_idempotence_containment_task_guard_host_v0.py'
+        )],
+        check=False,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        timeout=60,
+    )
+    assert result.returncode == 0, result.stdout + '\n' + result.stderr

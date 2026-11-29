@@ -224,6 +224,14 @@ automatic retry.
 
 ## Validation boundary and remaining work
 
+The standalone host-survey regressions run through
+`test_host_survey_scripted_regressions_run_from_registered_inventory_suite` in
+`tests/test_build_normative_shadow_inventory_v0.py`, which is already registered
+in `ci/pytest-tests.list`. That test invokes the actual host-survey unittest
+script in a separate isolated Python process and fails on a nonzero exit or
+timeout. Both closed CI manifests retain their existing 190 Tools entries and
+41 targeted entries; the host-survey script adds no new manifest entry.
+
 Development checks for this unit inspect source, workflow structure and
 authored/substituted observation records. They are separate from a subsequently
 dispatched survey and from native task-guard qualification. A preserved survey
