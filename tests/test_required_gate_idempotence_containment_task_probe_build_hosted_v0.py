@@ -66,6 +66,8 @@ class ScriptedReader:
             raw = b"11111111-1111-1111-1111-111111111111\n"
         elif name == "apparmor_enabled":
             raw = b"Y\n"
+        elif name == "max_user_namespaces":
+            raw = b"58121\n"
         else:
             raw = self.profile["raw_equals"][name].encode("ascii")
         raw = self.raw_overrides.get(name, raw)
@@ -193,6 +195,112 @@ class HostedBuildTests(unittest.TestCase):
         self.profile_patch.stop()
         self.assertEqual(host.canonical(json.loads(PRODUCTION_PROFILE)), PRODUCTION_PROFILE)
         self.assertEqual(host.binding(PRODUCTION_PROFILE)["sha256"], carrier.PROFILE_SHA256)
+
+    def test_original_profile_remains_immutable(self):
+        original = (ROOT / "docs/compute/required_gate_idempotence_containment_task_probe_build_hosted_v0/build_host_profile_v0.json").read_bytes()
+        self.assertEqual(len(original), 3721)
+        self.assertEqual(hashlib.sha256(original).hexdigest(),
+                         "6c9b6eab57c0a7f184e54e80644aec551ecc6a7ecc631e30cc603a8db87e65b7")
+        old = json.loads(original)
+        self.assertEqual(old["raw_equals"]["max_user_namespaces"], "58121\n")
+        self.assertNotIn("current_run_readouts", old)
+
+    def test_v1_changes_only_the_declared_quota_rule(self):
+        old = json.loads((ROOT / "docs/compute/required_gate_idempotence_containment_task_probe_build_hosted_v0/build_host_profile_v0.json").read_bytes())
+        new = json.loads(PRODUCTION_PROFILE)
+        self.assertEqual(set(new) - set(old), {"current_run_readouts"})
+        self.assertEqual({k for k in old if old[k] != new[k]},
+                         {"record_type", "profile_id", "raw_equals"})
+        previous = old["raw_equals"].copy()
+        previous.pop("max_user_namespaces")
+        self.assertEqual(new["raw_equals"], previous)
+        self.assertEqual(set(new["current_run_readouts"]), {"max_user_namespaces"})
+        self.assertEqual(len(carrier.SOURCE_PATHS), 21)
+        self.assertIn(carrier.PROFILE_PATH, carrier.SOURCE_PATHS)
+        self.assertNotIn("docs/compute/required_gate_idempotence_containment_task_probe_build_hosted_v0/build_host_profile_v0.json",
+                         carrier.SOURCE_PATHS)
+
+    def test_original_profile_digest_cannot_select_v1(self):
+        self.profile_patch.stop()
+        original = (ROOT / "docs/compute/required_gate_idempotence_containment_task_probe_build_hosted_v0/build_host_profile_v0.json").read_bytes()
+        with self.assertRaisesRegex(host.SurveyError, "external_profile_selection"):
+            carrier.profile_bytes(hashlib.sha256(original).hexdigest(), original)
+        with self.assertRaisesRegex(host.SurveyError, "profile_digest"):
+            carrier.profile_bytes(carrier.PROFILE_SHA256, original)
+
+    def test_quota_rule_is_fixed_not_an_arbitrary_profile_predicate(self):
+        changes = (
+            ("minimum", 0), ("minimum", True), ("maximum", 2147483648),
+            ("required", False), ("format", "integer"),
+            ("comparison", "record_only"), ("scope", "native_eligibility"),
+        )
+        for key, replacement in changes:
+            with self.subTest(field=key, replacement=replacement):
+                value = copy.deepcopy(self.profile)
+                value["current_run_readouts"]["max_user_namespaces"][key] = replacement
+                raw = host.canonical(value)
+                digest = host.binding(raw)["sha256"]
+                with patch.object(carrier, "PROFILE_SHA256", digest):
+                    with self.assertRaisesRegex(host.SurveyError, "current_run_readout_rules"):
+                        carrier.profile_bytes(digest, raw)
+        value = copy.deepcopy(self.profile)
+        value["current_run_readouts"]["apparmor_userns"] = copy.deepcopy(
+            value["current_run_readouts"]["max_user_namespaces"])
+        raw = host.canonical(value)
+        digest = host.binding(raw)["sha256"]
+        with patch.object(carrier, "PROFILE_SHA256", digest):
+            with self.assertRaisesRegex(host.SurveyError, "current_run_readout_rules"):
+                carrier.profile_bytes(digest, raw)
+
+    def test_quota_rule_cannot_retain_a_conflicting_historical_literal(self):
+        value = copy.deepcopy(self.profile)
+        value["raw_equals"]["max_user_namespaces"] = "58109\n"
+        raw = host.canonical(value)
+        digest = host.binding(raw)["sha256"]
+        with patch.object(carrier, "PROFILE_SHA256", digest):
+            with self.assertRaisesRegex(host.SurveyError, "conflicting_readout_rules"):
+                carrier.profile_bytes(digest, raw)
+
+    def test_each_supported_quota_is_preserved_as_scripted_observation(self):
+        for index, raw in enumerate((b"1\n", b"58121\n", b"58109\n", b"2147483647\n")):
+            with self.subTest(raw=raw):
+                self.reader.raw_overrides["max_user_namespaces"] = raw
+                result = self.prepare(name="host-quota-" + str(index))
+                self.assertEqual(result["status"], "matched_scripted_compile_only_host_profile")
+                self.assertTrue(result["profile_matched"])
+                record = json.loads((self.directory / ("host-quota-" + str(index)) / "host.json").read_bytes())
+                self.assertEqual(bytes.fromhex(record["readouts"]["max_user_namespaces"]["hex"]), raw)
+                self.assertEqual(result["namespace_birth_support"], "unknown")
+                self.assertFalse(result["native_execution_authorized"])
+                self.assertFalse(result["b2_complete"])
+
+    def test_invalid_or_missing_quota_blocks_and_preserves(self):
+        cases = (None, b"", b"0\n", b"-1\n", b"+58109\n", b"058109\n", b"58109",
+                 b"58109\r\n", b" 58109\n", b"58109 \n", b"\t58109\n", b"58109\n\n",
+                 b"58109\n58121\n", b"2147483648\n", b"9999999999999999999999999999\n",
+                 b"true\n", b"5.8109e4\n", b"\xff\n", b"58109\x00\n")
+        for index, raw in enumerate(cases):
+            with self.subTest(raw=raw):
+                self.reader.raw_overrides["max_user_namespaces"] = raw
+                result = self.prepare(name="host-bad-quota-" + str(index))
+                self.assertFalse(result["profile_matched"])
+                self.assertEqual(result["mismatches"], ["readout:max_user_namespaces"])
+                self.assertEqual(result["status"], "preserved_nonmatching_compile_only_host")
+                self.assertTrue((self.directory / ("host-bad-quota-" + str(index)) / "host.json").is_file())
+
+    def test_unreadable_quota_blocks_and_preserves(self):
+        original = self.reader.readout
+        for outcome in ("denied", "unreadable"):
+            with self.subTest(outcome=outcome):
+                def unavailable(name, path, maximum):
+                    if name == "max_user_namespaces":
+                        return {"path": path, "outcome": outcome, "errno": 13, "hex": None}
+                    return original(name, path, maximum)
+                with patch.object(self.reader, "readout", side_effect=unavailable):
+                    result = self.prepare(name="host-" + outcome)
+                self.assertEqual(result["mismatches"], ["readout:max_user_namespaces"])
+                self.assertFalse(result["profile_matched"])
+                self.assertTrue((self.directory / ("host-" + outcome) / "host.json").is_file())
 
     def test_prepare_scripted_match_never_claims_native(self):
         report = self.prepare()
@@ -438,6 +546,45 @@ class HostedBuildTests(unittest.TestCase):
         self.assertTrue((self.directory / "endpoint/host.json").is_file())
         report = json.loads((self.directory / "endpoint-report.json").read_bytes())
         self.assertIn("readout:apparmor_userns", report["mismatches"])
+
+    def test_different_valid_quota_endpoints_cannot_join(self):
+        self.make_packet()
+        after = ScriptedReader(self.profile)
+        after.raw_overrides["max_user_namespaces"] = b"58109\n"
+        with self.assertRaisesRegex(host.SurveyError,
+                "current_run_readout_changed_since_preparation:max_user_namespaces"):
+            self.finish(reader=after)
+        endpoint = json.loads((self.directory / "endpoint/host.json").read_bytes())
+        self.assertEqual(bytes.fromhex(endpoint["readouts"]["max_user_namespaces"]["hex"]), b"58109\n")
+        report = json.loads((self.directory / "endpoint-report.json").read_bytes())
+        self.assertTrue(report["profile_matched"])
+        self.assertEqual(report["status"], "matched_scripted_compile_only_host_profile")
+
+    def test_matching_new_quota_endpoints_remain_scripted(self):
+        self.reader.raw_overrides["max_user_namespaces"] = b"58109\n"
+        self.make_packet()
+        after = ScriptedReader(self.profile)
+        after.raw_overrides["max_user_namespaces"] = b"58109\n"
+        result = self.finish(reader=after)
+        self.assertEqual(result["status"], "verified_scripted_compile_only_packet")
+        self.assertEqual(result["namespace_birth_support"], "unknown")
+        self.assertFalse(result["native_qualification_performed"])
+        self.assertFalse(result["b2_complete"])
+
+    def test_missing_or_invalid_quota_endpoint_prevents_receipt(self):
+        self.make_packet()
+        for index, raw in enumerate((None, b"0\n", b"2147483648\n")):
+            with self.subTest(raw=raw):
+                after = ScriptedReader(self.profile)
+                after.raw_overrides["max_user_namespaces"] = raw
+                endpoint = self.directory / ("endpoint-bad-quota-" + str(index))
+                report_path = self.directory / ("endpoint-bad-quota-report-" + str(index) + ".json")
+                with self.assertRaisesRegex(host.SurveyError, "endpoint_profile_not_matched"):
+                    self.finish(reader=after, endpoint_out_dir=str(endpoint),
+                                endpoint_out_report=str(report_path))
+                report = json.loads(report_path.read_bytes())
+                self.assertEqual(report["mismatches"], ["readout:max_user_namespaces"])
+                self.assertTrue((endpoint / "host.json").is_file())
 
     def test_new_endpoint_boot_cannot_replace_prepared_boot(self):
         self.make_packet()

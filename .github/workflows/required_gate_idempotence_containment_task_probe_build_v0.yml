@@ -61,7 +61,7 @@ jobs:
           test "$EXPECTED_SOURCE_COMMIT" = "$GITHUB_SHA"
           test "$EXPECTED_SOURCE_COMMIT" = "$GITHUB_WORKFLOW_SHA"
           test "$GITHUB_WORKFLOW_REF" = HKati/pulse-release-gates-0.1/.github/workflows/required_gate_idempotence_containment_task_probe_build_v0.yml@refs/heads/main
-          test "$ACCEPTED_HOST_PROFILE_SHA256" = 6c9b6eab57c0a7f184e54e80644aec551ecc6a7ecc631e30cc603a8db87e65b7
+          test "$ACCEPTED_HOST_PROFILE_SHA256" = 1ccdbc9062813a7064ee6534cac9b9a44afd90ecaad301768ed3b43961f3de21
 
       - name: Preserve a private prefix using bootstrap system tools
         id: prefix

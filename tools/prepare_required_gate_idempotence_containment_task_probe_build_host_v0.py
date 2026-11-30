@@ -23,8 +23,23 @@ import observe_required_gate_idempotence_containment_task_guard_host_v0 as obser
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = ".github/workflows/required_gate_idempotence_containment_task_probe_build_v0.yml"
 WORKFLOW_NAME = "B2 containment task-probe compile-only build v0"
-PROFILE_PATH = "docs/compute/required_gate_idempotence_containment_task_probe_build_hosted_v0/build_host_profile_v0.json"
-PROFILE_SHA256 = "6c9b6eab57c0a7f184e54e80644aec551ecc6a7ecc631e30cc603a8db87e65b7"
+PROFILE_PATH = "docs/compute/required_gate_idempotence_containment_task_probe_build_hosted_v0/build_host_profile_v1.json"
+PROFILE_SHA256 = "1ccdbc9062813a7064ee6534cac9b9a44afd90ecaad301768ed3b43961f3de21"
+PROFILE_RECORD_TYPE = "required_gate_idempotence_containment_task_probe_build_host_profile_v1"
+PROFILE_ID = "ubuntu24_20261122_23_1_compile_only_v1"
+# This is a fixed authored observation rule, not a kernel ABI range or a
+# namespace-capacity claim. The original v0 profile retains its literal value
+# and must be replayed through its pinned original source.
+CURRENT_RUN_READOUTS = {
+    "max_user_namespaces": {
+        "required": True,
+        "format": "canonical_positive_decimal_ascii_lf",
+        "minimum": 1,
+        "maximum": 2147483647,
+        "comparison": "exact_between_preparation_and_endpoint",
+        "scope": "compile_only_observation_not_namespace_capacity",
+    },
+}
 HELPER_PATH = "tools/prepare_required_gate_idempotence_containment_task_probe_build_host_v0.py"
 ACK = "BUILD_CONTAINMENT_TASK_PROBE_ONLY"
 RECORD_TYPE = "required_gate_idempotence_containment_task_probe_build_host_v0"
@@ -78,9 +93,12 @@ def profile_bytes(accepted, raw=None):
     actual = host.read_file(str(ROOT / PROFILE_PATH), 65536, private=True) if raw is None else raw
     need(host.binding(actual)["sha256"] == accepted, "profile_digest")
     value = parse(actual, 65536)
-    need(value["build_policy"]["acknowledgement"] == ACK
+    need(value["record_type"] == PROFILE_RECORD_TYPE and value["profile_id"] == PROFILE_ID
+         and value["build_policy"]["acknowledgement"] == ACK
          and value["carrier"]["workflow_path"] == WORKFLOW
          and value["carrier"]["workflow_name"] == WORKFLOW_NAME, "profile_semantics")
+    same(value["current_run_readouts"], CURRENT_RUN_READOUTS, "current_run_readout_rules")
+    need(set(CURRENT_RUN_READOUTS).isdisjoint(value["raw_equals"]), "conflicting_readout_rules")
     return actual, value
 
 
@@ -157,6 +175,11 @@ def validate_host(raw, binaries, *, expected_record_sha256, expected_source_comm
     for name, expected in profile["raw_equals"].items():
         if readouts[name] != expected.encode("ascii"):
             mismatches.append("readout:" + name)
+    quota = readouts["max_user_namespaces"]
+    quota_rule = CURRENT_RUN_READOUTS["max_user_namespaces"]
+    if (quota is None or re.fullmatch(rb"[1-9][0-9]{0,9}\n", quota) is None
+            or not quota_rule["minimum"] <= int(quota[:-1]) <= quota_rule["maximum"]):
+        mismatches.append("readout:max_user_namespaces")
     host.keys(value["namespaces"], host.NAMESPACES, "build_host_namespace_roster")
     for name, row in value["namespaces"].items():
         host.keys(row, ("outcome", "value", "errno"), "build_host_namespace_shape")
@@ -367,6 +390,9 @@ def finish(*, host_dir, expected_host_record_sha256, expected_source_commit,
         source_inputs=source_inputs)
     same(after["namespaces"], original["namespaces"], "namespaces_changed_since_preparation")
     same(after["readouts"]["boot_id"], original["readouts"]["boot_id"], "boot_changed_since_preparation")
+    for name in CURRENT_RUN_READOUTS:
+        same(after["readouts"][name], original["readouts"][name],
+             "current_run_readout_changed_since_preparation:" + name)
     same(after["github"], original["github"], "github_occurrence_changed")
     same(after["candidates"], original["candidates"], "tool_endpoint_changed")
     after_tools = after["candidates"]
