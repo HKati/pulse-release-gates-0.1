@@ -14,6 +14,13 @@ following merged [PR #3068](https://github.com/HKati/pulse-release-gates-0.1/pul
 An actual dispatch must select a reviewed execution commit containing this new
 workflow. The development base is not that later execution selection.
 
+The first actual run at merged source
+`a15d3f27d880a0961dbd382d7dd9fc72c6c09117` is preserved in the
+[run 46412645718 / 1 checkpoint](PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_PROBE_BUILD_RUN_46412645718_v0.md).
+It stopped before compilation under profile v0. The prospective profile v1
+revision described here starts from that source and needs a new reviewed
+execution commit containing the revision.
+
 The selected scope is one invocation of the unchanged build producer. It
 internally performs the two fixed compiler invocations, with no retry.
 The resulting probe executables are preserved and checked as data; this route
@@ -28,7 +35,7 @@ Keep `namespace_birth_support=unknown`, `host_qualified=false`,
 
 ## Reviewed selection and a new host
 
-The canonical [limited build-host profile](required_gate_idempotence_containment_task_probe_build_hosted_v0/build_host_profile_v0.json)
+The canonical [limited build-host profile v1](required_gate_idempotence_containment_task_probe_build_hosted_v0/build_host_profile_v1.json)
 is an authored selection requiring explicit owner acceptance at dispatch.
 Its historical review basis is the original survey record at source
 `5a447cde8cb23a2a24a6f050b1cf7dc765eb3ed9`, digest
@@ -46,8 +53,25 @@ Its historical review basis is the original survey record at source
 
 The profile also fixes the selected machine layout, real/effective UID/GID,
 bounded process/security observations, tool file attributes, OS release,
-cgroup and relevant sysctl/LSM values. These are explicit selected observables,
+cgroup and the declared exact sysctl/LSM values. These are explicit selected observables,
 not a claim of complete host state or complete executable dependency closure.
+
+Profile v1 gives `max_user_namespaces` a separate, explicitly declared
+current-run rule. The readout must be successful canonical positive decimal
+ASCII with exactly one LF and a value in the authored domain `1..2147483647`.
+The actual value is preserved and the full readout object must match exactly
+between this build's preparation and endpoint observations. The domain is a
+profile choice, not a claim about the kernel's complete numeric ABI or
+available namespace capacity. Missing, malformed, zero, out-of-domain and
+changed endpoint values block acceptance.
+
+The [original profile v0](required_gate_idempotence_containment_task_probe_build_hosted_v0/build_host_profile_v0.json)
+remains byte-identical. It required the historical quota `58121\n`; the first
+build preparation observed `58109\n` and correctly refused the host under that
+selection. Profile v1 changes this one compile-only acceptance condition
+prospectively. It does not relabel the refused run or use `58109` as another
+fixed historical expectation. The fixed build policy and native contracts are
+unchanged; the host-profile acceptance semantics are explicitly different.
 
 A new job records its **own** boot, namespaces and PID. They are not compared
 with the old survey's instance identities as though the old VM were still
@@ -76,7 +100,7 @@ no replacement dependencies.
 | --- | --- |
 | [Manual workflow](../../.github/workflows/required_gate_idempotence_containment_task_probe_build_v0.yml) | Exact dispatch/source guards, preserved prefix, selected Python check, one producer invocation, two checker processes and artifact preservation. |
 | [Host-preparation and carrier-join helper](../../tools/prepare_required_gate_idempotence_containment_task_probe_build_host_v0.py) | Preserve bounded fresh host/profile/tool observations, compare selected observables and verify retained build-file relationships. |
-| [Host profile](required_gate_idempotence_containment_task_probe_build_hosted_v0/build_host_profile_v0.json) | Canonical authored candidate selection for explicit dispatch acceptance. |
+| [Host profile v1](required_gate_idempotence_containment_task_probe_build_hosted_v0/build_host_profile_v1.json) | Canonical authored candidate selection, including the current-run quota rule, for explicit dispatch acceptance. |
 | [Existing build producer](../../tools/build_required_gate_idempotence_containment_task_probe_v0.py) | Two fixed compiler invocations through the selected opened compiler descriptor; preserve original build data and partial failures. |
 | [Existing build checker](../../tools/check_required_gate_idempotence_containment_task_guard_selection_v0.py) | Data-only reconstruction of the recorded build, original probe bytes and unchanged source/policy contract. |
 
@@ -96,14 +120,17 @@ Workflow name: `B2 containment task-probe compile-only build v0`.
 | `acknowledgement` | `BUILD_CONTAINMENT_TASK_PROBE_ONLY` |
 
 The profile digest is an input independent of current-host measurements.
-The canonical profile is 3,721 bytes with SHA-256:
+The canonical v1 profile is 3,946 bytes with SHA-256:
 
 ```text
-6c9b6eab57c0a7f184e54e80644aec551ecc6a7ecc631e30cc603a8db87e65b7
+1ccdbc9062813a7064ee6534cac9b9a44afd90ecaad301768ed3b43961f3de21
 ```
 
 The workflow and helper require the reviewed fixed value. A digest measured
 from a different current tool or a modified profile cannot silently replace it.
+The old v0 digest is not accepted by this prospective v1 route. Historical
+reconstruction uses the pinned original execution source and the v0 profile
+preserved with the run.
 The acknowledgement string expresses the selected compile-only step; it is not
 independent authentication of owner identity and does not grant native execution
 permission.
@@ -164,6 +191,9 @@ The final carrier join preserves a second bounded host packet and report,
 including fresh process/security, LSM, sysctl, GitHub, namespace and tool
 observations. It matches the selected profile again and joins boot, namespaces
 and GitHub occurrence to this build's preparation. Its process PID may differ.
+It also requires the full `max_user_namespaces` readout to equal this
+preparation's original readout; two individually valid but different quotas
+cannot produce a successful final carrier report.
 An endpoint mismatch remains preserved and prevents the successful carrier
 report. The success status is `verified_recorded_compile_only_packet`.
 This read-only endpoint observation is distinct from the two data-only build

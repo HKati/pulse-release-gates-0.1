@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Preserve the original [compile-only preparation refusal from run 46412645718 / 1](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_PROBE_BUILD_RUN_46412645718_v0.md).
+  Introduce an explicit compile-only host profile v1 that records the bounded
+  positive namespace quota and requires its exact equality between fresh
+  preparation and endpoint observations, replacing the historical literal
+  equality for this readout only. Keep profile v0 and the original refusal
+  unchanged, retain all other selected conditions and the fixed build/native
+  contracts, and bind the reviewed workflow to the new profile digest.
+  Extend the synthetic R2 fixture's exact preservation exclusions and declared
+  dependency guards for the new original archive. This change performs no
+  compilation or native qualification; B2 and #2879 remain open, with
+  `metric_pass=null` and `authority_effect=none`.
+
 - Correct the synthetic whole-runtime R2 source fixture to exclude the exact
   preserved host-survey ZIP alongside the existing original-input archive.
   Require both preservation-only paths to remain outside all declared local

@@ -413,6 +413,16 @@ packet. It stops before context selection or native qualification. The original
 [survey checkpoint](PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_GUARD_HOST_SURVEY_RUN_46313538130_v0.md)
 does not supply the identity or authorization of a later host.
 
+The first [compile-only preparation, run 46412645718 / 1](PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_PROBE_BUILD_RUN_46412645718_v0.md),
+stopped before the producer because its namespace quota differed from the
+historical literal in profile v0. The original refusal remains preserved.
+The carrier's explicit profile v1 instead records this one bounded positive
+quota and requires exact equality between the new build's preparation and
+endpoint observations. This changes the compile-only host-profile selection;
+it changes no native restriction, fixed build policy or command in this
+manual procedure. A future dispatch must separately accept the new profile
+digest and reviewed source as described in the carrier document.
+
 The full native procedure can later be carried by a separately reviewed manual
 GitHub workflow after its concrete outer environment is selected. That route
 must preserve the same source/input selections, separate acknowledgements,
