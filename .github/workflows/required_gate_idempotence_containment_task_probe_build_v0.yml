@@ -1,0 +1,289 @@
+name: B2 containment task-probe compile-only build v0
+
+# Owner-selected limited build profile. Never execute either produced probe.
+on:
+  workflow_dispatch:
+    inputs:
+      expected_source_commit:
+        description: Exact reviewed main commit containing this compile-only route.
+        required: true
+        type: string
+      accepted_host_profile_sha256:
+        description: Explicitly accepted canonical compile-only host profile SHA-256.
+        required: true
+        type: string
+      acknowledgement:
+        description: Enter BUILD_CONTAINMENT_TASK_PROBE_ONLY for two fixed compilations only.
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pulsemech-containment-task-probe-compile-only-v0
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Preserve one selected compile-only probe build
+    if: github.repository == 'HKati/pulse-release-gates-0.1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      EXPECTED_SOURCE_COMMIT: ${{ inputs.expected_source_commit }}
+      ACCEPTED_HOST_PROFILE_SHA256: ${{ inputs.accepted_host_profile_sha256 }}
+      PULSE_BUILD_ACKNOWLEDGEMENT: ${{ inputs.acknowledgement }}
+      PULSE_PYTHON: /usr/bin/python3.12
+      PULSE_PYTHON_SHA256: e50d468e8b0adfb05733f5b87b3cff34829c4a8c1aea50c865aa8bdfe4bb150f
+      PULSE_COMPILER: /usr/bin/x86_64-linux-gnu-gcc-13
+      PULSE_COMPILER_SHA256: 1b99826121ae6682a634e5efe09bd3e3df58ce58e0b28f849114ab5b89139c26
+      PULSE_POLICY_PATH: docs/compute/required_gate_idempotence_containment_task_guard_selection_v0/build_policy_v0.json
+      PULSE_POLICY_SHA256: 68f439c03b4c4656ca19263db4eef0eccb35bf44fd9a154b6ec038efa5de474e
+    steps:
+      - name: Require the exact owner source and separately accepted build profile
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = HKati/pulse-release-gates-0.1
+          test "$GITHUB_REPOSITORY_ID" = 1061766508
+          test "$GITHUB_EVENT_NAME" = workflow_dispatch
+          test "$GITHUB_REF" = refs/heads/main
+          test "$GITHUB_ACTOR" = HKati
+          test "$GITHUB_TRIGGERING_ACTOR" = HKati
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$PULSE_BUILD_ACKNOWLEDGEMENT" = BUILD_CONTAINMENT_TASK_PROBE_ONLY
+          [[ "$EXPECTED_SOURCE_COMMIT" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$GITHUB_RUN_ID" =~ ^[1-9][0-9]*$ ]]
+          [[ "$GITHUB_RUN_NUMBER" =~ ^[1-9][0-9]*$ ]]
+          test "$EXPECTED_SOURCE_COMMIT" = "$GITHUB_SHA"
+          test "$EXPECTED_SOURCE_COMMIT" = "$GITHUB_WORKFLOW_SHA"
+          test "$GITHUB_WORKFLOW_REF" = HKati/pulse-release-gates-0.1/.github/workflows/required_gate_idempotence_containment_task_probe_build_v0.yml@refs/heads/main
+          test "$ACCEPTED_HOST_PROFILE_SHA256" = 6c9b6eab57c0a7f184e54e80644aec551ecc6a7ecc631e30cc603a8db87e65b7
+
+      - name: Preserve a private prefix using bootstrap system tools
+        id: prefix
+        shell: bash
+        run: |
+          set -euo pipefail
+          set -o noclobber
+          umask 077
+          [[ "$RUNNER_TEMP" = /* ]]
+          test "$RUNNER_TEMP" = "$(realpath -e -- "$RUNNER_TEMP")"
+          build_root="$RUNNER_TEMP/required-gate-containment-task-probe-build-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          mkdir -m 700 -- "$build_root"
+          printf '%s\n' 'root_created=true' >> "$GITHUB_OUTPUT"
+          mkdir -m 700 -- "$build_root/logs" "$build_root/reports"
+          printf '{"acknowledgement":"%s","accepted_host_profile_sha256":"%s","bootstrap_scope":"system_shell_and_hash_tools_not_selected_python_admission","record_type":"required_gate_idempotence_containment_task_probe_build_workflow_start_v0","repository":"HKati/pulse-release-gates-0.1","run_attempt":1,"run_id":%s,"source_commit":"%s"}\n' \
+            "$PULSE_BUILD_ACKNOWLEDGEMENT" "$ACCEPTED_HOST_PROFILE_SHA256" "$GITHUB_RUN_ID" "$EXPECTED_SOURCE_COMMIT" \
+            > "$build_root/workflow-start.json"
+
+      - name: Checkout the exact reviewed implementation
+        id: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Compare the selected Python bytes before substantive preparation
+        id: python
+        shell: bash
+        run: |
+          set -euo pipefail
+          set -o noclobber
+          umask 077
+          build_root="$RUNNER_TEMP/required-gate-containment-task-probe-build-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          test "$PULSE_PYTHON" = "$(realpath -e -- "$PULSE_PYTHON")"
+          test -f "$PULSE_PYTHON"
+          test ! -L "$PULSE_PYTHON"
+          PULSE_OBSERVED_PYTHON_SHA256=$(sha256sum -- "$PULSE_PYTHON" | cut -d ' ' -f 1)
+          printf 'expected=%s\nobserved=%s\n' "$PULSE_PYTHON_SHA256" "$PULSE_OBSERVED_PYTHON_SHA256" \
+            > "$build_root/python-bootstrap-comparison.txt"
+          test "$PULSE_OBSERVED_PYTHON_SHA256" = "$PULSE_PYTHON_SHA256"
+
+      - name: Preserve and match the new host before any compiler invocation
+        id: prepare
+        shell: bash
+        run: |
+          set -euo pipefail
+          set -o noclobber
+          umask 077
+          build_root="$RUNNER_TEMP/required-gate-containment-task-probe-build-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          test "$(git rev-parse --verify HEAD)" = "$EXPECTED_SOURCE_COMMIT"
+          PULSE_SOURCE_STATUS=$(git status --porcelain --untracked-files=all)
+          test -z "$PULSE_SOURCE_STATUS"
+          PULSE_PREPARE_RC=0
+          "$PULSE_PYTHON" -I -B tools/prepare_required_gate_idempotence_containment_task_probe_build_host_v0.py prepare \
+            --expected-source-commit "$EXPECTED_SOURCE_COMMIT" \
+            --accepted-host-profile-sha256 "$ACCEPTED_HOST_PROFILE_SHA256" \
+            --acknowledgement "$PULSE_BUILD_ACKNOWLEDGEMENT" \
+            --out-dir "$build_root/host" \
+            --out-report "$build_root/reports/host-preparation.json" \
+            > "$build_root/logs/host-preparation.log" 2>&1 || PULSE_PREPARE_RC=$?
+          printf '%s\n' "$PULSE_PREPARE_RC" > "$build_root/host-preparation-exit-code.txt"
+          PULSE_HOST_RECORD_SHA256=
+          if test -d "$build_root/host" && ! test -L "$build_root/host" && test -f "$build_root/host/host.json" && ! test -L "$build_root/host/host.json"; then
+            PULSE_HOST_RECORD_SHA256=$(sha256sum -- "$build_root/host/host.json" | cut -d ' ' -f 1)
+            printf '%s\n' "$PULSE_HOST_RECORD_SHA256" > "$build_root/host-record-sha256.txt"
+            printf 'host_record_sha256=%s\n' "$PULSE_HOST_RECORD_SHA256" >> "$GITHUB_OUTPUT"
+          fi
+          if test "$PULSE_PREPARE_RC" -eq 0; then
+            [[ "$PULSE_HOST_RECORD_SHA256" =~ ^[0-9a-f]{64}$ ]]
+            test -d "$build_root/host"
+            test ! -L "$build_root/host"
+            for PULSE_REQUIRED_HOST_FILE in \
+              "$build_root/host/host.json" "$build_root/host/profile.json" \
+              "$build_root/host/python.elf" "$build_root/host/compiler.elf" \
+              "$build_root/reports/host-preparation.json"; do
+              test -f "$PULSE_REQUIRED_HOST_FILE"
+              test ! -L "$PULSE_REQUIRED_HOST_FILE"
+              test -s "$PULSE_REQUIRED_HOST_FILE"
+            done
+          fi
+          exit "$PULSE_PREPARE_RC"
+
+      - name: Invoke the unchanged producer once for its two fixed compiler invocations
+        id: compile
+        shell: bash
+        run: |
+          set -euo pipefail
+          set -o noclobber
+          umask 077
+          build_root="$RUNNER_TEMP/required-gate-containment-task-probe-build-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          test "$(git rev-parse --verify HEAD)" = "$EXPECTED_SOURCE_COMMIT"
+          PULSE_SOURCE_STATUS=$(git status --porcelain --untracked-files=all)
+          test -z "$PULSE_SOURCE_STATUS"
+          test "$(sha256sum -- "$PULSE_PYTHON" | cut -d ' ' -f 1)" = "$PULSE_PYTHON_SHA256"
+          PULSE_BUILD_RC=0
+          "$PULSE_PYTHON" -I -B tools/build_required_gate_idempotence_containment_task_probe_v0.py \
+            --compiler "$PULSE_COMPILER" \
+            --expected-compiler-sha256 "$PULSE_COMPILER_SHA256" \
+            --policy "$PULSE_POLICY_PATH" \
+            --accepted-policy-sha256 "$PULSE_POLICY_SHA256" \
+            --acknowledgement "$PULSE_BUILD_ACKNOWLEDGEMENT" \
+            --out-dir "$build_root/build" \
+            > "$build_root/logs/build.log" 2>&1 || PULSE_BUILD_RC=$?
+          printf '%s\n' "$PULSE_BUILD_RC" > "$build_root/build-exit-code.txt"
+          printf 'build_rc=%s\n' "$PULSE_BUILD_RC" >> "$GITHUB_OUTPUT"
+          if test -f "$build_root/build/build.json" && ! test -L "$build_root/build/build.json"; then
+            PULSE_BUILD_RECORD_SHA256=$(sha256sum -- "$build_root/build/build.json" | cut -d ' ' -f 1)
+            printf '%s\n' "$PULSE_BUILD_RECORD_SHA256" > "$build_root/build-record-sha256.txt"
+            printf 'record_sha256=%s\n' "$PULSE_BUILD_RECORD_SHA256" >> "$GITHUB_OUTPUT"
+          fi
+          exit "$PULSE_BUILD_RC"
+
+      - name: Reconstruct the preserved build in two fresh data-only checker processes
+        id: verify
+        if: always() && steps.prepare.outcome == 'success' && steps.compile.outputs.record_sha256 != ''
+        env:
+          PULSE_BUILD_RECORD_SHA256: ${{ steps.compile.outputs.record_sha256 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          set -o noclobber
+          umask 077
+          build_root="$RUNNER_TEMP/required-gate-containment-task-probe-build-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          [[ "$PULSE_BUILD_RECORD_SHA256" =~ ^[0-9a-f]{64}$ ]]
+          test "$(sha256sum -- "$PULSE_PYTHON" | cut -d ' ' -f 1)" = "$PULSE_PYTHON_SHA256"
+          test "$(git rev-parse --verify HEAD)" = "$EXPECTED_SOURCE_COMMIT"
+          PULSE_SOURCE_STATUS=$(git status --porcelain --untracked-files=all)
+          test -z "$PULSE_SOURCE_STATUS"
+          PULSE_CHECK_1_RC=0
+          "$PULSE_PYTHON" -I -B tools/check_required_gate_idempotence_containment_task_guard_selection_v0.py build \
+            --build-record "$build_root/build/build.json" \
+            --expected-build-record-sha256 "$PULSE_BUILD_RECORD_SHA256" \
+            --policy "$PULSE_POLICY_PATH" --accepted-policy-sha256 "$PULSE_POLICY_SHA256" \
+            --out "$build_root/reports/build-report-1.json" \
+            > "$build_root/logs/build-check-1.log" 2>&1 || PULSE_CHECK_1_RC=$?
+          printf '%s\n' "$PULSE_CHECK_1_RC" > "$build_root/reports/check-1-exit-code.txt"
+          printf 'check_1_rc=%s\n' "$PULSE_CHECK_1_RC" >> "$GITHUB_OUTPUT"
+          PULSE_CHECK_2_RC=0
+          "$PULSE_PYTHON" -I -B tools/check_required_gate_idempotence_containment_task_guard_selection_v0.py build \
+            --build-record "$build_root/build/build.json" \
+            --expected-build-record-sha256 "$PULSE_BUILD_RECORD_SHA256" \
+            --policy "$PULSE_POLICY_PATH" --accepted-policy-sha256 "$PULSE_POLICY_SHA256" \
+            --out "$build_root/reports/build-report-2.json" \
+            > "$build_root/logs/build-check-2.log" 2>&1 || PULSE_CHECK_2_RC=$?
+          printf '%s\n' "$PULSE_CHECK_2_RC" > "$build_root/reports/check-2-exit-code.txt"
+          printf 'check_2_rc=%s\n' "$PULSE_CHECK_2_RC" >> "$GITHUB_OUTPUT"
+          test "$PULSE_CHECK_1_RC" -le 1
+          test "$PULSE_CHECK_2_RC" -le 1
+          test "$PULSE_CHECK_1_RC" -eq "$PULSE_CHECK_2_RC"
+          cmp -- "$build_root/reports/build-report-1.json" "$build_root/reports/build-report-2.json"
+          exit "$PULSE_CHECK_1_RC"
+
+      - name: Verify the final clean source before any successful packet receipt
+        id: source_final
+        if: always() && steps.prefix.outputs.root_created == 'true' && steps.checkout.outcome == 'success'
+        shell: bash
+        run: |
+          set -euo pipefail
+          set -o noclobber
+          umask 077
+          build_root="$RUNNER_TEMP/required-gate-containment-task-probe-build-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          PULSE_SOURCE_RC=0
+          (
+            set -euo pipefail
+            test "$(git rev-parse --verify HEAD)" = "$EXPECTED_SOURCE_COMMIT" || exit 1
+            PULSE_SOURCE_STATUS=$(git status --porcelain --untracked-files=all) || exit 1
+            test -z "$PULSE_SOURCE_STATUS" || exit 1
+            test "$(sha256sum -- "$PULSE_PYTHON" | cut -d ' ' -f 1)" = "$PULSE_PYTHON_SHA256" || exit 1
+          ) > "$build_root/logs/source-final.log" 2>&1 || PULSE_SOURCE_RC=$?
+          printf '%s\n' "$PULSE_SOURCE_RC" > "$build_root/source-final-exit-code.txt"
+          exit "$PULSE_SOURCE_RC"
+
+      - name: Join the accepted compiler reports six retained files and fresh host endpoints
+        id: finish
+        if: always() && steps.prepare.outcome == 'success' && steps.compile.outcome == 'success' && steps.verify.outcome == 'success' && steps.source_final.outcome == 'success'
+        env:
+          PULSE_HOST_RECORD_SHA256: ${{ steps.prepare.outputs.host_record_sha256 }}
+          PULSE_BUILD_RECORD_SHA256: ${{ steps.compile.outputs.record_sha256 }}
+          PULSE_BUILD_RC: ${{ steps.compile.outputs.build_rc }}
+          PULSE_CHECK_1_RC: ${{ steps.verify.outputs.check_1_rc }}
+          PULSE_CHECK_2_RC: ${{ steps.verify.outputs.check_2_rc }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          set -o noclobber
+          umask 077
+          build_root="$RUNNER_TEMP/required-gate-containment-task-probe-build-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          PULSE_FINISH_RC=0
+          "$PULSE_PYTHON" -I -B tools/prepare_required_gate_idempotence_containment_task_probe_build_host_v0.py finish \
+            --expected-source-commit "$EXPECTED_SOURCE_COMMIT" \
+            --accepted-host-profile-sha256 "$ACCEPTED_HOST_PROFILE_SHA256" \
+            --host-dir "$build_root/host" --expected-host-record-sha256 "$PULSE_HOST_RECORD_SHA256" \
+            --build-dir "$build_root/build" --expected-build-record-sha256 "$PULSE_BUILD_RECORD_SHA256" \
+            --report-1 "$build_root/reports/build-report-1.json" --report-2 "$build_root/reports/build-report-2.json" \
+            --build-exit-code "$PULSE_BUILD_RC" --check-1-exit-code "$PULSE_CHECK_1_RC" --check-2-exit-code "$PULSE_CHECK_2_RC" \
+            --endpoint-out-dir "$build_root/host-endpoint" --endpoint-out-report "$build_root/reports/host-endpoint.json" \
+            --out-report "$build_root/reports/build-packet.json" \
+            > "$build_root/logs/build-packet.log" 2>&1 || PULSE_FINISH_RC=$?
+          printf '%s\n' "$PULSE_FINISH_RC" > "$build_root/build-packet-exit-code.txt"
+          exit "$PULSE_FINISH_RC"
+
+      - name: Preserve the original prefix including blocked or incomplete builds
+        if: always() && steps.prefix.outputs.root_created == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: required-gate-containment-task-probe-build-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/required-gate-containment-task-probe-build-${{ github.run_id }}-${{ github.run_attempt }}/
+          if-no-files-found: error
+          overwrite: false
+          include-hidden-files: true
+          compression-level: 0
+          retention-days: 90
+
+      - name: State the limited recorded-build boundary
+        if: always() && steps.prefix.outputs.root_created == 'true'
+        shell: bash
+        run: |
+          printf '%s\n' \
+            'This route permits one producer invocation and its two fixed compiler invocations only.' \
+            'The fresh build host is compared with an explicitly accepted limited profile; historical survey identities are not reused.' \
+            'No produced probe or retained candidate ELF is executed. No context selection or native task-guard attempt is performed.' \
+            'Recorded repeated-build acceptance does not authenticate the compiler dependency closure or physical build execution.' \
+            'Missing dependencies or profile drift stop without installation, policy relaxation, alternate compiler or retry.' \
+            'Namespace birth support remains unknown. Keep #2879 open; b2_complete=false; metric_pass=null; authority_effect=none.' >> "$GITHUB_STEP_SUMMARY"

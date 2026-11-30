@@ -22,6 +22,15 @@ unknown. Keep `b2_complete=false`, `metric_pass=null`,
 `authority_effect=none` and
 [#2879](https://github.com/HKati/pulse-release-gates-0.1/issues/2879) open.
 
+The first original survey, [run 46313538130 / 1](PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_GUARD_HOST_SURVEY_RUN_46313538130_v0.md),
+completed at source `5a447cde8cb23a2a24a6f050b1cf7dc765eb3ed9`. Its
+byte-identical service artifact is preserved with its digest, recorded tool
+identities, two original reports and the subsequent data-only reconstruction
+results. The optional `apparmor_enabled=too_large` observation remains explicit.
+The separate [compile-only carrier](PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_PROBE_BUILD_HOSTED_v0.md)
+uses that survey as a review basis for a selected limited build profile; it
+still records and checks its own new host before compilation.
+
 ## Files and responsibilities
 
 | File | Responsibility |
@@ -100,6 +109,15 @@ Raw reads have individual fixed limits of 128, 4,096 or 65,536 bytes. The survey
 record is bounded at 1,048,576 bytes, each retained executable at 67,108,864 bytes,
 and each of the four selected source files at 1,048,576 bytes. These are byte
 limits; they do not establish host-operation timing or qualify a native probe.
+
+For exactly `/sys/module/apparmor/parameters/enabled`, the collector now bounds
+the actual returned bytes at 128 rather than rejecting a virtual attribute
+solely because its advertised `st_size` is larger. The advertised size remains
+part of the before/after stability check. No-follow, regular-file, pinned-file
+and final parent-identity checks remain required. Other readouts and preserved
+artifact/binary readers retain their existing size-admission rules. This narrow
+correction adds no observation to an earlier record; historical reconstruction
+must use that record's exact source inventory.
 
 The original raw observations remain available alongside the reconstructed
 relationships. Namespace link identities describe the selected observation

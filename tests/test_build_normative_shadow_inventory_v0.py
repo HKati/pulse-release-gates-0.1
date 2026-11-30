@@ -1481,3 +1481,296 @@ def test_host_survey_scripted_regressions_run_from_registered_inventory_suite():
         timeout=60,
     )
     assert result.returncode == 0, result.stdout + '\n' + result.stderr
+
+
+def test_task_probe_build_scripted_regressions_run_from_registered_inventory_suite():
+    """Exercise the compile-only carrier without changing the closed manifests."""
+    result = subprocess.run(
+        [sys.executable, '-I', '-B', str(
+            REPO_ROOT / 'tests/test_required_gate_idempotence_containment_task_probe_build_hosted_v0.py'
+        )],
+        cwd=REPO_ROOT,
+        check=False,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        timeout=120,
+    )
+    assert result.returncode == 0, result.stdout + '\n' + result.stderr
+
+
+TASK_PROBE_BUILD_WORKFLOW = (
+    '.github/workflows/required_gate_idempotence_containment_task_probe_build_v0.yml'
+)
+TASK_PROBE_BUILD_WORKFLOW_SHA256 = (
+    'c9ffb8da9bb3669b960d1fe71a130b6d90b21065d09ab33f61be75fc10a5d618'
+)
+TASK_PROBE_BUILD_CARRIER_FAULTS = (
+    'name', 'permission', 'trigger', 'action_pin', 'acknowledgement',
+    'source_guard', 'workflow_source_guard', 'owner_guard', 'attempt_guard',
+    'runner', 'profile_selection', 'python_selection', 'compiler_selection',
+    'build_policy_selection', 'prepare_command', 'prepare_success_prefix',
+    'host_digest_preservation', 'compile_command', 'build_digest_preservation',
+    'checker_command', 'checker_equality', 'source_final_guard', 'finish_guard',
+    'endpoint_preservation', 'failure_preservation', 'retention',
+    'newline', 'line_endings', 'symlink', 'directory',
+)
+
+
+def test_task_probe_build_exact_carrier_preserves_compile_only_boundary(tmp_path):
+    original = (REPO_ROOT / TASK_PROBE_BUILD_WORKFLOW).read_bytes()
+    assert hashlib.sha256(original).hexdigest() == TASK_PROBE_BUILD_WORKFLOW_SHA256
+    inventory, markdown = run_builder(tmp_path)
+    item = entry_by_path(inventory, TASK_PROBE_BUILD_WORKFLOW)
+    assert item['primary_role'] == 'non-authorizing containment task-probe compile-only build workflow'
+    assert item['carrier_class'] == 'audit_preservation'
+    assert item['authority_impacting'] == 'no'
+    assert item['required_gate_participation'] is False
+    assert item['attestation_participation'] is False
+    assert item['release_path_participation'] is False
+    assert 'unchanged fixed builder for two compile-only probe builds' in item['authority_boundary']
+    assert 'no produced probe execution, native qualifier' in item['authority_boundary']
+    assert 'original launcher or model execution' in item['authority_boundary']
+    assert 'owner-selected limited host profile' in ' '.join(item['reads_artifacts'])
+    assert 'fresh endpoint observations, including profile drift' in ' '.join(item['writes_artifacts'])
+    assert 'separate data-only build-checker processes' in ' '.join(item['writes_artifacts'])
+    assert 'externally retained original host/build digests' in ' '.join(item['writes_artifacts'])
+    assert '90-day Actions retention' in ' '.join(item['publishes_artifacts'])
+    assert 'does not authenticate physical compilation or source-to-binary semantics' in item['notes']
+    assert 'fresh same-context selection and separate owner review' in item['notes']
+    for boundary in (
+        'namespace_birth_support=unknown', 'host_qualified=false',
+        'probe_output_executed=false', 'native_qualification_performed=false',
+        'native_execution_ready=false', 'execution_authorized=false',
+        'independently_accepted_toolchain=false', 'compiler_closure_verified=false',
+        'observer_runtime_closure_verified=false', 'b2_complete=false',
+        'metric_pass=null', 'authority_effect=none',
+        'keep #2879 open with its complete whole-runtime scope',
+    ):
+        assert boundary in item['notes']
+    assert TASK_PROBE_BUILD_WORKFLOW in markdown
+    assert not [finding for finding in inventory['drift_findings']
+                if finding['path'] == TASK_PROBE_BUILD_WORKFLOW]
+
+
+@pytest.mark.parametrize('fault', TASK_PROBE_BUILD_CARRIER_FAULTS)
+def test_task_probe_build_changed_carrier_requires_exact_review(tmp_path, fault):
+    repo = tmp_path / 'repo'
+    path = repo / TASK_PROBE_BUILD_WORKFLOW
+    path.parent.mkdir(parents=True)
+    original = (REPO_ROOT / TASK_PROBE_BUILD_WORKFLOW).read_bytes()
+    replacements = {
+        'name': (b'B2 containment task-probe compile-only build v0', b'Renamed build carrier'),
+        'permission': (b'contents: read', b'contents: write'),
+        'trigger': (b'workflow_dispatch:', b'push:'),
+        'action_pin': (b'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1',
+                       b'actions/checkout@' + b'0' * 40),
+        'acknowledgement': (b'BUILD_CONTAINMENT_TASK_PROBE_ONLY', b'QUALIFY_CONTAINMENT_TASK_GUARD_ONLY'),
+        'source_guard': (b'test "$EXPECTED_SOURCE_COMMIT" = "$GITHUB_SHA"',
+                         b'test "$EXPECTED_SOURCE_COMMIT" != "$GITHUB_SHA"'),
+        'workflow_source_guard': (b'test "$EXPECTED_SOURCE_COMMIT" = "$GITHUB_WORKFLOW_SHA"',
+                                  b'test "$EXPECTED_SOURCE_COMMIT" != "$GITHUB_WORKFLOW_SHA"'),
+        'owner_guard': (b'test "$GITHUB_TRIGGERING_ACTOR" = HKati',
+                        b'test "$GITHUB_TRIGGERING_ACTOR" != HKati'),
+        'attempt_guard': (b'test "$GITHUB_RUN_ATTEMPT" = 1', b'test "$GITHUB_RUN_ATTEMPT" = 2'),
+        'runner': (b'runs-on: ubuntu-24.04', b'runs-on: ubuntu-latest'),
+        'profile_selection': (b'test "$ACCEPTED_HOST_PROFILE_SHA256" =',
+                              b'test "$ACCEPTED_HOST_PROFILE_SHA256" !='),
+        'python_selection': (b'e50d468e8b0adfb05733f5b87b3cff34829c4a8c1aea50c865aa8bdfe4bb150f', b'0' * 64),
+        'compiler_selection': (b'1b99826121ae6682a634e5efe09bd3e3df58ce58e0b28f849114ab5b89139c26', b'1' * 64),
+        'build_policy_selection': (b'68f439c03b4c4656ca19263db4eef0eccb35bf44fd9a154b6ec038efa5de474e', b'2' * 64),
+        'prepare_command': (b'tools/prepare_required_gate_idempotence_containment_task_probe_build_host_v0.py prepare',
+                            b'tools/prepare_required_gate_idempotence_containment_task_probe_build_host_v0.py finish'),
+        'prepare_success_prefix': (b'if test "$PULSE_PREPARE_RC" -eq 0; then', b'if false; then'),
+        'host_digest_preservation': (b'printf \'%s\\n\' "$PULSE_HOST_RECORD_SHA256" > "$build_root/host-record-sha256.txt"',
+                                     b'true'),
+        'compile_command': (b'tools/build_required_gate_idempotence_containment_task_probe_v0.py',
+                            b'tools/run_required_gate_idempotence_containment_task_guard_attempt_v0.py'),
+        'build_digest_preservation': (b'printf \'%s\\n\' "$PULSE_BUILD_RECORD_SHA256" > "$build_root/build-record-sha256.txt"',
+                                      b'true'),
+        'checker_command': (b'tools/check_required_gate_idempotence_containment_task_guard_selection_v0.py build',
+                            b'tools/check_required_gate_idempotence_containment_task_guard_selection_v0.py select'),
+        'checker_equality': (b'cmp -- "$build_root/reports/build-report-1.json" "$build_root/reports/build-report-2.json"',
+                             b'true'),
+        'source_final_guard': (b'test -z "$PULSE_SOURCE_STATUS" || exit 1',
+                               b'test -z "$PULSE_SOURCE_STATUS" || true'),
+        'finish_guard': (b"&& steps.source_final.outcome == 'success'", b"&& steps.source_final.outcome != 'success'"),
+        'endpoint_preservation': (b'--endpoint-out-dir "$build_root/host-endpoint"',
+                                  b'--endpoint-out-dir "$build_root/host"'),
+        'failure_preservation': (b"if: always() && steps.prefix.outputs.root_created == 'true'",
+                                 b"if: success() && steps.prefix.outputs.root_created == 'true'"),
+        'retention': (b'retention-days: 90', b'retention-days: 91'),
+        'line_endings': (b'\n', b'\r\n'),
+    }
+    if fault in replacements:
+        old, new = replacements[fault]
+        assert old in original
+        changed = original.replace(old, new)
+        assert changed != original
+        path.write_bytes(changed)
+    elif fault == 'newline':
+        path.write_bytes(original + b'\n')
+    elif fault == 'symlink':
+        target = repo / 'saved-workflow.txt'
+        target.write_bytes(original)
+        path.symlink_to(target)
+    elif fault == 'directory':
+        path.mkdir()
+    else:
+        raise AssertionError(f'unhandled carrier fault: {fault}')
+    inventory = run_builder_for_repo(repo, tmp_path)
+    item = entry_by_path(inventory, TASK_PROBE_BUILD_WORKFLOW)
+    assert item['primary_role'] == 'unclassified workflow'
+    assert item['carrier_class'] == 'advisory'
+    assert item['authority_impacting'] == 'conditional'
+    assert item['required_gate_participation'] is False
+    assert item['attestation_participation'] is False
+    assert item['release_path_participation'] is False
+    assert inventory['drift_findings'] == [{
+        'severity': 'warning', 'path': TASK_PROBE_BUILD_WORKFLOW,
+        'finding': 'workflow requires explicit carrier-role classification',
+    }]
+
+
+@pytest.mark.parametrize('filename', [
+    'other_required_gate_idempotence_containment_task_probe_build_v0.yml',
+    'required_gate_idempotence_containment_task_probe_build_v0.yaml',
+])
+def test_task_probe_build_exact_bytes_do_not_classify_another_path(tmp_path, filename):
+    repo = tmp_path / 'repo'
+    relative = '.github/workflows/' + filename
+    path = repo / relative
+    path.parent.mkdir(parents=True)
+    path.write_bytes((REPO_ROOT / TASK_PROBE_BUILD_WORKFLOW).read_bytes())
+    inventory = run_builder_for_repo(repo, tmp_path)
+    assert entry_by_path(inventory, relative)['primary_role'] == 'unclassified workflow'
+    assert inventory['drift_findings'] == [{
+        'severity': 'warning', 'path': relative,
+        'finding': 'workflow requires explicit carrier-role classification',
+    }]
+
+
+def test_task_probe_build_classification_keeps_unknown_neighbor_warning(tmp_path):
+    repo = tmp_path / 'repo'
+    path = repo / TASK_PROBE_BUILD_WORKFLOW
+    path.parent.mkdir(parents=True)
+    path.write_bytes((REPO_ROOT / TASK_PROBE_BUILD_WORKFLOW).read_bytes())
+    other = '.github/workflows/unreviewed_neighbor.yml'
+    write_workflow(repo / other, name='Unreviewed neighboring workflow')
+    inventory = run_builder_for_repo(repo, tmp_path)
+    assert entry_by_path(inventory, TASK_PROBE_BUILD_WORKFLOW)['primary_role'] == (
+        'non-authorizing containment task-probe compile-only build workflow'
+    )
+    assert entry_by_path(inventory, other)['primary_role'] == 'unclassified workflow'
+    assert inventory['drift_findings'] == [{
+        'severity': 'warning', 'path': other,
+        'finding': 'workflow requires explicit carrier-role classification',
+    }]
+
+
+def task_probe_build_step_script(step_id):
+    workflow = (REPO_ROOT / TASK_PROBE_BUILD_WORKFLOW).read_text(encoding='utf-8')
+    step_start = workflow.index('        id: ' + step_id + '\n')
+    script_start = workflow.index('        run: |\n', step_start) + len('        run: |\n')
+    script_end = workflow.find('\n      - ', script_start)
+    body = workflow[script_start:script_end if script_end >= 0 else None]
+    assert all(not line.strip() or line.startswith('          ') for line in body.splitlines())
+    return '\n'.join(line[10:] for line in body.splitlines()) + '\n'
+
+
+def test_task_probe_build_workflow_gates_each_effect_and_successful_receipt():
+    workflow = (REPO_ROOT / TASK_PROBE_BUILD_WORKFLOW).read_text(encoding='utf-8')
+    assert workflow.index('        id: prefix\n') < workflow.index('        id: checkout\n')
+    assert workflow.index('        id: python\n') < workflow.index('        id: prepare\n')
+    compile_script = task_probe_build_step_script('compile')
+    producer = 'tools/build_required_gate_idempotence_containment_task_probe_v0.py'
+    assert workflow.count(producer) == 1
+    assert compile_script.index('git rev-parse --verify HEAD') < compile_script.index(producer)
+    assert compile_script.index('test -z "$PULSE_SOURCE_STATUS"') < compile_script.index(producer)
+    assert compile_script.index('sha256sum -- "$PULSE_PYTHON"') < compile_script.index(producer)
+    verify = task_probe_build_step_script('verify')
+    checker = 'tools/check_required_gate_idempotence_containment_task_guard_selection_v0.py build'
+    assert workflow.count(checker) == 2
+    assert verify.index('PULSE_CHECK_2_RC=0') > verify.index('check-1-exit-code.txt')
+    assert verify.index('cmp -- ') > verify.index('check-2-exit-code.txt')
+    assert 'test "$PULSE_CHECK_1_RC" -eq "$PULSE_CHECK_2_RC"' in verify
+    assert workflow.index('        id: source_final\n') < workflow.index('        id: finish\n')
+    assert ("if: always() && steps.prepare.outcome == 'success' && steps.compile.outcome == 'success' "
+            "&& steps.verify.outcome == 'success' && steps.source_final.outcome == 'success'") in workflow
+    finish = task_probe_build_step_script('finish')
+    assert '--endpoint-out-dir "$build_root/host-endpoint"' in finish
+    assert '--endpoint-out-report "$build_root/reports/host-endpoint.json"' in finish
+    assert 'build-packet-exit-code.txt' in finish
+    assert ("if: always() && steps.prefix.outputs.root_created == 'true'\n"
+            "        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9") in workflow
+    assert 'continue-on-error:' not in workflow
+    for prohibited in ('actions/setup-python@', 'actions/attest', 'id-token: write',
+                       'tools/run_required_gate_idempotence_containment_task_guard_attempt_v0.py',
+                       'tools/generate_required_gate_idempotence_containment_task_guard_selection_v0.py'):
+        assert prohibited not in workflow
+
+
+@pytest.mark.parametrize('fault', [
+    'complete', 'missing_record', 'missing_profile', 'missing_python', 'missing_compiler',
+    'missing_report', 'empty_record', 'empty_report', 'symlink_record', 'symlink_profile',
+    'symlink_python', 'symlink_compiler', 'symlink_report', 'symlink_host_directory',
+    'existing_digest', 'nonzero_missing_report', 'nonzero_missing_record',
+])
+def test_task_probe_build_preparation_cannot_pass_with_missing_success_prefix(tmp_path, fault):
+    """Execute only the real post-helper guard over inert, explicitly scripted files."""
+    build_root = tmp_path / 'prefix'
+    host_dir = build_root / 'host'
+    host_dir.mkdir(parents=True)
+    (build_root / 'reports').mkdir()
+    output = tmp_path / 'github-output.txt'
+    output.write_bytes(b'')
+    paths = {
+        'record': host_dir / 'host.json', 'profile': host_dir / 'profile.json',
+        'python': host_dir / 'python.elf', 'compiler': host_dir / 'compiler.elf',
+        'report': build_root / 'reports/host-preparation.json',
+    }
+    for path in paths.values():
+        path.write_bytes(b'explicit scripted fixture; never executable\n')
+    expected_digest = hashlib.sha256(paths['record'].read_bytes()).hexdigest()
+    prepare_rc = 1 if fault.startswith('nonzero_') else 0
+    mutation = fault.removeprefix('nonzero_')
+    if mutation.startswith('missing_'):
+        paths[mutation.removeprefix('missing_')].unlink()
+    elif mutation.startswith('empty_'):
+        paths[mutation.removeprefix('empty_')].write_bytes(b'')
+    elif mutation == 'symlink_host_directory':
+        target = build_root / 'saved-host'
+        host_dir.rename(target)
+        host_dir.symlink_to(target, target_is_directory=True)
+    elif mutation.startswith('symlink_'):
+        path = paths[mutation.removeprefix('symlink_')]
+        target = tmp_path / 'scripted-target.txt'
+        target.write_bytes(path.read_bytes())
+        path.unlink()
+        path.symlink_to(target)
+    elif mutation == 'existing_digest':
+        (build_root / 'host-record-sha256.txt').write_text('preserve earlier value\n', encoding='ascii')
+    else:
+        assert mutation == 'complete'
+    script = task_probe_build_step_script('prepare')
+    guard = script[script.index('PULSE_HOST_RECORD_SHA256=\n'):]
+    result = subprocess.run(
+        ['bash', '-c', 'set -euo pipefail\nset -o noclobber\n'
+         'build_root="$1"\nGITHUB_OUTPUT="$2"\nPULSE_PREPARE_RC="$3"\n' + guard,
+         'scripted-prefix-guard', str(build_root), str(output), str(prepare_rc)],
+        cwd=tmp_path, check=False, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        text=True, timeout=10,
+    )
+    if fault == 'complete':
+        assert result.returncode == 0, result.stdout + result.stderr
+    else:
+        assert result.returncode != 0
+    if fault in ('complete', 'missing_report', 'nonzero_missing_report'):
+        assert (build_root / 'host-record-sha256.txt').read_text(encoding='ascii') == expected_digest + '\n'
+        assert output.read_text(encoding='ascii') == 'host_record_sha256=' + expected_digest + '\n'
+    if fault in ('missing_record', 'nonzero_missing_record', 'symlink_record', 'symlink_host_directory'):
+        assert not (build_root / 'host-record-sha256.txt').exists()
+    if fault == 'existing_digest':
+        assert (build_root / 'host-record-sha256.txt').read_text(encoding='ascii') == 'preserve earlier value\n'
+    if fault.startswith('nonzero_'):
+        assert result.returncode == 1

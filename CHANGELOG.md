@@ -6,6 +6,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Correct the synthetic whole-runtime R2 source fixture to exclude the exact
+  preserved host-survey ZIP alongside the existing original-input archive.
+  Require both preservation-only paths to remain outside all declared local
+  and public R2 source roles; retain other ZIPs and the unchanged 8 MiB
+  source-entry rejection. Preserve the original archive bytes and digests.
+
+- Add the manual [containment task-probe compile-only carrier](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_PROBE_BUILD_HOSTED_v0.md).
+  Bind an explicitly selected limited host/tool profile to fresh host
+  observations before invoking the existing repeated-build producer once.
+  Reconstruct the original build in two fresh checker processes and preserve
+  available prefixes, logs, digests and reports. Preserve the exact original
+  [host-survey artifact from run 46313538130 / 1](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_GUARD_HOST_SURVEY_RUN_46313538130_v0.md)
+  and its optional-read limitation. Correct only the fixed AppArmor sysfs
+  attribute's advertised-size handling while retaining its actual byte bound
+  and identity checks. Register the new carrier and scripted regressions through
+  the existing inventory suite without changing the 190/41 CI manifests.
+  Development performs no compiler or native execution; actual hosted build,
+  native guard qualification, full B2 and #2879 remain pending, with
+  `metric_pass=null` and `authority_effect=none`.
+
 - Add the manual [containment task-guard host survey](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_GUARD_HOST_SURVEY_v0.md).
   Preserve bounded original host observations and candidate Python/compiler bytes
   from an as-is GitHub-hosted VM, with a data-only checker and two fresh replay
