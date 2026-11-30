@@ -13194,14 +13194,16 @@ def _r2c2_index_oracle(files):
     return canonical({'source_kind': 'uncommitted_git_tree', 'files': rows}), subtree('')
 
 
-_R2C2_PRESERVED_CARRIER = (
-    'preservation/required_gate_idempotence_exec_stop_v0/original_inputs_v0.zip'
-)
+_R2C2_PRESERVED_CARRIERS = frozenset({
+    'preservation/required_gate_idempotence_exec_stop_v0/original_inputs_v0.zip',
+    'docs/compute/required_gate_idempotence_containment_task_guard_host_v0/'
+    'preservation/host_survey_46313538130_1.zip',
+})
 
 
 def _r2c2_source_files(root):
-    # This synthetic source tree does not consume the separate owner-run input
-    # archive. Exclude only that carrier, never files by size or all ZIPs.
+    # This synthetic source tree does not consume these separate owner-run
+    # archives. Exclude only these exact carriers, never files by size or all ZIPs.
     # A future declared dependency must fail here rather than disappear.
     required_paths = {
         path
@@ -13209,13 +13211,13 @@ def _r2c2_source_files(root):
         for roles in (module._LOCAL_R2_SOURCE_ROLES, module.PUBLIC_R2_SOURCE_ROLES)
         for _, path in roles
     }
-    assert _R2C2_PRESERVED_CARRIER not in required_paths, 'required R2 source cannot be excluded'
+    assert _R2C2_PRESERVED_CARRIERS.isdisjoint(required_paths), 'required R2 source cannot be excluded'
     files = {}
     for path in root.rglob('*'):
         relative = path.relative_to(root)
         if any(part in {'.git', '__pycache__', '.pytest_cache'} for part in relative.parts):
             continue
-        if relative.as_posix() == _R2C2_PRESERVED_CARRIER:
+        if relative.as_posix() in _R2C2_PRESERVED_CARRIERS:
             continue
         if path.is_dir():
             continue
@@ -13285,16 +13287,28 @@ def test_r2c2_source_index_and_tree_match_an_independent_oracle(r2c2_sources):
     assert all(checked[path].data == data for path, data in f.sources.items())
 
 
-def test_r2c2_source_fixture_excludes_only_the_original_input_carrier(tmp_path):
-    carrier = 'preservation/required_gate_idempotence_exec_stop_v0/original_inputs_v0.zip'
+def test_r2c2_source_fixture_excludes_only_the_preserved_non_source_carriers(tmp_path):
+    host_preservation = (
+        'docs/compute/required_gate_idempotence_containment_task_guard_host_v0/preservation/'
+    )
+    carriers = {
+        'preservation/required_gate_idempotence_exec_stop_v0/original_inputs_v0.zip',
+        host_preservation + 'host_survey_46313538130_1.zip',
+    }
+    assert _R2C2_PRESERVED_CARRIERS == frozenset(carriers)
     oversized = b'x' * (8 * 1024 * 1024 + 1)
     expected = {
         'preservation/required_gate_idempotence_exec_stop_v0/ORIGINAL_INPUTS.json': ('100644', b'{}\n'),
         'preservation/required_gate_idempotence_exec_stop_v0/other_inputs.zip': ('100644', oversized),
         'fixtures/original_inputs_v0.zip': ('100644', b'another carrier'),
+        host_preservation + 'host_survey_46313538130_1.zip.sha256': ('100644', b'preserved digest\n'),
+        host_preservation + 'other_host_survey.zip': ('100644', oversized),
+        'fixtures/host_survey_46313538130_1.zip': ('100644', b'another host carrier'),
         'tools/example.py': ('100755', b'print("example")\n'),
     }
-    for relative, (mode, raw) in {**expected, carrier: ('100644', oversized)}.items():
+    for relative, (mode, raw) in {
+        **expected, **{carrier: ('100644', oversized) for carrier in carriers},
+    }.items():
         path = tmp_path / relative
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(raw)
@@ -13304,8 +13318,8 @@ def test_r2c2_source_fixture_excludes_only_the_original_input_carrier(tmp_path):
 
 @pytest.mark.parametrize('module', [BUILDER, PLAN_CHECKER], ids=['builder', 'checker'])
 @pytest.mark.parametrize('roles_name', ['_LOCAL_R2_SOURCE_ROLES', 'PUBLIC_R2_SOURCE_ROLES'])
-def test_r2c2_source_fixture_cannot_exclude_a_declared_dependency(tmp_path, module, roles_name):
-    carrier = 'preservation/required_gate_idempotence_exec_stop_v0/original_inputs_v0.zip'
+@pytest.mark.parametrize('carrier', sorted(_R2C2_PRESERVED_CARRIERS))
+def test_r2c2_source_fixture_cannot_exclude_a_declared_dependency(tmp_path, module, roles_name, carrier):
     roles = (*getattr(module, roles_name), ('required_preserved_input', carrier))
     with patch.object(module, roles_name, roles):
         with pytest.raises(AssertionError, match='required R2 source cannot be excluded'):

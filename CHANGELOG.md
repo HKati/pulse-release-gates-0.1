@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Correct the synthetic whole-runtime R2 source fixture to exclude the exact
+  preserved host-survey ZIP alongside the existing original-input archive.
+  Require both preservation-only paths to remain outside all declared local
+  and public R2 source roles; retain other ZIPs and the unchanged 8 MiB
+  source-entry rejection. Preserve the original archive bytes and digests.
+
 - Add the manual [containment task-probe compile-only carrier](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_PROBE_BUILD_HOSTED_v0.md).
   Bind an explicitly selected limited host/tool profile to fresh host
   observations before invoking the existing repeated-build producer once.
