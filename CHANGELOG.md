@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Preserve the original [compile-only preparation refusal from run 46472494691 / 1](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_PROBE_BUILD_RUN_46472494691_v0.md).
+  Introduce an explicitly selected compile-only host profile v2 permitting
+  exactly the two recorded complete `uname` alternatives and requiring full
+  identity equality between preparation and endpoint. Retain the v1 quota
+  rule, all other selected observations and the fixed build/native contracts.
+  Keep profiles v0/v1 and both historical refusals unchanged; bind the workflow
+  and inventory to the new profile selection. Extend only the exact synthetic
+  R2 preservation exclusion and its dependency/alias regressions for this
+  original archive. This change performs no compilation or native qualification;
+  B2 and #2879 remain open, with `metric_pass=null` and `authority_effect=none`.
+
 - Preserve the original [compile-only preparation refusal from run 46412645718 / 1](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_PROBE_BUILD_RUN_46412645718_v0.md).
   Introduce an explicit compile-only host profile v1 that records the bounded
   positive namespace quota and requires its exact equality between fresh

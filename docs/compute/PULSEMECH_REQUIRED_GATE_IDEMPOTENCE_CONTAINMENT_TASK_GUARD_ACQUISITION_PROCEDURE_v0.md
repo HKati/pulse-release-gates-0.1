@@ -423,6 +423,17 @@ it changes no native restriction, fixed build policy or command in this
 manual procedure. A future dispatch must separately accept the new profile
 digest and reviewed source as described in the carrier document.
 
+The second [compile-only preparation, run 46472494691 / 1](PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_PROBE_BUILD_RUN_46472494691_v0.md),
+accepted the quota `55554\n` under v1 but stopped because the complete `uname`
+identity differed. Its original refusal and profile v1 remain unchanged.
+The carrier's prospective profile v2 explicitly permits exactly the two
+recorded complete `uname` alternatives and requires the same full identity at
+preparation and endpoint. It retains the v1 quota rule and every other selected
+condition. This separately pinned compile-only selection does not establish
+kernel equivalence, namespace support or native qualification. A future owner
+dispatch must accept the v2 digest and a reviewed source containing it; the
+native steps and their separate acknowledgement remain unchanged.
+
 The full native procedure can later be carried by a separately reviewed manual
 GitHub workflow after its concrete outer environment is selected. That route
 must preserve the same source/input selections, separate acknowledgements,

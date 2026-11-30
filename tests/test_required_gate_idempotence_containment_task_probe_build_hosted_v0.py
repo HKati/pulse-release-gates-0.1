@@ -22,6 +22,12 @@ import prepare_required_gate_idempotence_containment_task_probe_build_host_v0 as
 host = carrier.host
 SOURCE_SHA = "a" * 40
 PRODUCTION_PROFILE = (ROOT / carrier.PROFILE_PATH).read_bytes()
+AZURE_UNAME = {"sysname": "Linux", "release": "7.0.0-1020-azure",
+    "version": "#21~24.04.2-Ubuntu SMP PREEMPT Tue Nov 10 01:36:36 UTC 2026",
+    "machine": "x86_64"}
+AWS_UNAME = {"sysname": "Linux", "release": "7.0.0-1018-aws",
+    "version": "#19~24.04.1-Ubuntu SMP PREEMPT Thu Nov 12 17:17:32 UTC 2026",
+    "machine": "x86_64"}
 PYTHON_BYTES = b"\x7fELF\x02\x01\x01" + b"\x00" * 11 + b"\x3e\x00" + b"\x00" * 44 + b"python"
 COMPILER_BYTES = PYTHON_BYTES[:-6] + b"compiler"
 
@@ -46,6 +52,7 @@ class ScriptedReader:
 
     def context(self):
         value = copy.deepcopy(self.profile["context"])
+        value["uname"] = copy.deepcopy(AZURE_UNAME)
         value.update({"python_version": self.profile["python"]["version"], "pid": 7001,
             "threads": [7001], "current_python_path": self.profile["python"]["canonical_path"],
             "current_python_binding": {k: self.profile["python"][k] for k in ("size_bytes", "sha256")}})
@@ -207,7 +214,7 @@ class HostedBuildTests(unittest.TestCase):
 
     def test_v1_changes_only_the_declared_quota_rule(self):
         old = json.loads((ROOT / "docs/compute/required_gate_idempotence_containment_task_probe_build_hosted_v0/build_host_profile_v0.json").read_bytes())
-        new = json.loads(PRODUCTION_PROFILE)
+        new = json.loads((ROOT / "docs/compute/required_gate_idempotence_containment_task_probe_build_hosted_v0/build_host_profile_v1.json").read_bytes())
         self.assertEqual(set(new) - set(old), {"current_run_readouts"})
         self.assertEqual({k for k in old if old[k] != new[k]},
                          {"record_type", "profile_id", "raw_equals"})
@@ -220,13 +227,167 @@ class HostedBuildTests(unittest.TestCase):
         self.assertNotIn("docs/compute/required_gate_idempotence_containment_task_probe_build_hosted_v0/build_host_profile_v0.json",
                          carrier.SOURCE_PATHS)
 
-    def test_original_profile_digest_cannot_select_v1(self):
+    def test_v1_profile_remains_immutable(self):
+        original = (ROOT / "docs/compute/required_gate_idempotence_containment_task_probe_build_hosted_v0/build_host_profile_v1.json").read_bytes()
+        self.assertEqual(len(original), 3946)
+        self.assertEqual(hashlib.sha256(original).hexdigest(),
+                         "1ccdbc9062813a7064ee6534cac9b9a44afd90ecaad301768ed3b43961f3de21")
+        old = json.loads(original)
+        self.assertEqual(old["context"]["uname"], AZURE_UNAME)
+        self.assertNotIn("context_choices", old)
+
+    def test_v2_changes_only_the_declared_whole_uname_rule(self):
+        old = json.loads((ROOT / "docs/compute/required_gate_idempotence_containment_task_probe_build_hosted_v0/build_host_profile_v1.json").read_bytes())
+        new = json.loads(PRODUCTION_PROFILE)
+        self.assertEqual(set(new) - set(old), {"context_choices"})
+        self.assertEqual({k for k in old if old[k] != new[k]},
+                         {"record_type", "profile_id", "context"})
+        previous = old["context"].copy()
+        previous.pop("uname")
+        self.assertEqual(new["context"], previous)
+        self.assertEqual(new["current_run_readouts"], old["current_run_readouts"])
+        self.assertEqual(new["context_choices"], {"uname": {
+            "required": True, "comparison": "exact_between_preparation_and_endpoint",
+            "allowed": [AZURE_UNAME, AWS_UNAME],
+            "scope": "compile_only_observation_not_kernel_equivalence"}})
+        self.assertEqual(len(carrier.SOURCE_PATHS), 21)
+        self.assertIn(carrier.PROFILE_PATH, carrier.SOURCE_PATHS)
+        for version in (0, 1):
+            self.assertNotIn("docs/compute/required_gate_idempotence_containment_task_probe_build_hosted_v0/build_host_profile_v"
+                             + str(version) + ".json", carrier.SOURCE_PATHS)
+
+    def test_previous_profile_digests_cannot_select_v2(self):
         self.profile_patch.stop()
-        original = (ROOT / "docs/compute/required_gate_idempotence_containment_task_probe_build_hosted_v0/build_host_profile_v0.json").read_bytes()
+        for version in (0, 1):
+            with self.subTest(version=version):
+                original = (ROOT / ("docs/compute/required_gate_idempotence_containment_task_probe_build_hosted_v0/build_host_profile_v"
+                            + str(version) + ".json")).read_bytes()
+                with self.assertRaisesRegex(host.SurveyError, "external_profile_selection"):
+                    carrier.profile_bytes(hashlib.sha256(original).hexdigest(), original)
+                with self.assertRaisesRegex(host.SurveyError, "profile_digest"):
+                    carrier.profile_bytes(carrier.PROFILE_SHA256, original)
+
+    def test_rehashed_uname_allowlist_is_not_external_authorization(self):
+        self.profile_patch.stop()
+        value = json.loads(PRODUCTION_PROFILE)
+        value["context_choices"]["uname"]["allowed"].append(dict(AWS_UNAME, release="other-kernel"))
+        raw = host.canonical(value)
         with self.assertRaisesRegex(host.SurveyError, "external_profile_selection"):
-            carrier.profile_bytes(hashlib.sha256(original).hexdigest(), original)
+            carrier.profile_bytes(host.binding(raw)["sha256"], raw)
         with self.assertRaisesRegex(host.SurveyError, "profile_digest"):
-            carrier.profile_bytes(carrier.PROFILE_SHA256, original)
+            carrier.profile_bytes(carrier.PROFILE_SHA256, raw)
+
+    def test_uname_rule_is_fixed_not_an_arbitrary_profile_predicate(self):
+        changes = (
+            ("required", False), ("required", 1),
+            ("comparison", "record_only"), ("scope", "native_eligibility"),
+            ("allowed", [AZURE_UNAME]), ("allowed", [AWS_UNAME]),
+            ("allowed", [AZURE_UNAME, AWS_UNAME, dict(AWS_UNAME, release="other-kernel")]),
+            ("allowed", [dict(AZURE_UNAME, version=AWS_UNAME["version"]), AWS_UNAME]),
+            ("allowed", [AWS_UNAME, AZURE_UNAME]), ("allowed", {"release": ["azure", "aws"]}),
+            ("extra_policy", True),
+        )
+        for key, replacement in changes:
+            with self.subTest(field=key, replacement=replacement):
+                value = copy.deepcopy(self.profile)
+                value["context_choices"]["uname"][key] = replacement
+                raw = host.canonical(value)
+                digest = host.binding(raw)["sha256"]
+                with patch.object(carrier, "PROFILE_SHA256", digest):
+                    with self.assertRaisesRegex(host.SurveyError, "context_choice_rules"):
+                        carrier.profile_bytes(digest, raw)
+
+    def test_uname_rule_shape_cannot_be_rehashed(self):
+        cases = []
+        missing = copy.deepcopy(self.profile)
+        missing.pop("context_choices")
+        cases.append(missing)
+        for replacement in (None, [], {}, {"uname": None}):
+            value = copy.deepcopy(self.profile)
+            value["context_choices"] = replacement
+            cases.append(value)
+        for field in ("required", "comparison", "allowed", "scope"):
+            value = copy.deepcopy(self.profile)
+            value["context_choices"]["uname"].pop(field)
+            cases.append(value)
+        value = copy.deepcopy(self.profile)
+        value["context_choices"]["platform"] = copy.deepcopy(value["context_choices"]["uname"])
+        cases.append(value)
+        for name, value in enumerate(cases):
+            with self.subTest(case=name):
+                raw = host.canonical(value)
+                digest = host.binding(raw)["sha256"]
+                with patch.object(carrier, "PROFILE_SHA256", digest):
+                    with self.assertRaisesRegex(host.SurveyError, "context_choice_rules"):
+                        carrier.profile_bytes(digest, raw)
+
+    def test_uname_rule_cannot_retain_a_conflicting_literal(self):
+        value = copy.deepcopy(self.profile)
+        value["context"]["uname"] = copy.deepcopy(AZURE_UNAME)
+        raw = host.canonical(value)
+        digest = host.binding(raw)["sha256"]
+        with patch.object(carrier, "PROFILE_SHA256", digest):
+            with self.assertRaisesRegex(host.SurveyError, "conflicting_context_rules"):
+                carrier.profile_bytes(digest, raw)
+
+    def test_each_complete_uname_is_preserved_as_scripted_observation(self):
+        for index, uname in enumerate((AZURE_UNAME, AWS_UNAME)):
+            with self.subTest(uname=uname):
+                self.reader.context_overrides["uname"] = uname
+                name = "host-uname-" + str(index)
+                result = self.prepare(name=name)
+                self.assertTrue(result["profile_matched"])
+                self.assertEqual(result["status"], "matched_scripted_compile_only_host_profile")
+                self.assertEqual(result["evidence_origin"], "scripted")
+                record = json.loads((self.directory / name / "host.json").read_bytes())
+                self.assertEqual(record["context"]["uname"], uname)
+                self.assertEqual(result["namespace_birth_support"], "unknown")
+                self.assertFalse(result["host_qualified"])
+                self.assertFalse(result["native_execution_authorized"])
+                self.assertFalse(result["b2_complete"])
+
+    def test_crossed_or_unknown_uname_is_nonmatching_and_preserved(self):
+        cases = (dict(AZURE_UNAME, version=AWS_UNAME["version"]),
+                 dict(AWS_UNAME, version=AZURE_UNAME["version"]),
+                 dict(AWS_UNAME, release="7.0.0-1019-aws"),
+                 dict(AWS_UNAME, version=AWS_UNAME["version"] + " altered"),
+                 dict(AWS_UNAME, sysname="FreeBSD"), dict(AWS_UNAME, machine="aarch64"))
+        for index, uname in enumerate(cases):
+            with self.subTest(uname=uname):
+                self.reader.context_overrides["uname"] = uname
+                name = "host-bad-uname-" + str(index)
+                result = self.prepare(name=name)
+                self.assertFalse(result["profile_matched"])
+                self.assertEqual(result["mismatches"], ["context:uname"])
+                self.assertEqual(result["status"], "preserved_nonmatching_compile_only_host")
+                record = json.loads((self.directory / name / "host.json").read_bytes())
+                self.assertEqual(record["context"]["uname"], uname)
+
+    def test_malformed_uname_tuple_is_rejected_and_preserved(self):
+        cases = [None, [], 7, dict(AWS_UNAME, nodename="extra")]
+        for field in AWS_UNAME:
+            missing = AWS_UNAME.copy()
+            missing.pop(field)
+            cases.append(missing)
+            for replacement in (None, True, 7, [], "", "with\x00nul"):
+                cases.append(dict(AWS_UNAME, **{field: replacement}))
+        for index, uname in enumerate(cases):
+            with self.subTest(uname=uname):
+                self.reader.context_overrides["uname"] = uname
+                name = "host-malformed-uname-" + str(index)
+                with self.assertRaises(host.SurveyError):
+                    self.prepare(name=name)
+                record = json.loads((self.directory / name / "host.json").read_bytes())
+                self.assertEqual(record["context"]["uname"], uname)
+
+    def test_missing_uname_context_is_rejected_and_preserved(self):
+        context = self.reader.context()
+        context.pop("uname")
+        with patch.object(self.reader, "context", return_value=context):
+            with self.assertRaisesRegex(host.SurveyError, "survey_context_shape"):
+                self.prepare()
+        record = json.loads((self.directory / "host/host.json").read_bytes())
+        self.assertNotIn("uname", record["context"])
 
     def test_quota_rule_is_fixed_not_an_arbitrary_profile_predicate(self):
         changes = (
@@ -568,6 +729,49 @@ class HostedBuildTests(unittest.TestCase):
         result = self.finish(reader=after)
         self.assertEqual(result["status"], "verified_scripted_compile_only_packet")
         self.assertEqual(result["namespace_birth_support"], "unknown")
+        self.assertFalse(result["native_qualification_performed"])
+        self.assertFalse(result["b2_complete"])
+
+    def test_different_accepted_uname_endpoints_cannot_join(self):
+        base = self.directory
+        for index, (before_uname, after_uname) in enumerate(
+                ((AZURE_UNAME, AWS_UNAME), (AWS_UNAME, AZURE_UNAME))):
+            with self.subTest(before=before_uname, after=after_uname):
+                self.directory = base / ("switch-" + str(index))
+                self.directory.mkdir()
+                self.reader.context_overrides["uname"] = before_uname
+                self.make_packet()
+                after = ScriptedReader(self.profile)
+                after.context_overrides["uname"] = after_uname
+                with self.assertRaisesRegex(host.SurveyError,
+                        "context_choice_changed_since_preparation:uname"):
+                    self.finish(reader=after)
+                endpoint = json.loads((self.directory / "endpoint/host.json").read_bytes())
+                self.assertEqual(endpoint["context"]["uname"], after_uname)
+                prepared = json.loads((self.directory / "host/host.json").read_bytes())
+                self.assertEqual(prepared["context"]["uname"], before_uname)
+                report = json.loads((self.directory / "endpoint-report.json").read_bytes())
+                self.assertTrue(report["profile_matched"])
+                self.assertEqual(report["status"], "matched_scripted_compile_only_host_profile")
+
+    def test_matching_aws_uname_and_quota_endpoints_remain_scripted(self):
+        self.reader.context_overrides["uname"] = AWS_UNAME
+        self.reader.raw_overrides["max_user_namespaces"] = b"55554\n"
+        self.make_packet()
+        after = ScriptedReader(self.profile)
+        after.context_overrides["uname"] = AWS_UNAME
+        after.raw_overrides["max_user_namespaces"] = b"55554\n"
+        result = self.finish(reader=after)
+        self.assertEqual(result["status"], "verified_scripted_compile_only_packet")
+        self.assertTrue(result["fresh_context_endpoints_match"])
+        for location in ("host", "endpoint"):
+            record = json.loads((self.directory / location / "host.json").read_bytes())
+            self.assertEqual(record["context"]["uname"], AWS_UNAME)
+            self.assertEqual(bytes.fromhex(record["readouts"]["max_user_namespaces"]["hex"]), b"55554\n")
+            self.assertEqual(record["evidence_origin"], "scripted")
+        self.assertEqual(result["namespace_birth_support"], "unknown")
+        self.assertFalse(result["host_qualified"])
+        self.assertFalse(result["native_execution_authorized"])
         self.assertFalse(result["native_qualification_performed"])
         self.assertFalse(result["b2_complete"])
 

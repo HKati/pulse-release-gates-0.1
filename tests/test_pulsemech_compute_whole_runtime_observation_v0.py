@@ -13200,6 +13200,8 @@ _R2C2_PRESERVED_CARRIERS = frozenset({
     'preservation/host_survey_46313538130_1.zip',
     'docs/compute/required_gate_idempotence_containment_task_probe_build_hosted_v0/'
     'preservation/compile_only_46412645718_1.zip',
+    'docs/compute/required_gate_idempotence_containment_task_probe_build_hosted_v0/'
+    'preservation/compile_only_46472494691_1.zip',
 })
 
 
@@ -13300,6 +13302,7 @@ def test_r2c2_source_fixture_excludes_only_the_preserved_non_source_carriers(tmp
         'preservation/required_gate_idempotence_exec_stop_v0/original_inputs_v0.zip',
         host_preservation + 'host_survey_46313538130_1.zip',
         build_preservation + 'compile_only_46412645718_1.zip',
+        build_preservation + 'compile_only_46472494691_1.zip',
     }
     assert _R2C2_PRESERVED_CARRIERS == frozenset(carriers)
     oversized = b'x' * (8 * 1024 * 1024 + 1)
@@ -13311,8 +13314,10 @@ def test_r2c2_source_fixture_excludes_only_the_preserved_non_source_carriers(tmp
         host_preservation + 'other_host_survey.zip': ('100644', oversized),
         'fixtures/host_survey_46313538130_1.zip': ('100644', b'another host carrier'),
         build_preservation + 'compile_only_46412645718_1.zip.sha256': ('100644', b'preserved build digest\n'),
+        build_preservation + 'compile_only_46472494691_1.zip.sha256': ('100644', b'preserved second build digest\n'),
         build_preservation + 'other_compile_only.zip': ('100644', oversized),
         'fixtures/compile_only_46412645718_1.zip': ('100644', b'another compile-only carrier'),
+        'fixtures/compile_only_46472494691_1.zip': ('100644', b'another second compile-only carrier'),
         'tools/example.py': ('100755', b'print("example")\n'),
     }
     for relative, (mode, raw) in {
