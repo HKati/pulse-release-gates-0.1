@@ -280,6 +280,27 @@ The preserved Q2 result remains **FAIL: 49 of 50 eligible groups, with one UNKNO
 These increments do not establish completed Step 5C/5D or activate compute
 release authority.
 
+### B2 compile-only follow-up — 2026-12-01
+
+Owner-dispatched [run 46632758372 / 1](https://github.com/HKati/pulse-release-gates-0.1/actions/runs/46632758372)
+completed at source `623207c1eee4a8bd60bf54c9972787136e61dc4c` under the explicitly
+selected limited host profile v2. One producer invocation recorded two fixed
+compilations with byte-identical probe outputs. Two separate data-only build
+checkers produced byte-identical accepted reports, and the final carrier report
+is `verified_recorded_compile_only_packet`.
+
+The [run checkpoint and exact original ZIP](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_PROBE_BUILD_RUN_46632758372_v0.md)
+preserve the source, artifact and digest relationships. This is a successful
+recorded compile-only step; no produced probe was executed, and no native context
+selection or guard qualification was performed. The next step is a fresh
+owner-reviewed execution-context selection and a separately acknowledged native
+attempt under the [acquisition procedure](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_GUARD_ACQUISITION_PROCEDURE_v0.md).
+Complete host qualification, the original containment collector and reference
+acceptance remain pending. B2 retains `b2_complete = false`, `metric_pass = null`
+and `authority_effect = none`; [#2879](https://github.com/HKati/pulse-release-gates-0.1/issues/2879)
+remains open. The November 29 snapshot above and earlier refusal records retain
+their historical source and execution scopes.
+
 <a id="recent-development-checkpoints--2026-11-04"></a>
 
 ### Historical development checkpoints — 2026-11-04

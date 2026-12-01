@@ -426,13 +426,24 @@ digest and reviewed source as described in the carrier document.
 The second [compile-only preparation, run 46472494691 / 1](PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_PROBE_BUILD_RUN_46472494691_v0.md),
 accepted the quota `55554\n` under v1 but stopped because the complete `uname`
 identity differed. Its original refusal and profile v1 remain unchanged.
-The carrier's prospective profile v2 explicitly permits exactly the two
+The carrier's profile v2 explicitly permits exactly the two
 recorded complete `uname` alternatives and requires the same full identity at
 preparation and endpoint. It retains the v1 quota rule and every other selected
 condition. This separately pinned compile-only selection does not establish
 kernel equivalence, namespace support or native qualification. A future owner
 dispatch must accept the v2 digest and a reviewed source containing it; the
 native steps and their separate acknowledgement remain unchanged.
+
+The later [compile-only run 46632758372 / 1](PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_PROBE_BUILD_RUN_46632758372_v0.md)
+completed under the explicitly accepted v2 profile at source
+`623207c1eee4a8bd60bf54c9972787136e61dc4c`. The preserved original packet contains
+the two recorded builds, two byte-identical accepted build reports and a final
+`verified_recorded_compile_only_packet` report. This completes the recorded
+compile-only checkpoint for that occurrence. It produced no native context
+selection or native acknowledgement. A later host must prepare a fresh selection;
+its boot, namespaces, security context, user identity and Python must then remain
+the selected ones through owner review and the native attempt. The original
+compile-only host packet cannot stand in for that later selection.
 
 The full native procedure can later be carried by a separately reviewed manual
 GitHub workflow after its concrete outer environment is selected. That route
