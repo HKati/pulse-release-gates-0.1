@@ -23,10 +23,10 @@ import observe_required_gate_idempotence_containment_task_guard_host_v0 as obser
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = ".github/workflows/required_gate_idempotence_containment_task_probe_build_v0.yml"
 WORKFLOW_NAME = "B2 containment task-probe compile-only build v0"
-PROFILE_PATH = "docs/compute/required_gate_idempotence_containment_task_probe_build_hosted_v0/build_host_profile_v1.json"
-PROFILE_SHA256 = "1ccdbc9062813a7064ee6534cac9b9a44afd90ecaad301768ed3b43961f3de21"
-PROFILE_RECORD_TYPE = "required_gate_idempotence_containment_task_probe_build_host_profile_v1"
-PROFILE_ID = "ubuntu24_20261122_23_1_compile_only_v1"
+PROFILE_PATH = "docs/compute/required_gate_idempotence_containment_task_probe_build_hosted_v0/build_host_profile_v2.json"
+PROFILE_SHA256 = "0df51e9214ae2d46cc31f11478bdf31873321ebea6d502f9d567794a51e67ae7"
+PROFILE_RECORD_TYPE = "required_gate_idempotence_containment_task_probe_build_host_profile_v2"
+PROFILE_ID = "ubuntu24_20261122_23_1_compile_only_v2"
 # This is a fixed authored observation rule, not a kernel ABI range or a
 # namespace-capacity claim. The original v0 profile retains its literal value
 # and must be replayed through its pinned original source.
@@ -38,6 +38,24 @@ CURRENT_RUN_READOUTS = {
         "maximum": 2147483647,
         "comparison": "exact_between_preparation_and_endpoint",
         "scope": "compile_only_observation_not_namespace_capacity",
+    },
+}
+# Only these complete observed tuples are authored alternatives. Their fields
+# cannot be mixed, and one run must retain its exact tuple at both endpoints.
+# This compile-only selection makes no claim of kernel or native equivalence.
+CONTEXT_CHOICES = {
+    "uname": {
+        "required": True,
+        "comparison": "exact_between_preparation_and_endpoint",
+        "allowed": [
+            {"sysname": "Linux", "release": "7.0.0-1020-azure",
+             "version": "#21~24.04.2-Ubuntu SMP PREEMPT Tue Nov 10 01:36:36 UTC 2026",
+             "machine": "x86_64"},
+            {"sysname": "Linux", "release": "7.0.0-1018-aws",
+             "version": "#19~24.04.1-Ubuntu SMP PREEMPT Thu Nov 12 17:17:32 UTC 2026",
+             "machine": "x86_64"},
+        ],
+        "scope": "compile_only_observation_not_kernel_equivalence",
     },
 }
 HELPER_PATH = "tools/prepare_required_gate_idempotence_containment_task_probe_build_host_v0.py"
@@ -99,6 +117,8 @@ def profile_bytes(accepted, raw=None):
          and value["carrier"]["workflow_name"] == WORKFLOW_NAME, "profile_semantics")
     same(value["current_run_readouts"], CURRENT_RUN_READOUTS, "current_run_readout_rules")
     need(set(CURRENT_RUN_READOUTS).isdisjoint(value["raw_equals"]), "conflicting_readout_rules")
+    same(value.get("context_choices"), CONTEXT_CHOICES, "context_choice_rules")
+    need(set(CONTEXT_CHOICES).isdisjoint(value["context"]), "conflicting_context_rules")
     return actual, value
 
 
@@ -153,6 +173,10 @@ def validate_host(raw, binaries, *, expected_record_sha256, expected_source_comm
     mismatches = []
     for name, expected in profile["context"].items():
         if host.canonical(context[name]) != host.canonical(expected):
+            mismatches.append("context:" + name)
+    for name, rule in CONTEXT_CHOICES.items():
+        if not any(host.canonical(context[name]) == host.canonical(allowed)
+                   for allowed in rule["allowed"]):
             mismatches.append("context:" + name)
     if context["python_version"] != profile["python"]["version"]:
         mismatches.append("python_version")
@@ -393,6 +417,9 @@ def finish(*, host_dir, expected_host_record_sha256, expected_source_commit,
     for name in CURRENT_RUN_READOUTS:
         same(after["readouts"][name], original["readouts"][name],
              "current_run_readout_changed_since_preparation:" + name)
+    for name in CONTEXT_CHOICES:
+        same(after["context"][name], original["context"][name],
+             "context_choice_changed_since_preparation:" + name)
     same(after["github"], original["github"], "github_occurrence_changed")
     same(after["candidates"], original["candidates"], "tool_endpoint_changed")
     after_tools = after["candidates"]

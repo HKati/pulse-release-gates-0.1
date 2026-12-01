@@ -17,9 +17,13 @@ workflow. The development base is not that later execution selection.
 The first actual run at merged source
 `a15d3f27d880a0961dbd382d7dd9fc72c6c09117` is preserved in the
 [run 46412645718 / 1 checkpoint](PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_PROBE_BUILD_RUN_46412645718_v0.md).
-It stopped before compilation under profile v0. The prospective profile v1
-revision described here starts from that source and needs a new reviewed
-execution commit containing the revision.
+It stopped before compilation under profile v0. The subsequent run at merged
+source `92a27fc696bd3193b40644a16a1a1b21edf82732` is preserved in the
+[run 46472494691 / 1 checkpoint](PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_PROBE_BUILD_RUN_46472494691_v0.md).
+Its quota satisfied profile v1, but its complete `uname` identity differed and
+preparation again stopped before compilation. The prospective profile v2
+revision described here starts from that second source and needs a new reviewed
+execution commit containing the revision. Neither historical refusal changes.
 
 The selected scope is one invocation of the unchanged build producer. It
 internally performs the two fixed compiler invocations, with no retry.
@@ -35,7 +39,7 @@ Keep `namespace_birth_support=unknown`, `host_qualified=false`,
 
 ## Reviewed selection and a new host
 
-The canonical [limited build-host profile v1](required_gate_idempotence_containment_task_probe_build_hosted_v0/build_host_profile_v1.json)
+The canonical [limited build-host profile v2](required_gate_idempotence_containment_task_probe_build_hosted_v0/build_host_profile_v2.json)
 is an authored selection requiring explicit owner acceptance at dispatch.
 Its historical review basis is the original survey record at source
 `5a447cde8cb23a2a24a6f050b1cf7dc765eb3ed9`, digest
@@ -44,7 +48,7 @@ Its historical review basis is the original survey record at source
 | Selection | Fixed candidate |
 | --- | --- |
 | Hosted image family / recorded version | `ubuntu-24.04 / 20261122.23.1` |
-| OS / kernel | Ubuntu 24.04.5 LTS / `7.0.0-1020-azure`, with the exact selected kernel identity |
+| OS / kernel | Ubuntu 24.04.5 LTS / one of the two complete, explicitly selected `uname` identities below |
 | Observer/build Python | `/usr/bin/python3.12`, version `3.12.3`, `8020928` bytes |
 | Python SHA-256 | `e50d468e8b0adfb05733f5b87b3cff34829c4a8c1aea50c865aa8bdfe4bb150f` |
 | Compiler | `/usr/bin/x86_64-linux-gnu-gcc-13`, `1023032` bytes |
@@ -56,7 +60,26 @@ bounded process/security observations, tool file attributes, OS release,
 cgroup and the declared exact sysctl/LSM values. These are explicit selected observables,
 not a claim of complete host state or complete executable dependency closure.
 
-Profile v1 gives `max_user_namespaces` a separate, explicitly declared
+Profile v2 declares exactly two whole `uname` alternatives. Both have
+`sysname=Linux` and `machine=x86_64`; release and version must be paired exactly
+as shown, rather than selected independently:
+
+| `uname.release` | Exact `uname.version` |
+| --- | --- |
+| `7.0.0-1020-azure` | `#21~24.04.2-Ubuntu SMP PREEMPT Tue Nov 10 01:36:36 UTC 2026` |
+| `7.0.0-1018-aws` | `#19~24.04.1-Ubuntu SMP PREEMPT Thu Nov 12 17:17:32 UTC 2026` |
+
+This authored selection is fixed before dispatch. The helper validates the
+entire declared rule against its fixed source constant and requires the
+external canonical profile digest. A third identity, a release/version
+cross-product, a wildcard or a conflicting literal `context.uname` cannot
+expand the route. The final join requires the complete preparation and endpoint
+`uname` objects to be identical, even when both separately belong to this set.
+These are compile-only observation alternatives, not evidence of kernel
+equivalence, physical hosting provider, namespace support or native readiness.
+
+Profile v2 retains the v1 `max_user_namespaces` rule without changes: a separate,
+explicitly declared
 current-run rule. The readout must be successful canonical positive decimal
 ASCII with exactly one LF and a value in the authored domain `1..2147483647`.
 The actual value is preserved and the full readout object must match exactly
@@ -66,18 +89,23 @@ available namespace capacity. Missing, malformed, zero, out-of-domain and
 changed endpoint values block acceptance.
 
 The [original profile v0](required_gate_idempotence_containment_task_probe_build_hosted_v0/build_host_profile_v0.json)
-remains byte-identical. It required the historical quota `58121\n`; the first
+and [profile v1](required_gate_idempotence_containment_task_probe_build_hosted_v0/build_host_profile_v1.json)
+remain byte-identical. Profile v0 required the historical quota `58121\n`; the first
 build preparation observed `58109\n` and correctly refused the host under that
-selection. Profile v1 changes this one compile-only acceptance condition
-prospectively. It does not relabel the refused run or use `58109` as another
-fixed historical expectation. The fixed build policy and native contracts are
-unchanged; the host-profile acceptance semantics are explicitly different.
+selection. Profile v1 changed that one compile-only acceptance condition
+prospectively. The second preparation's `55554\n` quota satisfied v1, but the
+AWS-suffixed `uname` tuple differed from its selected Azure-suffixed tuple.
+Profile v2 changes only this kernel-identity selection prospectively and adds
+explicit within-run equality. It does not relabel either refusal or change the
+v1 quota rule. The fixed build policy and native contracts remain unchanged;
+the host-profile acceptance semantics are explicitly different.
 
 A new job records its **own** boot, namespaces and PID. They are not compared
 with the old survey's instance identities as though the old VM were still
 running. The new host must match the selected profile observables before any
-compiler invocation. A changed image, kernel, selected tool byte sequence or
-required observation stops the build and preserves the available prefix.
+compiler invocation. An image or selected tool mismatch, a kernel identity
+outside the explicit set, drift between endpoints or a required-observation
+mismatch stops acceptance and preserves the available prefix.
 The carrier does not broaden its profile or adopt newly measured hashes as
 accepted expectations.
 
@@ -100,7 +128,7 @@ no replacement dependencies.
 | --- | --- |
 | [Manual workflow](../../.github/workflows/required_gate_idempotence_containment_task_probe_build_v0.yml) | Exact dispatch/source guards, preserved prefix, selected Python check, one producer invocation, two checker processes and artifact preservation. |
 | [Host-preparation and carrier-join helper](../../tools/prepare_required_gate_idempotence_containment_task_probe_build_host_v0.py) | Preserve bounded fresh host/profile/tool observations, compare selected observables and verify retained build-file relationships. |
-| [Host profile v1](required_gate_idempotence_containment_task_probe_build_hosted_v0/build_host_profile_v1.json) | Canonical authored candidate selection, including the current-run quota rule, for explicit dispatch acceptance. |
+| [Host profile v2](required_gate_idempotence_containment_task_probe_build_hosted_v0/build_host_profile_v2.json) | Canonical authored selection of two complete kernel identities, within-run identity equality and the retained current-run quota rule, for explicit dispatch acceptance. |
 | [Existing build producer](../../tools/build_required_gate_idempotence_containment_task_probe_v0.py) | Two fixed compiler invocations through the selected opened compiler descriptor; preserve original build data and partial failures. |
 | [Existing build checker](../../tools/check_required_gate_idempotence_containment_task_guard_selection_v0.py) | Data-only reconstruction of the recorded build, original probe bytes and unchanged source/policy contract. |
 
@@ -120,17 +148,17 @@ Workflow name: `B2 containment task-probe compile-only build v0`.
 | `acknowledgement` | `BUILD_CONTAINMENT_TASK_PROBE_ONLY` |
 
 The profile digest is an input independent of current-host measurements.
-The canonical v1 profile is 3,946 bytes with SHA-256:
+The canonical v2 profile is 4,246 bytes with SHA-256:
 
 ```text
-1ccdbc9062813a7064ee6534cac9b9a44afd90ecaad301768ed3b43961f3de21
+0df51e9214ae2d46cc31f11478bdf31873321ebea6d502f9d567794a51e67ae7
 ```
 
 The workflow and helper require the reviewed fixed value. A digest measured
 from a different current tool or a modified profile cannot silently replace it.
-The old v0 digest is not accepted by this prospective v1 route. Historical
-reconstruction uses the pinned original execution source and the v0 profile
-preserved with the run.
+The old v0 and v1 digests are not accepted by this prospective v2 route.
+Historical reconstruction uses each run's pinned original execution source
+and the original v0 or v1 profile preserved with that run.
 The acknowledgement string expresses the selected compile-only step; it is not
 independent authentication of owner identity and does not grant native execution
 permission.
@@ -189,8 +217,10 @@ The helper also rechecks its selected source bindings before returning.
 
 The final carrier join preserves a second bounded host packet and report,
 including fresh process/security, LSM, sysctl, GitHub, namespace and tool
-observations. It matches the selected profile again and joins boot, namespaces
-and GitHub occurrence to this build's preparation. Its process PID may differ.
+observations. It matches the selected profile again and joins boot, namespaces,
+the complete `uname` identity and GitHub occurrence to this build's preparation.
+Its process PID may differ. Two individually selected but different `uname`
+identities cannot pass this join.
 It also requires the full `max_user_namespaces` readout to equal this
 preparation's original readout; two individually valid but different quotas
 cannot produce a successful final carrier report.

@@ -1503,7 +1503,7 @@ TASK_PROBE_BUILD_WORKFLOW = (
     '.github/workflows/required_gate_idempotence_containment_task_probe_build_v0.yml'
 )
 TASK_PROBE_BUILD_WORKFLOW_SHA256 = (
-    '1069f3633c0f51e3e72d4e0bd1e667ac55b97a81ea3cf30b3829cc291ee081e6'
+    '4208b346b72e990e4f8342d5023e3ec94dae7b6352fcccdf18a6e84e1719e6c9'
 )
 TASK_PROBE_BUILD_CARRIER_FAULTS = (
     'name', 'permission', 'trigger', 'action_pin', 'acknowledgement',
