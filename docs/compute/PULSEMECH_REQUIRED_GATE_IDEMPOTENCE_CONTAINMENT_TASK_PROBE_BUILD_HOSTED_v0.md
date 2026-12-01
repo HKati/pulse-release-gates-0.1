@@ -21,9 +21,15 @@ It stopped before compilation under profile v0. The subsequent run at merged
 source `92a27fc696bd3193b40644a16a1a1b21edf82732` is preserved in the
 [run 46472494691 / 1 checkpoint](PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_PROBE_BUILD_RUN_46472494691_v0.md).
 Its quota satisfied profile v1, but its complete `uname` identity differed and
-preparation again stopped before compilation. The prospective profile v2
-revision described here starts from that second source and needs a new reviewed
-execution commit containing the revision. Neither historical refusal changes.
+preparation again stopped before compilation. Profile v2 was selected in the
+later successful [run 46632758372 / 1](PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_PROBE_BUILD_RUN_46632758372_v0.md)
+at execution source `623207c1eee4a8bd60bf54c9972787136e61dc4c`. Its original ZIP
+preserves two matching recorded build outputs, two byte-identical accepted build
+reports, matched preparation/endpoint observations and the final
+`verified_recorded_compile_only_packet` report. Neither historical refusal
+changes. The successful compile-only job produced no native context selection
+or native attempt; a later execution context requires its own selection and
+owner review under the manual procedure.
 
 The selected scope is one invocation of the unchanged build producer. It
 internally performs the two fixed compiler invocations, with no retry.
@@ -156,7 +162,7 @@ The canonical v2 profile is 4,246 bytes with SHA-256:
 
 The workflow and helper require the reviewed fixed value. A digest measured
 from a different current tool or a modified profile cannot silently replace it.
-The old v0 and v1 digests are not accepted by this prospective v2 route.
+The old v0 and v1 digests are not accepted by this v2 route.
 Historical reconstruction uses each run's pinned original execution source
 and the original v0 or v1 profile preserved with that run.
 The acknowledgement string expresses the selected compile-only step; it is not
@@ -265,10 +271,11 @@ readers/process outcomes. They perform no real compiler invocation, native
 probe execution or workflow dispatch. Existing build/selection/qualification
 source contracts and the fixed build policy remain unchanged.
 
-A successful hosted compile-only result will need its own run/source/digest
-checkpoint. It will still establish neither compiler/runtime dependency closure
-nor native readiness. A later native carrier must prepare a fresh selected
-context and preserve the owner's review of its actual build and selection
+The successful hosted [run 46632758372 / 1](PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_PROBE_BUILD_RUN_46632758372_v0.md)
+now has its own original run/source/digest checkpoint. Its recorded compile-only
+acceptance establishes neither compiler/runtime dependency closure nor native
+readiness. A later native carrier must prepare a fresh selected context and
+preserve the owner's review of its actual build and selection
 before the separate `QUALIFY_CONTAINMENT_TASK_GUARD_ONLY` acknowledgement.
 That selection and attempt must share the same selected boot, namespaces,
 security context, user identity and Python. This short-lived build job creates

@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Preserve the exact original [accepted recorded compile-only build from run 46632758372 / 1](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_PROBE_BUILD_RUN_46632758372_v0.md)
+  at source `623207c1eee4a8bd60bf54c9972787136e61dc4c`, with its checksum,
+  two byte-identical probe outputs, two byte-identical accepted build reports
+  and successful final carrier join under profile v2. Add the README follow-up
+  and documentation links while retaining historical refusals and dated source
+  snapshots. Extend only the synthetic R2 fixture's exact preservation-path
+  exclusion and its sidecar/alias regressions for this original archive.
+  Native-context selection, owner-reviewed native acquisition, full B2 and
+  #2879 remain open; `metric_pass=null` and `authority_effect=none`.
+
 - Preserve the original [compile-only preparation refusal from run 46472494691 / 1](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_PROBE_BUILD_RUN_46472494691_v0.md).
   Introduce an explicitly selected compile-only host profile v2 permitting
   exactly the two recorded complete `uname` alternatives and requiring full
