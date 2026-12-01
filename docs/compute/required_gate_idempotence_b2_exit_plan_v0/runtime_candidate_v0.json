@@ -1,0 +1,332 @@
+{
+  "record_type": "b2_runtime_candidate_inspection_planning_record",
+  "version": 0,
+  "prepared_on": "2026-12-01",
+  "planning_record_only": true,
+  "source_repository": "HKati/pulse-release-gates-0.1",
+  "source_commit": "429aeeb33d881ecbe875448ad663647d42ea56cd",
+  "status": "inspected_candidate_not_selected_or_admitted",
+  "candidate_identity_fixed": true,
+  "original_archive_digest_verified": true,
+  "original_archive_inspected_without_execution": true,
+  "selected_runtime_roster_complete": false,
+  "static_dependency_closure_complete": false,
+  "runtime_capsule_admitted": false,
+  "bootstrap_executed": false,
+  "observed_acquisition_supported": false,
+  "execution_authorized": false,
+  "b2_complete": false,
+  "metric_pass": null,
+  "authority_effect": "none",
+  "upstream": {
+    "repository": "astral-sh/python-build-standalone",
+    "release_id": 399294545,
+    "release_tag": "20260929",
+    "release_target_commitish": "b498734a5791d0e6786695a226fd398a41c6f7f6",
+    "release_published_at": "2026-09-29T16:14:35Z",
+    "release_url": "https://github.com/astral-sh/python-build-standalone/releases/tag/20260929",
+    "release_metadata_url": "https://api.github.com/repos/astral-sh/python-build-standalone/releases/tags/20260929",
+    "asset": {
+      "asset_id": 598636901,
+      "name": "cpython-3.11.16+20260929-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz",
+      "size": 30792219,
+      "digest": "sha256:f05084f3fbd7a0c7ed762ea6fd2455976a463952bb5c3253fc6cdc777f84728d",
+      "created_at": "2026-09-29T16:11:49Z",
+      "updated_at": "2026-09-29T16:11:51Z",
+      "browser_download_url": "https://github.com/astral-sh/python-build-standalone/releases/download/20260929/cpython-3.11.16%2B20260929-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz",
+      "metadata_url": "https://api.github.com/repos/astral-sh/python-build-standalone/releases/assets/598636901"
+    },
+    "identity_limit": "The published asset digest and a matching download bind archive bytes; they do not establish full build provenance, dynamic runtime closure or execution success."
+  },
+  "data_only_inspection": {
+    "method": "Tar inventory, member-byte SHA-256 and static ELF header/program/dynamic-section parsing; no payload execution, import, installation or filesystem extraction.",
+    "archive_bytes": 30792219,
+    "archive_sha256": "f05084f3fbd7a0c7ed762ea6fd2455976a463952bb5c3253fc6cdc777f84728d",
+    "tar_member_count": 4907,
+    "regular_file_count": 3858,
+    "regular_payload_bytes": 82149430,
+    "symlink_count": 1049,
+    "hardlink_count": 0,
+    "explicit_directory_member_count": 0,
+    "elf_member_count": 10,
+    "elf_members": [
+      {
+        "interpreter": [
+          "/lib64/ld-linux-x86-64.so.2"
+        ],
+        "machine": 62,
+        "needed": [
+          "libpthread.so.0",
+          "libdl.so.2",
+          "libutil.so.1",
+          "librt.so.1",
+          "libm.so.6",
+          "libc.so.6"
+        ],
+        "path": "python/bin/python3.11",
+        "rpath": [
+          "$ORIGIN/../lib"
+        ],
+        "runpath": [],
+        "sha256": "e3cb8a51823871aa727c536610be96cd7351378dd3344c5cb6c84eacd959f12b",
+        "size": 21750104,
+        "soname": [],
+        "type": 3
+      },
+      {
+        "interpreter": [],
+        "machine": 62,
+        "needed": [
+          "libc.so.6"
+        ],
+        "path": "python/lib/itcl4.3.8/libtcl9itcl4.3.8.so",
+        "rpath": [],
+        "runpath": [],
+        "sha256": "fb88c621a72963518aa773732b25245cdfcdd543a4fdc6ac8b8623c398bf46f7",
+        "size": 301408,
+        "soname": [],
+        "type": 3
+      },
+      {
+        "interpreter": [],
+        "machine": 62,
+        "needed": [
+          "libdl.so.2",
+          "librt.so.1",
+          "libm.so.6",
+          "libpthread.so.0",
+          "libutil.so.1",
+          "libc.so.6"
+        ],
+        "path": "python/lib/libpython3.11.so.1.0",
+        "rpath": [],
+        "runpath": [],
+        "sha256": "dae30a5feb1380415b903309f1dbe37a0106ab48fe8bfe8bf43b43ceedbb8c11",
+        "size": 21780320,
+        "soname": [
+          "libpython3.11.so.1.0"
+        ],
+        "type": 3
+      },
+      {
+        "interpreter": [],
+        "machine": 62,
+        "needed": [
+          "$ORIGIN/../lib/libpython3.11.so.1.0",
+          "libpthread.so.0",
+          "libc.so.6"
+        ],
+        "path": "python/lib/libpython3.so",
+        "rpath": [],
+        "runpath": [],
+        "sha256": "c0a313df635f7f6e8d3de01d3d08cc2c48367efe6618eb778acd06ab112d6e35",
+        "size": 19384,
+        "soname": [
+          "libpython3.so"
+        ],
+        "type": 3
+      },
+      {
+        "interpreter": [],
+        "machine": 62,
+        "needed": [
+          "libdl.so.2",
+          "libpthread.so.0",
+          "libm.so.6",
+          "libc.so.6"
+        ],
+        "path": "python/lib/libtcl9.0.so",
+        "rpath": [
+          "/tools/deps/lib"
+        ],
+        "runpath": [],
+        "sha256": "ade8803ec44f874099cd330f14ee39592aeccd02b4f2e7764fe16c6b005cc2fc",
+        "size": 2347768,
+        "soname": [],
+        "type": 3
+      },
+      {
+        "interpreter": [],
+        "machine": 62,
+        "needed": [
+          "libdl.so.2",
+          "libpthread.so.0",
+          "libm.so.6",
+          "libc.so.6"
+        ],
+        "path": "python/lib/libtcl9tk9.0.so",
+        "rpath": [
+          "/tools/deps/lib:/tools/deps/lib"
+        ],
+        "runpath": [],
+        "sha256": "a578b9f852d3ebc646bdf09d9f2ba81d0900162e985bbce50535a42284133c5d",
+        "size": 3123880,
+        "soname": [],
+        "type": 3
+      },
+      {
+        "interpreter": [],
+        "machine": 62,
+        "needed": [
+          "libcrypt.so.1",
+          "libpthread.so.0",
+          "libc.so.6"
+        ],
+        "path": "python/lib/python3.11/lib-dynload/_crypt.cpython-311-x86_64-linux-gnu.so",
+        "rpath": [],
+        "runpath": [],
+        "sha256": "c1a0a24500f03232aea8e241acb429cc92ec981baadacb90f210f424cb462dc7",
+        "size": 16072,
+        "soname": [],
+        "type": 3
+      },
+      {
+        "interpreter": [],
+        "machine": 62,
+        "needed": [
+          "libpthread.so.0",
+          "libc.so.6"
+        ],
+        "path": "python/lib/python3.11/lib-dynload/_dbm.cpython-311-x86_64-linux-gnu.so",
+        "rpath": [],
+        "runpath": [],
+        "sha256": "d58b08f712dd14792d8286616f9a1670632d7fd9d58106955b9c4aa23138b89f",
+        "size": 1649216,
+        "soname": [],
+        "type": 3
+      },
+      {
+        "interpreter": [],
+        "machine": 62,
+        "needed": [
+          "libtcl9.0.so",
+          "libtcl9tk9.0.so",
+          "libpthread.so.0",
+          "libc.so.6"
+        ],
+        "path": "python/lib/python3.11/lib-dynload/_tkinter.cpython-311-x86_64-linux-gnu.so",
+        "rpath": [
+          "$ORIGIN/../.."
+        ],
+        "runpath": [],
+        "sha256": "852f0784e4d04563994fc288359940fbbfd5537e27e1f7369443f4cb5f423d47",
+        "size": 85368,
+        "soname": [],
+        "type": 3
+      },
+      {
+        "interpreter": [],
+        "machine": 62,
+        "needed": [
+          "libc.so.6"
+        ],
+        "path": "python/lib/thread3.0.6/libtcl9thread3.0.6.so",
+        "rpath": [],
+        "runpath": [],
+        "sha256": "063ee0558a4a12d7b789b35e30faae2ddaf397479447867a77c66a327d161b3c",
+        "size": 105432,
+        "soname": [],
+        "type": 3
+      }
+    ],
+    "forbidden_startup_or_bytecode_members": [
+      "python/lib/python3.11/encodings/__pycache__/__init__.cpython-311.pyc",
+      "python/lib/python3.11/encodings/__pycache__/aliases.cpython-311.pyc",
+      "python/lib/python3.11/encodings/__pycache__/utf_8.cpython-311.pyc",
+      "python/lib/python3.11/site-packages/_distutils_hack/__pycache__/__init__.cpython-311.pyc",
+      "python/lib/python3.11/site-packages/distutils-precedence.pth"
+    ],
+    "embedded_archive_members": [
+      "python/lib/python3.11/ensurepip/_bundled/pip-24.0-py3-none-any.whl",
+      "python/lib/python3.11/ensurepip/_bundled/setuptools-79.0.1-py3-none-any.whl"
+    ],
+    "full_inspection_json_sha256": "efc4290c8f885afb1418354caaf55c0fd4f36538623c3a6fa42a21c9d99009b3",
+    "inspection_script_sha256": "932d53735faaea09bda3bcacd742694de5a9f08517e1efd67ef49daebaa4c838",
+    "audit_access": "The accompanying non-repository handoff archive contains the full regular-member and symlink inventory, exact inspection JSON and read-only inspection script. The original candidate archive is recoverable from the pinned upstream asset URL and digest; it is not included in this repository change."
+  },
+  "source_declarations_not_binary_verification": {
+    "declared_cpython_version": "3.11.16",
+    "cpython_unicode_source_url": "https://github.com/python/cpython/blob/v3.11.16/Modules/unicodedata_db.h",
+    "declared_unicode_version": "14.0.0",
+    "binary_version_verified_by_execution": false,
+    "binary_unicode_version_verified_by_execution": false,
+    "builtin_and_frozen_provider_identity_verified": false,
+    "note": "Absence of a separate _ctypes or unicodedata extension member does not prove that the module is unavailable or that a builtin provider is acceptable. Resolve providers from original source/build metadata and later selected-bootstrap observations."
+  },
+  "missing_required_python_providers": [
+    "PyYAML",
+    "jsonschema",
+    "referencing",
+    "rpds",
+    "attrs",
+    "jsonschema_specifications",
+    "typing_extensions"
+  ],
+  "missing_interpreter_native_providers": [
+    "/lib64/ld-linux-x86-64.so.2",
+    "libpthread.so.0",
+    "libdl.so.2",
+    "libutil.so.1",
+    "librt.so.1",
+    "libm.so.6",
+    "libc.so.6"
+  ],
+  "selection_blockers": [
+    {
+      "id": "ALIAS_MAPPING",
+      "finding": "The archive has 1049 symbolic links. The current capsule requires selected regular-file payloads.",
+      "required_resolution": "Declare each selected source member, any materialized alias, exact original byte relationship and permitted destination; do not copy all symlinks blindly."
+    },
+    {
+      "id": "STARTUP_AND_BYTECODE",
+      "finding": "Four pyc members and distutils-precedence.pth are present.",
+      "required_resolution": "Use a reviewed closed selection accounting for omissions; preserve original archive identity and prohibit uncontrolled startup hooks."
+    },
+    {
+      "id": "EMBEDDED_ARCHIVES",
+      "finding": "Two ensurepip wheel archives are present; the selected bootstrap view forbids embedded archives.",
+      "required_resolution": "Explicitly exclude unnecessary bootstrap packaging members or review a distinct contract before execution."
+    },
+    {
+      "id": "PYTHON_DEPENDENCIES",
+      "finding": "The required third-party provider closure is absent; vendored fastjsonschema is not jsonschema.",
+      "required_resolution": "Select original dependency distributions with exact versions, bytes, provider/resource mapping, metadata and licenses."
+    },
+    {
+      "id": "NATIVE_DEPENDENCIES",
+      "finding": "The original interpreter requires an external glibc loader and libraries; _crypt also needs libcrypt.so.1 if selected.",
+      "required_resolution": "Select exact original loader/library payloads and reconstruct all selected native dependency bindings."
+    },
+    {
+      "id": "FULL_ARCHIVE_ELF_SCOPE",
+      "finding": "libpython3.so has a path-bearing DT_NEEDED not equal to the provider SONAME; Tcl objects include missing SONAMEs and build-path RPATH values.",
+      "required_resolution": "Review the necessary ELF selection and provider layout. Do not silently relax the old checker or claim that all archive objects satisfy it."
+    },
+    {
+      "id": "BUILTIN_AND_FROZEN_PROVIDERS",
+      "finding": "The archive member inventory alone does not establish exact builtin/frozen provider identity.",
+      "required_resolution": "Preserve applicable original source/build metadata and obtain separately authorized finite bootstrap diagnostic observations."
+    },
+    {
+      "id": "FINAL_CAPS_AND_RUNTIME",
+      "finding": "The final capsule, restored view, loader observations and selected-bootstrap outcome do not yet exist.",
+      "required_resolution": "Measure the completed selection; perform independent data admission, then separately authorized actual loader/bootstrap diagnostics with original observations and independent reconstruction, executing zero property applications."
+    }
+  ],
+  "unchanged_contract_caps": {
+    "runtime_payload_files": 4096,
+    "runtime_member_bytes": 134217728,
+    "runtime_decoded_bytes_including_controls": 268435456,
+    "runtime_archive_bytes": 402653184,
+    "bootstrap_view_files": 8192,
+    "bootstrap_view_bytes": 536870912,
+    "upstream_regular_count_headroom_before_dependencies": 238,
+    "final_capsule_fits_demonstrated": false
+  },
+  "next_finite_output": "A reviewed closed selection/provenance/provider manifest for this exact archive plus original required dependency payloads, with complete inventory measurements and data-only checks. Do not rebuild all of CPython by default or substitute a renamed example capsule.",
+  "source_contracts": [
+    "docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_PROTOCOL_v0.md",
+    "docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_RUNTIME_v0.md",
+    "docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_BOOTSTRAP_v0.md"
+  ]
+}

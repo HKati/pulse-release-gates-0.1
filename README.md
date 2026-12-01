@@ -301,6 +301,25 @@ and `authority_effect = none`; [#2879](https://github.com/HKati/pulse-release-ga
 remains open. The November 29 snapshot above and earlier refusal records retain
 their historical source and execution scopes.
 
+### B2 finite exit plan — 2026-12-01
+
+The [B2 exit and worker integration plan](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_B2_EXIT_PLAN_v0.md)
+consolidates the remaining claim/applicability decision, native host and original
+containment route, real runtime, coupled worker interfaces and supported
+acquisition handoff. Its [finite ledger](docs/compute/required_gate_idempotence_b2_exit_plan_v0/exit_plan_v0.json)
+records acceptance evidence and freshness rules, with B3 development able to
+proceed using explicitly synthetic controls. The retained-job carrier and new
+worker profile are proposals for review; they are not implemented by this unit.
+
+An [exact CPython 3.11.16 upstream candidate](docs/compute/required_gate_idempotence_b2_exit_plan_v0/runtime_candidate_v0.json)
+was downloaded, hashed and inspected as data without execution or installation.
+The recorded inventory identifies missing providers and compatibility blockers;
+no selected runtime capsule or actual bootstrap is accepted. Public observed
+acquisition remains closed, `b2_complete = false`, `metric_pass = null` and
+`authority_effect = none`; [#2879](https://github.com/HKati/pulse-release-gates-0.1/issues/2879)
+remains open. The accepted compile-only record and earlier dated snapshots above
+retain their original scope.
+
 <a id="recent-development-checkpoints--2026-11-04"></a>
 
 ### Historical development checkpoints — 2026-11-04

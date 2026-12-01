@@ -1,0 +1,762 @@
+{
+  "record_type": "b2_finite_exit_planning_record",
+  "version": 0,
+  "prepared_on": "2026-12-01",
+  "source_repository": "HKati/pulse-release-gates-0.1",
+  "source_commit": "429aeeb33d881ecbe875448ad663647d42ea56cd",
+  "source_tree": "49d4b16420abb3e11468dde8811b61b0e497d51d",
+  "status": "proposed_for_review",
+  "planning_record_only": true,
+  "design_accepted": false,
+  "execution_authorized": false,
+  "technical_acquisition_ready": false,
+  "b2_complete": false,
+  "metric_pass": null,
+  "production_gate_eligible": false,
+  "authority_effect": "none",
+  "issue": {
+    "number": 2879,
+    "action": "keep_open",
+    "url": "https://github.com/HKati/pulse-release-gates-0.1/issues/2879"
+  },
+  "source_records": [
+    {
+      "id": "unit_plan",
+      "path": "docs/compute/PULSEMECH_COMPUTE_REFERENCE_READINESS_v0.md",
+      "git_blob_sha1": "e9b407521951b7c9e51a7482f46461bdeea88e70",
+      "source_commit": "429aeeb33d881ecbe875448ad663647d42ea56cd",
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/429aeeb33d881ecbe875448ad663647d42ea56cd/docs/compute/PULSEMECH_COMPUTE_REFERENCE_READINESS_v0.md"
+    },
+    {
+      "id": "protocol",
+      "path": "docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_PROTOCOL_v0.md",
+      "git_blob_sha1": "db373d8971370e3adade63cdfa35465df8c02857",
+      "source_commit": "429aeeb33d881ecbe875448ad663647d42ea56cd",
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/429aeeb33d881ecbe875448ad663647d42ea56cd/docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_PROTOCOL_v0.md"
+    },
+    {
+      "id": "protocol_selection",
+      "path": "docs/compute/required_gate_idempotence_protocol_v0/protocol_proposal_v0.json",
+      "git_blob_sha1": "b7725cab95f6fe348111f7c31008c613f6fbe76e",
+      "source_commit": "429aeeb33d881ecbe875448ad663647d42ea56cd",
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/429aeeb33d881ecbe875448ad663647d42ea56cd/docs/compute/required_gate_idempotence_protocol_v0/protocol_proposal_v0.json"
+    },
+    {
+      "id": "observation",
+      "path": "docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_OBSERVATION_v0.md",
+      "git_blob_sha1": "9b7b4726273f0b06e6ef2b98cdb79c73a88b43bb",
+      "source_commit": "429aeeb33d881ecbe875448ad663647d42ea56cd",
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/429aeeb33d881ecbe875448ad663647d42ea56cd/docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_OBSERVATION_v0.md"
+    },
+    {
+      "id": "acquisition",
+      "path": "tools/acquire_required_gate_idempotence_v0.py",
+      "git_blob_sha1": "f3c75d9754b7e2208d70a8b1a7f35bce5a08bfed",
+      "source_commit": "429aeeb33d881ecbe875448ad663647d42ea56cd",
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/429aeeb33d881ecbe875448ad663647d42ea56cd/tools/acquire_required_gate_idempotence_v0.py"
+    },
+    {
+      "id": "worker",
+      "path": "tools/required_gate_idempotence_worker_v0.py",
+      "git_blob_sha1": "0aa2f57801b529a4d5b45731c72b1988cecb01a8",
+      "source_commit": "429aeeb33d881ecbe875448ad663647d42ea56cd",
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/429aeeb33d881ecbe875448ad663647d42ea56cd/tools/required_gate_idempotence_worker_v0.py"
+    },
+    {
+      "id": "process",
+      "path": "tools/required_gate_idempotence_process_v0.py",
+      "git_blob_sha1": "83728e5225a8092fdeb27a063a263e42c1d14561",
+      "source_commit": "429aeeb33d881ecbe875448ad663647d42ea56cd",
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/429aeeb33d881ecbe875448ad663647d42ea56cd/tools/required_gate_idempotence_process_v0.py"
+    },
+    {
+      "id": "bootstrap_probe",
+      "path": "tools/required_gate_idempotence_bootstrap_probe_v0.py",
+      "git_blob_sha1": "f6a0024a406498fafdace8adc1fbb51d767b913b",
+      "source_commit": "429aeeb33d881ecbe875448ad663647d42ea56cd",
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/429aeeb33d881ecbe875448ad663647d42ea56cd/tools/required_gate_idempotence_bootstrap_probe_v0.py"
+    },
+    {
+      "id": "runtime",
+      "path": "docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_RUNTIME_v0.md",
+      "git_blob_sha1": "67a5a8afe733db522d10a4b8923f73b4b2678e8d",
+      "source_commit": "429aeeb33d881ecbe875448ad663647d42ea56cd",
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/429aeeb33d881ecbe875448ad663647d42ea56cd/docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_RUNTIME_v0.md"
+    },
+    {
+      "id": "bootstrap",
+      "path": "docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_BOOTSTRAP_v0.md",
+      "git_blob_sha1": "228df36fd74aa7d51dd09344c0853688ce6e4768",
+      "source_commit": "429aeeb33d881ecbe875448ad663647d42ea56cd",
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/429aeeb33d881ecbe875448ad663647d42ea56cd/docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_BOOTSTRAP_v0.md"
+    },
+    {
+      "id": "entry_plan",
+      "path": "docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_PLAN_v0.md",
+      "git_blob_sha1": "147b53db163ee0e69895093d3cd9de945a3e1a0a",
+      "source_commit": "429aeeb33d881ecbe875448ad663647d42ea56cd",
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/429aeeb33d881ecbe875448ad663647d42ea56cd/docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_PLAN_v0.md"
+    },
+    {
+      "id": "startup",
+      "path": "tools/required_gate_idempotence_containment_startup_v0.c",
+      "git_blob_sha1": "5c05e7e87002e3cdbb9d3f7cc43c7406408c6cba",
+      "source_commit": "429aeeb33d881ecbe875448ad663647d42ea56cd",
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/429aeeb33d881ecbe875448ad663647d42ea56cd/tools/required_gate_idempotence_containment_startup_v0.c"
+    },
+    {
+      "id": "entry",
+      "path": "tools/required_gate_idempotence_containment_entry_v0.c",
+      "git_blob_sha1": "f53af8b559367b8e0e5e9d4c09e81c8ffaf8e8ce",
+      "source_commit": "429aeeb33d881ecbe875448ad663647d42ea56cd",
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/429aeeb33d881ecbe875448ad663647d42ea56cd/tools/required_gate_idempotence_containment_entry_v0.c"
+    },
+    {
+      "id": "containment",
+      "path": "docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_v0.md",
+      "git_blob_sha1": "3693cbc804e35523a6abfc266d422c94ef55154f",
+      "source_commit": "429aeeb33d881ecbe875448ad663647d42ea56cd",
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/429aeeb33d881ecbe875448ad663647d42ea56cd/docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_v0.md"
+    },
+    {
+      "id": "native_procedure",
+      "path": "docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_GUARD_ACQUISITION_PROCEDURE_v0.md",
+      "git_blob_sha1": "295ba6643ee70dae9e7e3463fc4597ce68502317",
+      "source_commit": "429aeeb33d881ecbe875448ad663647d42ea56cd",
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/429aeeb33d881ecbe875448ad663647d42ea56cd/docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_GUARD_ACQUISITION_PROCEDURE_v0.md"
+    },
+    {
+      "id": "guard_selection",
+      "path": "tools/check_required_gate_idempotence_containment_task_guard_selection_v0.py",
+      "git_blob_sha1": "7b7b1eee103505bc07eab69d4ec8299a4d2fbd0e",
+      "source_commit": "429aeeb33d881ecbe875448ad663647d42ea56cd",
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/429aeeb33d881ecbe875448ad663647d42ea56cd/tools/check_required_gate_idempotence_containment_task_guard_selection_v0.py"
+    },
+    {
+      "id": "guard_qualification",
+      "path": "docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_GUARD_QUALIFICATION_v0.md",
+      "git_blob_sha1": "e2e2c6f841398126b84c871ef90607a1d5fb6afc",
+      "source_commit": "429aeeb33d881ecbe875448ad663647d42ea56cd",
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/429aeeb33d881ecbe875448ad663647d42ea56cd/docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_GUARD_QUALIFICATION_v0.md"
+    },
+    {
+      "id": "guard_attempt",
+      "path": "docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_GUARD_ATTEMPT_v0.md",
+      "git_blob_sha1": "07784890eb70f5b9ddf54e9137838cc2173b0978",
+      "source_commit": "429aeeb33d881ecbe875448ad663647d42ea56cd",
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/429aeeb33d881ecbe875448ad663647d42ea56cd/docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_GUARD_ATTEMPT_v0.md"
+    },
+    {
+      "id": "build_checkpoint",
+      "path": "docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_PROBE_BUILD_RUN_46632758372_v0.md",
+      "git_blob_sha1": "742630de9665d67f7f414daf1d270b68b059d19a",
+      "source_commit": "429aeeb33d881ecbe875448ad663647d42ea56cd",
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/429aeeb33d881ecbe875448ad663647d42ea56cd/docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_PROBE_BUILD_RUN_46632758372_v0.md"
+    },
+    {
+      "id": "host_survey",
+      "path": "docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_GUARD_HOST_SURVEY_RUN_46313538130_v0.md",
+      "git_blob_sha1": "619b5890a898b1c83da209dd6e68837c110a3d2e",
+      "source_commit": "429aeeb33d881ecbe875448ad663647d42ea56cd",
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/429aeeb33d881ecbe875448ad663647d42ea56cd/docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_GUARD_HOST_SURVEY_RUN_46313538130_v0.md"
+    },
+    {
+      "id": "observation_checker",
+      "path": "tools/check_required_gate_idempotence_observation_v0.py",
+      "git_blob_sha1": "c557042cfc71d3403e07c0b44dd894f347002d5c",
+      "source_commit": "429aeeb33d881ecbe875448ad663647d42ea56cd",
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/429aeeb33d881ecbe875448ad663647d42ea56cd/tools/check_required_gate_idempotence_observation_v0.py"
+    },
+    {
+      "id": "gate_registry",
+      "path": "pulse_gate_registry_v0.yml",
+      "git_blob_sha1": "64707427617202e31f0ff57eb215bf9caa4f0cfc",
+      "source_commit": "429aeeb33d881ecbe875448ad663647d42ea56cd",
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/429aeeb33d881ecbe875448ad663647d42ea56cd/pulse_gate_registry_v0.yml"
+    },
+    {
+      "id": "historical_invariants",
+      "path": "docs/STATUS_INVARIANTS_NOTES.md",
+      "git_blob_sha1": "0c9881cb84f0da5efab32c2cca66026fc86fe658",
+      "source_commit": "429aeeb33d881ecbe875448ad663647d42ea56cd",
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/429aeeb33d881ecbe875448ad663647d42ea56cd/docs/STATUS_INVARIANTS_NOTES.md"
+    }
+  ],
+  "runtime_candidate_record": "docs/compute/required_gate_idempotence_b2_exit_plan_v0/runtime_candidate_v0.json",
+  "claim_decision": {
+    "status": "proposed_for_review_applicability_unresolved",
+    "protocol": "epf_snapshot_idempotence_v0",
+    "projection": "F(x) = sanitize_snapshot_for_log(x, fixed_configuration)[0]",
+    "metadata": "preserved_as_diagnostics_excluded_from_compared_state",
+    "claim": "F(F(x)) = F(x) for the twelve selected public cases under fixed declared conditions",
+    "planned_cases": 12,
+    "planned_applications": 24,
+    "comparison": "exact_canonical_snapshot_bytes",
+    "second_input": "the paired actual first output, with original consumption binding",
+    "retained_limits": {
+      "application_wall_seconds": 5,
+      "worker_cpu_seconds": 2,
+      "worker_address_space_bytes": 268435456,
+      "suite_wall_seconds": 180
+    },
+    "intended_gate_applicability_reviewed": false,
+    "canonical_gate": "psf_idempotence_ok",
+    "b2_b4_boundary": "Fix claim and intended applicability before property acquisition in B2; implement and verify current-run/source release admission separately in B4.",
+    "narrower_objective_rule": "A separately selected component-only reference does not silently replace release-oriented B2 acceptance."
+  },
+  "accepted_build_identity": {
+    "run_id": "46632758372",
+    "run_attempt": 1,
+    "execution_source_commit": "623207c1eee4a8bd60bf54c9972787136e61dc4c",
+    "archive_sha256": "abd4d799f13b7360379f2849bb716ab1c98cd043281dc8db00b2c12637fd61e9",
+    "probe_sha256": "51d4e643782e0ac92b69a9089a0b5f0b089f2cbe8d4dfa0e765508cd5f278aad",
+    "original_hosted_final_status": "verified_recorded_compile_only_packet",
+    "produced_probe_executed": false,
+    "fresh_local_full_build_checker_replay_complete": false
+  },
+  "preferred_native_carrier": {
+    "status": "design_proposal_not_implemented",
+    "architecture": "one_retained_hosted_job_with_separate_decision_only_workflow",
+    "owner_actor": "HKati",
+    "event": "workflow_dispatch",
+    "ref": "main",
+    "run_attempt": 1,
+    "same_reviewed_source_required_for_both_workflows": true,
+    "source_change_during_review": "reject_mismatched_decision_before_native_invocation",
+    "decision_inputs": [
+      "target_run_id",
+      "target_run_attempt",
+      "target_source_commit",
+      "selection_sha256",
+      "review_manifest_sha256",
+      "decision",
+      "acknowledgement"
+    ],
+    "decision_values": [
+      "approve",
+      "reject"
+    ],
+    "decision_authentication": "Exact repository, workflow source/identity, owner actor/trigger actor, event, main ref, first attempt, completed result, target run/source and original selection/review digests under declared GitHub control-plane trust.",
+    "pre_invocation_conflicting_decisions": "stop_without_invocation",
+    "late_decision_rule": "Cannot retroactively revoke a begun invocation; no global atomic-ledger claim.",
+    "maximum_adapter_invocations": 1,
+    "two_separate_offline_checkers_required": true,
+    "credential_boundary": "API/artifact credentials stay in the controller; selection and native subprocesses receive the same selected minimal environment without them.",
+    "permissions_proposal": {
+      "contents": "read",
+      "actions": "read"
+    },
+    "timing_proposal": {
+      "job_cap_minutes": 180,
+      "preparation_deadline_minutes_from_start": 30,
+      "maximum_review_wait_minutes": 120,
+      "minimum_post_review_reserve_minutes": 30,
+      "deadline_rule": "min(publication+120min, job_deadline-30min)",
+      "measured_adequacy_demonstrated": false
+    },
+    "required_native_acceptance": {
+      "case_count": 21,
+      "invocation_count": 1,
+      "execution_mode": "native",
+      "adapter_exit_code": 0,
+      "checker_exit_codes": [
+        0,
+        0
+      ],
+      "checker_reports_byte_identical": true,
+      "status": "accepted_native_selected_guard_attempt",
+      "selected_attempt_verified": true,
+      "native_selected_guard_attempt_verified": true,
+      "complete_guard_probe_sequence_verified": true,
+      "observer_exit_required": false
+    },
+    "required_native_acceptance_values_are_observed_now": false,
+    "failed_positive_namespace_birth": "preserve_incomplete_attempt_and_require_explicit_environment_selection",
+    "automatic_privileged_fallback": false
+  },
+  "worker_integration_proposal": {
+    "profile_id": "contained_snapshot_worker_v1",
+    "exists_at_baseline": false,
+    "final_T_descriptor_roster": {
+      "0": "explicit_selected_stdin",
+      "1": "bounded_stdout",
+      "2": "bounded_stderr",
+      "3": "sealed_request",
+      "4": "sealed_input"
+    },
+    "initial_startup_roster_complete": false,
+    "initial_startup_roster_requirement": "Reserve 3/4 through the child path and enumerate disjoint arguments/entry/policy/launcher/barrier/runtime-view inputs with complete per-phase ownership and closure. Existing startup helper cannot be reused unchanged.",
+    "entry_closes_descriptors_at_or_above": 5,
+    "worker_closes_request_after_consumption": true,
+    "proc_mounted": false,
+    "worker_task_creation_permitted": false,
+    "program_path": "exact_selected_readonly_regular_file_to_be_fixed_with_runtime_view",
+    "interface_obligations": [
+      {
+        "id": "PROGRAM_PATH",
+        "required_resolution": "Bind selected worker bytes to an exact readonly regular-file path; remove dependence on /proc/self/fd for program launch.",
+        "source_ids": [
+          "process",
+          "worker"
+        ]
+      },
+      {
+        "id": "FD_CLEANUP",
+        "required_resolution": "Replace the worker's own /proc descriptor enumeration with a bounded allowlisted fail-closed closure mechanism and focused unexpected-FD/closure-failure regressions.",
+        "source_ids": [
+          "worker"
+        ]
+      },
+      {
+        "id": "FD_TRANSPORT",
+        "required_resolution": "Version startup-helper, launcher and entry contracts together. Reserve sealed request/input 3/4; enumerate a disjoint initial control/runtime-view FD roster with flags, seals, offsets, object identities, consumption and closure at every phase. Verify final T 0-4 and retain old helpers and pinned payload digests unchanged.",
+        "source_ids": [
+          "startup",
+          "entry",
+          "entry_plan"
+        ]
+      },
+      {
+        "id": "SOURCE_PROFILE",
+        "required_resolution": "Introduce an explicit source/acquisition-profile version for changed worker/collector/process bytes; never replace v0 bytes under an old selection.",
+        "source_ids": [
+          "acquisition",
+          "worker",
+          "process"
+        ]
+      },
+      {
+        "id": "BOOTSTRAP_MODULES",
+        "required_resolution": "Version the bootstrap module/provider inventory for the new implementation; an exact v0 module-list result does not qualify different code.",
+        "source_ids": [
+          "bootstrap_probe",
+          "bootstrap"
+        ]
+      },
+      {
+        "id": "SUBJECT_IDENTITY",
+        "required_resolution": "Receipts bind actual Python T host PID/start/context, not Popen launcher L/R or repeated namespace PID; all 24 application identities must be distinct as required.",
+        "source_ids": [
+          "process",
+          "observation"
+        ]
+      },
+      {
+        "id": "EXECUTABLE_IDENTITY",
+        "required_resolution": "Bind original loader exec and CPython mapped-object identity separately to actual observations and receipt interpreter bytes.",
+        "source_ids": [
+          "runtime",
+          "entry_plan",
+          "bootstrap"
+        ]
+      },
+      {
+        "id": "OWNED_GRAPH",
+        "required_resolution": "The outer observer creates each execution domain. Preserve the reviewed L/R/T graph and deny worker task creation and child reuse.",
+        "source_ids": [
+          "containment",
+          "entry_plan",
+          "worker"
+        ]
+      },
+      {
+        "id": "LIFECYCLE_LIMITS",
+        "required_resolution": "Account for the whole selected runner call under the 5-second application and 180-second suite budgets, or review an explicit protocol version before acquisition; do not add setup time silently or relax a limit after failure.",
+        "source_ids": [
+          "protocol",
+          "acquisition",
+          "process"
+        ]
+      },
+      {
+        "id": "OUTPUT_CONSUMPTION",
+        "required_resolution": "Preserve each first canonical output and pass its exact carrier to the paired second application; reject substitutions and reordered occurrences.",
+        "source_ids": [
+          "protocol",
+          "observation"
+        ]
+      },
+      {
+        "id": "CARRIER_BOUNDS",
+        "required_resolution": "Keep runtime/native originals in bound outer carriers with acyclic digest order and fit the unchanged small observation carrier, or review a distinct format before acquisition.",
+        "source_ids": [
+          "observation_checker",
+          "runtime"
+        ]
+      },
+      {
+        "id": "FAILURE_AND_CLEANUP",
+        "required_resolution": "Reconstruct all owned tasks and cleanup, preserve the exact first incomplete prefix, and reject resume, retry, fabricated completion and missing evidence.",
+        "source_ids": [
+          "containment",
+          "process",
+          "acquisition"
+        ]
+      }
+    ],
+    "observation_caps": {
+      "minimum_source_records": 6,
+      "maximum_source_records": 32,
+      "maximum_members": 123,
+      "maximum_member_bytes": 524288,
+      "maximum_decoded_bytes": 2097152,
+      "maximum_archive_bytes": 4194304
+    }
+  },
+  "dependency_semantics": "Acceptance predecessors constrain completion, not the start of parallel design or synthetic implementation. This JSON is explanatory and has no authority reader.",
+  "b2_exit_rows": [
+    {
+      "id": "CLAIM_SCOPE",
+      "stage": "B2",
+      "current_state": "proposed_applicability_unresolved",
+      "endpoint_complete": false,
+      "acceptance_predecessors": [
+        "PROTOCOL_MAPPING"
+      ],
+      "current_evidence_source_ids": [
+        "protocol",
+        "unit_plan",
+        "gate_registry",
+        "historical_invariants"
+      ],
+      "required_completion_evidence": [
+        "Reviewed subject, suite, exact claim and intended gate-applicability rationale before property acquisition.",
+        "Any narrower component objective is explicit and retains its separate release-oriented obligations."
+      ],
+      "allowed_claim_when_complete": "The finite claim and intended applicability are fixed; current-run B4 release admission is not established.",
+      "freshness_triggers": [
+        "Changed claim, subject, suite, fixed configuration, codec or intended gate scope."
+      ]
+    },
+    {
+      "id": "PROTOCOL_MAPPING",
+      "stage": "B2",
+      "current_state": "finite_protocol_and_bounded_mapping_implemented_final_profile_pending",
+      "endpoint_complete": false,
+      "acceptance_predecessors": [],
+      "current_evidence_source_ids": [
+        "protocol",
+        "protocol_selection",
+        "observation",
+        "observation_checker"
+      ],
+      "required_completion_evidence": [
+        "Original twelve cases, 24 applications, composition and exact canonical comparison retained.",
+        "Final source/acquisition profile compatibility demonstrated through meaningful valid-positive, valid-negative and invalid-evidence mapping cases."
+      ],
+      "allowed_claim_when_complete": "Recorded byte and consumption relationships can be interpreted under the selected protocol; no physical execution or positive verdict is implied.",
+      "freshness_triggers": [
+        "Protocol, codec, implementation source profile or observation format changes."
+      ]
+    },
+    {
+      "id": "PROBE_BUILD",
+      "stage": "B2",
+      "current_state": "accepted_original_record_full_prerequisite_replay_pending",
+      "endpoint_complete": false,
+      "acceptance_predecessors": [],
+      "current_evidence_source_ids": [
+        "build_checkpoint",
+        "guard_selection"
+      ],
+      "required_completion_evidence": [
+        "Exact original build carrier, all historical prerequisite inputs, selected source bindings, probe and policy independently admitted.",
+        "The seven historically unavailable local replay prerequisites are obtained; no missing data is waived."
+      ],
+      "allowed_claim_when_complete": "The selected recorded compile-only probe build is admissible under its declared builder trust; no probe execution or full compiler closure is claimed.",
+      "freshness_triggers": [
+        "Selected source, probe, compiler/build policy or required input bytes change; unrelated documentation commits alone do not trigger rebuilding."
+      ]
+    },
+    {
+      "id": "HOST_ROUTE",
+      "stage": "B2",
+      "current_state": "retained_job_design_proposed_not_implemented",
+      "endpoint_complete": false,
+      "acceptance_predecessors": [
+        "PROBE_BUILD"
+      ],
+      "current_evidence_source_ids": [
+        "native_procedure",
+        "guard_selection",
+        "guard_attempt"
+      ],
+      "required_completion_evidence": [
+        "One implemented, reviewed route retains the actual selected context across review and the single attempt.",
+        "Later owner decision binds exact source/workflows/run/attempt/selection/review manifest and is verified under declared GitHub trust.",
+        "Bounded lifecycle, context recheck, minimal subject environment, at-most-once adapter invocation and complete failure/preservation handling demonstrated."
+      ],
+      "allowed_claim_when_complete": "One selected route can carry a separately authorized native attempt; this design is not itself an execution grant.",
+      "freshness_triggers": [
+        "Workflow/controller/trust/timing changes or new host, boot, namespace, security or selected Python context."
+      ]
+    },
+    {
+      "id": "NATIVE_GUARD",
+      "stage": "B2",
+      "current_state": "actual_selected_attempt_pending",
+      "endpoint_complete": false,
+      "acceptance_predecessors": [
+        "HOST_ROUTE",
+        "PROBE_BUILD"
+      ],
+      "current_evidence_source_ids": [
+        "guard_qualification",
+        "guard_attempt",
+        "host_survey"
+      ],
+      "required_completion_evidence": [
+        "Separately owner-authorized single native attempt completes the original 21-case suite, including both required positive namespace births.",
+        "Two separate byte-identical accepted checker reports and all required native acceptance fields are preserved.",
+        "Required positive-case refusal remains incomplete/blocked and causes an explicit new environment selection, not success."
+      ],
+      "allowed_claim_when_complete": "The original selected native guard attempt is accepted only for its selected observer/context and declared scope.",
+      "freshness_triggers": [
+        "New observer/job/boot/namespace/security context or changed selected probe/policy/source; never reuse a terminated job's qualification as current."
+      ]
+    },
+    {
+      "id": "CONTAINMENT_ORIGINAL",
+      "stage": "B2",
+      "current_state": "components_implemented_remaining_original_route_pending",
+      "endpoint_complete": false,
+      "acceptance_predecessors": [
+        "NATIVE_GUARD"
+      ],
+      "current_evidence_source_ids": [
+        "containment",
+        "entry_plan",
+        "startup",
+        "entry",
+        "native_procedure"
+      ],
+      "required_completion_evidence": [
+        "Executed startup-helper/build admission, complete selected host qualification and original containment collection satisfy the existing 14-case acceptance matrix.",
+        "Applicable qualification is fresh for the actual original observer and host; an archived green guard result does not qualify a new job.",
+        "Independent reconstruction binds original task graph, selected filters, stop/cleanup and preserved complete or incomplete observations."
+      ],
+      "allowed_claim_when_complete": "The original declared containment observation is accepted within its exact boundary; terminated minimal-entry attempts are not resumable Python bootstrap prefixes.",
+      "freshness_triggers": [
+        "Selected helper, launcher, policy, host or observer changes, or any continuation beyond the historical minimal-entry boundary."
+      ]
+    },
+    {
+      "id": "ACTUAL_RUNTIME",
+      "stage": "B2",
+      "current_state": "real_candidate_inspected_capsule_and_actual_diagnostics_pending",
+      "endpoint_complete": false,
+      "acceptance_predecessors": [
+        "CONTAINMENT_ORIGINAL"
+      ],
+      "current_evidence_source_ids": [
+        "runtime",
+        "bootstrap",
+        "bootstrap_probe"
+      ],
+      "required_completion_evidence": [
+        "Complete selected runtime capsule with original archive/dependency provenance, regular-file inventory, source/module/resource/native providers and measured limits.",
+        "Independent data-only capsule admission and exact readonly view restoration.",
+        "Separately authorized actual selected-loader and finite CPython-bootstrap diagnostics, original observations and independent reconstruction, executing zero property applications."
+      ],
+      "allowed_claim_when_complete": "The selected runtime and finite bootstrap diagnostic path are qualified within their actual evidence scope; property acquisition and general execution remain separately controlled.",
+      "freshness_triggers": [
+        "Interpreter, loader, providers, source profile, view layout, host/observer or selected bootstrap conditions change."
+      ]
+    },
+    {
+      "id": "WORKER_INTERFACE",
+      "stage": "B2",
+      "current_state": "twelve_coupled_interface_obligations_proposed",
+      "endpoint_complete": false,
+      "acceptance_predecessors": [
+        "PROTOCOL_MAPPING",
+        "ACTUAL_RUNTIME",
+        "CONTAINMENT_ORIGINAL"
+      ],
+      "current_evidence_source_ids": [
+        "worker",
+        "process",
+        "acquisition",
+        "startup",
+        "entry",
+        "bootstrap_probe",
+        "observation_checker"
+      ],
+      "required_completion_evidence": [
+        "All twelve interface obligations have reviewed versioned source/profile/helper/build/checker/fixture/inventory changes and meaningful regressions.",
+        "The selected runtime diagnostic evidence required by ACTUAL_RUNTIME is present; static capsule checks and synthetic controls alone are insufficient.",
+        "Actual T identity, descriptor transport, exact input consumption, denial of worker child creation, timing and cleanup are covered without reinterpreting historical v0 contracts."
+      ],
+      "allowed_claim_when_complete": "The complete selected worker integration is supported within declared limits; no unperformed property applications or metric verdict are claimed.",
+      "freshness_triggers": [
+        "Any coupled worker/source/bootstrap/helper/descriptor/process/timing/carrier boundary changes."
+      ]
+    },
+    {
+      "id": "OBSERVED_ACQUISITION",
+      "stage": "B2",
+      "current_state": "public_acquire_unconditionally_closed",
+      "endpoint_complete": false,
+      "acceptance_predecessors": [
+        "CLAIM_SCOPE",
+        "PROTOCOL_MAPPING",
+        "WORKER_INTERFACE"
+      ],
+      "current_evidence_source_ids": [
+        "acquisition",
+        "observation",
+        "observation_checker"
+      ],
+      "required_completion_evidence": [
+        "Reviewed conditional launch/coordinator implementation replaces the unconditional refusal only when all required actual admission evidence is satisfied.",
+        "Exactly 24 planned applications, first-output consumption, source/carrier binding, incomplete-prefix preservation and strict rejection behavior are supported.",
+        "Caller assertions, status edits, extra flags or synthetic reports cannot open acquisition."
+      ],
+      "allowed_claim_when_complete": "The selected observed-acquisition mechanism is technically supported; each actual reference still requires its own selection and owner authorization.",
+      "freshness_triggers": [
+        "Changed selected implementation, protocol, environment, runtime or evidence; each new actual run receives fresh bound identities."
+      ]
+    },
+    {
+      "id": "HANDOFF_PRESERVATION",
+      "stage": "B2",
+      "current_state": "final_handoff_inventory_proposed",
+      "endpoint_complete": false,
+      "acceptance_predecessors": [
+        "OBSERVED_ACQUISITION"
+      ],
+      "current_evidence_source_ids": [
+        "acquisition",
+        "observation",
+        "unit_plan"
+      ],
+      "required_completion_evidence": [
+        "Exact bounded record and outer-carrier inventories, acyclic digest relationships and independent reconstruction responsibilities are fixed and supported.",
+        "Owner procedure preserves original complete or incomplete evidence, selected inputs, outcomes, checker reports and the B5 authorization boundary."
+      ],
+      "allowed_claim_when_complete": "B2 has a reviewable supported handoff; actual B5 evidence, metric PASS and release eligibility are not supplied by that handoff alone.",
+      "freshness_triggers": [
+        "Changed accepted carrier shape, required inventory, selection/applicability or reconstruction contract."
+      ]
+    }
+  ],
+  "downstream_stages": [
+    {
+      "id": "B3",
+      "state": "property_pair_and_independent_reconstruction_pending",
+      "acceptance_predecessors": [
+        "PROTOCOL_MAPPING"
+      ],
+      "parallel_development_permitted": true,
+      "development_evidence": "explicit_synthetic_positive_negative_and_invalid_controls_only",
+      "endpoint": "Property-specific producer/checker reconstruct all twelve pairs and exact consumption independently; reject omissions, substitutions and forged verdicts."
+    },
+    {
+      "id": "B4",
+      "state": "current_run_release_integration_pending",
+      "acceptance_predecessors": [
+        "CLAIM_SCOPE",
+        "HANDOFF_PRESERVATION",
+        "B3"
+      ],
+      "endpoint": "Coordinated intake, dispatcher, independent current-run/source/subject candidate admission and exact evidence preservation."
+    },
+    {
+      "id": "B5",
+      "state": "actual_reference_not_supplied",
+      "acceptance_predecessors": [
+        "HANDOFF_PRESERVATION",
+        "B3",
+        "B4"
+      ],
+      "separate_owner_authorization_required": true,
+      "endpoint": "Selected actual reference, original evidence preservation and independent reconstruction. A valid negative remains metric FAIL and release-blocking; invalid or incomplete evidence is not a valid reference."
+    }
+  ],
+  "work_packages": [
+    {
+      "id": 1,
+      "name": "Complete route and decisions",
+      "status": "proposed_not_accepted",
+      "covers": [
+        "CLAIM_SCOPE",
+        "PROTOCOL_MAPPING",
+        "HOST_ROUTE",
+        "ACTUAL_RUNTIME",
+        "WORKER_INTERFACE"
+      ],
+      "endpoint": "All selected decisions have reviewable acceptance evidence and complete coupled interface inventories."
+    },
+    {
+      "id": 2,
+      "name": "Host and original containment",
+      "status": "pending",
+      "covers": [
+        "PROBE_BUILD",
+        "HOST_ROUTE",
+        "NATIVE_GUARD",
+        "CONTAINMENT_ORIGINAL"
+      ],
+      "endpoint": "All required native and original-observation predicates pass.",
+      "stop_outcome": "A preserved environmental blocker keeps the package blocked and requires explicit new selection."
+    },
+    {
+      "id": 3,
+      "name": "Real runtime and worker",
+      "status": "pending",
+      "covers": [
+        "ACTUAL_RUNTIME",
+        "WORKER_INTERFACE"
+      ],
+      "endpoint": "Complete selected runtime/worker path, including actual loader/bootstrap diagnostic observations and independent reconstruction, meets source/provider/identity/lifecycle/resource requirements."
+    },
+    {
+      "id": 4,
+      "name": "Acquisition handoff",
+      "status": "pending",
+      "covers": [
+        "OBSERVED_ACQUISITION",
+        "HANDOFF_PRESERVATION"
+      ],
+      "endpoint": "Supported coordinator, mapping, failure handling and preservation provide a complete independently consumable handoff without manufacturing a positive result."
+    }
+  ],
+  "scope_control": {
+    "new_obligation_requires": [
+      "affected_predeclared_claim",
+      "exact_missing_evidence",
+      "dependent_rows",
+      "acceptance_artifact",
+      "freshness_rule"
+    ],
+    "no_automatic_full_compiler_kernel_hypervisor_proof": true,
+    "no_implicit_old_contract_broadening": true,
+    "no_status_based_authority_promotion": true
+  },
+  "change_inventory": [
+    {
+      "path": "docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_B2_EXIT_PLAN_v0.md",
+      "change": "add"
+    },
+    {
+      "path": "docs/compute/required_gate_idempotence_b2_exit_plan_v0/exit_plan_v0.json",
+      "change": "add"
+    },
+    {
+      "path": "docs/compute/required_gate_idempotence_b2_exit_plan_v0/runtime_candidate_v0.json",
+      "change": "add"
+    },
+    {
+      "path": "README.md",
+      "change": "narrow_insertion"
+    },
+    {
+      "path": "docs/INDEX.md",
+      "change": "narrow_insertion"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "change": "narrow_insertion"
+    }
+  ]
+}
