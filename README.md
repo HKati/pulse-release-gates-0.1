@@ -320,6 +320,25 @@ acquisition remains closed, `b2_complete = false`, `metric_pass = null` and
 remains open. The accepted compile-only record and earlier dated snapshots above
 retain their original scope.
 
+### B2 selected native guard carrier — 2026-12-02
+
+The [retained-job native guard carrier](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_GUARD_ACQUISITION_HOSTED_v0.md)
+implements the next host-route step with two manual workflows, original-input
+admission, a bounded controller and an independent outer checker. It reuses the
+exact accepted compile-only build, reconstructs all original prerequisites,
+publishes a fresh context selection and waits for a later owner decision bound
+to that exact run, source and review packet. Source, publication, decision and
+context rechecks precede at most one disposable native adapter invocation.
+
+The complete 21-case native endpoint, two separate accepted attempt-checker
+reports and the outer packet must all pass in an actual selected run. The new
+scripted regressions do not supply that observation. Actual native qualification,
+the remaining original containment route, real runtime and worker integration
+remain pending. Public observed acquisition stays closed; `b2_complete = false`,
+`metric_pass = null` and `authority_effect = none`.
+[#2879](https://github.com/HKati/pulse-release-gates-0.1/issues/2879) remains open.
+Earlier dated snapshots and the finite plan retain their historical scope.
+
 <a id="recent-development-checkpoints--2026-11-04"></a>
 
 ### Historical development checkpoints — 2026-11-04

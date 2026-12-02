@@ -6,6 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Add the [selected native task-guard acquisition carrier](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_GUARD_ACQUISITION_HOSTED_v0.md)
+  with two manual workflows, exact original-build/prerequisite admission,
+  a retained-context controller, closed outer record and independent data-only
+  reconstruction. Bind later owner decisions to the original published review
+  packet, current run/source and fresh context before at most one disposable
+  native adapter invocation. Preserve bounded complete or incomplete evidence,
+  actual exits and both independent attempt-checker results. Register exact
+  workflow identities and scripted regressions through the existing inventory
+  suite without changing the 190/41 CI manifests. Reuse existing build,
+  selection, native-attempt and qualification contracts unchanged. No compiler
+  or native execution occurs in development; actual native acceptance, original
+  containment, runtime/worker integration, B2/B4/B5 and #2879 remain open.
+
 - Add a [finite B2 exit and worker integration plan](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_B2_EXIT_PLAN_v0.md)
   with a documentation-only dependency, acceptance and freshness ledger.
   Specify a proposed retained-job native carrier and twelve coupled worker

@@ -1,0 +1,214 @@
+name: B2 containment task-guard selected acquisition v0
+
+# Retain one job through selection review. Native use needs a later exact decision.
+on:
+  workflow_dispatch:
+    inputs:
+      expected_source_commit:
+        description: Exact reviewed main commit containing both acquisition and decision workflows.
+        required: true
+        type: string
+      acknowledgement:
+        description: Enter PREPARE_CONTAINMENT_TASK_GUARD_REVIEW_ONLY to prepare and wait for owner review.
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: pulsemech-containment-task-guard-acquisition-v0
+  cancel-in-progress: false
+
+jobs:
+  acquire:
+    name: Retain one selected context for a separately approved guard attempt
+    if: github.repository == 'HKati/pulse-release-gates-0.1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    permissions:
+      contents: read
+      actions: read
+    env:
+      EXPECTED_SOURCE_COMMIT: ${{ inputs.expected_source_commit }}
+      PULSE_GUARD_ACQUISITION_ACKNOWLEDGEMENT: ${{ inputs.acknowledgement }}
+      PULSE_PYTHON: /usr/bin/python3.12
+    steps:
+      - name: Require the exact owner and manual preparation context
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = HKati/pulse-release-gates-0.1
+          test "$GITHUB_REPOSITORY_ID" = 1061766508
+          test "$GITHUB_REPOSITORY_OWNER" = HKati
+          test "$GITHUB_EVENT_NAME" = workflow_dispatch
+          test "$GITHUB_REF" = refs/heads/main
+          test "$GITHUB_ACTOR" = HKati
+          test "$GITHUB_TRIGGERING_ACTOR" = HKati
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$PULSE_GUARD_ACQUISITION_ACKNOWLEDGEMENT" = PREPARE_CONTAINMENT_TASK_GUARD_REVIEW_ONLY
+          [[ "$EXPECTED_SOURCE_COMMIT" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$GITHUB_RUN_ID" =~ ^[1-9][0-9]*$ ]]
+          test "$EXPECTED_SOURCE_COMMIT" = "$GITHUB_SHA"
+          test "$EXPECTED_SOURCE_COMMIT" = "$GITHUB_WORKFLOW_SHA"
+          test "$GITHUB_WORKFLOW_REF" = HKati/pulse-release-gates-0.1/.github/workflows/required_gate_idempotence_containment_task_guard_acquisition_v0.yml@refs/heads/main
+
+      - name: Preserve the private prefix and finite job start
+        id: prefix
+        shell: bash
+        run: |
+          set -euo pipefail
+          set -o noclobber
+          umask 077
+          [[ "$RUNNER_TEMP" = /* ]]
+          test "$RUNNER_TEMP" = "$(realpath -e -- "$RUNNER_TEMP")"
+          packet_root="$RUNNER_TEMP/required-gate-containment-task-guard-acquisition-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          mkdir -m 700 -- "$packet_root"
+          printf '%s\n' 'root_created=true' >> "$GITHUB_OUTPUT"
+          pulse_job_started_at=$(date -u +%s)
+          [[ "$pulse_job_started_at" =~ ^[1-9][0-9]*$ ]]
+          printf 'job_started_at=%s\n' "$pulse_job_started_at" >> "$GITHUB_OUTPUT"
+          printf '{"acknowledgement":"PREPARE_CONTAINMENT_TASK_GUARD_REVIEW_ONLY","job_started_at":%s,"record_type":"required_gate_idempotence_containment_task_guard_acquisition_workflow_start_v0","repository":"HKati/pulse-release-gates-0.1","run_attempt":1,"run_id":%s,"source_commit":"%s"}\n' \
+            "$pulse_job_started_at" "$GITHUB_RUN_ID" "$EXPECTED_SOURCE_COMMIT" \
+            > "$packet_root/workflow-start.json"
+
+      - name: Checkout the exact reviewed implementation and original prerequisites
+        id: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Admit original inputs and publish a fresh selection without native use
+        id: prepare
+        timeout-minutes: 30
+        env:
+          PULSE_JOB_STARTED_AT: ${{ steps.prefix.outputs.job_started_at }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          packet_root="$RUNNER_TEMP/required-gate-containment-task-guard-acquisition-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          test "$PULSE_PYTHON" = "$(realpath -e -- "$PULSE_PYTHON")"
+          test -f "$PULSE_PYTHON"
+          test ! -L "$PULSE_PYTHON"
+          test "$(git rev-parse --verify HEAD)" = "$EXPECTED_SOURCE_COMMIT"
+          PULSE_SOURCE_STATUS=$(git status --porcelain --untracked-files=all)
+          test -z "$PULSE_SOURCE_STATUS"
+          "$PULSE_PYTHON" -I -B tools/prepare_required_gate_idempotence_containment_task_guard_acquisition_v0.py \
+            --expected-source-commit "$EXPECTED_SOURCE_COMMIT" --packet "$packet_root"
+          "$PULSE_PYTHON" -I -B tools/run_required_gate_idempotence_containment_task_guard_acquisition_v0.py prepare \
+            --packet "$packet_root" --expected-source-commit "$EXPECTED_SOURCE_COMMIT" \
+            --job-started-at "$PULSE_JOB_STARTED_AT"
+
+      - name: Publish the original review packet while retaining this job
+        id: review
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: required-gate-containment-task-guard-review-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/required-gate-containment-task-guard-acquisition-${{ github.run_id }}-${{ github.run_attempt }}/review/
+          if-no-files-found: error
+          overwrite: false
+          include-hidden-files: true
+          compression-level: 0
+          retention-days: 90
+
+      - name: Authenticate review publication before accepting a later owner decision
+        id: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PULSE_REVIEW_ARTIFACT_ID: ${{ steps.review.outputs.artifact-id }}
+          PULSE_REVIEW_ARTIFACT_DIGEST: ${{ steps.review.outputs.artifact-digest }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          packet_root="$RUNNER_TEMP/required-gate-containment-task-guard-acquisition-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          "$PULSE_PYTHON" -I -B tools/run_required_gate_idempotence_containment_task_guard_acquisition_v0.py publish \
+            --packet "$packet_root" \
+            --review-artifact-id "$PULSE_REVIEW_ARTIFACT_ID" \
+            --review-artifact-digest "$PULSE_REVIEW_ARTIFACT_DIGEST"
+
+      - name: Verify the later decision and invoke the selected native adapter at most once
+        id: acquire
+        timeout-minutes: 150
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          packet_root="$RUNNER_TEMP/required-gate-containment-task-guard-acquisition-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          "$PULSE_PYTHON" -I -B tools/run_required_gate_idempotence_containment_task_guard_acquisition_v0.py await-and-run \
+            --packet "$packet_root"
+
+      - name: Seal any available incomplete prefix without native execution
+        if: always() && steps.prefix.outputs.root_created == 'true' && steps.checkout.outcome == 'success'
+        shell: bash
+        run: |
+          set -euo pipefail
+          packet_root="$RUNNER_TEMP/required-gate-containment-task-guard-acquisition-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          "$PULSE_PYTHON" -I -B tools/run_required_gate_idempotence_containment_task_guard_acquisition_v0.py preserve-prefix \
+            --packet "$packet_root" --expected-source-commit "$EXPECTED_SOURCE_COMMIT"
+
+      - name: Independently reconstruct the complete or incomplete outer packet
+        id: verify
+        if: always() && steps.prefix.outputs.root_created == 'true' && steps.checkout.outcome == 'success'
+        shell: bash
+        run: |
+          set -euo pipefail
+          set -o noclobber
+          umask 077
+          packet_root="$RUNNER_TEMP/required-gate-containment-task-guard-acquisition-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          verification_root="$RUNNER_TEMP/required-gate-containment-task-guard-verification-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          mkdir -m 700 -- "$verification_root"
+          printf '%s\n' 'root_created=true' >> "$GITHUB_OUTPUT"
+          test -s "$packet_root/acquisition.json"
+          test ! -L "$packet_root/acquisition.json"
+          pulse_record_sha256=$(sha256sum -- "$packet_root/acquisition.json" | cut -d ' ' -f 1)
+          printf '%s\n' "$pulse_record_sha256" > "$verification_root/acquisition-sha256.txt"
+          pulse_outer_rc=0
+          "$PULSE_PYTHON" -I -B tools/check_required_gate_idempotence_containment_task_guard_acquisition_v0.py \
+            --packet "$packet_root" --expected-source-commit "$EXPECTED_SOURCE_COMMIT" \
+            --expected-record-sha256 "$pulse_record_sha256" \
+            --out "$verification_root/outer-verification.json" || pulse_outer_rc=$?
+          printf '%s\n' "$pulse_outer_rc" > "$verification_root/checker-exit-code.txt"
+          exit "$pulse_outer_rc"
+
+      - name: Preserve the original packet including any failed or incomplete prefix
+        if: always() && steps.prefix.outputs.root_created == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: required-gate-containment-task-guard-acquisition-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/required-gate-containment-task-guard-acquisition-${{ github.run_id }}-${{ github.run_attempt }}/
+          if-no-files-found: error
+          overwrite: false
+          include-hidden-files: true
+          compression-level: 0
+          retention-days: 90
+
+      - name: Preserve the separate outer verification result
+        if: always() && steps.verify.outputs.root_created == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: required-gate-containment-task-guard-verification-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/required-gate-containment-task-guard-verification-${{ github.run_id }}-${{ github.run_attempt }}/
+          if-no-files-found: error
+          overwrite: false
+          include-hidden-files: true
+          compression-level: 0
+          retention-days: 90
+
+      - name: State the selected-attempt and preservation boundary
+        if: always() && steps.prefix.outputs.root_created == 'true'
+        shell: bash
+        run: |
+          printf '%s\n' \
+            'This carrier admits the original recorded probe build, selects this live context, and waits for a later exact owner decision.' \
+            'API credentials remain in the controller; selection and the disposable native adapter receive the same minimal environment without credentials.' \
+            'There is at most one native adapter invocation. Rejection, expiry, context drift, observer termination and incomplete native sequences are terminal.' \
+            'Two independent offline attempt checkers and a separate outer checker preserve their actual outcomes; an accepted-looking report cannot override a nonzero producer or checker exit.' \
+            'The GitHub control plane is an explicit trust dependency. Preserved API JSON alone is not independently authenticated approval.' \
+            'Forced cancellation or host loss can prevent final publication; always() upload does not guarantee complete preservation.' \
+            'A selected guard result does not qualify a later job, complete the whole host/runtime route, run a property measurement or grant release authority.' \
+            'Keep #2879 open; b2_complete=false; metric_pass=null; authority_effect=none.' >> "$GITHUB_STEP_SUMMARY"
