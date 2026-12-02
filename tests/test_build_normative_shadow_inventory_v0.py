@@ -1774,3 +1774,179 @@ def test_task_probe_build_preparation_cannot_pass_with_missing_success_prefix(tm
         assert (build_root / 'host-record-sha256.txt').read_text(encoding='ascii') == 'preserve earlier value\n'
     if fault.startswith('nonzero_'):
         assert result.returncode == 1
+
+
+TASK_GUARD_CARRIERS = {
+    'acquisition': {
+        'path': '.github/workflows/required_gate_idempotence_containment_task_guard_acquisition_v0.yml',
+        'sha256': 'e2673b2b4d935adb189571b6f4c980ff8c4a37f57557710f9c4c884612193b4b',
+        'role': 'non-authorizing selected native containment task-guard workflow',
+    },
+    'decision': {
+        'path': '.github/workflows/required_gate_idempotence_containment_task_guard_decision_v0.yml',
+        'sha256': '1def8c0ee3bce77cb2255b5df46cf276d5aa35383a70cf6aa2852a383e2c2102',
+        'role': 'non-authorizing containment task-guard owner-decision workflow',
+    },
+}
+
+
+@pytest.mark.parametrize('kind', TASK_GUARD_CARRIERS)
+def test_task_guard_carrier_exact_path_bytes_and_non_release_scope(tmp_path, kind):
+    carrier = TASK_GUARD_CARRIERS[kind]
+    original = (REPO_ROOT / carrier['path']).read_bytes()
+    assert hashlib.sha256(original).hexdigest() == carrier['sha256']
+    inventory, markdown = run_builder(tmp_path)
+    item = entry_by_path(inventory, carrier['path'])
+    assert item['primary_role'] == carrier['role']
+    assert item['carrier_class'] == 'audit_preservation'
+    assert item['authority_impacting'] == 'no'
+    for field in ('required_gate_participation', 'attestation_participation',
+                  'release_path_participation'):
+        assert item[field] is False
+    for boundary in ('b2_complete=false', 'metric_pass=null', 'authority_effect=none',
+                     'keep #2879 open with its complete whole-runtime scope'):
+        assert boundary in item['notes']
+    assert 'control-plane trust' in item['authority_boundary'] if kind == 'acquisition' else (
+        'separately authenticates' in item['authority_boundary'])
+    assert carrier['path'] in markdown
+    assert not [f for f in inventory['drift_findings'] if f['path'] == carrier['path']]
+
+
+@pytest.mark.parametrize('kind', TASK_GUARD_CARRIERS)
+@pytest.mark.parametrize('fault', ['permission', 'owner', 'attempt', 'source', 'trigger',
+                                  'newline', 'line_endings', 'symlink', 'directory'])
+def test_task_guard_changed_carrier_requires_fresh_exact_review(tmp_path, kind, fault):
+    carrier = TASK_GUARD_CARRIERS[kind]
+    repo = tmp_path / 'repo'
+    path = repo / carrier['path']
+    path.parent.mkdir(parents=True)
+    original = (REPO_ROOT / carrier['path']).read_bytes()
+    replacements = {
+        'permission': (b'contents: read', b'contents: write'),
+        'owner': (b'test "$GITHUB_ACTOR" = HKati', b'test "$GITHUB_ACTOR" = somebody'),
+        'attempt': (b'test "$GITHUB_RUN_ATTEMPT" = 1', b'test "$GITHUB_RUN_ATTEMPT" = 2'),
+        'source': (b'test "$EXPECTED_SOURCE_COMMIT" = "$GITHUB_SHA"' if kind == 'acquisition'
+                   else b'test "$TARGET_SOURCE_COMMIT" = "$GITHUB_SHA"', b'true'),
+        'trigger': (b'workflow_dispatch:', b'push:'),
+    }
+    if fault in replacements:
+        old, new = replacements[fault]
+        assert old in original
+        path.write_bytes(original.replace(old, new, 1))
+    elif fault == 'newline':
+        path.write_bytes(original + b'\n')
+    elif fault == 'line_endings':
+        path.write_bytes(original.replace(b'\n', b'\r\n'))
+    elif fault == 'symlink':
+        target = tmp_path / 'reviewed.yml'
+        target.write_bytes(original)
+        path.symlink_to(target)
+    else:
+        path.mkdir()
+    inventory = run_builder_for_repo(repo, tmp_path)
+    item = entry_by_path(inventory, carrier['path'])
+    assert item['primary_role'] == 'unclassified workflow'
+    assert item['carrier_class'] == 'advisory'
+    assert item['authority_impacting'] == 'conditional'
+    assert inventory['drift_findings'] == [{
+        'severity': 'warning', 'path': carrier['path'],
+        'finding': 'workflow requires explicit carrier-role classification',
+    }]
+
+
+@pytest.mark.parametrize('kind', TASK_GUARD_CARRIERS)
+def test_task_guard_exact_bytes_at_unreviewed_path_remain_unknown(tmp_path, kind):
+    repo = tmp_path / 'repo'
+    relative = '.github/workflows/unreviewed_task_guard_' + kind + '.yml'
+    path = repo / relative
+    path.parent.mkdir(parents=True)
+    path.write_bytes((REPO_ROOT / TASK_GUARD_CARRIERS[kind]['path']).read_bytes())
+    inventory = run_builder_for_repo(repo, tmp_path)
+    assert entry_by_path(inventory, relative)['primary_role'] == 'unclassified workflow'
+    assert inventory['drift_findings'] == [{
+        'severity': 'warning', 'path': relative,
+        'finding': 'workflow requires explicit carrier-role classification',
+    }]
+
+
+def test_task_guard_workflow_retains_context_and_separates_credentials_and_decision():
+    import re
+    import yaml
+
+    workflows = {
+        kind: yaml.load((REPO_ROOT / value['path']).read_text(), Loader=yaml.BaseLoader)
+        for kind, value in TASK_GUARD_CARRIERS.items()
+    }
+    acquisition = workflows['acquisition']
+    decision = workflows['decision']
+    assert set(acquisition['on']) == set(decision['on']) == {'workflow_dispatch'}
+    assert set(acquisition['on']['workflow_dispatch']['inputs']) == {
+        'expected_source_commit', 'acknowledgement'}
+    assert set(decision['on']['workflow_dispatch']['inputs']) == {
+        'target_run_id', 'target_run_attempt', 'target_source_commit', 'selection_sha256',
+        'review_manifest_sha256', 'decision', 'acknowledgement'}
+    assert decision['on']['workflow_dispatch']['inputs']['decision']['default'] == 'reject'
+    assert set(acquisition['jobs']) == {'acquire'}
+    job = acquisition['jobs']['acquire']
+    assert job['timeout-minutes'] == '180'
+    assert job['permissions'] == {'contents': 'read', 'actions': 'read'}
+    assert acquisition['concurrency']['cancel-in-progress'] == 'false'
+    assert 'GH_TOKEN' not in job['env']
+    steps = job['steps']
+    by_id = {s['id']: s for s in steps if 'id' in s}
+    assert by_id['prepare']['timeout-minutes'] == '30'
+    assert by_id['acquire']['timeout-minutes'] == '150'
+    assert by_id['acquire']['env']['GH_TOKEN'] == '${{ github.token }}'
+    assert {s['id'] for s in steps if 'GH_TOKEN' in s.get('env', {})} == {'publish', 'acquire'}
+    assert steps.index(by_id['prefix']) < steps.index(by_id['checkout']) < steps.index(by_id['prepare'])
+    assert (steps.index(by_id['prepare']) < steps.index(by_id['review'])
+            < steps.index(by_id['publish']) < steps.index(by_id['acquire']))
+    assert 'PREPARE_CONTAINMENT_TASK_GUARD_REVIEW_ONLY' in steps[0]['run']
+    assert 'QUALIFY_CONTAINMENT_TASK_GUARD_ONLY' not in steps[0]['run']
+    assert by_id['review']['with']['path'].endswith('/review/')
+    assert 'always()' not in by_id['review'].get('if', '')
+    assert '--review-artifact-id "$PULSE_REVIEW_ARTIFACT_ID"' in by_id['publish']['run']
+    assert '--review-artifact-digest "$PULSE_REVIEW_ARTIFACT_DIGEST"' in by_id['publish']['run']
+    prefix_seal = [s for s in steps if 'preserve-prefix' in s.get('run', '')]
+    assert len(prefix_seal) == 1 and 'always()' in prefix_seal[0]['if']
+    assert steps.index(by_id['acquire']) < steps.index(prefix_seal[0]) < steps.index(by_id['verify'])
+    assert 'always()' in by_id['verify']['if']
+    assert '--out "$verification_root/outer-verification.json"' in by_id['verify']['run']
+    assert 'exit "$pulse_outer_rc"' in by_id['verify']['run']
+    uploads = [s for s in steps if s.get('uses', '').startswith('actions/upload-artifact@')]
+    assert len(uploads) == 3
+    assert sum('always()' in s.get('if', '') for s in uploads) == 2
+    for workflow in workflows.values():
+        payload = json.dumps(workflow)
+        assert 'secrets.' not in payload and 'contents: write' not in payload
+        for wf_job in workflow['jobs'].values():
+            for step in wf_job['steps']:
+                if 'uses' in step:
+                    assert re.fullmatch(r'actions/(checkout|upload-artifact)@[0-9a-f]{40}', step['uses'])
+                if step.get('uses', '').startswith('actions/upload-artifact@'):
+                    assert step['with']['overwrite'] == 'false'
+                    assert step['with']['if-no-files-found'] == 'error'
+                    assert step['with']['include-hidden-files'] == 'true'
+                assert '${{ inputs.' not in step.get('run', '')
+    decision_steps = decision['jobs']['decision']['steps']
+    runs = '\n'.join(s.get('run', '') for s in decision_steps)
+    assert 'QUALIFY_CONTAINMENT_TASK_GUARD_ONLY' in runs
+    assert 'REJECT_CONTAINMENT_TASK_GUARD_ONLY' in runs
+    assert 'carrier_v0.py decision' in runs
+    for forbidden in ('run_required_gate_idempotence_containment_task_guard_attempt',
+                      'qualify_required_gate_idempotence', 'build_required_gate_idempotence',
+                      'await-and-run', 'GH_TOKEN'):
+        assert forbidden not in runs
+
+
+def test_task_guard_scripted_carrier_suites_run_from_registered_inventory_suite():
+    """Keep the existing closed CI manifests and execute all new offline suites."""
+    result = subprocess.run(
+        [sys.executable, '-B', '-m', 'pytest', '-q', '-p', 'no:cacheprovider',
+         str(REPO_ROOT / 'tests/test_required_gate_idempotence_containment_task_guard_acquisition_v0.py'),
+         str(REPO_ROOT / 'tests/test_required_gate_idempotence_containment_task_guard_carrier_v0.py'),
+         str(REPO_ROOT / 'tests/test_required_gate_idempotence_containment_task_guard_acquisition_inputs_v0.py')],
+        cwd=REPO_ROOT, check=False, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        text=True, timeout=180,
+    )
+    assert result.returncode == 0, result.stdout + '\n' + result.stderr
