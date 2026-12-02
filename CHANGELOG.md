@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Add a [finite B2 exit and worker integration plan](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_B2_EXIT_PLAN_v0.md)
+  with a documentation-only dependency, acceptance and freshness ledger.
+  Specify a proposed retained-job native carrier and twelve coupled worker
+  interface obligations, including startup-helper descriptor transport and
+  actual selected-loader/bootstrap diagnostics. Record an exact CPython 3.11.16
+  upstream candidate, its data-only archive inspection and unresolved provider,
+  format and runtime-admission blockers. Add narrow README and index entries.
+  No execution code, schema, policy, workflow or test manifest changes; public
+  observed acquisition, full B2, B4/B5 and #2879 remain open.
+
 - Preserve the exact original [accepted recorded compile-only build from run 46632758372 / 1](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_PROBE_BUILD_RUN_46632758372_v0.md)
   at source `623207c1eee4a8bd60bf54c9972787136e61dc4c`, with its checksum,
   two byte-identical probe outputs, two byte-identical accepted build reports
