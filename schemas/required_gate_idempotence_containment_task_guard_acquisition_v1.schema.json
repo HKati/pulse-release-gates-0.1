@@ -1,0 +1,574 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pulse.invalid/schemas/required_gate_idempotence_containment_task_guard_acquisition_v1.schema.json",
+  "title": "Recorded retained-job B2 guard acquisition v1",
+  "description": "Shape only. The independent Python checker reconstructs sources, original evidence, chronology and relationships. Stored API responses do not independently authenticate owner identity.",
+  "$ref": "#/$defs/acquisition",
+  "$defs": {
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "size_bytes",
+        "sha256"
+      ],
+      "properties": {
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 67108864
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "boundary": {
+      "const": {
+        "trust_basis": "recorded_github_control_plane_and_selected_original_evidence",
+        "github_response_authenticity_independently_verified": false,
+        "owner_identity_authenticated": false,
+        "physical_invocation_count_authenticated": false,
+        "global_atomic_decision_ledger": false,
+        "runtime_accepted": false,
+        "b2_complete": false,
+        "metric_pass": null,
+        "authority_effect": "none"
+      }
+    },
+    "origin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "repository_owner",
+        "actor",
+        "triggering_actor",
+        "event_name",
+        "ref",
+        "source_commit",
+        "workflow_sha",
+        "workflow_ref",
+        "run_id",
+        "run_attempt"
+      ],
+      "properties": {
+        "repository": {
+          "const": "HKati/pulse-release-gates-0.1"
+        },
+        "repository_owner": {
+          "const": "HKati"
+        },
+        "actor": {
+          "const": "HKati"
+        },
+        "triggering_actor": {
+          "const": "HKati"
+        },
+        "event_name": {
+          "const": "workflow_dispatch"
+        },
+        "ref": {
+          "const": "refs/heads/main"
+        },
+        "source_commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "workflow_sha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "workflow_ref": {
+          "enum": [
+            "HKati/pulse-release-gates-0.1/.github/workflows/required_gate_idempotence_containment_task_guard_acquisition_v1.yml@refs/heads/main",
+            "HKati/pulse-release-gates-0.1/.github/workflows/required_gate_idempotence_containment_task_guard_decision_v1.yml@refs/heads/main"
+          ]
+        },
+        "run_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "run_attempt": {
+          "const": 1,
+          "type": "integer"
+        }
+      }
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "target_run_id",
+        "target_run_attempt",
+        "target_source_commit",
+        "selection_sha256",
+        "review_manifest_sha256"
+      ],
+      "properties": {
+        "target_run_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "target_run_attempt": {
+          "const": 1,
+          "type": "integer"
+        },
+        "target_source_commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "selection_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "review_manifest_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "record_type",
+        "profile",
+        "origin",
+        "prepared_at",
+        "job_started_at",
+        "job_deadline",
+        "files",
+        "sources",
+        "boundary"
+      ],
+      "properties": {
+        "record_type": {
+          "const": "required_gate_idempotence_containment_task_guard_review_manifest_v1"
+        },
+        "profile": {
+          "const": "retained_github_job_containment_task_guard_v1"
+        },
+        "origin": {
+          "$ref": "#/$defs/origin"
+        },
+        "prepared_at": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "job_started_at": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "job_deadline": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "files": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "review/build-report-1.json",
+            "review/build-report-2.json",
+            "review/build_record.json",
+            "review/policy.json",
+            "review/prerequisite-admission.json",
+            "review/probe.elf",
+            "review/selection-verification.json",
+            "review/selection.json"
+          ],
+          "properties": {
+            "review/build-report-1.json": {
+              "$ref": "#/$defs/binding"
+            },
+            "review/build-report-2.json": {
+              "$ref": "#/$defs/binding"
+            },
+            "review/build_record.json": {
+              "$ref": "#/$defs/binding"
+            },
+            "review/policy.json": {
+              "$ref": "#/$defs/binding"
+            },
+            "review/prerequisite-admission.json": {
+              "$ref": "#/$defs/binding"
+            },
+            "review/probe.elf": {
+              "$ref": "#/$defs/binding"
+            },
+            "review/selection-verification.json": {
+              "$ref": "#/$defs/binding"
+            },
+            "review/selection.json": {
+              "$ref": "#/$defs/binding"
+            }
+          }
+        },
+        "sources": {
+          "type": "array",
+          "minItems": 43,
+          "maxItems": 43,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "size_bytes",
+              "sha256"
+            ],
+            "properties": {
+              "path": {
+                "enum": [
+                  ".github/workflows/required_gate_idempotence_containment_task_guard_acquisition_v0.yml",
+                  ".github/workflows/required_gate_idempotence_containment_task_guard_acquisition_v1.yml",
+                  ".github/workflows/required_gate_idempotence_containment_task_guard_decision_v0.yml",
+                  ".github/workflows/required_gate_idempotence_containment_task_guard_decision_v1.yml",
+                  "docs/compute/required_gate_idempotence_containment_entry_plan_v0/plan_v0.json",
+                  "docs/compute/required_gate_idempotence_containment_entry_plan_v0/source_bindings_v0.json",
+                  "docs/compute/required_gate_idempotence_containment_task_guard_selection_v0/build_policy_v0.json",
+                  "docs/compute/required_gate_idempotence_containment_task_guard_selection_v1/observer_admission_policy_v1.json",
+                  "docs/compute/required_gate_idempotence_containment_task_guard_v0/contract_v0.json",
+                  "schemas/required_gate_idempotence_containment_task_guard_acquisition_v0.schema.json",
+                  "schemas/required_gate_idempotence_containment_task_guard_acquisition_v1.schema.json",
+                  "schemas/required_gate_idempotence_containment_task_guard_attempt_v0.schema.json",
+                  "schemas/required_gate_idempotence_containment_task_guard_attempt_v1.schema.json",
+                  "schemas/required_gate_idempotence_containment_task_guard_qualification_v0.schema.json",
+                  "schemas/required_gate_idempotence_containment_task_guard_qualification_v1.schema.json",
+                  "schemas/required_gate_idempotence_containment_task_guard_selection_v0.schema.json",
+                  "schemas/required_gate_idempotence_containment_task_guard_selection_v1.schema.json",
+                  "schemas/required_gate_idempotence_containment_task_guard_v0.schema.json",
+                  "tools/build_required_gate_idempotence_containment_task_probe_v0.py",
+                  "tools/check_required_gate_idempotence_containment_entry_plan_v0.py",
+                  "tools/check_required_gate_idempotence_containment_task_guard_acquisition_v0.py",
+                  "tools/check_required_gate_idempotence_containment_task_guard_acquisition_v1.py",
+                  "tools/check_required_gate_idempotence_containment_task_guard_attempt_v0.py",
+                  "tools/check_required_gate_idempotence_containment_task_guard_attempt_v1.py",
+                  "tools/check_required_gate_idempotence_containment_task_guard_qualification_v0.py",
+                  "tools/check_required_gate_idempotence_containment_task_guard_qualification_v1.py",
+                  "tools/check_required_gate_idempotence_containment_task_guard_selection_v0.py",
+                  "tools/check_required_gate_idempotence_containment_task_guard_selection_v1.py",
+                  "tools/check_required_gate_idempotence_containment_task_guard_v0.py",
+                  "tools/prepare_required_gate_idempotence_containment_task_guard_acquisition_v0.py",
+                  "tools/prepare_required_gate_idempotence_containment_task_guard_selection_v0.py",
+                  "tools/prepare_required_gate_idempotence_containment_task_guard_selection_v1.py",
+                  "tools/qualify_required_gate_idempotence_containment_task_guard_v0.py",
+                  "tools/qualify_required_gate_idempotence_containment_task_guard_v1.py",
+                  "tools/required_gate_idempotence_containment_startup_v0.c",
+                  "tools/required_gate_idempotence_containment_task_guard_carrier_v0.py",
+                  "tools/required_gate_idempotence_containment_task_guard_carrier_v1.py",
+                  "tools/required_gate_idempotence_containment_task_guard_v0.py",
+                  "tools/required_gate_idempotence_containment_task_probe_v0.c",
+                  "tools/run_required_gate_idempotence_containment_task_guard_acquisition_v0.py",
+                  "tools/run_required_gate_idempotence_containment_task_guard_acquisition_v1.py",
+                  "tools/run_required_gate_idempotence_containment_task_guard_attempt_v0.py",
+                  "tools/run_required_gate_idempotence_containment_task_guard_attempt_v1.py"
+                ]
+              },
+              "size_bytes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2097152
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            }
+          }
+        },
+        "boundary": {
+          "$ref": "#/$defs/boundary"
+        }
+      }
+    },
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "record_type",
+        "profile",
+        "origin",
+        "target",
+        "decision",
+        "acknowledgement"
+      ],
+      "properties": {
+        "record_type": {
+          "const": "required_gate_idempotence_containment_task_guard_owner_decision_v1"
+        },
+        "profile": {
+          "const": "retained_github_job_containment_task_guard_v1"
+        },
+        "origin": {
+          "$ref": "#/$defs/origin"
+        },
+        "target": {
+          "$ref": "#/$defs/target"
+        },
+        "decision": {
+          "enum": [
+            "approve",
+            "reject"
+          ]
+        },
+        "acknowledgement": {
+          "enum": [
+            "QUALIFY_CONTAINMENT_TASK_GUARD_ONLY",
+            "REJECT_CONTAINMENT_TASK_GUARD_ONLY"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "decision": {
+                "const": "approve"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "acknowledgement": {
+                "const": "QUALIFY_CONTAINMENT_TASK_GUARD_ONLY"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "acknowledgement": {
+                "const": "REJECT_CONTAINMENT_TASK_GUARD_ONLY"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "acquisition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "record_type",
+        "profile",
+        "origin",
+        "status",
+        "phase",
+        "failure",
+        "adapter_invocation_count",
+        "adapter_exit_code",
+        "checker_exit_codes",
+        "control_plane_revalidated",
+        "context_rechecked",
+        "finished_at",
+        "selected_decision_run_id",
+        "decision_observation_completed_at",
+        "files",
+        "boundary"
+      ],
+      "properties": {
+        "record_type": {
+          "const": "required_gate_idempotence_containment_task_guard_acquisition_v1"
+        },
+        "profile": {
+          "const": "retained_github_job_containment_task_guard_v1"
+        },
+        "origin": {
+          "$ref": "#/$defs/origin"
+        },
+        "status": {
+          "enum": [
+            "completed",
+            "incomplete"
+          ]
+        },
+        "phase": {
+          "enum": [
+            "preparation",
+            "review",
+            "decision",
+            "native",
+            "verification",
+            "complete"
+          ]
+        },
+        "failure": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{0,127}$"
+            }
+          ]
+        },
+        "adapter_invocation_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "adapter_exit_code": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "integer",
+              "minimum": -255,
+              "maximum": 255
+            }
+          ]
+        },
+        "checker_exit_codes": {
+          "type": "array",
+          "maxItems": 2,
+          "items": {
+            "type": "integer",
+            "minimum": -255,
+            "maximum": 255
+          }
+        },
+        "control_plane_revalidated": {
+          "type": "boolean"
+        },
+        "context_rechecked": {
+          "type": "boolean"
+        },
+        "finished_at": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "selected_decision_run_id": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9223372036854775807
+            }
+          ]
+        },
+        "decision_observation_completed_at": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9223372036854775807
+            }
+          ]
+        },
+        "files": {
+          "type": "object",
+          "maxProperties": 512,
+          "propertyNames": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512,
+            "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.?(/|$))(?!.*//)[A-Za-z0-9_./-]+$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/binding"
+          }
+        },
+        "boundary": {
+          "$ref": "#/$defs/boundary"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "completed"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "phase": {
+                "const": "complete"
+              },
+              "failure": {
+                "type": "null"
+              },
+              "adapter_invocation_count": {
+                "const": 1
+              },
+              "adapter_exit_code": {
+                "const": 0
+              },
+              "checker_exit_codes": {
+                "const": [
+                  0,
+                  0
+                ]
+              },
+              "control_plane_revalidated": {
+                "const": true
+              },
+              "context_rechecked": {
+                "const": true
+              },
+              "selected_decision_run_id": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9223372036854775807
+              },
+              "decision_observation_completed_at": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9223372036854775807
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "phase": {
+                "not": {
+                  "const": "complete"
+                }
+              },
+              "failure": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "adapter_invocation_count": {
+                "const": 0
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "status": {
+                "const": "incomplete"
+              },
+              "adapter_exit_code": {
+                "type": "null"
+              },
+              "checker_exit_codes": {
+                "maxItems": 0
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

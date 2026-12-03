@@ -565,6 +565,102 @@ def classify_workflow(path: Path, *, repo_root: Path) -> dict[str, Any]:
             ),
         )
 
+    if rel == ".github/workflows/required_gate_idempotence_containment_task_guard_acquisition_v1.yml":
+        expected_sha256 = "867ad7d122c21a77450c47f75c7de08eb8383f2dc71612fa7149d7765306bc47"
+        if (name != "B2 containment task-guard selected acquisition v1"
+                or path.is_symlink() or not path.is_file()
+                or hashlib.sha256(path.read_bytes()).hexdigest() != expected_sha256):
+            return entry(
+                name=name, path=rel, surface_type="workflow",
+                primary_role="unclassified workflow", carrier_class="advisory",
+                authority_impacting="conditional",
+                authority_boundary="Changed selected native task-guard carrier requires exact source review",
+            )
+        return entry(
+            name=name, path=rel, surface_type="workflow",
+            primary_role="non-authorizing selected native containment task-guard v1 workflow",
+            carrier_class="audit_preservation", authority_impacting="no",
+            authority_boundary=(
+                "Manual owner-scoped retained job with original prerequisite admission and fresh "
+                "context selection; at most one disposable native guard attempt after a later exact "
+                "owner decision authenticated through the declared GitHub control-plane trust. "
+                "No property acquisition, required-gate activation or release admission."
+            ),
+            reads_artifacts=[
+                "exact reviewed acquisition and decision workflow source with preparation-only acknowledgement",
+                "unchanged original recorded build, probe, policy and all original prerequisite carriers",
+                "fresh v1 context selection, historical build admission and separately bound v1 observer implementation",
+                "immutable published review artifact and later selection-bound owner decision",
+                "actual GitHub workflow/run/actor/source/artifact metadata under explicit control-plane trust",
+            ],
+            writes_artifacts=[
+                "original selection and review manifest before native invocation",
+                "bounded lifecycle and owner-decision validation records or explicit incomplete prefix",
+                "at most one original native adapter bundle and actual adapter exit record",
+                "two separate offline attempt-checker reports and their actual exit codes",
+                "separate data-only outer preservation report without changing the committed original packet",
+            ],
+            publishes_artifacts=[
+                "immutable review packet while the same job remains alive",
+                "original complete or incomplete acquisition packet and separate verification artifact with 90-day Actions retention",
+            ],
+            required_gate_participation=False, attestation_participation=False, release_path_participation=False,
+            notes=(
+                "The v1 observer admits an exact fatal-pending exit-stop only before a natural SIGSYS terminal. "
+                "Historical v0 records and observers retain their original meaning. "
+                "The initial acknowledgement cannot authorize native use. Wrong, early, stale, denied, "
+                "contradictory or expired decisions and changed selected contexts stop before invocation. "
+                "Credentials remain in the controller; selection and native subprocesses share a minimal "
+                "environment without credentials. There is no automatic retry or top-up after observer "
+                "termination or incomplete qualification. Retained API JSON alone cannot independently "
+                "authenticate approval; this is not a global atomic decision ledger. Host loss can prevent "
+                "final publication. A selected guard result cannot qualify a later job or establish "
+                "whole-host/runtime acceptance. b2_complete=false; metric_pass=null; authority_effect=none; "
+                "keep #2879 open with its complete whole-runtime scope."
+            ),
+        )
+
+    if rel == ".github/workflows/required_gate_idempotence_containment_task_guard_decision_v1.yml":
+        expected_sha256 = "88abad145dc8a58b018e8813c1960e2ce3e4d0b46f5c168232bfcb8d465e4477"
+        if (name != "B2 containment task-guard owner decision v1"
+                or path.is_symlink() or not path.is_file()
+                or hashlib.sha256(path.read_bytes()).hexdigest() != expected_sha256):
+            return entry(
+                name=name, path=rel, surface_type="workflow",
+                primary_role="unclassified workflow", carrier_class="advisory",
+                authority_impacting="conditional",
+                authority_boundary="Changed task-guard owner-decision carrier requires exact source review",
+            )
+        return entry(
+            name=name, path=rel, surface_type="workflow",
+            primary_role="non-authorizing containment task-guard v1 owner-decision workflow",
+            carrier_class="audit_preservation", authority_impacting="no",
+            authority_boundary=(
+                "Manual owner-scoped decision record for one exact acquisition run, source and "
+                "published selection; the held controller separately authenticates the completed "
+                "workflow and artifact. This workflow performs no native operation or release admission."
+            ),
+            reads_artifacts=[
+                "exact owner/manual/main/first-attempt workflow context at the target source commit",
+                "target run/attempt, selection and review-manifest digests, explicit approve/reject value and matching acknowledgement",
+            ],
+            writes_artifacts=[
+                "one bounded data-only decision.json record",
+            ],
+            publishes_artifacts=[
+                "immutable exact-run decision artifact with 90-day Actions retention",
+            ],
+            required_gate_participation=False, attestation_participation=False, release_path_participation=False,
+            notes=(
+                "No compiler, probe, native qualifier or property worker is invoked. The acknowledgement "
+                "and decision JSON alone are not authenticated approval. An eligible approval applies only "
+                "to the exact held context and cannot retarget another run or changed selection. The "
+                "separate acquisition controller remains responsible for decision eligibility, context "
+                "continuity and its single-invocation bound. b2_complete=false; metric_pass=null; "
+                "authority_effect=none; keep #2879 open with its complete whole-runtime scope."
+            ),
+        )
+
     if rel == ".github/workflows/pulse_ci.yml":
         return entry(
             name=name,

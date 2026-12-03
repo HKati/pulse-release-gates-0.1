@@ -13204,6 +13204,14 @@ _R2C2_PRESERVED_CARRIERS = frozenset({
     'preservation/compile_only_46472494691_1.zip',
     'docs/compute/required_gate_idempotence_containment_task_probe_build_hosted_v0/'
     'preservation/compile_only_46632758372_1.zip',
+    'docs/compute/required_gate_idempotence_containment_task_guard_acquisition_v1/'
+    'preservation/acquisition_47079421949_1.zip',
+    'docs/compute/required_gate_idempotence_containment_task_guard_acquisition_v1/'
+    'preservation/review_47079421949_1.zip',
+    'docs/compute/required_gate_idempotence_containment_task_guard_acquisition_v1/'
+    'preservation/verification_47079421949_1.zip',
+    'docs/compute/required_gate_idempotence_containment_task_guard_acquisition_v1/'
+    'preservation/decision_47081727639_1.zip',
 })
 
 
@@ -13300,12 +13308,19 @@ def test_r2c2_source_fixture_excludes_only_the_preserved_non_source_carriers(tmp
     build_preservation = (
         'docs/compute/required_gate_idempotence_containment_task_probe_build_hosted_v0/preservation/'
     )
+    guard_preservation = (
+        'docs/compute/required_gate_idempotence_containment_task_guard_acquisition_v1/preservation/'
+    )
     carriers = {
         'preservation/required_gate_idempotence_exec_stop_v0/original_inputs_v0.zip',
         host_preservation + 'host_survey_46313538130_1.zip',
         build_preservation + 'compile_only_46412645718_1.zip',
         build_preservation + 'compile_only_46472494691_1.zip',
         build_preservation + 'compile_only_46632758372_1.zip',
+        guard_preservation + 'acquisition_47079421949_1.zip',
+        guard_preservation + 'review_47079421949_1.zip',
+        guard_preservation + 'verification_47079421949_1.zip',
+        guard_preservation + 'decision_47081727639_1.zip',
     }
     assert _R2C2_PRESERVED_CARRIERS == frozenset(carriers)
     oversized = b'x' * (8 * 1024 * 1024 + 1)
@@ -13323,6 +13338,12 @@ def test_r2c2_source_fixture_excludes_only_the_preserved_non_source_carriers(tmp
         'fixtures/compile_only_46412645718_1.zip': ('100644', b'another compile-only carrier'),
         'fixtures/compile_only_46472494691_1.zip': ('100644', b'another second compile-only carrier'),
         'fixtures/compile_only_46632758372_1.zip': ('100644', b'another successful compile-only carrier'),
+        guard_preservation + 'SHA256SUMS.txt': ('100644', b'preserved original guard digests\n'),
+        guard_preservation + 'other_acquisition.zip': ('100644', oversized),
+        'fixtures/acquisition_47079421949_1.zip': ('100644', b'another guard carrier'),
+        'fixtures/review_47079421949_1.zip': ('100644', b'another review carrier'),
+        'fixtures/verification_47079421949_1.zip': ('100644', b'another verification carrier'),
+        'fixtures/decision_47081727639_1.zip': ('100644', b'another decision carrier'),
         'tools/example.py': ('100755', b'print("example")\n'),
     }
     for relative, (mode, raw) in {
