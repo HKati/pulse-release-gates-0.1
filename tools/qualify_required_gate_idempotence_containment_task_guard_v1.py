@@ -49,6 +49,12 @@ ELF_LIMIT = 262144
 MAX_RECORD = 32 * 1024 * 1024
 SUITE_NS, CASE_NS, CLEANUP_NS = 120_000_000_000, 5_000_000_000, 5_000_000_000
 MARKER = 0x50554C5345515630
+EXEC_DIAGNOSTIC_LIMIT = 4096
+EXEC_DIAGNOSTIC_NS = 100_000_000
+EXEC_DIAGNOSTIC_FIELDS = (
+    ("uid_map", 128), ("gid_map", 128), ("setgroups", 32),
+    ("attr/current", 256), ("attr/apparmor/current", 256), ("fdinfo/3", 256),
+)
 
 
 class QualificationError(ValueError):
@@ -187,6 +193,8 @@ class NativeBackend:
         self.sequence = 0
         self.last_wait_prefix = None
         self.last_wait_published = False
+        self.exec_diagnostic_attempted = False
+        self.exec_diagnostic = None
 
     def clock(self):
         return time.monotonic_ns()
@@ -261,6 +269,119 @@ class NativeBackend:
             need(key not in fields, "task_guard_native_status_duplicate")
             fields[key] = value.strip()
         return fields
+
+    def _capture_exec_failure_diagnostic(self, pid, info, raw):
+        """Best-effort metadata for one refused self-exec; never admission data.
+
+        The task remains stopped. Only its already pinned proc directory is
+        read, within the existing case deadline and a smaller capture budget.
+        The original event is untouched; stderr publication follows cleanup.
+        """
+        if self.exec_diagnostic_attempted:
+            return
+        try:
+            task = self.tasks.get(pid)
+            need(self.case_id in (19, 20, 21) and task is not None
+                 and task["stopped"] and not task["terminal"]
+                 and task["procfd"] is not None, "task_guard_diagnostic_scope")
+            entry = task["entry"]
+            need(entry is not None and entry[0] == 322 and len(entry[1]) == 6
+                 and entry[1][0] == 3 and entry[1][4:] == [4096, 0],
+                 "task_guard_diagnostic_entry")
+            need(all(type(value) is int and 0 < value < 1 << 63
+                     for value in entry[1][1:4]), "task_guard_diagnostic_pointer")
+            need(type(info) is bytes and len(info) >= 33 and info[0] == 2,
+                 "task_guard_diagnostic_exit")
+            result = struct.unpack_from("<q", info, 24)[0]
+            need(-4095 <= result < 0 and info[32] == 1,
+                 "task_guard_diagnostic_errno")
+        except BaseException:
+            return
+        # Consume before any fallible collection. A failed capture is not retried.
+        self.exec_diagnostic_attempted = True
+        try:
+            now = self.clock()
+            need(type(self.deadline) is int, "task_guard_diagnostic_deadline")
+            deadline = min(self.deadline, now + EXEC_DIAGNOSTIC_NS)
+            self._deadline(deadline)
+            original_stat = bytes.fromhex(raw["stat"])
+            original_status = bytes.fromhex(raw["status"])
+            identity = checker.parse_stat(original_stat)
+            status_fields = self._status_fields(original_status)
+            need(identity["pid"] == pid and identity["starttime"] > 0
+                 and int(status_fields["Pid"]) == pid
+                 and int(status_fields["TracerPid"]) == self.observer_pid,
+                 "task_guard_diagnostic_identity")
+            record = {
+                "record_type": "containment_guard_exec_access_diagnostic_v1",
+                "diagnostic_only": True, "qualifies_attempt": False,
+                "authority_effect": "none", "case_id": self.case_id,
+                "pid": pid, "starttime": identity["starttime"],
+                "observer_pid": self.observer_pid, "captured_ns": now,
+                "probe_sha256": hashlib.sha256(self.probe).hexdigest(),
+                "stat_sha256": hashlib.sha256(original_stat).hexdigest(),
+                "status_sha256": hashlib.sha256(original_status).hexdigest(),
+                "syscall_info_hex": info.hex(), "result": result,
+                "errno": -result, "observations": {},
+            }
+            def observe(name, reader):
+                try:
+                    self._deadline(deadline)
+                    record["observations"][name] = {"status": "captured", **reader()}
+                except BaseException as exc:
+                    # Controlled codes only; no exception messages or paths.
+                    record["observations"][name] = {
+                        "status": "unavailable", "error": failure_code(exc)}
+
+            for field, maximum in EXEC_DIAGNOSTIC_FIELDS:
+                observe(field, lambda field=field, maximum=maximum: {
+                    "hex": self._read_path(field, maximum,
+                        directory=task["procfd"], deadline=deadline).hex()})
+
+            def descriptor_stat():
+                # This exact proc magic link is followed for metadata only.
+                value = os.stat("fd/3", dir_fd=task["procfd"], follow_symlinks=True)
+                return {name: getattr(value, name) for name in
+                        ("st_dev", "st_ino", "st_mode", "st_uid", "st_gid", "st_size")}
+            observe("fd3_stat", descriptor_stat)
+            for field, maximum in (("ns/user", 64), ("ns/mnt", 64), ("fd/3", 128)):
+                def link(field=field, maximum=maximum):
+                    value = os.readlink(field, dir_fd=task["procfd"]).encode("ascii")
+                    need(len(value) <= maximum, "task_guard_diagnostic_link_limit")
+                    return {"hex": value.hex()}
+                observe(field, link)
+            encoded = checker.canonical(record)
+            for name in reversed(tuple(record["observations"])):
+                if len(encoded) <= EXEC_DIAGNOSTIC_LIMIT:
+                    break
+                record["observations"][name] = {
+                    "status": "omitted", "reason": "output_limit"}
+                encoded = checker.canonical(record)
+            need(len(encoded) <= EXEC_DIAGNOSTIC_LIMIT,
+                 "task_guard_diagnostic_output_limit")
+            self.exec_diagnostic = encoded
+        except BaseException:
+            # Missing diagnostic evidence never replaces the exec failure.
+            self.exec_diagnostic = None
+
+    def _emit_exec_failure_diagnostic(self):
+        """One nonblocking write after owned cleanup; no output retry."""
+        raw, self.exec_diagnostic = self.exec_diagnostic, None
+        if type(raw) is not bytes or not 0 < len(raw) <= EXEC_DIAGNOSTIC_LIMIT:
+            return
+        blocking = None
+        try:
+            blocking = os.get_blocking(2)
+            os.set_blocking(2, False)
+            os.write(2, raw)
+        except BaseException:
+            pass
+        finally:
+            if blocking is not None:
+                try:
+                    os.set_blocking(2, blocking)
+                except BaseException:
+                    pass
 
     def context(self):
         need(sys.platform == "linux" and os.uname().machine == "x86_64"
@@ -607,6 +728,10 @@ class NativeBackend:
                 capture(arguments[1], 1)
         elif len(info) >= 33 and info[0] == 2:
             previous = task["entry"]
+            try:
+                self._capture_exec_failure_diagnostic(pid, info, raw)
+            except BaseException:
+                pass
             if previous is not None and previous[0] == 157 and previous[1][:2] == [22, 2]:
                 for address, old in task["guard_memory"] or []:
                     capture(address, len(old))
@@ -829,6 +954,10 @@ class NativeBackend:
         self.deadline = None
         if unresolved:
             errors.append("task_guard_native_requires_observer_exit")
+        try:
+            self._emit_exec_failure_diagnostic()
+        except BaseException:
+            pass
         return output, errors
 
 

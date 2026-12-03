@@ -2097,6 +2097,7 @@ def test_task_guard_v1_offline_suites_run_once_from_registered_inventory_suite()
         'test_required_gate_idempotence_containment_task_guard_attempt_v1.py',
         'test_required_gate_idempotence_containment_task_guard_acquisition_v1.py',
         'test_required_gate_idempotence_containment_task_guard_carrier_v1.py',
+        'test_required_gate_idempotence_containment_exec_access_diagnostics_v1.py',
     )
     for relative in ('ci/tools-tests.list', 'ci/pytest-tests.list'):
         manifest = (REPO_ROOT / relative).read_text()
