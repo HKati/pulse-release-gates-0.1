@@ -356,6 +356,24 @@ later exact owner decision remain necessary; `runtime_accepted = false`,
 `b2_complete = false`, `metric_pass = null`, `authority_effect = none`, and
 [#2879](https://github.com/HKati/pulse-release-gates-0.1/issues/2879) remains open.
 
+### B2 selected self-exec refusal and diagnostics — 2026-12-03
+
+The subsequent [v1 acquisition `47163044209/1`](https://github.com/HKati/pulse-release-gates-0.1/actions/runs/47163044209)
+consumed the correct owner decision and recorded one native attempt. Its first
+19 case sequences replay to completion; case 20 (`graph_inheritance`) stopped
+when the selected `execveat` returned `EACCES`, so case 21 did not run. The whole
+qualification remains incomplete. The earlier seccomp observation correction
+handled the previously failing case 2 on this run.
+
+The [bounded diagnostic extension](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_GUARD_ACQUISITION_HOSTED_v1.md#v1-self-exec-refusal-and-bounded-diagnostics)
+collects the missing namespace, security-label and descriptor metadata at a
+refused self-exec and preserves it in the existing adapter stderr log after
+cleanup. It supplies evidence for the next diagnosis; it does not establish a
+fix for the underlying access refusal. A fresh exact-source acquisition and
+later owner decision are still required. All 21 cases, existing checkers and
+the `runtime_accepted=false`, `b2_complete=false`, `metric_pass=null`,
+`authority_effect=none` boundaries remain in force.
+
 <a id="recent-development-checkpoints--2026-11-04"></a>
 
 ### Historical development checkpoints — 2026-11-04

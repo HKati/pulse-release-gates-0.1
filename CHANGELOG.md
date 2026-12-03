@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Add bounded, diagnostic-only metadata for a refused selected guard self-exec.
+  The original v1 acquisition `47163044209/1` consumed the correct owner decision
+  and reached case 20, where `execveat` returned `EACCES`; case 21 did not run.
+  Keep the original refusal and all 21-case acceptance requirements. Read only
+  the stopped task's pinned namespace maps, security labels and descriptor-3
+  metadata; emit at most one 4 KiB stderr record after owned cleanup. Keep
+  permission bits, namespace maps, LSM policy, probe bytes, checkers, schemas,
+  workflow bytes and retry limits unchanged. Add offline failure-isolation
+  regressions through the existing inventory-suite entry point. This adds
+  evidence for diagnosis; the cause of the native refusal remains unresolved.
+
 - Add the explicit [v1 selected guard observer route](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_GUARD_ACQUISITION_HOSTED_v1.md)
   for the narrowly bound seccomp fatal-pending syscall-exit stop. Require the
   subsequent natural SIGSYS terminal event; repeated stops, changed identities,

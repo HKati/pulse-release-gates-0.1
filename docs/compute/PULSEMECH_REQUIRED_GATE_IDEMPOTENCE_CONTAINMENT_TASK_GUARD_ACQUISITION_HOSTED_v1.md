@@ -24,6 +24,113 @@ Keep [#2879](https://github.com/HKati/pulse-release-gates-0.1/issues/2879) open.
 The remaining obligations are recorded in the
 [finite B2 exit plan](PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_B2_EXIT_PLAN_v0.md).
 
+## V1 self-exec refusal and bounded diagnostics
+
+The later [v1 acquisition 47163044209 / 1](https://github.com/HKati/pulse-release-gates-0.1/actions/runs/47163044209)
+used source `02b1013da73e15e106885be4d21456b74d82d80f` and consumed the successful
+[owner decision 47174031093 / 1](https://github.com/HKati/pulse-release-gates-0.1/actions/runs/47174031093)
+before its review deadline. The controller recorded one native adapter
+invocation and successful context/control-plane rechecks. Its final adapter
+exit and both attempt-checker exits were one. The original acquisition remains
+`incomplete` with `guard_carrier_native_adapter_failed`.
+
+Replaying the unchanged original events through the exact v1 `TraceState`
+finishes cases 1 through 19. In particular, case 2 records the expected natural
+`SIGSYS` after the intermediate fatal-pending stop. This establishes that the
+earlier observation correction handled that recorded sequence; it does not
+complete the whole guard qualification.
+
+Case 20, `graph_inheritance`, records the following selected-task sequence:
+
+| Sequence | Original observation |
+|---|---|
+| 174 | Task 3315 enters `execveat(3, "", argv, env, AT_EMPTY_PATH)` |
+| 178 | The syscall returns `-13`, with `is_error=1`: `EACCES` |
+| 179 | The observer begins failure cleanup |
+| 180–182 | One owned pidfd `SIGKILL` request for each remaining task |
+| 191 | The wait queue is drained; no unresolved task is recorded |
+
+The qualification failure is `containment_guard_qualification_exec_failed`.
+Only 20 case records exist; case 21 did not start. At the failed stop the
+outer-visible UID/GID fields are 1001, `NoNewPrivs=1`, `Seccomp=2` and one filter
+is installed. The same probe's case-19 self-exec succeeded before the namespace
+graph. These observations do not identify which kernel or security-policy
+check returned `EACCES`. The original trace lacks the child's namespace maps,
+current LSM label and descriptor-3 metadata at that stop. Neither a permission
+change nor a namespace-map or security-policy change follows from this evidence.
+
+### Original v1 evidence identities
+
+The four original archives were downloaded and their bytes verified. They are
+retained together in the separate review/evidence package for this diagnostic
+change; no reconstructed ZIP replaces an original archive. The GitHub artifact
+links below remain subject to the workflow's retention period.
+
+| Original artifact | Bytes | SHA-256 |
+|---|---:|---|
+| [Acquisition](https://github.com/HKati/pulse-release-gates-0.1/actions/runs/47163044209/artifacts/15758114544) | 26066186 | `5b7e7b7ae3eeb61156d0b3457e24ac8f76e45bff815985f9efb6fdbd73197b53` |
+| [Review](https://github.com/HKati/pulse-release-gates-0.1/actions/runs/47163044209/artifacts/15753978147) | 287577 | `93e2953a65a49eea0a96718ba695676ce0657b4a01e13f553e1052300ab37956` |
+| [Decision](https://github.com/HKati/pulse-release-gates-0.1/actions/runs/47174031093/artifacts/15759103670) | 1149 | `3f7177064053594542679f8103bc1d80c22f523cb4c152481351c70070586e5a` |
+| [Verification](https://github.com/HKati/pulse-release-gates-0.1/actions/runs/47163044209/artifacts/15760511011) | 1618 | `a1f9958812941deb50593a8a2ced3bc124c51ced79e96ba84a4a64c45825bd24` |
+
+The original `attempt/qualification.json` is 6691600 bytes, SHA-256
+`6044c999190a1f3599738fc7e314a99e7a06f00d75862b156271d0061bc55417`.
+Separate offline attempt and outer checks reproduced the uploaded reports
+byte-for-byte as `preserved_incomplete_selected_guard_attempt` and
+`preserved_incomplete_guard_carrier`. These are preservation results, not native
+acceptance or missing-tail reconstruction.
+
+### Diagnostic collection and publication
+
+The producer now makes one best-effort diagnostic collection per suite, only
+after a selected fd-3 self-exec returns a negative errno in case 19, 20 or 21.
+The task must still be stopped, tracked and bound to its pinned proc directory.
+The record binds its case, task/starttime, observer, probe digest, original
+stat/status digests and raw syscall-exit information.
+
+The fixed read roster is:
+
+| Observation | Read limit |
+|---|---:|
+| `uid_map`, `gid_map` | 128 bytes each |
+| `setgroups` | 32 bytes |
+| `attr/current`, `attr/apparmor/current` | 256 bytes each |
+| `fdinfo/3` | 256 bytes |
+| `ns/user`, `ns/mnt` links | 64 bytes each |
+| `fd/3` link | 128 bytes |
+| `fd/3` metadata | Device, inode, mode, owner/group IDs and size only |
+
+Proc reads retain the nonblocking/no-follow flags. The fd-3 magic link is
+followed only for file metadata. The extension neither opens that executable
+for content nor changes permissions, namespace mappings, capabilities, LSM
+policy, syscall returns or process memory. It performs no extra probe
+invocation or retry.
+
+Collection has a cooperative 100 ms budget bounded by the existing case
+deadline. Time is checked before operations and within bounded reads; this
+cannot preempt an individual kernel operation and is not a hard latency
+guarantee. Read errors and oversized fields are explicitly unavailable. If the
+serialized record exceeds 4096 bytes, lower-priority observations are marked
+omitted until the identity-bearing record fits.
+
+Publication occurs after the existing cleanup and descriptor closure. It uses
+one nonblocking write of at most 4096 bytes to adapter stderr, then restores the
+previous blocking flag. A short write, interruption or unavailable stderr can
+lose part or all of this diagnostic; there is no retry. The controller already
+retains this channel as `logs/native-attempt.stderr` in the acquisition packet.
+The probe's own `stderr_hex` remains a separate, unchanged field.
+
+The diagnostic is labelled `diagnostic_only=true`, `qualifies_attempt=false`
+and `authority_effect=none`. It is not inserted into qualification records or
+accepted by a checker as evidence of completion. Collection/publication errors
+cannot replace the original `exec_failed` failure or prevent owned cleanup.
+
+This producer-only change remains on the v1 workflow pair with a newly selected
+source commit and fresh owner decision. Probe bytes, historical v0 contracts,
+v1 checkers, schemas, accepted event language, all 21 cases and the one-invocation
+limit remain unchanged. The next run is intended to collect the missing access
+evidence; the underlying refusal is not claimed to be repaired.
+
 ## Original failed acquisition, preserved without reinterpretation
 
 The original [acquisition 47079421949 / 1](https://github.com/HKati/pulse-release-gates-0.1/actions/runs/47079421949)
@@ -237,7 +344,7 @@ context drift, one-invocation behavior, cleanup failures and preservation.
 They also retain the original failed trace as failed evidence.
 
 The new workflow bytes receive exact normative-inventory classifications.
-Changed bytes or aliases do not inherit them. The five v1 offline suites run
+Changed bytes or aliases do not inherit them. The six v1 offline suites run
 once through the already registered inventory test. The 190-entry tools and
 41-entry pytest manifests are unchanged.
 
