@@ -339,6 +339,23 @@ remain pending. Public observed acquisition stays closed; `b2_complete = false`,
 [#2879](https://github.com/HKati/pulse-release-gates-0.1/issues/2879) remains open.
 Earlier dated snapshots and the finite plan retain their historical scope.
 
+### B2 seccomp observer correction — 2026-12-03
+
+The [v1 selected guard route](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_GUARD_ACQUISITION_HOSTED_v1.md)
+preserves the original failed acquisition `47079421949/1`. Its owner decision
+was consumed and one adapter invocation began, but the observer rejected an
+intermediate seccomp exit stop and killed the task during cleanup. That record
+remains incomplete. The corrected observer recognizes only the narrowly bound
+fatal-pending stop and still requires the subsequent natural `SIGSYS` endpoint.
+
+V1 keeps the frozen historical build and v0 checker sources intact, separates
+historical build provenance from the corrected observer's source bindings, and
+uses new selection, attempt and manual carrier identities. Offline and scripted
+tests do not establish native qualification. A fresh v1 retained context and
+later exact owner decision remain necessary; `runtime_accepted = false`,
+`b2_complete = false`, `metric_pass = null`, `authority_effect = none`, and
+[#2879](https://github.com/HKati/pulse-release-gates-0.1/issues/2879) remains open.
+
 <a id="recent-development-checkpoints--2026-11-04"></a>
 
 ### Historical development checkpoints — 2026-11-04

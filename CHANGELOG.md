@@ -6,6 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Add the explicit [v1 selected guard observer route](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_GUARD_ACQUISITION_HOSTED_v1.md)
+  for the narrowly bound seccomp fatal-pending syscall-exit stop. Require the
+  subsequent natural SIGSYS terminal event; repeated stops, changed identities,
+  timeout and observer cleanup cannot pass. Preserve the failed acquisition
+  47079421949/1 and its original review, decision and verification archives.
+  Keep the v0 source/build/policy bytes unchanged and verify historical build
+  provenance separately from the new observer and fresh context. Add v1
+  selection, attempt, retained carrier and manual workflow identities with
+  independent offline replay and scripted regressions. Extend exact R2 fixture
+  preservation exclusions while retaining its size/dependency guards and the
+  unchanged 190/41 CI manifests. No compiler or native probe runs in development;
+  actual native acceptance, full B2, B4/B5 and #2879 remain open.
+
 - Add the [selected native task-guard acquisition carrier](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_GUARD_ACQUISITION_HOSTED_v0.md)
   with two manual workflows, exact original-build/prerequisite admission,
   a retained-context controller, closed outer record and independent data-only
