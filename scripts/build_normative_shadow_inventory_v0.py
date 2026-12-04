@@ -566,7 +566,7 @@ def classify_workflow(path: Path, *, repo_root: Path) -> dict[str, Any]:
         )
 
     if rel == ".github/workflows/required_gate_idempotence_containment_task_guard_acquisition_v1.yml":
-        expected_sha256 = "867ad7d122c21a77450c47f75c7de08eb8383f2dc71612fa7149d7765306bc47"
+        expected_sha256 = "f2f84cb8d80ef86f787cd835f9b2d0ed41d993d0d9b2d657711dd06b260e337d"
         if (name != "B2 containment task-guard selected acquisition v1"
                 or path.is_symlink() or not path.is_file()
                 or hashlib.sha256(path.read_bytes()).hexdigest() != expected_sha256):
@@ -587,6 +587,7 @@ def classify_workflow(path: Path, *, repo_root: Path) -> dict[str, Any]:
                 "No property acquisition, required-gate activation or release admission."
             ),
             reads_artifacts=[
+                "bounded records from this boot's kernel journal for case-20 diagnosis",
                 "exact reviewed acquisition and decision workflow source with preparation-only acknowledgement",
                 "unchanged original recorded build, probe, policy and all original prerequisite carriers",
                 "fresh v1 context selection, historical build admission and separately bound v1 observer implementation",
@@ -601,6 +602,7 @@ def classify_workflow(path: Path, *, repo_root: Path) -> dict[str, Any]:
                 "separate data-only outer preservation report without changing the committed original packet",
             ],
             publishes_artifacts=[
+                "separate kernel-journal preflight and case-20 diagnostic JSON",
                 "immutable review packet while the same job remains alive",
                 "original complete or incomplete acquisition packet and separate verification artifact with 90-day Actions retention",
             ],
