@@ -23,7 +23,9 @@ boundary.
 
 **[Q3 runtime input companion and immutable release](#q3-runtime-input-companion)**
 
-**[Current development checkpoint — B2 and LRM](#current-development-checkpoint--2026-11-20)**
+**[Latest B2 native guard checkpoint](#latest-b2-checkpoint)**
+
+**[B2 and LRM checkpoint — 2026-11-29](#current-development-checkpoint--2026-11-20)**
 
 ## From AI output to an enforceable release decision
 
@@ -373,6 +375,24 @@ fix for the underlying access refusal. A fresh exact-source acquisition and
 later owner decision are still required. All 21 cases, existing checkers and
 the `runtime_accepted=false`, `b2_complete=false`, `metric_pass=null`,
 `authority_effect=none` boundaries remain in force.
+
+<a id="latest-b2-checkpoint"></a>
+
+### B2 case-20 exec refusal and AppArmor audit — 2026-12-04
+
+[Native acquisition `47309756064/1`](https://github.com/HKati/pulse-release-gates-0.1/actions/runs/47309756064)
+again reached case 20. The selected probe's exec returned `EACCES` while the
+`unprivileged_userns` AppArmor profile was enforcing. The preserved packet
+contains no kernel audit record matching that exec. The cause remains open.
+
+[PR #3080](https://github.com/HKati/pulse-release-gates-0.1/pull/3080) added
+a kernel journal check before owner review and a [separate audit diagnostic](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_GUARD_ACQUISITION_HOSTED_v1.md#case-20-apparmor-audit-diagnostic)
+for a fresh acquisition. The diagnostic reports a denial only when exactly one
+audit record matches the observed exec. Native guard qualification still
+requires all 21 cases, two accepted attempt-checker reports and an accepted
+outer packet. [#2879](https://github.com/HKati/pulse-release-gates-0.1/issues/2879)
+remains open with `b2_complete=false`, `runtime_accepted=false`,
+`metric_pass=null` and `authority_effect=none`.
 
 <a id="recent-development-checkpoints--2026-11-04"></a>
 
