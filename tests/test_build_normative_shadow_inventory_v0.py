@@ -1955,7 +1955,7 @@ def test_task_guard_scripted_carrier_suites_run_from_registered_inventory_suite(
 TASK_GUARD_V1_CARRIERS = {
     'acquisition': {
         'path': '.github/workflows/required_gate_idempotence_containment_task_guard_acquisition_v1.yml',
-        'sha256': '867ad7d122c21a77450c47f75c7de08eb8383f2dc71612fa7149d7765306bc47',
+        'sha256': 'f2f84cb8d80ef86f787cd835f9b2d0ed41d993d0d9b2d657711dd06b260e337d',
         'role': 'non-authorizing selected native containment task-guard v1 workflow',
     },
     'decision': {
@@ -2098,6 +2098,7 @@ def test_task_guard_v1_offline_suites_run_once_from_registered_inventory_suite()
         'test_required_gate_idempotence_containment_task_guard_acquisition_v1.py',
         'test_required_gate_idempotence_containment_task_guard_carrier_v1.py',
         'test_required_gate_idempotence_containment_exec_access_diagnostics_v1.py',
+        'test_b2_exec_audit_v1.py',
     )
     for relative in ('ci/tools-tests.list', 'ci/pytest-tests.list'):
         manifest = (REPO_ROOT / relative).read_text()

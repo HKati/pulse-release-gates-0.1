@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Check kernel-journal visibility before requesting B2 v1 owner review. Preserve
+  a separate diagnostic for a case-20 exec refusal. Attribute a matching
+  AppArmor denial only from the same boot, process, syscall interval, profile
+  and executable name. The original acquisition and its checkers retain their
+  own outcomes.
+
 - Add bounded, diagnostic-only metadata for a refused selected guard self-exec.
   The original v1 acquisition `47163044209/1` consumed the correct owner decision
   and reached case 20, where `execveat` returned `EACCES`; case 21 did not run.

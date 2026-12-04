@@ -81,6 +81,19 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
 
+      - name: Check read access to this boot's kernel journal before selection
+        id: audit_preflight
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          audit_root="$RUNNER_TEMP/required-gate-containment-task-guard-exec-audit-v1-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          packet_root="$RUNNER_TEMP/required-gate-containment-task-guard-acquisition-v1-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          mkdir -m 700 -- "$audit_root"
+          printf '%s\n' 'root_created=true' >> "$GITHUB_OUTPUT"
+          printf '%s  %s\n' '9a1afd279a3f22478b8f886ea8555200641f31d4afaf811187c355980cfbc41c' 'tools/collect_b2_exec_audit_v1.py' | sha256sum --check --status
+          "$PULSE_PYTHON" -I -B tools/collect_b2_exec_audit_v1.py preflight --packet "$packet_root" --out "$audit_root"
+
       - name: Admit original inputs and publish a fresh selection without native use
         id: prepare
         timeout-minutes: 30
@@ -197,6 +210,28 @@ jobs:
           overwrite: false
           include-hidden-files: true
           compression-level: 0
+          retention-days: 90
+
+      - name: Collect a separate bounded case-20 kernel audit diagnostic
+        id: audit_collect
+        if: always() && steps.audit_preflight.outcome == 'success' && (steps.acquire.outcome == 'success' || steps.acquire.outcome == 'failure')
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          audit_root="$RUNNER_TEMP/required-gate-containment-task-guard-exec-audit-v1-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          packet_root="$RUNNER_TEMP/required-gate-containment-task-guard-acquisition-v1-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          printf '%s  %s\n' '9a1afd279a3f22478b8f886ea8555200641f31d4afaf811187c355980cfbc41c' 'tools/collect_b2_exec_audit_v1.py' | sha256sum --check --status
+          "$PULSE_PYTHON" -I -B tools/collect_b2_exec_audit_v1.py collect --packet "$packet_root" --out "$audit_root"
+
+      - name: Publish the diagnostic separately from the qualification packet
+        if: always() && steps.audit_preflight.outputs.root_created == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: required-gate-containment-task-guard-exec-audit-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/required-gate-containment-task-guard-exec-audit-v1-${{ github.run_id }}-${{ github.run_attempt }}/*.json
+          if-no-files-found: error
+          overwrite: false
           retention-days: 90
 
       - name: State the selected-attempt and preservation boundary

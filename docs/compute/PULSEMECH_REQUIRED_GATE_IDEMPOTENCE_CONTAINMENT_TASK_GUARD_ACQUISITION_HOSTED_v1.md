@@ -322,7 +322,7 @@ exit, two independent accepted attempt-checker results and the outer result
 `verified_recorded_native_guard_carrier`. These are conjunctive requirements;
 an accepted-looking report cannot override a failing exit or missing evidence.
 
-Preserve both final artifacts:
+Preserve the qualification and verification artifacts:
 
 ```text
 required-gate-containment-task-guard-acquisition-v1-<run_id>-1
@@ -335,6 +335,44 @@ does not independently authenticate the owner or the physical invocation count.
 An accepted selected guard result applies to its recorded context; it does not
 qualify a later job or complete the original containment/runtime route.
 
+## Case-20 AppArmor audit diagnostic
+
+[Acquisition 47309756064/1](https://github.com/HKati/pulse-release-gates-0.1/actions/runs/47309756064)
+reached case 20 after owner approval. Its diagnostic records EACCES from the
+selected fd-3 exec and the enforcing profile `unprivileged_userns`. The
+preserved acquisition ZIP has SHA-256
+`7d90cddbc0f1250098287e52154d12e5a0214afda120a90269b83a5c0b65709f`.
+It contains no matching kernel audit record. Attribution remains open.
+
+On the next manual acquisition, preflight requires one visible kernel-facility
+journal entry from this boot with a kernel source timestamp. Missing access
+stops the job before review publication. A readable journal establishes access
+to that transport only. Ubuntu may deliver audit records elsewhere or suppress
+them. The workflow uses the runner account's current access.
+
+After an acquisition, inspect the separate artifact
+`required-gate-containment-task-guard-exec-audit-v1-<run_id>-1`.
+Its preflight and collection JSON identify the run, commit and boot. Collection
+reads up to 64 kernel records in a narrow wall-clock interval, with an eight-
+second and 256 KiB output limit. It publishes only the correlation result and
+selected fields. Kernel receipt time alone is insufficient. A positive
+correlation requires the audit wall time and kernel source time to agree with
+the original exec interval, plus an exact PID, operation, enforcing profile,
+selected memfd name and execute masks. The process start time and original
+stop hashes bind the trace-side identity. The journal comparison binds the
+object by name; it supplies no independent inode or probe-byte attestation.
+
+| Result | Interpretation |
+| --- | --- |
+| `matching_denial_recorded` | A single matching AppArmor exec denial was recorded for this interval. This adds diagnostic evidence for this case only. |
+| `not_applicable` | The same-boot qualification contains no recorded case-20 exec failure. |
+| `cause_unresolved` | Zero or multiple rows satisfied the correlation. Audit delivery, timing and naming differences can affect visibility. |
+| `evidence_unavailable` | Check the reason in the JSON. The preflight, native diagnostic, original trace or bounded journal query was missing, incomplete or unsuitable. |
+
+If preflight stops or attribution remains unresolved, inspect the reason
+before planning another run. The qualification endpoint, #2879 and release
+authority are decided by their existing contracts.
+
 ## Offline validation and CI scope
 
 The v1 suites exercise authored valid/invalid transcripts, actual producer
@@ -344,7 +382,7 @@ context drift, one-invocation behavior, cleanup failures and preservation.
 They also retain the original failed trace as failed evidence.
 
 The new workflow bytes receive exact normative-inventory classifications.
-Changed bytes or aliases do not inherit them. The six v1 offline suites run
+Changed bytes or aliases do not inherit them. The seven v1 offline suites run
 once through the already registered inventory test. The 190-entry tools and
 41-entry pytest manifests are unchanged.
 
