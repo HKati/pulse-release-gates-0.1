@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Add a manually dispatched B2 runner audit source survey. A fresh hosted
+  runner checks its visible audit journal and counts matching AppArmor exec
+  denial and failed syscall records. The artifact distinguishes observed
+  zeroes, missing evidence and ambiguous groups.
+
 - Record comparable, bounded context snapshots at the selected exec entry in
   B2 guard cases 19 and 20. The case-20 audit report now gives the numbers of
   journal rows returned, inside the source-time interval and matching the

@@ -1,0 +1,87 @@
+name: B2 runner audit source survey v0
+
+on:
+  workflow_dispatch:
+    inputs:
+      expected_source_commit:
+        description: Full reviewed main commit for this read-only audit source survey
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  survey:
+    name: Check audit record visibility on one hosted runner
+    if: github.repository == 'HKati/pulse-release-gates-0.1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      EXPECTED_SOURCE_COMMIT: ${{ inputs.expected_source_commit }}
+    steps:
+      - name: Check the manual run and source
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_EVENT_NAME" = workflow_dispatch
+          test "$GITHUB_REPOSITORY_ID" = 1061766508
+          test "$GITHUB_REF" = refs/heads/main
+          test "$GITHUB_ACTOR" = HKati
+          test "$GITHUB_TRIGGERING_ACTOR" = HKati
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          [[ "$EXPECTED_SOURCE_COMMIT" =~ ^[0-9a-f]{40}$ ]]
+          test "$EXPECTED_SOURCE_COMMIT" = "$GITHUB_SHA"
+          test "$GITHUB_WORKFLOW_SHA" = "$GITHUB_SHA"
+          test "$GITHUB_WORKFLOW_REF" = "HKati/pulse-release-gates-0.1/.github/workflows/b2_runner_audit_source_survey_v0.yml@refs/heads/main"
+
+      - name: Check out the reviewed source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Survey existing journal records as the runner account
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          test "$(id -u)" -ne 0
+          test "$(git rev-parse --verify HEAD)" = "$EXPECTED_SOURCE_COMMIT"
+          printf '%s  %s\n' '52d61aede4c87e6c4ea1733e48f6f31d3b069cd1daa5d29a26a18029c10d8f23' 'tools/survey_b2_runner_audit_source_v0.py' | sha256sum --check --status
+          out_dir="$RUNNER_TEMP/b2-audit-source-survey-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          mkdir -m 700 -- "$out_dir"
+          env -i PATH=/usr/bin:/bin LC_ALL=C \
+            /usr/bin/python3.12 -I -B tools/survey_b2_runner_audit_source_v0.py \
+              --source-commit "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" \
+              --out "$out_dir/survey.json"
+          /usr/bin/python3.12 -I -B - "$out_dir/survey.json" >> "$GITHUB_STEP_SUMMARY" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+
+          survey = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          print("## B2 runner audit source survey")
+          print()
+          print("Survey result: `" + survey["status"] + "` (" + survey["reason"] + ").")
+          print()
+          print("Audit source visibility: `" + survey["source_visibility"] + "`.")
+          print()
+          print("| Measurement | Result |")
+          print("| --- | --- |")
+          for name in ("visible_rows", "avc_rows", "syscall_rows", "paired_exec_events", "paired_execveat_events",
+                       "source_monotonic_rows", "paired_exec_events_with_source_monotonic_on_both_rows"):
+              value = survey[name]
+              print(f"| `{name}` | {value if value is not None else 'unknown'} |")
+          print()
+          print("Counts describe this runner's visible journal window. See the attached survey.json.")
+          PY
+
+      - name: Preserve the survey summary
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: b2-runner-audit-source-survey-v0-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/b2-audit-source-survey-${{ github.run_id }}-${{ github.run_attempt }}/survey.json
+          if-no-files-found: error
+          retention-days: 30

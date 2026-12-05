@@ -377,6 +377,28 @@ def classify_workflow(path: Path, *, repo_root: Path) -> dict[str, Any]:
             ),
         )
 
+    if rel == ".github/workflows/b2_runner_audit_source_survey_v0.yml":
+        expected_sha256 = "676619fc6a4516d4ad42934463ede737ea8207b0ca8487eb255e12f129d6e819"
+        if (name != "B2 runner audit source survey v0"
+                or path.is_symlink() or not path.is_file()
+                or hashlib.sha256(path.read_bytes()).hexdigest() != expected_sha256):
+            return entry(
+                name=name, path=rel, surface_type="workflow",
+                primary_role="unclassified workflow", carrier_class="advisory",
+                authority_impacting="conditional",
+                authority_boundary="Changed audit-source survey workflow requires exact source review.",
+            )
+        return entry(
+            name=name, path=rel, surface_type="workflow",
+            primary_role="non-authorizing read-only B2 runner audit source survey",
+            carrier_class="audit_preservation", authority_impacting="no",
+            authority_boundary="Owner-dispatched observations are limited to the surveyed runner boot.",
+            reads_artifacts=["bounded existing audit journal metadata on the selected runner"],
+            writes_artifacts=["diagnostic report on audit source visibility and record pairing"],
+            publishes_artifacts=["bounded runner audit source survey report"],
+            notes="Native qualification, historical denial attribution and release authority remain separate.",
+        )
+
     if rel == ".github/workflows/required_gate_idempotence_containment_task_guard_host_survey_v0.yml":
         expected_sha256 = "493780abb5e30067812978a775303b8bcc1628a9f000c46c0177649c4a3a50f6"
         if (name != "B2 containment task-guard host survey v0"
