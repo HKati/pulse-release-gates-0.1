@@ -82,7 +82,7 @@ acceptance or missing-tail reconstruction.
 
 ### Diagnostic collection and publication
 
-The producer now makes one best-effort diagnostic collection per suite, only
+The refusal diagnostic makes one best-effort collection per suite, only
 after a selected fd-3 self-exec returns a negative errno in case 19, 20 or 21.
 The task must still be stopped, tracked and bound to its pinned proc directory.
 The record binds its case, task/starttime, observer, probe digest, original
@@ -372,6 +372,67 @@ object by name; it supplies no independent inode or probe-byte attestation.
 If preflight stops or attribution remains unresolved, inspect the reason
 before planning another run. The qualification endpoint, #2879 and release
 authority are decided by their existing contracts.
+
+## Comparing the selected exec in cases 19 and 20
+
+[B2 acquisition 47454476879/1](https://github.com/HKati/pulse-release-gates-0.1/actions/runs/47454476879)
+used source `ac3904aa6ac579b36faf319ca26386757e37663f` and consumed
+[owner decision 47454927322/1](https://github.com/HKati/pulse-release-gates-0.1/actions/runs/47454927322).
+Case 19 reached the selected exec entry at event 142 and returned zero at
+event 146. The case-20 grandchild reached its entry at event 176 and returned
+`EACCES` at event 178. Case 21 did not start. The kernel journal preflight
+passed. The [original audit report](https://github.com/HKati/pulse-release-gates-0.1/actions/runs/47454476879/artifacts/15904582067)
+recorded `cause_unresolved` with reason `no_matching_record`. That report
+omits the journal-row counts and the original acquisition predates entry
+snapshots. Those observations are unknown for this run.
+
+### Reading the entry snapshots
+
+For a fresh acquisition, open `logs/native-attempt.stdout` in the acquisition
+ZIP. The adapter can publish up to two newline-terminated JSON records of type
+`containment_guard_selected_exec_entry_diagnostic_v1`, one for case 19's
+original task and one for case 20's grandchild. Both observations
+use the selected fd-3 exec entry stop, before the observer resumes the
+task. Each reads the same bounded fields listed under **Diagnostic collection
+and publication**. They include the user and mount namespace links, UID/GID
+maps, security labels and fd-3 identity and metadata.
+
+Join each complete line to its own case in `attempt/qualification.json`
+using the case, PID, task start time, observer PID, probe digest, raw syscall
+entry bytes, and hashes of the stopped task's stat and status bytes. The
+archived status bytes carry the task's observed UID, GID, NoNewPrivs and
+seccomp fields. The capture timestamp falls between
+the task's preceding resume and the timestamp of its entry wait event. Read the
+subsequent exec event or syscall return from that case's transcript to
+establish the outcome. Compare the same field across cases only when both
+records report it as captured. A captured empty mapping has zero bytes.
+An unavailable, omitted, missing or truncated observation supplies no value.
+
+The observer uses the existing pinned proc descriptor and a cooperative
+100 ms read budget within the case deadline for each snapshot. It attempts
+one nonblocking write of at most 4096 bytes per selected case after cleanup.
+The kernel may return a short write. The original refusal record remains in
+`logs/native-attempt.stderr`. The probe's own output stays in its case record.
+The entry snapshots are diagnostic only (`qualifies_attempt=false`,
+`authority_effect=none`).
+
+### Reading the case-20 journal counts
+
+Open `collect.json` in the separate exec-audit artifact.
+
+| Field | What it counts |
+|---|---|
+| `journal_rows_returned` | All rows returned by the bounded, validated journal query for this boot. |
+| `source_window_rows` | Returned rows whose entire source-time microsecond lies inside the original syscall interval. |
+| `matching_rows` | Rows satisfying every existing audit identity, timing, operation and permission check. |
+
+A complete result of `0 / 0 / 0` means the bounded query returned no rows.
+A result of `1 / 1 / 0` means one row fell inside the interval and failed the
+full match. Exactly one match is required for `matching_denial_recorded`.
+A failed query leaves all counts null. If processing stops after a count
+is established, that count is retained and unestablished counts remain null.
+Historical reports without these fields have unknown counts. A missing
+or ambiguous match leaves the cause of the refusal open.
 
 ## Offline validation and CI scope
 

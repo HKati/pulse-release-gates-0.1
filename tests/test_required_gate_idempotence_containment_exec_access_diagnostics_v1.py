@@ -370,3 +370,146 @@ def test_primary_failure_survives_and_emission_follows_cleanup_and_owned_closure
     assert result["cleanup_failures"] == [] and result["unresolved_tasks"] == []
     assert result["stdout_hex"] == result["stderr_hex"] == ""
     assert order == ["begin", "cleanup_and_drain", ("close", PROC_FD), ("close", 10), "emit"]
+
+
+def entry_info(number=322, fd=3, path=100, argv=200, envp=300, flags=4096, unused=0):
+    return struct.pack("<B3xI9Q", 1, 0xc000003e, 0x401000, 0x7fff0000,
+                       number, fd, path, argv, envp, flags, unused)
+
+
+@pytest.mark.parametrize("case_id,order", [(19, 0), (20, 2)])
+def test_entry_snapshot_binds_existing_stop_and_publishes_once_to_adapter_stdout(
+        selected, monkeypatch, case_id, order):
+    backend, calls = selected
+    backend.case_id = case_id
+    task = backend.tasks[PID]
+    task["order"] = order
+    info = entry_info()
+    raw = {**raw_identity(), "syscall_info": info.hex()}
+    original = copy.deepcopy(raw)
+    def read_memory(pid, address, length):
+        assert (pid, address, length) == (PID, 100, 1)
+        return b"\0"
+    monkeypatch.setattr(backend, "read_memory", read_memory)
+    memory = backend._memory_for_stop(PID, info, raw)
+    assert memory == [{"address": 100, "hex": "00"}] and raw == original
+    data = backend.exec_entry_diagnostic
+    record = json.loads(data)
+    assert data == producer.checker.canonical(record) and len(data) <= 4096
+    assert record["record_type"] == "containment_guard_selected_exec_entry_diagnostic_v1"
+    assert (record["case_id"], record["pid"], record["observer_pid"], record["starttime"]) == (
+        case_id, PID, OBSERVER, STARTTIME)
+    assert record["qualifies_attempt"] is False and record["authority_effect"] == "none"
+    assert record["diagnostic_only"] is True and record["captured_ns"] == 10_000
+    assert record["syscall_info_hex"] == info.hex()
+    assert record["stat_sha256"] == hashlib.sha256(bytes.fromhex(raw["stat"])).hexdigest()
+    assert record["status_sha256"] == hashlib.sha256(bytes.fromhex(raw["status"])).hexdigest()
+    assert record["probe_sha256"] == hashlib.sha256(backend.probe).hexdigest()
+    assert "errno" not in record and "result" not in record
+    assert set(record["observations"]) == set(FIELD_BYTES) | set(LINKS) | {"fd3_stat"}
+    assert record["observations"]["uid_map"] == {"status": "captured", "hex": ""}
+    assert all(value["status"] == "captured" for value in record["observations"].values())
+    assert backend.exec_diagnostic is None and not backend.exec_diagnostic_attempted
+    initial_calls = list(calls)
+    backend._memory_for_stop(PID, info, raw)
+    assert calls == initial_calls
+
+    # A returning refusal keeps its own post-exec record on stderr.
+    if case_id == 20:
+        backend._memory_for_stop(PID, failure_info(), raw_identity())
+        assert decode(backend)["errno"] == errno.EACCES
+    refusal = backend.exec_diagnostic
+    writes = []
+    def write(fd, data):
+        assert not backend.tasks and not backend.opened and backend.deadline is None
+        writes.append((fd, data))
+        return len(data)
+    monkeypatch.setattr(producer.os, "get_blocking", lambda fd: True)
+    monkeypatch.setattr(producer.os, "set_blocking", lambda fd, blocking: None)
+    monkeypatch.setattr(producer.os, "write", write)
+    task.update(stopped=False, terminal=True, hangup=True)
+    assert backend.finish_case() == ({"stdout_hex": "", "stderr_hex": ""}, [])
+    assert writes == ([(2, refusal)] if refusal else []) + [(1, data)]
+    assert backend.exec_entry_diagnostic is None
+    backend.finish_case()
+    assert len(writes) == (2 if refusal else 1)
+
+
+@pytest.mark.parametrize("fault", [
+    "case", "wrong_role", "running", "terminal", "unpinned", "pathname", "wrong_fd",
+    "flags", "null_argv", "other_syscall", "wrong_arch", "short", "raw_mismatch"
+])
+def test_unselected_entry_collects_no_metadata(selected, fault):
+    backend, calls = selected
+    task = backend.tasks[PID]
+    info = entry_info()
+    pathname = b"\0"
+    if fault == "case": backend.case_id = 21
+    elif fault == "wrong_role": task["order"] = 0
+    elif fault == "running": task["stopped"] = False
+    elif fault == "terminal": task["terminal"] = True
+    elif fault == "unpinned": task["procfd"] = None
+    elif fault == "pathname": pathname = b"x"
+    elif fault == "wrong_fd": info = entry_info(fd=4)
+    elif fault == "flags": info = entry_info(flags=0)
+    elif fault == "null_argv": info = entry_info(argv=0)
+    elif fault == "other_syscall": info = entry_info(number=59)
+    elif fault == "wrong_arch": info = info[:4] + b"ABCD" + info[8:]
+    elif fault == "short": info = info[:-1]
+    raw = {**raw_identity(), "syscall_info": "00" if fault == "raw_mismatch" else info.hex()}
+    backend._capture_exec_entry_diagnostic(PID, info, raw, pathname)
+    assert not calls and not backend.exec_entry_cases and backend.exec_entry_diagnostic is None
+
+
+@pytest.mark.parametrize("fault", ["observer", "deadline", "stat_pid"])
+def test_entry_snapshot_failure_preserves_event_and_is_not_retried(selected, monkeypatch, fault):
+    backend, calls = selected
+    info = entry_info()
+    raw = {**raw_identity(), "syscall_info": info.hex()}
+    if fault == "observer": raw["status"] = raw_identity(observer=OBSERVER + 1)["status"]
+    elif fault == "deadline": backend.deadline = 10_000
+    elif fault == "stat_pid": raw["stat"] = raw_identity(PID + 1)["stat"]
+    monkeypatch.setattr(backend, "read_memory", lambda *_args: b"\0")
+    assert backend._memory_for_stop(PID, info, raw) == [{"address": 100, "hex": "00"}]
+    backend.deadline = 1_000_000
+    assert backend.exec_entry_cases == {20} and backend.exec_entry_diagnostic is None
+    backend._memory_for_stop(PID, info, {**raw_identity(), "syscall_info": info.hex()})
+    assert calls == [] and backend.exec_entry_diagnostic is None
+
+
+def test_one_partial_entry_per_selected_case_with_independent_publication(selected, monkeypatch):
+    backend, _calls = selected
+    initial_task = dict(backend.tasks[PID])
+    original_read = backend._read_path
+    def read(path, maximum, **kwargs):
+        if path == "uid_map":
+            raise OSError(errno.EACCES, "private test string")
+        return original_read(path, maximum, **kwargs)
+    monkeypatch.setattr(backend, "_read_path", read)
+    monkeypatch.setattr(backend, "read_memory", lambda *_args: b"\0")
+    writes = []
+    def write(fd, data):
+        assert fd == 1 and len(data) <= 4096
+        writes.append(data)
+        if len(writes) == 1:
+            raise BlockingIOError(errno.EAGAIN, "pipe full")
+        return len(data)
+    monkeypatch.setattr(producer.os, "get_blocking", lambda fd: False)
+    monkeypatch.setattr(producer.os, "set_blocking", lambda fd, blocking: None)
+    monkeypatch.setattr(producer.os, "write", write)
+    info = entry_info()
+    for case_id, order in [(19, 0), (20, 2)]:
+        backend.case_id = case_id
+        backend.deadline = 1_000_000_000
+        backend.tasks[PID] = {**initial_task, "order": order}
+        raw = {**raw_identity(), "syscall_info": info.hex()}
+        backend._memory_for_stop(PID, info, raw)
+        backend.tasks[PID].update(terminal=True, stopped=False, hangup=True)
+        assert backend.finish_case() == ({"stdout_hex": "", "stderr_hex": ""}, [])
+    assert backend.exec_entry_cases == {19, 20}
+    assert [json.loads(data)["case_id"] for data in writes] == [19, 20]
+    for data in writes:
+        assert b"private test string" not in data
+        observations = json.loads(data)["observations"]
+        assert observations["uid_map"] == {"status": "unavailable", "error": "task_guard_native_os_error_13"}
+        assert observations["gid_map"] == {"status": "captured", "hex": ""}

@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Record comparable, bounded context snapshots at the selected exec entry in
+  B2 guard cases 19 and 20. The case-20 audit report now gives the numbers of
+  journal rows returned, inside the source-time interval and matching the
+  refusal. Unavailable counts remain unknown. The native qualification and
+  independent checkers retain their existing evidence requirements.
+
 - Check kernel-journal visibility before requesting B2 v1 owner review. Preserve
   a separate diagnostic for a case-20 exec refusal. Attribute a matching
   AppArmor denial only from the same boot, process, syscall interval, profile
