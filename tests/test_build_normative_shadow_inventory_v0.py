@@ -1318,6 +1318,65 @@ def test_loader_resolution_observation_classification_keeps_unknown_neighbor_war
     }]
 
 
+RUNNER_AUDIT_SURVEY_WORKFLOW = ".github/workflows/b2_runner_audit_source_survey_v0.yml"
+
+
+def test_runner_audit_source_survey_exact_workflow_has_diagnostic_scope(tmp_path):
+    workflow = REPO_ROOT / RUNNER_AUDIT_SURVEY_WORKFLOW
+    assert hashlib.sha256(workflow.read_bytes()).hexdigest() == "676619fc6a4516d4ad42934463ede737ea8207b0ca8487eb255e12f129d6e819"
+    inventory, _ = run_builder(tmp_path)
+    item = entry_by_path(inventory, RUNNER_AUDIT_SURVEY_WORKFLOW)
+    assert item["name"] == "B2 runner audit source survey v0"
+    assert item["primary_role"] == "non-authorizing read-only B2 runner audit source survey"
+    assert item["carrier_class"] == "audit_preservation"
+    assert item["authority_impacting"] == "no"
+    assert not any(item[key] for key in (
+        "required_gate_participation", "attestation_participation", "release_path_participation"))
+    assert not any(f["path"] == RUNNER_AUDIT_SURVEY_WORKFLOW for f in inventory["drift_findings"])
+
+
+@pytest.mark.parametrize("change", ["name", "new_bytes", "symlink", "directory", "alias"])
+def test_runner_audit_source_survey_drift_requires_review(tmp_path, change):
+    repo = tmp_path / "repo"
+    path = repo / RUNNER_AUDIT_SURVEY_WORKFLOW
+    path.parent.mkdir(parents=True)
+    original = (REPO_ROOT / RUNNER_AUDIT_SURVEY_WORKFLOW).read_bytes()
+    if change == "name":
+        changed = original.replace(b"B2 runner audit source survey v0", b"B2 renamed survey", 1)
+        assert changed != original
+        path.write_bytes(changed)
+    elif change == "new_bytes":
+        path.write_bytes(original + b"\n")
+    elif change == "symlink":
+        target = repo / "saved.yml"
+        target.write_bytes(original)
+        path.symlink_to(target)
+    elif change == "directory":
+        path.mkdir()
+    else:
+        path = path.with_suffix(".yaml")
+        path.write_bytes(original)
+
+    inventory = run_builder_for_repo(repo, tmp_path)
+    relative = path.relative_to(repo).as_posix()
+    item = entry_by_path(inventory, relative)
+    assert item["primary_role"] == "unclassified workflow"
+    assert item["authority_impacting"] == "conditional"
+    assert inventory["drift_findings"] == [{
+        "severity": "warning", "path": relative,
+        "finding": "workflow requires explicit carrier-role classification",
+    }]
+
+
+def test_runner_audit_source_survey_regressions_run_from_registered_inventory_suite():
+    suite = REPO_ROOT / "tests/test_survey_b2_runner_audit_source_v0.py"
+    result = subprocess.run(
+        [sys.executable, "-B", "-m", "pytest", "-q", "-p", "no:cacheprovider", str(suite)],
+        cwd=REPO_ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=120,
+    )
+    assert result.returncode == 0, result.stdout
+
+
 HOST_SURVEY_WORKFLOW = (
     '.github/workflows/required_gate_idempotence_containment_task_guard_host_survey_v0.yml'
 )

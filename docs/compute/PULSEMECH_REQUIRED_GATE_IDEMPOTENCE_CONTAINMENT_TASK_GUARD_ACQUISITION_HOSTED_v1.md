@@ -434,6 +434,57 @@ is established, that count is retained and unestablished counts remain null.
 Historical reports without these fields have unknown counts. A missing
 or ambiguous match leaves the cause of the refusal open.
 
+## Read-only survey of the runner audit source
+
+[Acquisition 47524205703/1](https://github.com/HKati/pulse-release-gates-0.1/actions/runs/47524205703)
+recorded case 20 returning `EACCES`. Its [audit artifact](https://github.com/HKati/pulse-release-gates-0.1/actions/runs/47524205703/artifacts/15934378082)
+contains zero returned kernel rows, zero rows inside the source interval and
+zero full matches. That query selected `_TRANSPORT=kernel`, facility 0. The
+[issue checkpoint](https://github.com/HKati/pulse-release-gates-0.1/issues/2879#issuecomment-7438778599)
+retains the unresolved cause.
+
+The separate [B2 runner audit source survey v0](../../.github/workflows/b2_runner_audit_source_survey_v0.yml)
+samples the existing system journal on one fresh Ubuntu 24.04 runner. The
+owner dispatches this workflow on `main` with the full reviewed commit in
+`expected_source_commit`. Use a new dispatch for each sample. It has one job
+with a five-minute limit. Its only measurement is a read under the runner
+account. No task-guard probe or owner-decision workflow is involved.
+
+Both queries select the same boot and the same five-minute journal time
+window, with `_TRANSPORT=audit` and `SYSLOG_FACILITY=4`. The first looks for
+one row of any audit type as evidence of visibility. The second reads at
+most 256 usable AVC/SYSCALL rows. An extra row detects overflow. Each query
+has an eight-second timeout. Reported time bounds describe the journal
+query. The collector does not use journal receipt time as an execution
+timestamp.
+
+Open `survey.json` in the artifact
+`b2-runner-audit-source-survey-v0-<run_id>-1`. The report carries the source
+commit, run, attempt, queried boot and time window. The workflow summary
+shows selected counts. Only aggregate observations and run metadata are
+published.
+
+| Report field | Interpretation |
+|---|---|
+| `source_visibility`, `source_witness` | A valid row establishes visibility in the sampled view. A successful empty read gives no proof that an audit channel is disabled or that all records are accessible. |
+| `visible_rows`, `avc_rows`, `syscall_rows` | Returned detail rows and their type counts. A different audit type can establish visibility while all three detail counts are zero. |
+| `paired_exec_events` | Unique observed groups with one AppArmor exec denial and one matching failed x86-64 execve or execveat returning `-13`. Boot, audit source timestamp, serial and subject PID agree within each pair. Both permission masks include execute. |
+| `paired_execveat_events` | Subset with x86-64 syscall 322. It can concern any executable in the sampled boot. |
+| `ambiguous_event_groups`, `unpaired_candidate_groups` | Candidate groups with competing records, or without a matching companion in the visible set. |
+| `source_monotonic_rows`, `paired_exec_events_with_source_monotonic_on_both_rows` | Presence of a well-formed source monotonic field. These counts do not establish task lifetime, timestamp accuracy or agreement with a separate observer. |
+
+A numeric zero records a completed count over the visible sample. A null
+marks a count that could not be established. A valid source witness remains
+recorded even if a later detailed read exceeds its bounds. A successful
+workflow means the survey report was produced. Read its `status` and
+`reason` to determine what it observed.
+
+For a positive execveat pair, the next question is whether a decision and
+syscall pair could also be tied to a particular independently observed task
+instance and call. For an empty, incomplete or ambiguous sample, the
+corresponding question remains open. The survey runs on a different machine
+from acquisition #7. It grants no native qualification or release authority.
+
 ## Offline validation and CI scope
 
 The v1 suites exercise authored valid/invalid transcripts, actual producer
