@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Synchronize the current B2 finite-exit state after native guard acquisition
+  `47524205703/1` and runner audit-source survey `47545605275/1`. Add a
+  versioned documentation/JSON status record, mark the v0 exit plan as a
+  historical planning snapshot for current-status purposes, and record the
+  `attempted_preserved_incomplete` native guard plus unestablished audit-source
+  visibility. The result authorizes no native retry, gate activation or release
+  authority.
+
 - Add a manually dispatched B2 runner audit source survey. A fresh hosted
   runner checks its visible audit journal and counts matching AppArmor exec
   denial and failed syscall records. The artifact distinguishes observed
