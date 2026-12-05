@@ -8,10 +8,14 @@ It introduces explicit v1 qualification, selection, attempt and retained-job
 carrier identities. It preserves the original v0 implementation, original
 compile-only build, policy and failed acquisition bytes.
 
-Development validation uses data-only reconstruction and scripted process
-backends. It supplies no new native qualification. The complete 21-case endpoint
-must still be obtained in a fresh selected job with a later, exact owner
-decision. A successful old decision cannot authorize that new job.
+Scripted and offline validation does not supply native qualification. Actual
+owner-dispatched v1 attempts are preserved below. The latest selected attempt,
+acquisition `47524205703/1`, completed cases 1–19, returned `EACCES` in case 20
+and did not start case 21. Audit-source survey `47545605275/1` then left source
+visibility unestablished for the sampled normal runner account. The complete
+21-case endpoint remains required, but no new native attempt is authorized until
+a reviewed environment and observation-route decision exists. A successful old
+decision cannot authorize a new job.
 
 ```text
 runtime_accepted = false
@@ -21,8 +25,10 @@ authority_effect = none
 ```
 
 Keep [#2879](https://github.com/HKati/pulse-release-gates-0.1/issues/2879) open.
-The remaining obligations are recorded in the
-[finite B2 exit plan](PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_B2_EXIT_PLAN_v0.md).
+The evidence-bound current state is recorded in the
+[B2 finite exit current state v1](PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_B2_EXIT_STATUS_v1.md).
+The [finite B2 exit plan v0](PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_B2_EXIT_PLAN_v0.md)
+remains a source-bound historical planning snapshot.
 
 ## V1 self-exec refusal and bounded diagnostics
 
@@ -485,6 +491,34 @@ instance and call. For an empty, incomplete or ambiguous sample, the
 corresponding question remains open. The survey runs on a different machine
 from acquisition #7. It grants no native qualification or release authority.
 
+### Survey #1 result and stop rule
+
+Owner-dispatched survey
+[`47545605275/1`](https://github.com/HKati/pulse-release-gates-0.1/actions/runs/47545605275)
+ran at source `875254e7d653cf49b65f844ac84c1d25e7192e4d` and published artifact
+[`15943218446`](https://github.com/HKati/pulse-release-gates-0.1/actions/runs/47545605275/artifacts/15943218446).
+The original artifact ZIP has SHA-256
+`a5bcead7d27a24e73ad05441aa719167138b40ff5c67416b0cc30bdb6e5f3fc4`;
+its `survey.json` has SHA-256
+`9edf0dc32cad23b58e91a1d8749ef77bbe847e3049f0e957020491cf2f250164`.
+
+The visibility-witness and detailed queries both returned no rows on boot
+`eba7fa2de593453097eb5d9fade72084` during the selected five-minute window.
+The report records `source_visibility_unestablished`,
+`source_visibility=unestablished`, `source_witness=no_visible_row`, zero detail
+rows and zero pairs. The zeroes describe the returned detail set; they do not
+establish that no denial or failed syscall occurred on the host.
+
+Survey #1 ran on a different machine from acquisition #7 and supplies no
+historical attribution. It does not authorize another native attempt. The next
+permitted transition is a reviewed environment and observation-route decision
+that fixes the reader, permissions, evidence source, same-run correlation rule,
+privacy boundary, failure behavior, acceptance artifact and freshness rule.
+The exact state and supersession boundary are retained in the
+[current B2 status record](PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_B2_EXIT_STATUS_v1.md)
+and the
+[owner checkpoint](https://github.com/HKati/pulse-release-gates-0.1/issues/2879#issuecomment-7442020949).
+
 ## Offline validation and CI scope
 
 The v1 suites exercise authored valid/invalid transcripts, actual producer
@@ -504,7 +538,10 @@ and unrelated ZIPs remain source entries, and any newly declared R2 dependency
 on an excluded path fails the fixture. The production 8 MiB source-entry limit
 is unchanged.
 
-The next experimental result needed is a fresh, owner-reviewed native endpoint
-under v1. After that result is reconstructed, the next obligations remain the
-executed startup-helper admission, complete applicable host qualification and
-original containment acquisition/reconstruction described by the finite plan.
+The next decision needed is a reviewed environment and observation route.
+Survey #1 did not establish audit-source visibility and does not authorize a
+fresh native endpoint. Only after that decision, its implementation and its
+applicable regressions may a separately selected owner-reviewed native attempt
+be prepared. Later obligations still include executed startup-helper admission,
+complete applicable host qualification and original containment
+acquisition/reconstruction.

@@ -1,5 +1,17 @@
 # B2 finite exit and worker integration plan v0
 
+> **Historical planning snapshot — superseded for current status**
+>
+> This document remains the source-bound B2 exit plan recorded at
+> `429aeeb33d881ecbe875448ad663647d42ea56cd`. It is not the current B2
+> operational status. Use the
+> [B2 finite exit current state v1](PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_B2_EXIT_STATUS_v1.md)
+> and the latest
+> [evidence-bound owner checkpoint](https://github.com/HKati/pulse-release-gates-0.1/issues/2879#issuecomment-7442020949)
+> for current state, unresolved conditions and the next permitted transition.
+> Later evidence supersedes only this plan's current-state descriptions; it does
+> not rewrite the historical plan, its original ledger or its evidence.
+
 ## Status and source boundary
 
 **Status: concrete integration proposal and current evidence ledger. B2 remains incomplete.**
