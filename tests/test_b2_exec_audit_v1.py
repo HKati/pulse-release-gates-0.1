@@ -105,6 +105,22 @@ def test_missing_ambiguous_or_malformed_rows():
             audit.correlate([item], WINDOW, OFFSET, PID)
 
 
+@pytest.mark.parametrize("matches,expected_status", [
+    (0, "cause_unresolved"), (1, "matching_denial_recorded"), (2, "cause_unresolved")
+])
+def test_counts_distinguish_returned_in_window_and_matching_rows(matches, expected_status):
+    # This source microsecond begins at the upper endpoint but extends past it.
+    outside = {**row(), audit.SOURCE_TIME: str(WINDOW[1] // 1000)}
+    unrelated = {**row(), "MESSAGE": "unrelated private kernel message"}
+    rows = [outside, unrelated] + [row() for _ in range(matches)]
+    report = audit.correlate(rows, WINDOW, OFFSET, PID)
+    assert report["journal_rows_returned"] == matches + 2
+    assert report["source_window_rows"] == matches + 1
+    assert report["matching_rows"] == matches
+    assert report["status"] == expected_status
+    assert "unrelated private kernel message" not in json.dumps(report)
+
+
 @pytest.mark.parametrize("place,key,value", [
     ("diag", "case_id", 19), ("diag", "result", 0), ("diag", "errno", 1), ("diag", "pid", 301),
     ("diag", "observer_pid", 200), ("diag", "starttime", 889), ("diag", "stat_sha256", "9" * 64),
@@ -194,16 +210,23 @@ def test_empty_or_inaccessible_preflight_stops_before_review(monkeypatch, packet
     assert rc == 1 and report["status"] == "evidence_unavailable" and report["qualifies_attempt"] is False
 
 
-@pytest.mark.parametrize("scenario", ["match", "empty", "offset", "source", "missing", "oversize", "symlink", "success", "not_reached"])
+@pytest.mark.parametrize("scenario", ["match", "empty", "offset", "source", "missing", "oversize",
+                                      "symlink", "success", "not_reached", "malformed", "query_failed"])
 def test_preflight_and_collection_lifecycle(monkeypatch, packet, scenario):
     def read(boot, window=None):
         if window:
             assert window == (1790000099, 1790000103)
+            if scenario == "malformed":
+                valid = row()
+                return [valid, {**valid, "MESSAGE": valid["MESSAGE"] + " pid=300"}]
+            if scenario == "query_failed":
+                raise OSError("query unavailable")
         return [] if window and scenario == "empty" else [row()]
     monkeypatch.setattr(audit, "journal", read)
     monkeypatch.setattr(audit, "clock_offset", lambda: OFFSET)
     rc, pre = invoke(monkeypatch, packet, "preflight")
     assert rc == 0 and pre["status"] == "kernel_journal_readable"
+    assert not {"journal_rows_returned", "source_window_rows", "matching_rows"}.intersection(pre)
     path = packet / "logs/native-attempt.stderr"
     if scenario in ("success", "not_reached"):
         qual = packet / "attempt/qualification.json"
@@ -230,6 +253,11 @@ def test_preflight_and_collection_lifecycle(monkeypatch, packet, scenario):
     assert report["status"] == {"match": "matching_denial_recorded", "empty": "cause_unresolved",
                                 "success": "not_applicable", "not_reached": "not_applicable"}.get(
         scenario, "evidence_unavailable")
+    counts = (report["journal_rows_returned"], report["source_window_rows"], report["matching_rows"])
+    expected_counts = {"match": (1, 1, 1), "empty": (0, 0, 0), "malformed": (2, 2, None)}
+    assert counts == expected_counts.get(scenario, (None, None, None))
+    if scenario == "malformed":
+        assert report["reason"] == "duplicate_audit_field" and "event" not in report
     if scenario == "match":
         assert report["diagnostic_sha256"] == sha(path.read_bytes())
 

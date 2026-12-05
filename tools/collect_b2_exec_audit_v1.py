@@ -166,14 +166,21 @@ def audit_string(raw):
     return raw
 
 
-def correlate(rows, window, offset, pid):
+def correlate(rows, window, offset, pid, *, report=None):
+    if report is None:
+        report = {}
     lo, hi = window
-    hits = []
+    report.update(journal_rows_returned=len(rows), source_window_rows=None, matching_rows=None)
+    window_rows = []
     for row in rows:
         source_us = int(row[SOURCE_TIME])
         # Require the entire source-time microsecond to lie inside the original interval.
-        if not lo <= source_us * 1000 <= (source_us + 1) * 1000 - 1 <= hi:
-            continue
+        if lo <= source_us * 1000 <= (source_us + 1) * 1000 - 1 <= hi:
+            window_rows.append((source_us, row))
+    report["source_window_rows"] = len(window_rows)
+
+    hits = []
+    for source_us, row in window_rows:
         parsed = audit_event(row["MESSAGE"])
         if parsed is None:
             continue
@@ -192,9 +199,12 @@ def correlate(rows, window, offset, pid):
         hits.append({"audit_serial": serial, "source_monotonic_us": source_us, "profile": PROFILE,
                      "object": audit_string(fields["name"]), "operation": "exec",
                      "pid": pid, "requested_mask": masks[0], "denied_mask": masks[1]})
+    report["matching_rows"] = len(hits)
     if len(hits) == 1:
-        return {"status": "matching_denial_recorded", "event": hits[0]}
-    return {"status": "cause_unresolved", "reason": "multiple_matches" if hits else "no_matching_record"}
+        report.update(status="matching_denial_recorded", event=hits[0])
+    else:
+        report.update(status="cause_unresolved", reason="multiple_matches" if hits else "no_matching_record")
+    return report
 
 
 def collect(packet, boot, before, report):
@@ -216,7 +226,7 @@ def collect(packet, boot, before, report):
     require(abs(offset - before["wall_minus_monotonic_ns"]) <= 200_000, "wall_clock_offset_changed")
     query = ((window[0] + offset) // NS - 1, (window[1] + offset) // NS + 3)
     report.update(case_id=20, pid=d["pid"], starttime=d["starttime"], window_ns=list(window))
-    report.update(correlate(journal(boot, query), window, offset, d["pid"]))
+    correlate(journal(boot, query), window, offset, d["pid"], report=report)
 
 
 def main():
@@ -227,6 +237,8 @@ def main():
     args = parser.parse_args()
     report = {"diagnostic_only": True, "qualifies_attempt": False, "authority_effect": "none",
               "record_type": "b2_exec_audit_" + args.mode + "_v1"}
+    if args.mode == "collect":
+        report.update(journal_rows_returned=None, source_window_rows=None, matching_rows=None)
     try:
         origin = json.loads(bounded_file(args.packet / "workflow-start.json", 4096), object_pairs_hook=json_object)
         require(origin["repository"] == "HKati/pulse-release-gates-0.1" and origin["run_attempt"] == 1

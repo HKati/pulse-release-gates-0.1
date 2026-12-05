@@ -1955,7 +1955,7 @@ def test_task_guard_scripted_carrier_suites_run_from_registered_inventory_suite(
 TASK_GUARD_V1_CARRIERS = {
     'acquisition': {
         'path': '.github/workflows/required_gate_idempotence_containment_task_guard_acquisition_v1.yml',
-        'sha256': 'f2f84cb8d80ef86f787cd835f9b2d0ed41d993d0d9b2d657711dd06b260e337d',
+        'sha256': '6e74cb81e0ead82d12720734f3a23db4bef04ce071c777d5e87b0250037b05b2',
         'role': 'non-authorizing selected native containment task-guard v1 workflow',
     },
     'decision': {

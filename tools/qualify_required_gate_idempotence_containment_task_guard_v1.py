@@ -195,6 +195,8 @@ class NativeBackend:
         self.last_wait_published = False
         self.exec_diagnostic_attempted = False
         self.exec_diagnostic = None
+        self.exec_entry_cases = set()
+        self.exec_entry_diagnostic = None
 
     def clock(self):
         return time.monotonic_ns()
@@ -300,86 +302,115 @@ class NativeBackend:
         # Consume before any fallible collection. A failed capture is not retried.
         self.exec_diagnostic_attempted = True
         try:
-            now = self.clock()
-            need(type(self.deadline) is int, "task_guard_diagnostic_deadline")
-            deadline = min(self.deadline, now + EXEC_DIAGNOSTIC_NS)
-            self._deadline(deadline)
-            original_stat = bytes.fromhex(raw["stat"])
-            original_status = bytes.fromhex(raw["status"])
-            identity = checker.parse_stat(original_stat)
-            status_fields = self._status_fields(original_status)
-            need(identity["pid"] == pid and identity["starttime"] > 0
-                 and int(status_fields["Pid"]) == pid
-                 and int(status_fields["TracerPid"]) == self.observer_pid,
-                 "task_guard_diagnostic_identity")
-            record = {
-                "record_type": "containment_guard_exec_access_diagnostic_v1",
-                "diagnostic_only": True, "qualifies_attempt": False,
-                "authority_effect": "none", "case_id": self.case_id,
-                "pid": pid, "starttime": identity["starttime"],
-                "observer_pid": self.observer_pid, "captured_ns": now,
-                "probe_sha256": hashlib.sha256(self.probe).hexdigest(),
-                "stat_sha256": hashlib.sha256(original_stat).hexdigest(),
-                "status_sha256": hashlib.sha256(original_status).hexdigest(),
-                "syscall_info_hex": info.hex(), "result": result,
-                "errno": -result, "observations": {},
-            }
-            def observe(name, reader):
-                try:
-                    self._deadline(deadline)
-                    record["observations"][name] = {"status": "captured", **reader()}
-                except BaseException as exc:
-                    # Controlled codes only; no exception messages or paths.
-                    record["observations"][name] = {
-                        "status": "unavailable", "error": failure_code(exc)}
-
-            for field, maximum in EXEC_DIAGNOSTIC_FIELDS:
-                observe(field, lambda field=field, maximum=maximum: {
-                    "hex": self._read_path(field, maximum,
-                        directory=task["procfd"], deadline=deadline).hex()})
-
-            def descriptor_stat():
-                # This exact proc magic link is followed for metadata only.
-                value = os.stat("fd/3", dir_fd=task["procfd"], follow_symlinks=True)
-                return {name: getattr(value, name) for name in
-                        ("st_dev", "st_ino", "st_mode", "st_uid", "st_gid", "st_size")}
-            observe("fd3_stat", descriptor_stat)
-            for field, maximum in (("ns/user", 64), ("ns/mnt", 64), ("fd/3", 128)):
-                def link(field=field, maximum=maximum):
-                    value = os.readlink(field, dir_fd=task["procfd"]).encode("ascii")
-                    need(len(value) <= maximum, "task_guard_diagnostic_link_limit")
-                    return {"hex": value.hex()}
-                observe(field, link)
-            encoded = checker.canonical(record)
-            for name in reversed(tuple(record["observations"])):
-                if len(encoded) <= EXEC_DIAGNOSTIC_LIMIT:
-                    break
-                record["observations"][name] = {
-                    "status": "omitted", "reason": "output_limit"}
-                encoded = checker.canonical(record)
-            need(len(encoded) <= EXEC_DIAGNOSTIC_LIMIT,
-                 "task_guard_diagnostic_output_limit")
-            self.exec_diagnostic = encoded
+            self.exec_diagnostic = self._encode_exec_diagnostic(
+                pid, task["procfd"], info, raw, "containment_guard_exec_access_diagnostic_v1",
+                {"result": result, "errno": -result})
         except BaseException:
             # Missing diagnostic evidence never replaces the exec failure.
             self.exec_diagnostic = None
 
+    def _capture_exec_entry_diagnostic(self, pid, info, raw, pathname):
+        """Observe the selected self-exec entry before resuming its stopped task."""
+        case_id = self.case_id
+        if case_id not in (19, 20) or case_id in self.exec_entry_cases:
+            return
+        task = self.tasks[pid]
+        expected_order = 0 if case_id == 19 else 2
+        if (not task["stopped"] or task["terminal"] or task["procfd"] is None
+                or task["order"] != expected_order or pathname != b"\0"
+                or len(info) != 80 or info[:8] != bytes.fromhex("010000003e0000c0")
+                or raw.get("syscall_info") != info.hex()):
+            return
+        number, fd, path, argv, envp, flags, unused = struct.unpack_from("<7Q", info, 24)
+        if ((number, fd, flags, unused) != (322, 3, 4096, 0)
+                or not all(0 < address < 1 << 63 for address in (path, argv, envp))):
+            return
+        # Keep at most one capture per case, including a failed first capture.
+        self.exec_entry_cases.add(case_id)
+        self.exec_entry_diagnostic = self._encode_exec_diagnostic(
+            pid, task["procfd"], info, raw, "containment_guard_selected_exec_entry_diagnostic_v1", {})
+
+    def _encode_exec_diagnostic(self, pid, procfd, info, raw, record_type, extra):
+        now = self.clock()
+        need(type(self.deadline) is int, "task_guard_diagnostic_deadline")
+        deadline = min(self.deadline, now + EXEC_DIAGNOSTIC_NS)
+        self._deadline(deadline)
+        original_stat = bytes.fromhex(raw["stat"])
+        original_status = bytes.fromhex(raw["status"])
+        identity = checker.parse_stat(original_stat)
+        status_fields = self._status_fields(original_status)
+        need(identity["pid"] == pid and identity["starttime"] > 0
+             and int(status_fields["Pid"]) == pid
+             and int(status_fields["TracerPid"]) == self.observer_pid,
+             "task_guard_diagnostic_identity")
+        record = {
+            "record_type": record_type,
+            "diagnostic_only": True, "qualifies_attempt": False,
+            "authority_effect": "none", "case_id": self.case_id,
+            "pid": pid, "starttime": identity["starttime"],
+            "observer_pid": self.observer_pid, "captured_ns": now,
+            "probe_sha256": hashlib.sha256(self.probe).hexdigest(),
+            "stat_sha256": hashlib.sha256(original_stat).hexdigest(),
+            "status_sha256": hashlib.sha256(original_status).hexdigest(),
+            "syscall_info_hex": info.hex(), "observations": {}, **extra,
+        }
+        def observe(name, reader):
+            try:
+                self._deadline(deadline)
+                record["observations"][name] = {"status": "captured", **reader()}
+            except BaseException as exc:
+                # Controlled codes only; no exception messages or paths.
+                record["observations"][name] = {
+                    "status": "unavailable", "error": failure_code(exc)}
+
+        for field, maximum in EXEC_DIAGNOSTIC_FIELDS:
+            observe(field, lambda field=field, maximum=maximum: {
+                "hex": self._read_path(field, maximum,
+                    directory=procfd, deadline=deadline).hex()})
+
+        def descriptor_stat():
+            # This exact proc magic link is followed for metadata only.
+            value = os.stat("fd/3", dir_fd=procfd, follow_symlinks=True)
+            return {name: getattr(value, name) for name in
+                    ("st_dev", "st_ino", "st_mode", "st_uid", "st_gid", "st_size")}
+        observe("fd3_stat", descriptor_stat)
+        for field, maximum in (("ns/user", 64), ("ns/mnt", 64), ("fd/3", 128)):
+            def link(field=field, maximum=maximum):
+                value = os.readlink(field, dir_fd=procfd).encode("ascii")
+                need(len(value) <= maximum, "task_guard_diagnostic_link_limit")
+                return {"hex": value.hex()}
+            observe(field, link)
+        encoded = checker.canonical(record)
+        for name in reversed(tuple(record["observations"])):
+            if len(encoded) <= EXEC_DIAGNOSTIC_LIMIT:
+                break
+            record["observations"][name] = {
+                "status": "omitted", "reason": "output_limit"}
+            encoded = checker.canonical(record)
+        need(len(encoded) <= EXEC_DIAGNOSTIC_LIMIT,
+             "task_guard_diagnostic_output_limit")
+        return encoded
+
     def _emit_exec_failure_diagnostic(self):
         """One nonblocking write after owned cleanup; no output retry."""
         raw, self.exec_diagnostic = self.exec_diagnostic, None
+        self._write_exec_diagnostic(2, raw)
+
+    @staticmethod
+    def _write_exec_diagnostic(fd, raw):
         if type(raw) is not bytes or not 0 < len(raw) <= EXEC_DIAGNOSTIC_LIMIT:
             return
         blocking = None
         try:
-            blocking = os.get_blocking(2)
-            os.set_blocking(2, False)
-            os.write(2, raw)
+            blocking = os.get_blocking(fd)
+            os.set_blocking(fd, False)
+            os.write(fd, raw)
         except BaseException:
             pass
         finally:
             if blocking is not None:
                 try:
-                    os.set_blocking(2, blocking)
+                    os.set_blocking(fd, blocking)
                 except BaseException:
                     pass
 
@@ -725,7 +756,11 @@ class NativeBackend:
                 capture(arguments[4], 4)
                 raw["maps"] = self.read_task(pid, "maps").hex()
             elif number == 322:
-                capture(arguments[1], 1)
+                pathname = capture(arguments[1], 1)
+                try:
+                    self._capture_exec_entry_diagnostic(pid, info, raw, pathname)
+                except BaseException:
+                    pass
         elif len(info) >= 33 and info[0] == 2:
             previous = task["entry"]
             try:
@@ -956,6 +991,13 @@ class NativeBackend:
             errors.append("task_guard_native_requires_observer_exit")
         try:
             self._emit_exec_failure_diagnostic()
+        except BaseException:
+            pass
+        # The controller preserves adapter stdout separately from refusal stderr
+        # and from the subject's stdout_hex in the qualification record.
+        entry, self.exec_entry_diagnostic = self.exec_entry_diagnostic, None
+        try:
+            self._write_exec_diagnostic(1, entry)
         except BaseException:
             pass
         return output, errors

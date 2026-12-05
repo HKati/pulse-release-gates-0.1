@@ -566,7 +566,7 @@ def classify_workflow(path: Path, *, repo_root: Path) -> dict[str, Any]:
         )
 
     if rel == ".github/workflows/required_gate_idempotence_containment_task_guard_acquisition_v1.yml":
-        expected_sha256 = "f2f84cb8d80ef86f787cd835f9b2d0ed41d993d0d9b2d657711dd06b260e337d"
+        expected_sha256 = "6e74cb81e0ead82d12720734f3a23db4bef04ce071c777d5e87b0250037b05b2"
         if (name != "B2 containment task-guard selected acquisition v1"
                 or path.is_symlink() or not path.is_file()
                 or hashlib.sha256(path.read_bytes()).hexdigest() != expected_sha256):
