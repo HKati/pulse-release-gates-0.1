@@ -151,3 +151,96 @@ and error bounds, and reject any interval compatible with competing calls.
 The reviewer must be able to reconstruct the binding from the allowed
 diagnostic evidence. A new reader, provider or environment requires separate
 review. The offline result supplies no authorization for a native retry.
+
+## Linux Audit and an independent syscall trace
+
+The [December 6 checkpoint](https://github.com/HKati/pulse-release-gates-0.1/issues/2879#issuecomment-7460034133)
+asks whether a named source can identify the security decision for one traced
+call and distinguish a neighboring call by the same task. We reviewed Linux
+Audit with AppArmor and compared its available fields with the original B2
+trace. **Keep occurrence attribution open.** The reviewed fields can exclude
+some candidates. The retained evidence does not connect a decision record to
+the case-20 refusal.
+
+### What the two sources can compare
+
+AppArmor publishes an example in which an AVC denial and a failed x86-64
+`openat` share audit event `1602017543.829:407`. The Linux Audit syscall
+record contains the architecture, syscall number, return status and the
+first four entry arguments (`a0` through `a3`). The ptrace entry contains
+the syscall number and six argument slots. Its exit contains the return
+value and error flag. Neither stop carries the audit serial. The fifth
+`execveat` argument (flags) is outside the four-slot comparison. The kernel
+source describes the upstream interfaces. The B2 v0 survey's field list
+excludes the raw arguments.
+[AppArmor event](https://wiki.apparmor.net/monitoring/AppArmorAuditing/) ·
+[Linux Audit formatting](https://github.com/torvalds/linux/blob/028ef9c96e96197026887c0f092424679298aae8/kernel/auditsc.c#L1663-L1685) ·
+[ptrace ABI](https://github.com/torvalds/linux/blob/028ef9c96e96197026887c0f092424679298aae8/include/uapi/linux/ptrace.h#L83-L103) ·
+[Survey field list](../../tools/survey_b2_runner_audit_source_v0.py)
+
+### Replay of acquisition #7
+
+The offline replay reads the original acquisition ZIP from run
+`47524205703/1` and verifies its SHA-256 and the hashes of four members.
+It checks the raw x86-64 syscall stops, task IDs, process start times and
+observer identity. For the two selected `execveat` entries it also checks
+the diagnostic capture against the recorded stop. It publishes comparisons
+without exposing register values.
+[Original acquisition ZIP](https://github.com/HKati/pulse-release-gates-0.1/actions/runs/47524205703/artifacts/15934872075) ·
+[Replay](b2_audit_provider_review_v0/replay.py) ·
+[Expected result and source hashes](b2_audit_provider_review_v0/result.json)
+
+| Trace comparison | Entry → exit sequence | Recorded result | Equality of entry arguments |
+| --- | --- | --- | --- |
+| Case 19 vs. case 20, `execveat`, PIDs 2599 and 2618 | 142 → 146 vs. 176 → 178 | 0 vs. −13 (`EACCES`) | `a0` and `a1` equal, `a2` and `a3` different |
+| Case 20, two `prctl` calls, PID 2616, start time 29722 ticks | 110 → 112 vs. 122 → 124 | Both returned 1 | All four equal |
+
+The two exec calls already differ by task and return value. The two
+`prctl` calls show an actual repetition within one task lifetime, including
+all four arguments and the return value. They occurred before the selected
+`execveat` and involved a different task. This control tests whether those
+fields uniquely identify a syscall in general. It supplies no evidence of
+a second case-20 `execveat` or a security denial. In acquisition #7 the
+facility-0 query returned zero rows and the diagnostic did not query facility
+4. Survey #1's empty facility-4 result belongs to a different boot.
+[Original diagnostic](https://github.com/HKati/pulse-release-gates-0.1/actions/runs/47524205703/artifacts/15934378082) ·
+[Survey #1 checkpoint](https://github.com/HKati/pulse-release-gates-0.1/issues/2879#issuecomment-7442020949)
+
+To reproduce from the repository root with Python 3.10 or later, supply the
+original acquisition ZIP as downloaded. The command compares the generated
+JSON with the committed bytes. A retained copy with the published digest
+can be used after the GitHub artifact expires.
+
+```sh
+evidence_dir=docs/compute/b2_audit_provider_review_v0
+python3 "$evidence_dir/replay.py" /path/to/acquisition.zip | cmp "$evidence_dir/result.json" -
+```
+
+### Independent public examples
+
+- **PassFF, AppArmor.** A traced `execve` returns `EACCES`. A published
+  AppArmor exec denial names the same PID (73124) and path. The trace excerpt
+  lacks an event timestamp, shared event ID and boot or task-start evidence.
+  Repeating that invocation would leave the same visible comparison fields.
+  [PassFF troubleshooting example](https://github.com/passff/passff-host/blob/9d9fc486bc8111c74008518cc210e19ca109fe99/README.md#L157-L168)
+- **Ubuntu dhclient, AppArmor.** The caller PID is 1095210 in both excerpts.
+  The traced access names the `comm` file of thread 1095211 and the denial
+  names that of thread 1095213. The object identifies two different accesses.
+  [Ubuntu bug 1918410](https://lists.ubuntu.com/archives/foundations-bugs/2022-June/476371.html)
+- **Fedora, SELinux.** The reporter explicitly ties the per-thread trace for
+  PID 4242 to the run that produced SELinux denial 568 for `mmap_zero`.
+  The trace shows a successful exec at line 61 and an `mmap` returning
+  `EACCES` at line 106. The published excerpt has no shared occurrence ID
+  or calibrated time for the call. This review covers the excerpt only.
+  [Fedora report, comment 22](https://bugzilla.redhat.com/show_bug.cgi?id=2297712#c22)
+
+**Route decision.** Retain Linux Audit as a candidate for read-only review.
+Select an attribution route when a same-run packet from a named build and
+reader binds a decision to the same task lifetime and exactly one eligible
+syscall. Establish the PID namespace and thread identity on both sides. A
+shared occurrence ID, or clock bounds and trace coverage that exclude every
+competing call, can establish the final link. A useful next sample would let
+a reviewer repeat that check for the selected call and reject a neighboring
+call from the same task. Until such a sample is available, preserve the
+unresolved cause and the existing B2 authorization state.
+[Owner checkpoint](https://github.com/HKati/pulse-release-gates-0.1/issues/2879#issuecomment-7460034133)
