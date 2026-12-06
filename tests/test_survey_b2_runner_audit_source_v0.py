@@ -163,7 +163,7 @@ class SourceSurveyTests(unittest.TestCase):
         self.assert_unavailable(collector.summarize(rows + [record("1100")], BOOT))
 
     def survey_with_reader(self, stdout=b"", stderr=b"", returncode=0, error=None,
-                           witness_stdout=b"", witness_rc=0):
+                           witness_stdout=b"", witness_rc=0, entry_point=collector.survey):
         def fake(args, **kwargs):
             self.assertEqual(args[0], "/usr/bin/journalctl")
             is_witness = "--lines=1" in args
@@ -199,7 +199,48 @@ class SourceSurveyTests(unittest.TestCase):
             boot.write_text(BOOT, encoding="ascii")
             with patch.object(collector, "BOOT_ID_PATH", boot), patch.object(collector.os, "geteuid", return_value=1001):
                 with patch.object(collector.subprocess, "run", side_effect=fake):
-                    return collector.survey()
+                    return entry_point()
+
+    def test_published_report_cannot_distinguish_selected_call_from_unrelated_pair(self):
+        # Fixture coordinates only. No relationship between real host clocks is assumed.
+        selected_pid = PID
+        selected_interval_us = range(100_000, 100_010)
+        cases = [
+            ("selected_call", selected_pid, 100_004, True),
+            ("later_call_same_pid", selected_pid, 100_024, False),
+            ("other_pid_same_time", "8736", 100_004, False),
+        ]
+        witness = json.dumps({"_BOOT_ID": BOOT, "_TRANSPORT": "audit", "SYSLOG_FACILITY": "4"}).encode()
+        reports = {}
+        with tempfile.TemporaryDirectory() as directory:
+            for label, pid, event_us, selected in cases:
+                with self.subTest(case=label):
+                    rows = [denial(pid=pid), syscall(pid=pid)]
+                    for row in rows:
+                        row["_SOURCE_MONOTONIC_TIMESTAMP"] = str(event_us)
+                    self.assertEqual(
+                        all(row["_PID"] == selected_pid and
+                            int(row["_SOURCE_MONOTONIC_TIMESTAMP"]) in selected_interval_us for row in rows),
+                        selected,
+                    )
+                    detail = b"\n".join(json.dumps(row).encode() for row in rows)
+                    output = Path(directory, label + ".json")
+                    argv = ["survey", "--out", str(output), "--source-commit", "a" * 40,
+                            "--run-id", "345", "--run-attempt", "1"]
+                    with patch.object(sys, "argv", argv), patch.object(collector.time, "time", return_value=1796476901):
+                        self.survey_with_reader(stdout=detail, witness_stdout=witness, entry_point=collector.main)
+                    reports[label] = output.read_bytes()
+
+        selected_report = json.loads(reports["selected_call"])
+        self.assertEqual(selected_report["source_witness"], "row_observed")
+        self.assertEqual(selected_report["paired_execveat_events"], 1)
+        self.assertEqual(selected_report["paired_exec_events_with_source_monotonic_on_both_rows"], 1)
+        self.assertEqual(selected_report["independent_trace_binding"], "not_assessed")
+        self.assertFalse(selected_report["trace_occurrence_bound"])
+        self.assertFalse(selected_report["qualifies_attempt"])
+        self.assertEqual(selected_report["authority_effect"], "none")
+        self.assertEqual(reports["selected_call"], reports["later_call_same_pid"])
+        self.assertEqual(reports["selected_call"], reports["other_pid_same_time"])
 
     def test_independent_monotonic_source_fields_are_counted_separately_from_receipt_time(self):
         avc = dict(denial(), __MONOTONIC_TIMESTAMP="1234")
