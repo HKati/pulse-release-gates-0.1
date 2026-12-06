@@ -180,7 +180,7 @@ class SourceSurveyTests(unittest.TestCase):
                 self.assertEqual(set(fields), {"_BOOT_ID", "_TRANSPORT", "SYSLOG_FACILITY"})
                 self.assertFalse(any(a.startswith("_AUDIT_TYPE=") for a in args))
             else:
-                self.assertIn("_SOURCE_REALTIME_TIMESTAMP", fields)
+                self.assertTrue({"_PID", "_AUDIT_ID", "_AUDIT_TYPE", "_SOURCE_REALTIME_TIMESTAMP"}.issubset(fields))
             self.assertTrue({"MESSAGE", "_AUDIT_FIELD_NAME", "_CMDLINE", "_EXE", "_AUDIT_FIELD_A0"}.isdisjoint(fields))
             self.assertGreater(kwargs["timeout"], 0)
             self.assertNotIn("GH_TOKEN", kwargs["env"])
@@ -241,6 +241,59 @@ class SourceSurveyTests(unittest.TestCase):
         self.assertEqual(selected_report["authority_effect"], "none")
         self.assertEqual(reports["selected_call"], reports["later_call_same_pid"])
         self.assertEqual(reports["selected_call"], reports["other_pid_same_time"])
+
+    def read_audit_pair_at(self, offset_us, pid=PID):
+        # Model a seconds.milliseconds audit envelope at a known synthetic epoch.
+        # The input offset is private fixture truth, outside the observer's rows.
+        event_us = int(STAMP) + offset_us
+        source_us = str((event_us // 1000) * 1000)
+        rows = [denial(pid=pid, stamp=source_us), syscall(pid=pid, stamp=source_us)]
+        # Journal receipt may follow either call. Hold it fixed across alternatives.
+        for index, row in enumerate(rows):
+            row["__REALTIME_TIMESTAMP"] = str(int(STAMP) + 1600 + index)
+            row["__MONOTONIC_TIMESTAMP"] = str(701_600 + index)
+        detail = b"\n".join(json.dumps(row).encode("ascii") for row in rows)
+        until = event_us // 1_000_000 + 1
+        return self.survey_with_reader(
+            stdout=detail,
+            entry_point=lambda: collector.read_journal(BOOT, until - collector.WINDOW_SECONDS, until),
+        )
+
+    def test_same_pid_calls_share_detail_rows_before_aggregation(self):
+        # In both alternatives the independent trace has the same two calls.
+        # Exactly one visible pair is associated with one of them in each alternative.
+        selected_call = range(100, 111)
+        later_call = range(800, 811)
+        selected_us, later_us = 105, 805
+        self.assertIn(selected_us, selected_call)
+        self.assertIn(later_us, later_call)
+        self.assertLess(selected_call.stop, later_call.start)
+
+        first = self.read_audit_pair_at(selected_us)
+        second = self.read_audit_pair_at(later_us)
+        self.assertEqual(len(first), 2)
+        self.assertEqual(first, second)
+        for index, row in enumerate(first):
+            self.assertEqual(row["_PID"], PID)
+            self.assertEqual(row["_SOURCE_REALTIME_TIMESTAMP"], STAMP)
+            self.assertNotIn("_SOURCE_MONOTONIC_TIMESTAMP", row)
+            self.assertEqual(int(row["__MONOTONIC_TIMESTAMP"]), 701_600 + index)
+        result = collector.summarize(first, BOOT)
+        self.assertEqual(result["paired_execveat_events"], 1)
+        self.assertEqual(result["paired_exec_events_with_source_monotonic_on_both_rows"], 0)
+        self.assertFalse(result["trace_occurrence_bound"])
+
+    def test_detail_rows_distinguish_another_pid_and_the_next_millisecond(self):
+        first = self.read_audit_pair_at(105)
+        other_task = self.read_audit_pair_at(105, pid="8736")
+        last_in_bucket = self.read_audit_pair_at(999)
+        next_bucket = self.read_audit_pair_at(1000)
+        self.assertEqual(first, last_in_bucket)
+        for original, other, following in zip(first, other_task, next_bucket, strict=True):
+            self.assertNotEqual(original["_PID"], other["_PID"])
+            self.assertEqual(original["_SOURCE_REALTIME_TIMESTAMP"], other["_SOURCE_REALTIME_TIMESTAMP"])
+            self.assertEqual(original["_PID"], following["_PID"])
+            self.assertEqual(int(following["_SOURCE_REALTIME_TIMESTAMP"]), int(STAMP) + 1000)
 
     def test_independent_monotonic_source_fields_are_counted_separately_from_receipt_time(self):
         avc = dict(denial(), __MONOTONIC_TIMESTAMP="1234")
