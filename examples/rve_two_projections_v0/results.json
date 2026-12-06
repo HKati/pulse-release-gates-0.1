@@ -1,0 +1,138 @@
+{
+  "C_fiber_audit": {
+    "D_after_valid_E": {
+      "C_values_with_conflicting_answers": 320,
+      "observed_C_values": 1400
+    },
+    "D_now": {
+      "C_values_with_conflicting_answers": 1400,
+      "observed_C_values": 42204
+    },
+    "any": {
+      "C_values_with_conflicting_answers": 0,
+      "observed_C_values": 42204
+    },
+    "count": {
+      "C_values_with_conflicting_answers": 120,
+      "observed_C_values": 42204
+    }
+  },
+  "G_fiber_audit": {
+    "D_after_valid_E": {
+      "G_values_with_conflicting_answers": 0,
+      "observed_G_values": 74
+    },
+    "D_now": {
+      "G_values_with_conflicting_answers": 0,
+      "observed_G_values": 3008
+    },
+    "any": {
+      "G_values_with_conflicting_answers": 0,
+      "observed_G_values": 3008
+    },
+    "count": {
+      "G_values_with_conflicting_answers": 0,
+      "observed_G_values": 3008
+    }
+  },
+  "authority_effect": "none",
+  "counts": {
+    "D_valid_after_E_states": 1860,
+    "E_valid_states": 37200,
+    "active_labeled_states": 167600,
+    "labeled_states": 3200000,
+    "unlabeled_states": 42504,
+    "valid_labeled_steps": 186000
+  },
+  "distinct_named_G": 3008,
+  "distinct_named_G_with_valid_E": 74,
+  "distinct_named_G_with_valid_E_then_D": 10,
+  "domain_for_D_after_valid_E": "labeled states in which E is valid",
+  "model": "HKati/pulse-release-gates-0.1#3085",
+  "model_merge_commit": "b3d2872822e43013a21d598bd339a3b9f644f8f8",
+  "second_gram_matches_direct_validity_on_all_multisets": true,
+  "second_gram_update_matches_every_valid_labeled_step": true,
+  "witness": {
+    "C_and_D_exchanged": {
+      "columns_A_to_E": [
+        "124",
+        "135",
+        "456",
+        "236",
+        "123"
+      ],
+      "enabled_after_E": [
+        "C",
+        "E"
+      ],
+      "enabled_before": [
+        "E"
+      ],
+      "first_gram_upper_triangle": [
+        3,
+        2,
+        2,
+        1,
+        1,
+        0,
+        3,
+        2,
+        1,
+        0,
+        1,
+        3,
+        0,
+        1,
+        1,
+        2,
+        1,
+        1,
+        2,
+        1,
+        2
+      ],
+      "shared_partners_D_E": 2
+    },
+    "original": {
+      "columns_A_to_E": [
+        "124",
+        "135",
+        "236",
+        "456",
+        "123"
+      ],
+      "enabled_after_E": [
+        "D",
+        "E"
+      ],
+      "enabled_before": [
+        "E"
+      ],
+      "first_gram_upper_triangle": [
+        3,
+        2,
+        2,
+        1,
+        1,
+        0,
+        3,
+        2,
+        1,
+        0,
+        1,
+        3,
+        0,
+        1,
+        1,
+        2,
+        1,
+        1,
+        2,
+        1,
+        2
+      ],
+      "shared_partners_D_E": 0
+    }
+  },
+  "zero_DE_overlap_equivalent_to_D_after_E_on_E_valid_domain": true
+}

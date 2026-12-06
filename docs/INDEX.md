@@ -350,6 +350,12 @@ snapshot.
   that the 300 non-injective `C=M M^T` fibers are exactly the 300 nontrivial
   complement-operation pairs. It establishes local state-dependent path opening,
   not a global irreversible or physical direction; `authority_effect = none`.
+- [Relation Validity Error and two pairwise measurements](PULSEMECH_RELATION_VALIDITY_ERROR_TWO_PROJECTIONS_v0.md).
+  This supporting research note compares the two sheets of the finite
+  Transition Meter model. It gives a counterexample for first-sheet prediction
+  of a named operation and proves second-sheet sufficiency for the validity
+  of every finite named operation sequence. The executable probe reports all
+  four question-specific comparisons. Its authority effect is `none`.
 - Field comparison binding and missing observation support:
   [PULSEMECH_FIELD_COMPARISON_BINDING_v0.md](PULSEMECH_FIELD_COMPARISON_BINDING_v0.md)
   **Reader / audit surface with an executable synthetic companion.** Adds a
