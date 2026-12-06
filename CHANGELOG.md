@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Review the [B2 hosted audit observation route](docs/compute/PULSEMECH_B2_HOSTED_AUDIT_OBSERVATION_ROUTE_REVIEW_v0.md).
+  Add an offline regression showing that the selected call, a later call by
+  the same PID and a different PID inside the selected interval produce
+  byte-identical v0 survey reports. Record the evidence required before
+  selecting the hosted route for occurrence-level attribution.
+
 - Add an [identity-bound operational-validity witness](docs/PULSEMECH_TRANSITION_METER_OPERATIONAL_VALIDITY_WITNESS_v0.md)
   for the PULSEmech Transition Meter with a standard-library exhaustive
   companion. Enumerate all 42,504 five-column states, show that the 300
