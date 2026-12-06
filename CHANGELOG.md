@@ -6,10 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-- Document the [Relation Validity Error two-projection study](docs/PULSEMECH_RELATION_VALIDITY_ERROR_TWO_PROJECTIONS_v0.md).
-  Compare both pairwise measurements of the five-column Transition Meter model.
-  Record which of four operation questions each measurement decides, with an
-  exhaustive Python probe, regression tests and reproducible reference results.
+- Compare the first four syscall arguments in the original B2 acquisition #7
+  trace. Two distinct calls by one task share all four values and the same
+  return value. The [provider review](docs/compute/PULSEMECH_B2_HOSTED_AUDIT_OBSERVATION_ROUTE_REVIEW_v0.md)
+  records the offline replay, independent public trace examples and the
+  evidence still needed to attribute the case-20 refusal.
 
 - Extend the [B2 hosted audit route review](docs/compute/PULSEMECH_B2_HOSTED_AUDIT_OBSERVATION_ROUTE_REVIEW_v0.md)
   with the survey runner image identity, the upstream audit timestamp source

@@ -1,0 +1,70 @@
+{
+  "archive_sha256": "99651707e06595a071c3ddbee601c66cb0b7abc194a49eda3cc1f04824352515",
+  "artifact_id": 15934872075,
+  "authority_effect": "none",
+  "boot_id": "a08ada2780494e09a9b7016414d3b808",
+  "independent_provider_pair_observed_by_this_replay": false,
+  "member_sha256": {
+    "attempt/qualification.json": "f20cdf4d676738bedb1557c16ef33123695b68ce7d977c4072454a03ea9a71a6",
+    "logs/native-attempt.stderr": "dd705b6a513e0c805164f2319a8db70ae3e2679b9f3c5d48218a5404ed3ad58e",
+    "logs/native-attempt.stdout": "43fbdfd2614a3aecd44736685ed5c12007eb227bb718a1e0cc1e563dd044a599",
+    "workflow-start.json": "c4544397e7bafe6b01092616dc9cfef0aea4b60fa89eba6b9f005fbf3d159ec9"
+  },
+  "native_retry_authorized": false,
+  "run_attempt": 1,
+  "run_id": 47524205703,
+  "same_task_prctl_a0_to_a3_equal": [
+    true,
+    true,
+    true,
+    true
+  ],
+  "same_task_prctl_calls": [
+    {
+      "case_id": 20,
+      "entry_seq": 110,
+      "exit_seq": 112,
+      "pid": 2616,
+      "result": 1,
+      "starttime_ticks": 29722,
+      "syscall_nr": 157
+    },
+    {
+      "case_id": 20,
+      "entry_seq": 122,
+      "exit_seq": 124,
+      "pid": 2616,
+      "result": 1,
+      "starttime_ticks": 29722,
+      "syscall_nr": 157
+    }
+  ],
+  "scope": "recorded_trace_only",
+  "selected_execveat_a0_to_a3_equal": [
+    true,
+    true,
+    false,
+    false
+  ],
+  "selected_execveat_calls": [
+    {
+      "case_id": 19,
+      "entry_seq": 142,
+      "exit_seq": 146,
+      "pid": 2599,
+      "result": 0,
+      "starttime_ticks": 29697,
+      "syscall_nr": 322
+    },
+    {
+      "case_id": 20,
+      "entry_seq": 176,
+      "exit_seq": 178,
+      "pid": 2618,
+      "result": -13,
+      "starttime_ticks": 29733,
+      "syscall_nr": 322
+    }
+  ],
+  "source_commit": "b0d66e11c63dd96befcf5164079521188892a92a"
+}
