@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Add an [identity-bound operational-validity witness](docs/PULSEMECH_TRANSITION_METER_OPERATIONAL_VALIDITY_WITNESS_v0.md)
+  for the PULSEmech Transition Meter with a standard-library exhaustive
+  companion. Enumerate all 42,504 five-column states, show that the 300
+  non-injective `C=M M^T` fibers are exactly the 300 nontrivial
+  complement-operation pairs, and preserve the distinction between
+  identity-bound validity, unlabeled state, pairwise projection and transition
+  history. The finite result establishes local state-dependent path opening
+  while leaving global irreversibility, physical correspondence, the
+  extraparadoxon direction and release authority unestablished.
+
 - Synchronize the current B2 finite-exit state after native guard acquisition
   `47524205703/1` and runner audit-source survey `47545605275/1`. Add a
   versioned documentation/JSON status record, mark the v0 exit plan as a

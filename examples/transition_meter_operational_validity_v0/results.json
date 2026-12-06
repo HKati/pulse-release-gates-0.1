@@ -1,0 +1,269 @@
+{
+  "algorithm_id": "six_by_five_triple_multiset_complement_probe_v0",
+  "artifact_role": "finite_synthetic_research_probe",
+  "authority_effect": "none",
+  "claim_boundary": {
+    "established": [
+      "the exact finite projection and operation counts",
+      "pairwise-projection preservation by every valid operation",
+      "identity-bound opening of a previously invalid operation in the U_E witness",
+      "state-relative operational order in the finite model"
+    ],
+    "not_established": [
+      "physical correspondence",
+      "causal necessity or sufficiency",
+      "a global irreversible arrow",
+      "the physical extraparadoxon direction",
+      "release authority or gate eligibility"
+    ]
+  },
+  "exhaustive_result": {
+    "all_noninjective_pairs_are_exactly_nontrivial_operation_pairs": true,
+    "distinct_pairwise_projection_count": 42204,
+    "first_sheet_relabeling_orbits": [
+      {
+        "eligible_identity_multiplicity_signature": [
+          1,
+          2
+        ],
+        "pair_count": 120,
+        "representative": [
+          [
+            "123",
+            "123",
+            "145",
+            "246",
+            "356"
+          ],
+          [
+            "123",
+            "124",
+            "135",
+            "236",
+            "456"
+          ]
+        ]
+      },
+      {
+        "eligible_identity_multiplicity_signature": [
+          1,
+          1
+        ],
+        "pair_count": 180,
+        "representative": [
+          [
+            "123",
+            "124",
+            "135",
+            "256",
+            "346"
+          ],
+          [
+            "123",
+            "125",
+            "134",
+            "246",
+            "356"
+          ]
+        ]
+      }
+    ],
+    "noninjective_projection_pair_count": 300,
+    "nontrivial_operation_pair_count": 300,
+    "nontrivial_operation_state_count": 600,
+    "operation_capable_state_count": 1700,
+    "pairwise_projection_fiber_sizes": {
+      "1": 41904,
+      "2": 300
+    },
+    "state_count_by_eligible_identity_multiplicity": {
+      "1": 1380,
+      "2": 300,
+      "3": 20
+    },
+    "unlabeled_self_map_state_count": 1100,
+    "unlabeled_state_count": 42504
+  },
+  "extraparadoxon_direction_status": "not_established",
+  "global_irreversible_direction_status": "not_established",
+  "identity_bound_witness": {
+    "identity_bound_relation_count": 15,
+    "involution_checks": {
+      "D_squared_at_U_D": true,
+      "E_squared_at_U_E": true
+    },
+    "local_order": {
+      "at_U_D": "D_precedes_E",
+      "at_U_E": "E_precedes_D",
+      "global_irreversible_order_established": false
+    },
+    "pairwise_projection": {
+      "U_E_equals_U_D": true,
+      "U_E_equals_V_DE": true,
+      "matrix": [
+        [
+          3,
+          2,
+          2,
+          1,
+          1,
+          0
+        ],
+        [
+          2,
+          3,
+          2,
+          1,
+          0,
+          1
+        ],
+        [
+          2,
+          2,
+          3,
+          0,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          0,
+          2,
+          1,
+          1
+        ],
+        [
+          1,
+          0,
+          1,
+          1,
+          2,
+          1
+        ],
+        [
+          0,
+          1,
+          1,
+          1,
+          1,
+          2
+        ]
+      ]
+    },
+    "retained_identity_bound_edges_relative_to_U_E": {
+      "E_then_D": 9,
+      "E_then_E": 15
+    },
+    "states": {
+      "U_D": {
+        "A": "124",
+        "B": "135",
+        "C": "236",
+        "D": "123",
+        "E": "456"
+      },
+      "U_E": {
+        "A": "124",
+        "B": "135",
+        "C": "236",
+        "D": "456",
+        "E": "123"
+      },
+      "V_DE": {
+        "A": "356",
+        "B": "246",
+        "C": "145",
+        "D": "123",
+        "E": "123"
+      }
+    },
+    "transitions": [
+      {
+        "closed": [],
+        "opened": [
+          "D"
+        ],
+        "operation": "E",
+        "source": "U_E",
+        "target": "V_DE"
+      },
+      {
+        "closed": [
+          "D"
+        ],
+        "opened": [],
+        "operation": "E",
+        "source": "V_DE",
+        "target": "U_E"
+      },
+      {
+        "closed": [
+          "E"
+        ],
+        "opened": [],
+        "operation": "D",
+        "source": "V_DE",
+        "target": "U_D"
+      },
+      {
+        "closed": [],
+        "opened": [
+          "E"
+        ],
+        "operation": "D",
+        "source": "U_D",
+        "target": "V_DE"
+      }
+    ],
+    "unlabeled_projection": {
+      "U_D": [
+        "123",
+        "124",
+        "135",
+        "236",
+        "456"
+      ],
+      "U_E": [
+        "123",
+        "124",
+        "135",
+        "236",
+        "456"
+      ],
+      "U_E_equals_U_D": true,
+      "U_E_equals_V_DE": false,
+      "V_DE": [
+        "123",
+        "123",
+        "145",
+        "246",
+        "356"
+      ]
+    },
+    "validity_sets": {
+      "U_D": [
+        "D"
+      ],
+      "U_E": [
+        "E"
+      ],
+      "V_DE": [
+        "D",
+        "E"
+      ]
+    }
+  },
+  "local_operational_direction_status": "established_in_finite_model",
+  "model": {
+    "available_column_types": 20,
+    "first_sheet_element_count": 6,
+    "ones_per_incidence_column": 3,
+    "operation": "keep one valid H column; complement the other four columns",
+    "pairwise_projection": "C=M M^T",
+    "second_sheet_identity_count": 5,
+    "unlabeled_state_formula": "C(20+5-1,5)=C(24,5)"
+  },
+  "physical_validation_status": "not_performed",
+  "schema_version": "transition_meter_operational_validity_probe_v0"
+}
