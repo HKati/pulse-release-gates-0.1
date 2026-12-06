@@ -339,6 +339,15 @@ snapshot.
   `examples/relation_preserving_discrimination_v0/`. Transition-path application
   is specified, not executed; no physical or quantum validation is claimed;
   `authority_effect = none`.
+- Identity-bound operational validity and local path opening:
+  [PULSEMECH_TRANSITION_METER_OPERATIONAL_VALIDITY_WITNESS_v0.md](PULSEMECH_TRANSITION_METER_OPERATIONAL_VALIDITY_WITNESS_v0.md)
+  **Reader / audit surface with an executable exhaustive companion.** Defines
+  identity-bound operation validity in the five-column two-sheet model, records
+  the `U_E -> V_DE -> U_D` witness and the exact `15 / 9` relation-retention
+  distinction, and enumerates all 42,504 unlabeled states. The companion shows
+  that the 300 non-injective `C=M M^T` fibers are exactly the 300 nontrivial
+  complement-operation pairs. It establishes local state-dependent path opening,
+  not a global irreversible or physical direction; `authority_effect = none`.
 - Field comparison binding and missing observation support:
   [PULSEMECH_FIELD_COMPARISON_BINDING_v0.md](PULSEMECH_FIELD_COMPARISON_BINDING_v0.md)
   **Reader / audit surface with an executable synthetic companion.** Adds a
