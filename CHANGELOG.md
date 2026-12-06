@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Extend the [B2 hosted audit route review](docs/compute/PULSEMECH_B2_HOSTED_AUDIT_OBSERVATION_ROUTE_REVIEW_v0.md)
+  with the survey runner image identity, the upstream audit timestamp source
+  and two offline regressions. Two same-task calls in one encoded millisecond
+  can yield identical detailed audit rows before aggregation. The controls
+  also show which PID and timestamp changes the detailed reader preserves.
+
 - Review the [B2 hosted audit observation route](docs/compute/PULSEMECH_B2_HOSTED_AUDIT_OBSERVATION_ROUTE_REVIEW_v0.md).
   Add an offline regression showing that the selected call, a later call by
   the same PID and a different PID inside the selected interval produce
