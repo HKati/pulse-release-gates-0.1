@@ -1,0 +1,147 @@
+{
+  "record_type": "pulsemech_required_gate_idempotence_b2_exit_status_v1",
+  "record_revision": 1,
+  "status_record_only": true,
+  "evidence_cutoff": {
+    "date": "2026-12-05",
+    "survey_source_commit": "875254e7d653cf49b65f844ac84c1d25e7192e4d",
+    "latest_owner_checkpoint": "https://github.com/HKati/pulse-release-gates-0.1/issues/2879#issuecomment-7442020949",
+    "native_acquisition_checkpoint": "https://github.com/HKati/pulse-release-gates-0.1/issues/2879#issuecomment-7438778599"
+  },
+  "historical_plan": {
+    "path": "docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_B2_EXIT_PLAN_v0.md",
+    "baseline_source_commit": "429aeeb33d881ecbe875448ad663647d42ea56cd",
+    "preserved": true,
+    "superseded_for_current_status": true,
+    "original_evidence_rewritten": false
+  },
+  "current_state": {
+    "execution_authorized": false,
+    "native_retry_authorized": false,
+    "technical_acquisition_ready": false,
+    "runtime_accepted": false,
+    "b2_complete": false,
+    "metric_pass": null,
+    "same_run_release_authority_eligible": false,
+    "active_gate_eligible": false,
+    "authority_effect": "none",
+    "issue_state": "keep_open",
+    "blocking_state": "environment_and_observation_route_decision_required"
+  },
+  "native_acquisition_7": {
+    "run_id": 47524205703,
+    "run_attempt": 1,
+    "source_commit": "b0d66e11c63dd96befcf5164079521188892a92a",
+    "owner_decision_run_id": 47524522429,
+    "owner_decision_run_attempt": 1,
+    "completed_cases": 19,
+    "failed_case": 20,
+    "failed_syscall": "execveat",
+    "failed_errno": "EACCES",
+    "case_21_started": false,
+    "checker_reports_byte_identical": true,
+    "checker_result": "incomplete",
+    "outer_result": "preserved_incomplete_guard_carrier",
+    "cause": "unresolved"
+  },
+  "audit_source_survey_1": {
+    "run_id": 47545605275,
+    "run_attempt": 1,
+    "source_commit": "875254e7d653cf49b65f844ac84c1d25e7192e4d",
+    "artifact_id": 15943218446,
+    "artifact_name": "b2-runner-audit-source-survey-v0-47545605275-1",
+    "artifact_zip_sha256": "a5bcead7d27a24e73ad05441aa719167138b40ff5c67416b0cc30bdb6e5f3fc4",
+    "survey_json_sha256": "9edf0dc32cad23b58e91a1d8749ef77bbe847e3049f0e957020491cf2f250164",
+    "boot_id": "eba7fa2de593453097eb5d9fade72084",
+    "query_since_unix_s": 1796489941,
+    "query_until_unix_s": 1796490241,
+    "query_window_seconds": 300,
+    "query_row_limit": 256,
+    "status": "source_visibility_unestablished",
+    "reason": "no_visible_rows_in_window",
+    "source_visibility": "unestablished",
+    "source_witness": "no_visible_row",
+    "source_witness_reason": "empty_visible_output",
+    "visibility_completeness": "not_established",
+    "visible_rows": 0,
+    "avc_rows": 0,
+    "syscall_rows": 0,
+    "exec_denial_rows": 0,
+    "failed_exec_syscall_rows": 0,
+    "paired_exec_events": 0,
+    "paired_execveat_events": 0,
+    "ambiguous_event_groups": 0,
+    "unpaired_candidate_groups": 0,
+    "independent_trace_binding": "not_assessed",
+    "trace_occurrence_bound": false,
+    "qualifies_attempt": false,
+    "authority_effect": "none"
+  },
+  "ledger": [
+    {
+      "id": "CLAIM_SCOPE",
+      "state": "proposed_for_review"
+    },
+    {
+      "id": "PROTOCOL_MAPPING",
+      "state": "implemented_bounded_offline_mapping"
+    },
+    {
+      "id": "PROBE_BUILD",
+      "state": "accepted_recorded_compile_only_build"
+    },
+    {
+      "id": "HOST_ROUTE",
+      "state": "implemented_and_exercised"
+    },
+    {
+      "id": "NATIVE_GUARD",
+      "state": "attempted_preserved_incomplete"
+    },
+    {
+      "id": "AUDIT_SOURCE_VISIBILITY",
+      "state": "unestablished_on_sampled_runner_boot"
+    },
+    {
+      "id": "CONTAINMENT_ORIGINAL",
+      "state": "not_satisfied"
+    },
+    {
+      "id": "ACTUAL_RUNTIME",
+      "state": "candidate_inspected_not_admitted"
+    },
+    {
+      "id": "WORKER_INTERFACE",
+      "state": "proposal_not_implemented"
+    },
+    {
+      "id": "OBSERVED_ACQUISITION",
+      "state": "closed"
+    },
+    {
+      "id": "HANDOFF_PRESERVATION",
+      "state": "proposed"
+    }
+  ],
+  "exact_missing_evidence": "A reviewed observation route that first establishes audit-source visibility under its selected reader and can bind any required decision/syscall evidence to the same boot, actual task instance and original syscall occurrence as a separately authorized native attempt.",
+  "dependent_rows": [
+    "NATIVE_GUARD",
+    "CONTAINMENT_ORIGINAL"
+  ],
+  "freshness_triggers": [
+    "workflow_or_collector_bytes_changed",
+    "qualifier_selection_attempt_or_checker_bytes_changed",
+    "selected_build_probe_policy_or_prerequisite_changed",
+    "reader_identity_or_permissions_changed",
+    "runner_boot_or_selected_environment_changed",
+    "journal_source_fields_filters_bounds_or_window_changed",
+    "security_context_changed",
+    "native_attempt_identity_changed",
+    "claim_or_acceptance_endpoint_changed"
+  ],
+  "next_permitted_transition": {
+    "id": "review_environment_and_observation_route",
+    "new_native_attempt_authorized": false,
+    "required_output": "A reviewed decision fixing the selected environment, reader, permissions, evidence source, same-run correlation rule, privacy boundary, failure behavior, acceptance artifact and freshness rule before implementation or another native attempt."
+  }
+}

@@ -305,6 +305,13 @@ their historical source and execution scopes.
 
 ### B2 finite exit plan — 2026-12-01
 
+> **Historical planning snapshot.** This dated section describes the source-bound
+> v0 plan recorded at `429aeeb33d881ecbe875448ad663647d42ea56cd`. It is not
+> the current B2 operational state. Use the
+> [B2 finite exit current state v1](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_B2_EXIT_STATUS_v1.md)
+> for the evidence-bound state after native acquisition #7 and audit-source
+> survey #1.
+
 The [B2 exit and worker integration plan](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_B2_EXIT_PLAN_v0.md)
 consolidates the remaining claim/applicability decision, native host and original
 containment route, real runtime, coupled worker interfaces and supported
@@ -376,7 +383,6 @@ later owner decision are still required. All 21 cases, existing checkers and
 the `runtime_accepted=false`, `b2_complete=false`, `metric_pass=null`,
 `authority_effect=none` boundaries remain in force.
 
-<a id="latest-b2-checkpoint"></a>
 
 ### B2 case-20 exec refusal and AppArmor audit — 2026-12-04
 
@@ -393,6 +399,36 @@ requires all 21 cases, two accepted attempt-checker reports and an accepted
 outer packet. [#2879](https://github.com/HKati/pulse-release-gates-0.1/issues/2879)
 remains open with `b2_complete=false`, `runtime_accepted=false`,
 `metric_pass=null` and `authority_effect=none`.
+
+<a id="latest-b2-checkpoint"></a>
+
+### B2 native guard and audit-source visibility — 2026-12-05
+
+The [current B2 status record](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_B2_EXIT_STATUS_v1.md)
+binds the latest operational state without rewriting the historical v0 exit
+plan. Owner-dispatched acquisition
+[`47524205703/1`](https://github.com/HKati/pulse-release-gates-0.1/actions/runs/47524205703)
+completed cases 1–19. Case 20 returned `EACCES` from the selected `execveat`,
+case 21 did not start, and two independent checker reports were byte-identical
+and incomplete. The outer result remains `preserved_incomplete_guard_carrier`;
+the rejecting check is unresolved.
+
+The separate read-only audit-source survey
+[`47545605275/1`](https://github.com/HKati/pulse-release-gates-0.1/actions/runs/47545605275)
+ran at source `875254e7d653cf49b65f844ac84c1d25e7192e4d`. Its visibility-witness
+and detailed AVC/SYSCALL queries both returned no rows to the normal runner
+account. Pair counts are measured zeroes over the returned detail set, while
+`source_visibility=unestablished`. Empty visible output does not establish that
+no denial occurred. The survey ran on a different boot from acquisition #7 and
+cannot attribute that historical refusal.
+
+No new native attempt is authorized by this result. The next step is a separate
+reviewed environment and observation-route decision that fixes reader identity,
+permissions, evidence source, same-run correlation, privacy, failure behavior,
+acceptance artifact and freshness. B2 retains `b2_complete=false`,
+`runtime_accepted=false`, `metric_pass=null`, `authority_effect=none`;
+[#2879](https://github.com/HKati/pulse-release-gates-0.1/issues/2879#issuecomment-7442020949)
+remains open.
 
 <a id="recent-development-checkpoints--2026-11-04"></a>
 
