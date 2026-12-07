@@ -167,10 +167,16 @@ python tools/check_required_gate_idempotence_calculation_v0.py \
 ```
 
 The [B3 regression suite](../../tests/test_required_gate_idempotence_calculation_v0.py)
-builds its own examples and runs through the existing Tools smoke entry for the
-observation adapter. Run it directly to reproduce a twelve-pair positive,
-a valid negative and rejection cases, including equal-content state substitution
-and forged conclusions. The valid negative preserves the protocol's distinction
+runs in the [B3 synthetic snapshot idempotence workflow](../../.github/workflows/b3_synthetic_snapshot_idempotence_v0.yml)
+on pull requests targeting `main` and on pushes to `main`. To run the same tests locally:
+
+```sh
+python -m pytest -q tests/test_required_gate_idempotence_calculation_v0.py
+```
+
+The suite builds its own examples for a twelve-pair positive, a valid negative
+and rejection cases, including equal-content state substitution and forged
+conclusions. The valid negative preserves the protocol's distinction
 between integer and float encodings and between signed zeros. These development
 controls exercise the property calculation. Actual operator execution, native
 B2 qualification and release admission retain their separate evidence requirements.
