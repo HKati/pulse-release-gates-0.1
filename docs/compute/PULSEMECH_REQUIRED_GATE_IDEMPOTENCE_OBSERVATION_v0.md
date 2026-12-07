@@ -18,11 +18,11 @@ release authority remain separate claims.
 The [acquisition continuation](PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_ACQUISITION_v0.md)
 adds selected-source preparation, bounded worker/process primitives and a
 synthetic coordinator. Its public observed launch remains closed pending
-recoverable runtime closure, review and separate owner authorization. B3 still
-requires the property-specific producer and independent reconstruction; B4
-requires coordinated release intake and admission; B5 requires a separately
-selected and owner-authorized actual reference. A successful replay authorizes
-none of those steps. The candidate association `psf_idempotence_ok` is unchanged;
+recoverable runtime closure, review and separate owner authorization. The
+[B3 synthetic calculation and checker](#b3-calculation-on-synthetic-records)
+implement the development path for the fixed property. B4 requires coordinated
+release intake and admission. B5 requires a separately selected and
+owner-authorized actual reference. The candidate association `psf_idempotence_ok` is unchanged;
 production-gate applicability is not established.
 
 ## Implemented surfaces
@@ -125,6 +125,61 @@ The shared `assess_runtime_output_consumption` must find the specifically
 required second execution for every intermediate state. Its source admission
 is reconstructed from independently supplied immutable bytes. A serialized
 index or a `source_verified=true` assertion cannot recreate that admission.
+
+## B3 calculation on synthetic records
+
+The [producer](../../tools/build_required_gate_idempotence_calculation_v0.py)
+and [independent checker](../../tools/check_required_gate_idempotence_calculation_v0.py)
+use the fixed twelve-case `epf_snapshot_idempotence_v0` protocol. Each accepts
+an externally selected `record_status=example` carrier and selection. Both run
+the existing B2 checks on the caller's original bytes and digests. Those checks
+establish the identities of all 24 application records, the canonical snapshot
+encoding and the exact first-output-to-second-input relationship for each case.
+[Development scope in the B2 exit plan](PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_B2_EXIT_PLAN_v0.md#parallel-b3-development-and-later-b4b5)
+
+For each case the producer compares the complete first and second snapshot bytes
+and records the two SHA-256 digests alongside the equality result. Metadata and
+stderr stay outside the equality projection. The checker follows the two
+application IDs in the pinned case catalog through the original receipts to the
+snapshot members. It repeats the byte comparisons, rebuilds the ordered case
+rows and totals, then checks every submitted field. Both implementations share
+B2 input admission. The checker has its own property calculation and report
+construction.
+
+A valid positive has twelve equal pairs. A valid negative identifies every
+unequal pair by case ID and the digests of the two retrievable snapshots. Both
+are successful calculations on synthetic data. The report records that result
+in `synthetic_property_pass`, with `metric_pass=null` and `authority_effect=none`.
+Invalid records or inconsistent reports produce a nonzero exit status.
+
+On a supported POSIX host, use the same independently supplied selection and
+carrier hashes for both commands. The optional output path must be a new file.
+
+```sh
+python tools/build_required_gate_idempotence_calculation_v0.py \
+  --selection "$selection" --selection-sha256 "$selection_sha256" \
+  --carrier "$carrier" --carrier-sha256 "$carrier_sha256" \
+  --output calculation.json
+python tools/check_required_gate_idempotence_calculation_v0.py \
+  --selection "$selection" --selection-sha256 "$selection_sha256" \
+  --carrier "$carrier" --carrier-sha256 "$carrier_sha256" \
+  --report calculation.json
+```
+
+The [B3 regression suite](../../tests/test_required_gate_idempotence_calculation_v0.py)
+runs in the [B3 synthetic snapshot idempotence workflow](../../.github/workflows/b3_synthetic_snapshot_idempotence_v0.yml)
+on pull requests targeting `main` and on pushes to `main`. To run the same tests locally:
+
+```sh
+python -m pytest -q tests/test_required_gate_idempotence_calculation_v0.py
+```
+
+The suite builds its own examples for a twelve-pair positive, a valid negative
+and rejection cases, including equal-content state substitution and forged
+conclusions. The valid negative preserves the protocol's distinction
+between integer and float encodings and between signed zeros. These development
+controls exercise the property calculation. Actual operator execution, native
+B2 qualification and release admission retain their separate evidence requirements.
 
 ## Standalone context and visibility
 
