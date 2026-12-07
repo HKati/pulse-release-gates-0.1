@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Verify and restore the [selected B2 runtime capsule](docs/compute/B2_SELECTED_RUNTIME_9aa85ca6.md)
+  from pinned source bytes. Two builds yield an identical capsule. The bootstrap
+  verifier checks a 712-file view. Native qualification remains open under #2879.
+
 - Add the [B3 synthetic idempotence calculation and independent checker](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_OBSERVATION_v0.md#b3-calculation-on-synthetic-records).
   Both use the selected twelve-case observation carrier. The checker reconstructs
   each comparison from the original receipts and rejects inconsistent reports.
