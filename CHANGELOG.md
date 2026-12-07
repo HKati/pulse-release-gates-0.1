@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Add the [B3 synthetic idempotence calculation and independent checker](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_OBSERVATION_v0.md#b3-calculation-on-synthetic-records).
+  Both use the selected twelve-case observation carrier. The checker reconstructs
+  each comparison from the original receipts and rejects inconsistent reports.
+  A valid negative retains the case and both snapshot digests.
+
 - Compare the first four syscall arguments in the original B2 acquisition #7
   trace. Two distinct calls by one task share all four values and the same
   return value. The [provider review](docs/compute/PULSEMECH_B2_HOSTED_AUDIT_OBSERVATION_ROUTE_REVIEW_v0.md)

@@ -1010,4 +1010,5 @@ def test_missing_git_object_cannot_launch_promisor_helper_or_retry(tmp_path, mon
 
 
 if __name__ == "__main__":
-    raise SystemExit(pytest.main([__file__]))
+    calculation_suite = Path(__file__).with_name("test_required_gate_idempotence_calculation_v0.py")
+    raise SystemExit(pytest.main([__file__, str(calculation_suite)]))
