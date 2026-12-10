@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Record the [B2 worker and collector bootstrap requests](docs/compute/B2_BOOTSTRAP_REQUESTS_3bfd068d.md)
+  reconstructed from the selected runtime. Check phase substitution and measure
+  the current observation carrier against its decoded byte limit. Run the six
+  carrier-capacity regressions in the existing B3 test workflow.
+
 - Verify and restore the [selected B2 runtime capsule](docs/compute/B2_SELECTED_RUNTIME_9aa85ca6.md)
   from pinned source bytes. Two builds yield an identical capsule. The bootstrap
   verifier checks a 712-file view. Native qualification remains open under #2879.
