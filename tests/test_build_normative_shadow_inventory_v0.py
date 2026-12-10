@@ -2172,3 +2172,123 @@ def test_task_guard_v1_offline_suites_run_once_from_registered_inventory_suite()
     # run with pytest -s, without adding another execution of the same suite.
     print(result.stdout, end='')
     assert result.returncode == 0, result.stdout + '\n' + result.stderr
+
+
+STARTUP_BUILD_WORKFLOW = (
+    '.github/workflows/required_gate_idempotence_containment_startup_build_v0.yml'
+)
+STARTUP_BUILD_WORKFLOW_SHA256 = (
+    'ece760f79afc9bb03aa7061635d551ffedb427e463137f591776cdec5c26e457'
+)
+
+
+def test_startup_build_exact_carrier_preserves_compile_only_boundary(tmp_path):
+    original = (REPO_ROOT / STARTUP_BUILD_WORKFLOW).read_bytes()
+    assert hashlib.sha256(original).hexdigest() == STARTUP_BUILD_WORKFLOW_SHA256
+    inventory, markdown = run_builder(tmp_path)
+    item = entry_by_path(inventory, STARTUP_BUILD_WORKFLOW)
+    assert item['primary_role'] == (
+        'non-authorizing containment startup compile-only build workflow'
+    )
+    assert item['carrier_class'] == 'audit_preservation'
+    assert item['authority_impacting'] == 'no'
+    for field in ('required_gate_participation', 'attestation_participation',
+                  'release_path_participation'):
+        assert item[field] is False
+    assert 'no produced-helper execution' in item['authority_boundary']
+    assert 'two fresh checker processes' in item['authority_boundary']
+    assert 'declared Python interpreter and checker dependencies' in item['reads_artifacts']
+    assert item['publishes_artifacts'] == [
+        'owner-dispatched compile-only evidence with 90-day Actions retention'
+    ]
+    for boundary in ('native_retry_authorized=false', 'b2_complete=false',
+                     'metric_pass=null', 'authority_effect=none'):
+        assert boundary in item['notes']
+    assert STARTUP_BUILD_WORKFLOW in markdown
+    assert not [finding for finding in inventory['drift_findings']
+                if finding['path'] == STARTUP_BUILD_WORKFLOW]
+
+
+@pytest.mark.parametrize('fault', [
+    'name', 'permission', 'trigger', 'owner', 'attempt', 'source',
+    'compiler', 'policy', 'retention', 'newline', 'line_endings',
+    'symlink', 'directory',
+])
+def test_startup_build_changed_carrier_requires_exact_review(tmp_path, fault):
+    repo = tmp_path / 'repo'
+    path = repo / STARTUP_BUILD_WORKFLOW
+    path.parent.mkdir(parents=True)
+    original = (REPO_ROOT / STARTUP_BUILD_WORKFLOW).read_bytes()
+    replacements = {
+        'name': (b'name: B2 containment startup compile-only build v0',
+                 b'name: Another startup build'),
+        'permission': (b'contents: read', b'contents: write'),
+        'trigger': (b'workflow_dispatch:', b'push:'),
+        'owner': (b'test "$GITHUB_ACTOR" = HKati',
+                  b'test "$GITHUB_ACTOR" = somebody'),
+        'attempt': (b'test "$GITHUB_RUN_ATTEMPT" = 1',
+                    b'test "$GITHUB_RUN_ATTEMPT" = 2'),
+        'source': (b'test "$EXPECTED_SOURCE_COMMIT" = "$GITHUB_SHA"', b'true'),
+        'compiler': (b'PULSE_COMPILER: /usr/bin/x86_64-linux-gnu-gcc-13',
+                     b'PULSE_COMPILER: /usr/bin/gcc'),
+        'policy': (b'test "$(sha256sum -- "$PULSE_POLICY_PATH" | cut -d \' \' -f 1)" = "$ACCEPTED_POLICY_SHA256"',
+                   b'true'),
+        'retention': (b'retention-days: 90', b'retention-days: 1'),
+    }
+    if fault in replacements:
+        old, new = replacements[fault]
+        assert old in original
+        path.write_bytes(original.replace(old, new, 1))
+    elif fault == 'newline':
+        path.write_bytes(original + b'\n')
+    elif fault == 'line_endings':
+        path.write_bytes(original.replace(b'\n', b'\r\n'))
+    elif fault == 'symlink':
+        target = tmp_path / 'reviewed.yml'
+        target.write_bytes(original)
+        path.symlink_to(target)
+    else:
+        path.mkdir()
+    inventory = run_builder_for_repo(repo, tmp_path)
+    item = entry_by_path(inventory, STARTUP_BUILD_WORKFLOW)
+    assert item['primary_role'] == 'unclassified workflow'
+    assert item['carrier_class'] == 'advisory'
+    assert item['authority_impacting'] == 'conditional'
+    assert inventory['drift_findings'] == [{
+        'severity': 'warning', 'path': STARTUP_BUILD_WORKFLOW,
+        'finding': 'workflow requires explicit carrier-role classification',
+    }]
+
+
+@pytest.mark.parametrize('filename', [
+    'required_gate_idempotence_containment_startup_build_v0_copy.yml',
+    'required_gate_idempotence_containment_startup_build_v0.yaml',
+    'Required_gate_idempotence_containment_startup_build_v0.yml',
+])
+def test_startup_build_exact_bytes_do_not_classify_another_path(tmp_path, filename):
+    repo = tmp_path / 'repo'
+    path = repo / '.github' / 'workflows' / filename
+    path.parent.mkdir(parents=True)
+    path.write_bytes((REPO_ROOT / STARTUP_BUILD_WORKFLOW).read_bytes())
+    inventory = run_builder_for_repo(repo, tmp_path)
+    assert entry_by_path(inventory, path.relative_to(repo).as_posix())[
+        'primary_role'
+    ] == 'unclassified workflow'
+    assert len(inventory['drift_findings']) == 1
+
+
+def test_startup_build_classification_keeps_unknown_neighbor_warning(tmp_path):
+    repo = tmp_path / 'repo'
+    path = repo / STARTUP_BUILD_WORKFLOW
+    path.parent.mkdir(parents=True)
+    path.write_bytes((REPO_ROOT / STARTUP_BUILD_WORKFLOW).read_bytes())
+    unknown = '.github/workflows/unclassified_future_task.yml'
+    write_workflow(repo / unknown, name='Future task')
+    inventory = run_builder_for_repo(repo, tmp_path)
+    assert entry_by_path(inventory, STARTUP_BUILD_WORKFLOW)['carrier_class'] == (
+        'audit_preservation'
+    )
+    assert inventory['drift_findings'] == [{
+        'severity': 'warning', 'path': unknown,
+        'finding': 'workflow requires explicit carrier-role classification',
+    }]

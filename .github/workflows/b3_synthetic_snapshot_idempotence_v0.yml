@@ -33,3 +33,6 @@ jobs:
 
       - name: Run B2 observation carrier capacity tests
         run: python -m pytest -q tests/test_required_gate_idempotence_carrier_capacity_v0.py
+
+      - name: Run B2 startup helper compile-only preservation tests
+        run: python -m pytest -q tests/test_required_gate_idempotence_containment_startup_build_v0.py

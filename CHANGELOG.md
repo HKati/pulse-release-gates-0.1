@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Add a [recorded compile-only build route for the B2 startup helper](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_STARTUP_BUILD_v0.md).
+  Bind the existing helper source, fixed recipe and selected compiler; preserve
+  two builds and independently check their original files and equal ELF bytes.
+  Retain incomplete attempts and keep helper execution and host qualification
+  outside this build route.
+
 - Record the [B2 worker and collector bootstrap requests](docs/compute/B2_BOOTSTRAP_REQUESTS_3bfd068d.md)
   reconstructed from the selected runtime. Check phase substitution and measure
   the current observation carrier against its decoded byte limit. Run the six

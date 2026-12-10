@@ -442,6 +442,52 @@ def classify_workflow(path: Path, *, repo_root: Path) -> dict[str, Any]:
             ),
         )
 
+    if rel == ".github/workflows/required_gate_idempotence_containment_startup_build_v0.yml":
+        expected_sha256 = "ece760f79afc9bb03aa7061635d551ffedb427e463137f591776cdec5c26e457"
+        if (name != "B2 containment startup compile-only build v0"
+                or path.is_symlink() or not path.is_file()
+                or hashlib.sha256(path.read_bytes()).hexdigest() != expected_sha256):
+            return entry(
+                name=name, path=rel, surface_type="workflow",
+                primary_role="unclassified workflow", carrier_class="advisory",
+                authority_impacting="conditional",
+                authority_boundary="Changed compile-only startup-build carrier requires exact source review",
+            )
+        return entry(
+            name=name, path=rel, surface_type="workflow",
+            primary_role="non-authorizing containment startup compile-only build workflow",
+            carrier_class="audit_preservation", authority_impacting="no",
+            authority_boundary=(
+                "Manual owner-scoped preservation of one selected startup-helper build with at most "
+                "two fixed compiler invocations and verification in two fresh checker processes; "
+                "no produced-helper execution, host qualification, native retry, required-gate "
+                "activation or release admission."
+            ),
+            reads_artifacts=[
+                "exact reviewed source/workflow commit and compile-only acknowledgement",
+                "fixed startup-helper C source, build recipe and independently selected build-policy digest",
+                "canonical compiler path and externally reviewed executable digest",
+                "declared Python interpreter and checker dependencies",
+            ],
+            writes_artifacts=[
+                "two preserved fixed build outputs, original sources, compiler bytes and compile-only build record",
+                "two byte-identical reports from separate data-only build-checker processes",
+                "compiler comparison, process exit records and final source-cleanliness result",
+                "original complete or explicitly incomplete workflow prefix",
+            ],
+            publishes_artifacts=[
+                "owner-dispatched compile-only evidence with 90-day Actions retention",
+            ],
+            required_gate_participation=False, attestation_participation=False, release_path_participation=False,
+            notes=(
+                "Compiler and Python dependency closures remain declared builder trust, not authenticated "
+                "provenance. Repeated output equality does not authenticate physical compilation or "
+                "source-to-binary semantics. The recorded build does not accept helper execution, host "
+                "qualification or original containment. native_retry_authorized=false; b2_complete=false; "
+                "metric_pass=null; authority_effect=none; keep #2879 open with its complete whole-runtime scope."
+            ),
+        )
+
     if rel == ".github/workflows/required_gate_idempotence_containment_task_probe_build_v0.yml":
         expected_sha256 = "4208b346b72e990e4f8342d5023e3ec94dae7b6352fcccdf18a6e84e1719e6c9"
         if (name != "B2 containment task-probe compile-only build v0"
