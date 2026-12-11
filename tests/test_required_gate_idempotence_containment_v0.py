@@ -28660,3 +28660,1445 @@ def test_containment_guard_attempt_mapping_release_error_invalidates_then_allows
         bundle.close()
     assert guard.closed is True and bundle.attempt_guard is None
     assert (output / "attempt.json").read_bytes() == raw
+
+
+# Containment-entry observation core: actual selected bytes, authored raw kernel
+# data only. No startup helper, launcher, native backend or compiler is invoked.
+# The raw fixture below is independently encoded from the Linux ABI and the
+# frozen task graph; it does not use a checker or collector fixture generator.
+
+def _cec_checker():
+    return module("check_required_gate_idempotence_containment_entry_v0",
+                  "tools/check_required_gate_idempotence_containment_entry_v0.py")
+
+
+def _cec_core():
+    return module("required_gate_idempotence_containment_entry_v0",
+                  "tools/required_gate_idempotence_containment_entry_v0.py")
+
+
+def _cec_collector():
+    return module("collect_required_gate_idempotence_containment_entry_v0",
+                  "tools/collect_required_gate_idempotence_containment_entry_v0.py")
+
+
+def _cec_canonical(value):
+    return (json.dumps(value, sort_keys=True, separators=(",", ":"),
+                       ensure_ascii=True, allow_nan=False) + "\n").encode("ascii")
+
+
+def _cec_sha(raw):
+    return hashlib.sha256(raw).hexdigest()
+
+
+def _cec_forbidden(*_args, **_kwargs):
+    raise AssertionError("scripted entry-core regression attempted native execution")
+
+
+@pytest.fixture(scope="module")
+def _cec_case():
+    core = _cec_core()
+    build_checks = []
+    original_verify = core.build_check.verify_preservation
+    def verify_actual_tree(**kwargs):
+        tree = kwargs["output_dir"]
+        files = {path.relative_to(tree).as_posix(): path.read_bytes()
+                 for path in tree.rglob("*") if path.is_file()}
+        build_checks.append(files)
+        return original_verify(**kwargs)
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(core.build_check, "verify_preservation", verify_actual_tree)
+        patch.setattr(subprocess, "run", _cec_forbidden)
+        patch.setattr(subprocess, "Popen", _cec_forbidden)
+        patch.setattr(os, "fork", _cec_forbidden)
+        patch.setattr(os, "execve", _cec_forbidden)
+        prepared = _cec_core().prepare()
+    return SimpleNamespace(prepared=prepared, request=json.loads(prepared.request_bytes),
+                           payloads=dict(prepared.payloads), checker=_cec_checker(),
+                           collector=_cec_collector(), build_checks=build_checks)
+
+
+def _cec_proc_stat(pid, parent, *, start=None, state="t"):
+    # Field numbers follow proc(5): PPid=4, num_threads=20, starttime=22.
+    fields = [state, str(parent)] + ["0"] * 50
+    fields[17] = "1"
+    fields[19] = str(900000 + pid if start is None else start)
+    return (str(pid) + " (authored entry task) " + " ".join(fields) + "\n").encode()
+
+
+def _cec_proc_status(pid, parent, observer, *, nnp, filters, namespace=None,
+                     state="t"):
+    ns = [pid] if namespace is None else [pid, namespace]
+    fields = [
+        ("Name", "authored-entry"), ("State", state + (" (sleeping)" if state == "S" else " (tracing stop)")),
+        ("Tgid", str(pid)), ("Pid", str(pid)), ("PPid", str(parent)),
+        ("TracerPid", str(observer)), ("Uid", "1000\t1000\t1000\t1000"),
+        ("Gid", "1000\t1000\t1000\t1000"), ("Threads", "1"),
+        ("NStgid", "\t".join(map(str, ns))), ("NSpid", "\t".join(map(str, ns))),
+        ("CapInh", "0000000000000000"), ("CapPrm", "0000000000000000"),
+        ("CapEff", "0000000000000000"), ("CapBnd", "0000000000000000"),
+        ("CapAmb", "0000000000000000"), ("NoNewPrivs", str(nnp)),
+        ("Seccomp", "2"), ("Seccomp_filters", str(filters)),
+    ]
+    return "".join(name + ":\t" + value + "\n" for name, value in fields).encode()
+
+
+def _cec_regs(number=39, args=(0, 0, 0, 0, 0, 0), *, result=-38,
+              ip=0x401080, sp=0x7FFFFFFFE800):
+    # Linux x86_64 user_regs_struct, not a decoded role/argument summary.
+    qwords = [0] * 27
+    qwords[10] = result & ((1 << 64) - 1)  # rax
+    qwords[15:21] = [number, ip, 0x33, 0x246, sp, 0x2B]
+    for index, value in zip((14, 13, 12, 7, 9, 8), args):
+        qwords[index] = value
+    return struct.pack("<27Q", *qwords)
+
+
+def _cec_syscall(number, args=(0, 0, 0, 0, 0, 0), *, result=None,
+                 arch=0xC000003E, ip=0x401080, sp=0x7FFFFFFFE800):
+    header = struct.pack("<B3xIQQ", 1 if result is None else 2, arch, ip, sp)
+    if result is None:
+        return header + struct.pack("<7Q", number, *args)
+    return header + struct.pack("<qB", result, int(-4095 <= result < 0))
+
+
+def _cec_memory(address, raw):
+    return {"address": address, "hex": raw.hex()}
+
+
+def _cec_resequence(events):
+    for seq, event in enumerate(events):
+        event["seq"] = seq
+        event["t_ns"] = 1_000_000_000 + seq * 1_000_000
+    return events
+
+
+class _cec_Journal:
+    """Authored event bytes and schedule. This class has no OS process methods."""
+
+    observer, L, R, T = 4000, 4101, 4102, 4103
+    ctid = 0x630004
+    maps = (b"00400000-00404000 r-xp 00000000 00:01 11 /authored-image\n"
+            b"00500000-00510000 r--p 00004000 00:01 11 /authored-image\n"
+            b"00600000-00700000 rw-p 00000000 00:00 0\n"
+            b"7fffffff0000-800000000000 rw-p 00000000 00:00 0 [stack]\n")
+
+    def __init__(self, case, *, child_first=False):
+        self.case, self.child_first = case, child_first
+        self.events, self.marks = [], {}
+        self.tasks = {
+            self.L: {"parent": self.observer, "nnp": 0, "filters": 1,
+                     "namespace": None, "pidfd": 71, "stopped": False},
+            self.R: {"parent": self.L, "nnp": 1, "filters": 2,
+                     "namespace": 1, "pidfd": 72, "stopped": False},
+            self.T: {"parent": self.R, "nnp": 1, "filters": 2,
+                     "namespace": 2, "pidfd": 73, "stopped": False},
+        }
+
+    def add(self, op, *, mark=None, **fields):
+        value = {"seq": len(self.events),
+                 "t_ns": 1_000_000_000 + len(self.events) * 1_000_000,
+                 "op": op, **fields}
+        self.events.append(value)
+        if mark is not None:
+            self.marks[mark] = value["seq"]
+        return value
+
+    def identity(self, pid, *, traced=True):
+        task = self.tasks[pid]
+        return {
+            "stat": _cec_proc_stat(pid, task["parent"], state="t" if traced else "S").hex(),
+            "status": _cec_proc_status(pid, task["parent"],
+                self.observer if traced else 0, nnp=task["nnp"],
+                filters=task["filters"], namespace=task["namespace"], state="t" if traced else "S").hex(),
+        }
+
+    def acquire(self, pid):
+        raw = self.identity(pid, traced=pid != self.L)
+        raw["pidfd_info"] = (
+            "pos:\t0\nflags:\t02000002\nmnt_id:\t5\nino:\t" + str(8000 + pid) +
+            "\nPid:\t" + str(pid) + "\nNSpid:\t" + str(pid) + "\n").encode().hex()
+        raw["exe"] = self.case.payloads["helper.elf" if pid == self.L else "native/bwrap"].hex()
+        return self.add("spawn" if pid == self.L else "acquire", pid=pid,
+                        pidfd=self.tasks[pid]["pidfd"], raw=raw,
+                        mark="acquire_" + {self.L: "L", self.R: "R", self.T: "T"}[pid])
+
+    def resume(self, pid, *, mark=None):
+        self.tasks[pid]["stopped"] = False
+        return self.add("resume", pid=pid, request="syscall", signal=0, mark=mark)
+
+    def wait(self, pid, status, *, raw, memory=(), mark=None):
+        self.tasks[pid]["stopped"] = status & 0xFF == 0x7F
+        return self.add("wait", pid=pid, status=status, raw=raw,
+                        memory=copy.deepcopy(list(memory)), mark=mark)
+
+    def stop(self, pid, *, kind=128, number=39, args=(0,) * 6,
+             result=-38, child=None, memory=(), mark=None):
+        raw = self.identity(pid)
+        raw["regs"] = _cec_regs(number, args, result=result).hex()
+        if child is not None:
+            raw["event_message"] = struct.pack("<Q", child).hex()
+        if memory:
+            raw["maps"] = self.maps.hex()
+        return self.wait(pid, (kind << 16) | 0x057F, raw=raw, memory=memory, mark=mark)
+
+    def enter(self, pid, number, args=(0,) * 6, *, memory=(), mark=None):
+        if self.tasks[pid]["stopped"]:
+            self.resume(pid)
+        raw = self.identity(pid)
+        raw.update(regs=_cec_regs(number, args).hex(),
+                   syscall_info=_cec_syscall(number, args).hex())
+        if memory:
+            raw["maps"] = self.maps.hex()
+        return self.wait(pid, 0x857F, raw=raw, memory=memory, mark=mark)
+
+    def leave(self, pid, number, args=(0,) * 6, *, result=0, memory=(), mark=None):
+        if self.tasks[pid]["stopped"]:
+            self.resume(pid)
+        raw = self.identity(pid)
+        raw.update(regs=_cec_regs(number, args, result=result).hex(),
+                   syscall_info=_cec_syscall(number, args, result=result).hex())
+        if memory:
+            raw["maps"] = self.maps.hex()
+        return self.wait(pid, 0x857F, raw=raw, memory=memory, mark=mark)
+
+    def filter(self, pid, role):
+        if role == "L":
+            program, header, address = self.case.payloads["task-guard.bpf"], 0x7FFFFFFFD000, 0x500000
+            tail = (0, 0, 0)
+        else:
+            program = self.case.payloads["containment.bpf"]
+            header = 0x610000 if role == "R" else 0x620000
+            address = header + 0x1000
+            # The selected bubblewrap source supplies only three prctl args.
+            tail = (0x123456789, 0xFEDCBA987, 0x55AA)
+        args = (22, 2, header, *tail)
+        memory = [_cec_memory(header, struct.pack("<H6xQ", len(program) // 8, address)),
+                  _cec_memory(address, program)]
+        self.enter(pid, 157, args, memory=memory, mark=role + "_filter_enter")
+        self.tasks[pid]["filters"] += 1
+        self.leave(pid, 157, args, memory=memory, mark=role + "_filter_exit")
+
+    def exec_input(self, pid):
+        if pid == self.L:
+            path, argv = b"", (b"bubblewrap", b"--args", b"3")
+            env = (b"LC_ALL=C", b"TZ=UTC")
+        else:
+            path = b"/runtime/bootstrap/containment-entry"
+            argv, env = (path, b"worker"), (b"LC_ALL=C", b"TZ=UTC", b"PWD=/empty")
+        path_address, argv_address, env_address = 0x640000, 0x640100, 0x640200
+        memory = [_cec_memory(path_address, path + b"\0")]
+        for array_address, strings, base in ((argv_address, argv, 0x641000),
+                                              (env_address, env, 0x642000)):
+            pointers = []
+            for index, string in enumerate(strings):
+                address = base + index * 0x100
+                pointers.append(address)
+                memory.append(_cec_memory(address, string + b"\0"))
+            memory.append(_cec_memory(array_address, struct.pack("<" + "Q" * (len(pointers) + 1),
+                                                                *pointers, 0)))
+        args = ((6, path_address, argv_address, env_address, 4096, 0) if pid == self.L else
+                (path_address, argv_address, env_address, 0xA3, 0xA4, 0xA5))
+        return args, memory, b"\0".join(argv) + b"\0", b"\0".join(env) + b"\0"
+
+    def execute(self, pid):
+        role = "L" if pid == self.L else "T"
+        args, memory, cmdline, environ = self.exec_input(pid)
+        number = 322 if pid == self.L else 59
+        self.enter(pid, number, args, memory=memory, mark=role + "_exec_enter")
+        self.resume(pid)
+        raw = self.identity(pid)
+        executable = self.case.payloads["native/bwrap" if pid == self.L else "entry.elf"]
+        ip = 0x7F0000101000 if pid == self.L else struct.unpack_from("<Q", executable, 24)[0]
+        raw.update(regs=_cec_regs(number, args, result=0, ip=ip).hex(),
+                   event_message=struct.pack("<Q", pid).hex(), exe=executable.hex(),
+                   cmdline=cmdline.hex(), environ=environ.hex())
+        self.wait(pid, 0x4057F, raw=raw, mark=role + "_exec_stop")
+        if pid == self.L:
+            self.leave(pid, number, args, mark="L_exec_exit")
+
+    def birth(self, parent, child, args, *, role):
+        memory = [_cec_memory(self.ctid, struct.pack("<I", 1))] if parent == self.R else []
+        self.enter(parent, 56, args, memory=memory, mark=role + "_clone_enter")
+        self.resume(parent)
+        child_memory = [_cec_memory(self.ctid, struct.pack("<I", 2))] if child == self.T else []
+        def parent_event():
+            self.stop(parent, kind=1, number=56, args=args, result=-38, child=child,
+                      mark=role + "_fork_event")
+        def child_event():
+            self.stop(child, number=56, args=args, result=0, memory=child_memory,
+                      mark=role + "_newborn")
+        if self.child_first:
+            child_event()
+            parent_event()
+        else:
+            parent_event()
+            child_event()
+        self.acquire(child)
+        self.leave(parent, 56, args, result=child if parent == self.L else 2,
+                   memory=memory, mark=role + "_clone_exit")
+
+    def initial(self):
+        self.acquire(self.L)
+        self.add("seize", pid=self.L, options=0x0010001F, mark="seize")
+        self.add("interrupt", pid=self.L, mark="interrupt")
+        self.stop(self.L, mark="interrupt_stop")
+        self.add("release", pid=self.L, token_hex=b"PULSEv0\n".hex(), eof=True, mark="release")
+        args = (38, 1, 0, 0, 0, 0)
+        self.enter(self.L, 157, args, mark="nnp_enter")
+        self.tasks[self.L]["nnp"] = 1
+        self.leave(self.L, 157, args, mark="nnp_exit")
+        self.filter(self.L, "L")
+        self.execute(self.L)
+        return self
+
+    def lifecycle(self):
+        self.initial()
+        l_args = (0x7E020011, 0, 0xDEADBEEF00000001, 0xF123456789, 0xBAADF00D, 0xA5)
+        self.birth(self.L, self.R, l_args, role="R")
+        # The selected launcher releases R's child-wait eventfd before R can
+        # proceed. These authored bytes describe the causal handoff without
+        # qualifying the actual fd objects or the full L monitor park.
+        child_wait_fd, event_value = 15, struct.pack("<Q", 1)
+        transfer = (child_wait_fd, 0x660000, 8, 0, 0, 0)
+        transfer_memory = [_cec_memory(0x660000, event_value)]
+        self.enter(self.L, 1, transfer, memory=transfer_memory, mark="L_eventfd_write")
+        self.leave(self.L, 1, transfer, result=8, memory=transfer_memory)
+        close_args = (child_wait_fd, 0, 0, 0, 0, 0)
+        self.enter(self.L, 3, close_args)
+        self.leave(self.L, 3, close_args)
+        pollfds = struct.pack("<ihhihh", 12, 1, 0, 14, 1, 0)
+        self.enter(self.L, 7, (0x660100, 2, (1 << 64) - 1, 0, 0, 0),
+                   memory=[_cec_memory(0x660100, pollfds)], mark="L_monitor_poll")
+        self.leave(self.R, 56, l_args, result=0, mark="R_child_clone_exit")
+        self.enter(self.R, 0, transfer, memory=transfer_memory, mark="R_eventfd_read")
+        self.leave(self.R, 0, transfer, result=8, memory=transfer_memory)
+        self.enter(self.R, 3, close_args)
+        self.leave(self.R, 3, close_args)
+        r_args = (0x01200011, 0, 0, self.ctid, 0, 0xFACE)
+        self.birth(self.R, self.T, r_args, role="T")
+        self.filter(self.R, "R")
+        self.enter(self.R, 61, ((1 << 64) - 1, 0x650000, 0, 0, 0x44, 0x55),
+                   memory=[_cec_memory(0x650000, b"\0" * 4)], mark="R_wait4_park")
+        self.resume(self.T, mark="T_first_resume")
+        self.leave(self.T, 56, r_args, result=0,
+                   memory=[_cec_memory(self.ctid, struct.pack("<I", 2))],
+                   mark="T_child_clone_exit")
+        self.filter(self.T, "T")
+        self.execute(self.T)
+        self.cleanup()
+        return self
+
+    def cleanup(self, *, reason="normal", pids=None):
+        selected = (self.T, self.R, self.L) if pids is None else tuple(pids)
+        self.add("cleanup_begin", reason=reason, mark="cleanup_begin")
+        for pid in selected:
+            self.add("pidfd_signal", pid=pid, pidfd=self.tasks[pid]["pidfd"],
+                     signal=9, result=0, errno=0)
+        for pid in selected:
+            self.wait(pid, 9, raw={}, mark="death_" + str(pid))
+            self.add("pidfd_poll", pid=pid, pidfd=self.tasks[pid]["pidfd"],
+                     revents=16, mark="hup_" + str(pid))
+        self.add("wait_drained", errno=10, mark="wait_drained")
+        return self
+
+
+def _cec_replay(case, events, **streams):
+    return case.checker.analyze_events(events, request=case.request,
+                                       payloads=case.payloads, observer_pid=4000, **streams)
+
+
+def _cec_assert_rejected(case, events, *, first_seq=None, **streams):
+    report = _cec_replay(case, events, **streams)
+    assert report["complete"] is False
+    assert report["first_failure"] is not None
+    if first_seq is not None:
+        assert report["first_failure"]["seq"] == first_seq
+    return report
+
+
+def _cec_set_syscall(event, number, args, *, result=None):
+    event["raw"]["regs"] = _cec_regs(number, args, result=-38 if result is None else result).hex()
+    event["raw"]["syscall_info"] = _cec_syscall(number, args, result=result).hex()
+
+
+def _cec_capture(case, events, **streams):
+    return case.collector.capture_scripted(case.prepared, events, **streams)
+
+
+def _cec_verify(case, captured, *, record_bytes=None, request_bytes=None,
+                payloads=None, events_bytes=None, stdout_bytes=None, stderr_bytes=None):
+    selected = case.prepared.request_bytes if request_bytes is None else request_bytes
+    record = captured.record_bytes if record_bytes is None else record_bytes
+    return case.checker.verify_record(
+        request_bytes=selected, expected_request_sha256=_cec_sha(selected),
+        record_bytes=record, expected_record_sha256=_cec_sha(record),
+        events_bytes=captured.events_bytes if events_bytes is None else events_bytes,
+        stdout_bytes=captured.stdout_bytes if stdout_bytes is None else stdout_bytes,
+        stderr_bytes=captured.stderr_bytes if stderr_bytes is None else stderr_bytes,
+        payloads=case.payloads if payloads is None else payloads)
+
+
+def _cec_assert_boundary(value):
+    boundary = value["boundary"]
+    for key in (
+        "native_execution_observed", "startup_helper_execution_observed",
+        "original_native_acquisition_performed", "full_host_qualification_completed",
+        "namespace_view_qualified", "mount_view_qualified", "descriptor_view_qualified",
+        "native_mapping_roster_qualified", "l_monitor_park_qualified",
+        "full_joint_terminal_qualified", "containment_observed",
+        "source_binary_equivalence_verified", "physical_execution_authenticated",
+        "privileged_filter_readback", "original_signature_admitted",
+        "execution_authorized", "b2_complete",
+    ):
+        assert boundary[key] is False, key
+    assert boundary["diagnostic_only"] is True
+    assert boundary["metric_pass"] is None
+    assert boundary["authority_effect"] == "none"
+
+
+def _cec_entry_arguments(event):
+    raw = bytes.fromhex(event["raw"]["syscall_info"])
+    assert raw[0] == 1 and len(raw) == 80
+    return struct.unpack_from("<7Q", raw, 24)
+
+
+def test_containment_entry_core_original_inputs_remain_exact_data(_cec_case):
+    case = _cec_case
+    archive = (ROOT / "preservation/required_gate_idempotence_containment_entry_v0/"
+               "startup_build_48668069644_1.zip").read_bytes()
+    assert len(archive) == 1480287
+    assert _cec_sha(archive) == "aa770c3ea2422e1b10a04937b4f316106c0a52347f3604f6a2c29b6cda5af22d"
+    assert len(case.payloads["helper.elf"]) == 16552
+    assert _cec_sha(case.payloads["helper.elf"]) == "8685dea24697a628c244f6fe9e2a0c43e38c95edcf1209e1c6912c3d0091a90a"
+    assert set(case.payloads) == {
+        "helper.elf", "arguments.bin", "entry.elf", "containment.bpf", "task-guard.bpf",
+        "native/bwrap", "native/ld-linux-x86-64.so.2", "native/libc.so.6",
+        "native/libcap.so.2", "native/libpcre2-8.so.0", "native/libselinux.so.1",
+    }
+    assert len(case.build_checks) == 1
+    assert set(case.build_checks[0]) == {"build.json", "compiler.elf", "policy.json",
+        "build-1/helper.c", "build-1/helper.elf", "build-2/helper.c", "build-2/helper.elf"}
+    assert case.build_checks[0]["build-1/helper.elf"] == case.build_checks[0]["build-2/helper.elf"] == case.payloads["helper.elf"]
+    assert len(case.payloads["task-guard.bpf"]) == 272
+    assert len(case.payloads["containment.bpf"]) == 1160
+    assert case.request["execution_mode"] == "scripted"
+    assert case.request["evidence_origin"] == "authored_scripted_control"
+    assert case.request["startup_build"]["source_commit"] == "baedbb32baa375f1dccd2bfea25ab69bbba04ca3"
+    assert case.request["startup_build"]["run_id"] == 48668069644
+    assert case.request["startup_build"]["artifact_id"] == 16466495943
+    _cec_assert_boundary(case.request)
+
+
+@pytest.mark.parametrize("child_first", [False, True], ids=["parent-event-first", "child-stop-first"])
+def test_containment_entry_core_independent_raw_lifecycle_and_cleanup(_cec_case, child_first):
+    journal = _cec_Journal(_cec_case, child_first=child_first).lifecycle()
+    result = _cec_replay(_cec_case, journal.events)
+    assert result["complete"] is True, result
+    assert result["task_control_complete"] is True
+    assert result["cleanup_complete"] is True
+    assert result["first_failure"] is None and result["cleanup_failures"] == []
+    assert result["birth_count"] == 2 and result["release_count"] == 1
+    assert set(result["roles"]) == {"L", "R", "T"}
+    for role, pid, parent, fd, exec_count in (
+        ("L", 4101, 4000, 71, 1), ("R", 4102, 4101, 72, 0), ("T", 4103, 4102, 73, 1),
+    ):
+        observed = result["roles"][role]
+        assert (observed["pid"], observed["parent_pid"], observed["pidfd"],
+                observed["starttime"], observed["exec_count"]) == (
+                    pid, parent, fd, 900000 + pid, exec_count)
+        assert observed["filter_submissions"] == observed["filter_successes"] == 1
+        assert observed["termination_wait_count"] == 1 and observed["pidfd_hup"] is True
+    assert result["roles"]["T"]["terminal_exec_stop"] is True
+    assert result["roles"]["R"]["r_wait4_park"] is True
+    _cec_assert_boundary(result)
+    captured = _cec_capture(_cec_case, journal.events)
+    verified = _cec_verify(_cec_case, captured)
+    assert verified["record_verified"] is True
+    assert verified["analysis"] == result
+    _cec_assert_boundary(verified)
+
+
+@pytest.mark.parametrize("fault", [
+    "l_upper_word", "l_stack", "l_wrong_role_shape", "fork", "vfork", "clone3",
+    "x32_clone", "compat_clone", "io_uring_setup", "io_uring_enter", "io_uring_register",
+    "r_upper_word", "r_null_ctid", "r_parent_tid", "r_tls", "r_stack",
+    "r_ctid_unmapped", "r_ctid_missing", "r_third_birth",
+])
+def test_containment_entry_core_only_selected_full_width_clone_shapes(_cec_case, fault):
+    journal = _cec_Journal(_cec_case).lifecycle()
+    target = journal.events[journal.marks["T_clone_enter" if fault.startswith("r_") else "R_clone_enter"]]
+    if fault == "r_third_birth":
+        target = journal.events[journal.marks["R_wait4_park"]]
+        number, args = 56, [0x01200011, 0, 0, journal.ctid, 0, 0]
+        target["memory"] = [_cec_memory(journal.ctid, b"\x01\0\0\0")]
+    else:
+        number, *args = _cec_entry_arguments(target)
+    if fault.endswith("upper_word"):
+        args[0] |= 1 << 32
+    elif fault.endswith("stack"):
+        args[1] = 0x660000
+    elif fault == "l_wrong_role_shape":
+        args = [0x01200011, 0, 0, journal.ctid, 0, 0]
+        target["raw"]["maps"] = journal.maps.hex()
+        target["memory"] = [_cec_memory(journal.ctid, b"\0" * 4)]
+    elif fault in {"fork", "vfork", "clone3", "x32_clone", "io_uring_setup", "io_uring_enter", "io_uring_register"}:
+        number = {"fork": 57, "vfork": 58, "clone3": 435, "x32_clone": 0x40000038,
+                  "io_uring_setup": 425, "io_uring_enter": 426, "io_uring_register": 427}[fault]
+    elif fault == "r_null_ctid":
+        args[3] = 0
+    elif fault == "r_parent_tid":
+        args[2] = 0x660000
+    elif fault == "r_tls":
+        args[4] = 0x660000
+    elif fault == "r_ctid_unmapped":
+        target["raw"]["maps"] = journal.maps.replace(b"rw-p", b"r--p").hex()
+    elif fault == "r_ctid_missing":
+        target["memory"] = []
+    _cec_set_syscall(target, number, args)
+    if fault == "compat_clone":
+        target["raw"]["syscall_info"] = _cec_syscall(number, args, arch=0x40000003).hex()
+    _cec_assert_rejected(_cec_case, journal.events, first_seq=target["seq"])
+
+
+@pytest.mark.parametrize("role,child_first", [("R", True), ("R", False), ("T", True), ("T", False)])
+def test_containment_entry_core_birth_join_precedes_either_resume(_cec_case, role, child_first):
+    journal = _cec_Journal(_cec_case, child_first=child_first).lifecycle()
+    first = journal.marks[role + ("_newborn" if child_first else "_fork_event")]
+    pid = journal.events[first]["pid"]
+    state = _cec_case.checker.TraceState(_cec_case.request, _cec_case.payloads, journal.observer)
+    for event in journal.events[:first + 1]:
+        state.consume(event)
+    try:
+        permitted = state.can_resume(pid)
+    except _cec_case.checker.EntryError:
+        permitted = False  # A quarantined child may still be unowned.
+    assert permitted is False
+    journal.events.insert(first + 1, {"op": "resume", "pid": pid, "request": "syscall", "signal": 0})
+    _cec_resequence(journal.events)
+    _cec_assert_rejected(_cec_case, journal.events, first_seq=first + 1)
+
+
+@pytest.mark.parametrize("fault", [
+    "pid_reuse", "foreign_stat", "foreign_tracer", "wrong_parent", "duplicate_birth",
+    "wrong_event_child", "wrong_clone_result", "wrong_child_namespace", "wrong_child_tid",
+    "premature_t_resume", "duplicate_acquire", "pidfd_identity", "duplicate_pidfd",
+])
+def test_containment_entry_core_identity_and_role_graph_cannot_be_relabelled(_cec_case, fault):
+    journal = _cec_Journal(_cec_case).lifecycle()
+    events = journal.events
+    target = events[journal.marks["R_filter_enter"]]
+    if fault == "pid_reuse":
+        target["raw"]["stat"] = _cec_proc_stat(journal.R, journal.L, start=999999).hex()
+    elif fault == "foreign_stat":
+        target["raw"]["stat"] = _cec_proc_stat(journal.R + 10, journal.L).hex()
+    elif fault == "foreign_tracer":
+        target["raw"]["status"] = bytes.fromhex(target["raw"]["status"]).replace(b"TracerPid:\t4000", b"TracerPid:\t4001").hex()
+    elif fault == "wrong_parent":
+        target["raw"]["stat"] = _cec_proc_stat(journal.R, journal.observer).hex()
+        target["raw"]["status"] = bytes.fromhex(target["raw"]["status"]).replace(b"PPid:\t4101", b"PPid:\t4000").hex()
+    elif fault == "duplicate_birth":
+        at = journal.marks["R_clone_exit"] + 1
+        events.insert(at, copy.deepcopy(events[journal.marks["R_fork_event"]]))
+        _cec_resequence(events)
+        target = events[at]
+    elif fault == "wrong_event_child":
+        target = events[journal.marks["R_fork_event"]]
+        target["raw"]["event_message"] = struct.pack("<Q", 9999).hex()
+    elif fault == "wrong_clone_result":
+        target = events[journal.marks["T_clone_exit"]]
+        args = (0x01200011, 0, 0, journal.ctid, 0, 0xFACE)
+        _cec_set_syscall(target, 56, args, result=journal.T)
+    elif fault == "wrong_child_namespace":
+        target = events[journal.marks["T_newborn"]]
+        target["raw"]["status"] = bytes.fromhex(target["raw"]["status"]).replace(b"4103\t2", b"4103\t3").hex()
+    elif fault == "wrong_child_tid":
+        target = events[journal.marks["T_newborn"]]
+        target["memory"][0]["hex"] = struct.pack("<I", 7).hex()
+    elif fault == "premature_t_resume":
+        at = journal.marks["R_filter_enter"] - 1
+        events.insert(at, {"op": "resume", "pid": journal.T, "request": "syscall", "signal": 0})
+        _cec_resequence(events)
+        target = events[at]
+    elif fault == "duplicate_acquire":
+        at = journal.marks["acquire_R"] + 1
+        events.insert(at, copy.deepcopy(events[journal.marks["acquire_R"]]))
+        _cec_resequence(events)
+        target = events[at]
+    elif fault == "pidfd_identity":
+        target = events[journal.marks["acquire_T"]]
+        target["raw"]["pidfd_info"] = bytes.fromhex(target["raw"]["pidfd_info"]).replace(b"Pid:\t4103", b"Pid:\t9999").hex()
+    elif fault == "duplicate_pidfd":
+        target = events[journal.marks["acquire_T"]]
+        target["pidfd"] = 72
+    report = _cec_assert_rejected(_cec_case, events)
+    assert report["first_failure"]["seq"] >= target["seq"]
+
+
+@pytest.mark.parametrize("role", ["L", "R", "T"])
+@pytest.mark.parametrize("fault", ["changed_program", "failed_return", "changed_exit_bytes", "missing_memory", "pointer_join"])
+def test_containment_entry_core_each_role_filter_requires_its_own_exact_success(_cec_case, role, fault):
+    journal = _cec_Journal(_cec_case).lifecycle()
+    enter = journal.events[journal.marks[role + "_filter_enter"]]
+    leave = journal.events[journal.marks[role + "_filter_exit"]]
+    target = enter
+    if fault == "changed_program":
+        for event in (enter, leave):
+            raw = bytearray.fromhex(event["memory"][1]["hex"])
+            raw[-1] ^= 1
+            event["memory"][1]["hex"] = raw.hex()
+    elif fault == "failed_return":
+        number, *args = _cec_entry_arguments(enter)
+        _cec_set_syscall(leave, number, args, result=-13)
+        target = leave
+    elif fault == "changed_exit_bytes":
+        raw = bytearray.fromhex(leave["memory"][1]["hex"])
+        raw[-1] ^= 1
+        leave["memory"][1]["hex"] = raw.hex()
+        target = leave
+    elif fault == "missing_memory":
+        enter["memory"] = []
+    elif fault == "pointer_join":
+        enter["memory"][0]["address"] += 16
+    _cec_assert_rejected(_cec_case, journal.events, first_seq=target["seq"])
+
+
+@pytest.mark.parametrize("role", ["R", "T"])
+def test_containment_entry_core_inherited_filter_does_not_replace_separate_submission(_cec_case, role):
+    journal = _cec_Journal(_cec_case).lifecycle()
+    start, stop = journal.marks[role + "_filter_enter"] - 1, journal.marks[role + "_filter_exit"] + 1
+    del journal.events[start:stop]
+    _cec_resequence(journal.events)
+    _cec_assert_rejected(_cec_case, journal.events)
+
+
+@pytest.mark.parametrize("fault", [
+    "missing_stat", "missing_status", "missing_regs", "missing_syscall_info", "wrong_regs_argument",
+    "wrong_regs_number", "wrong_regs_ip", "short_regs", "short_syscall", "duplicate_wait",
+    "reordered_wait", "unknown_raw_field", "duplicate_sequence", "floating_sequence",
+])
+def test_containment_entry_core_raw_observation_join_and_event_order(_cec_case, fault):
+    journal = _cec_Journal(_cec_case).lifecycle()
+    events = journal.events
+    target = events[journal.marks["R_filter_enter"]]
+    if fault.startswith("missing_"):
+        del target["raw"][fault[len("missing_"):]]
+    elif fault in {"wrong_regs_argument", "wrong_regs_number", "wrong_regs_ip"}:
+        raw = bytearray.fromhex(target["raw"]["regs"])
+        index = {"wrong_regs_argument": 12, "wrong_regs_number": 15, "wrong_regs_ip": 16}[fault]
+        struct.pack_into("<Q", raw, index * 8, struct.unpack_from("<Q", raw, index * 8)[0] + 1)
+        target["raw"]["regs"] = raw.hex()
+    elif fault == "short_regs":
+        target["raw"]["regs"] = target["raw"]["regs"][:-2]
+    elif fault == "short_syscall":
+        target["raw"]["syscall_info"] = target["raw"]["syscall_info"][:-2]
+    elif fault == "duplicate_wait":
+        at = target["seq"] + 1
+        events.insert(at, copy.deepcopy(target))
+        _cec_resequence(events)
+        target = events[at]
+    elif fault == "reordered_wait":
+        before, after = journal.marks["R_filter_enter"], journal.marks["R_filter_exit"]
+        events[before], events[after] = events[after], events[before]
+        _cec_resequence(events)
+        target = events[before]
+    elif fault == "unknown_raw_field":
+        target["raw"]["trusted_role"] = "R"
+    elif fault == "duplicate_sequence":
+        target["seq"] -= 1
+    elif fault == "floating_sequence":
+        target["seq"] = float(target["seq"])
+    _cec_assert_rejected(_cec_case, events)
+
+
+@pytest.mark.parametrize("fault", [
+    "rip", "exe", "cmdline", "environ", "former_tid", "path_pointer", "argv_pointer",
+    "extra_l_exec", "terminal_t_resume", "parked_r_resume",
+])
+def test_containment_entry_core_selected_exec_and_permanent_terminal_stop(_cec_case, fault):
+    journal = _cec_Journal(_cec_case).lifecycle()
+    events = journal.events
+    target = events[journal.marks["T_exec_stop"]]
+    if fault == "rip":
+        raw = bytearray.fromhex(target["raw"]["regs"])
+        struct.pack_into("<Q", raw, 16 * 8, struct.unpack_from("<Q", raw, 16 * 8)[0] + 1)
+        target["raw"]["regs"] = raw.hex()
+    elif fault == "exe":
+        raw = bytearray.fromhex(target["raw"]["exe"])
+        raw[-1] ^= 1
+        target["raw"]["exe"] = raw.hex()
+    elif fault == "cmdline":
+        target["raw"]["cmdline"] = bytes.fromhex(target["raw"]["cmdline"]).replace(b"worker", b"collector").hex()
+    elif fault == "environ":
+        target["raw"]["environ"] = (bytes.fromhex(target["raw"]["environ"]) + b"LD_PRELOAD=/x\0").hex()
+    elif fault == "former_tid":
+        target["raw"]["event_message"] = struct.pack("<Q", journal.R).hex()
+    elif fault in {"path_pointer", "argv_pointer"}:
+        target = events[journal.marks["T_exec_enter"]]
+        number, *args = _cec_entry_arguments(target)
+        args[0 if fault == "path_pointer" else 1] += 8
+        _cec_set_syscall(target, number, args)
+    elif fault == "extra_l_exec":
+        target = events[journal.marks["R_clone_enter"]]
+        saved = events[journal.marks["L_exec_enter"]]
+        target["raw"] = copy.deepcopy(saved["raw"])
+        target["memory"] = copy.deepcopy(saved["memory"])
+    elif fault in {"terminal_t_resume", "parked_r_resume"}:
+        at = journal.marks["T_exec_stop"] + 1 if fault == "terminal_t_resume" else journal.marks["R_wait4_park"] + 1
+        pid = journal.T if fault == "terminal_t_resume" else journal.R
+        state = _cec_case.checker.TraceState(_cec_case.request, _cec_case.payloads, journal.observer)
+        for event in events[:at]:
+            state.consume(event)
+        assert state.can_resume(pid) is False
+        events.insert(at, {"op": "resume", "pid": pid, "request": "syscall", "signal": 0})
+        _cec_resequence(events)
+        target = events[at]
+    _cec_assert_rejected(_cec_case, events, first_seq=target["seq"])
+
+
+@pytest.mark.parametrize("stage", ["before_R", "before_T", "after_terminal"])
+def test_containment_entry_core_abort_prefix_retains_failure_and_cleans_owned_roles(_cec_case, stage):
+    journal = _cec_Journal(_cec_case).lifecycle()
+    marker, owned = {
+        "before_R": ("L_exec_exit", (journal.L,)),
+        "before_T": ("R_child_clone_exit", (journal.R, journal.L)),
+        "after_terminal": ("T_exec_stop", (journal.T, journal.R, journal.L)),
+    }[stage]
+    journal.events = journal.events[:journal.marks[marker] + 1]
+    first = len(journal.events)
+    journal.add("failure", code="authored_abort_" + stage.lower(), errno=125)
+    journal.cleanup(reason="failure", pids=owned)
+    report = _cec_assert_rejected(_cec_case, journal.events, first_seq=first)
+    assert report["first_failure"]["code"].endswith("authored_abort_" + stage.lower())
+    assert report["cleanup_complete"] is True
+    assert report["cleanup_failures"] == []
+    assert {row["pid"] for row in report["roles"].values()} == set(owned)
+    assert all(row["pidfd_hup"] for row in report["roles"].values())
+    captured = _cec_capture(_cec_case, journal.events)
+    assert _cec_verify(_cec_case, captured)["analysis"] == report
+    # A secondary cleanup failure cannot replace the original causal failure.
+    journal.events[-1]["errno"] = 0
+    secondary = _cec_assert_rejected(_cec_case, journal.events, first_seq=first)
+    assert secondary["first_failure"] == report["first_failure"]
+    assert secondary["cleanup_failures"]
+
+
+@pytest.mark.parametrize("fault", [
+    "missing_hup", "pollin_only", "missing_death", "missing_drain", "wrong_drain",
+    "wrong_pidfd", "wrong_signal", "kill_not_reverse", "failed_kill", "duplicate_death",
+])
+def test_containment_entry_core_cleanup_needs_owned_kill_death_hup_and_global_drain(_cec_case, fault):
+    journal = _cec_Journal(_cec_case).lifecycle()
+    events = journal.events
+    if fault == "missing_hup":
+        del events[journal.marks["hup_4103"]]
+    elif fault == "pollin_only":
+        events[journal.marks["hup_4103"]]["revents"] = 1
+    elif fault == "missing_death":
+        del events[journal.marks["death_4103"]]
+    elif fault == "missing_drain":
+        events.pop()
+    elif fault == "wrong_drain":
+        events[-1]["errno"] = 0
+    elif fault == "wrong_pidfd":
+        events[journal.marks["cleanup_begin"] + 1]["pidfd"] = 72
+    elif fault == "wrong_signal":
+        events[journal.marks["cleanup_begin"] + 1]["signal"] = 15
+    elif fault == "kill_not_reverse":
+        at = journal.marks["cleanup_begin"] + 1
+        events[at], events[at + 2] = events[at + 2], events[at]
+    elif fault == "failed_kill":
+        event = events[journal.marks["cleanup_begin"] + 1]
+        event["result"], event["errno"] = -1, 1
+    elif fault == "duplicate_death":
+        at = journal.marks["death_4103"] + 1
+        events.insert(at, copy.deepcopy(events[at - 1]))
+    _cec_resequence(events)
+    report = _cec_replay(_cec_case, events)
+    assert report["complete"] is False
+    assert report["cleanup_complete"] is False
+    assert report["cleanup_failures"]
+    _cec_assert_boundary(report)
+
+
+def test_containment_entry_core_cleanup_allows_explicit_adoption_before_extra_wait(_cec_case):
+    journal = _cec_Journal(_cec_case).lifecycle()
+    journal.events = journal.events[:journal.marks["cleanup_begin"]]
+    journal.add("cleanup_begin", reason="normal")
+    for pid in (journal.T, journal.R, journal.L):
+        journal.add("pidfd_signal", pid=pid, pidfd=journal.tasks[pid]["pidfd"],
+                    signal=9, result=0, errno=0)
+    journal.wait(journal.T, 9, raw={})
+    journal.wait(journal.R, 9, raw={})
+    journal.tasks[journal.T]["parent"] = journal.observer
+    journal.add("adopt", pid=journal.T, raw=journal.identity(journal.T))
+    journal.wait(journal.T, 9, raw={})
+    journal.wait(journal.L, 9, raw={})
+    for pid in (journal.T, journal.R, journal.L):
+        journal.add("pidfd_poll", pid=pid, pidfd=journal.tasks[pid]["pidfd"], revents=16)
+    journal.add("wait_drained", errno=10)
+    report = _cec_replay(_cec_case, journal.events)
+    assert report["complete"] is True, report
+    assert report["cleanup_complete"] is True and report["cleanup_failures"] == []
+    assert report["roles"]["T"]["termination_wait_count"] == 2
+    _cec_assert_boundary(report)
+
+
+@pytest.mark.parametrize("fault", ["observation_time", "cleanup_time", "clock_reversal",
+                                       "read_size", "stop_memory", "stdout", "stderr"])
+def test_containment_entry_core_fixed_resource_bounds(_cec_case, fault):
+    journal = _cec_Journal(_cec_case).lifecycle()
+    streams = {}
+    target = journal.events[journal.marks["T_exec_enter"]]
+    if fault == "observation_time":
+        shift = 30_000_000_001
+        for event in journal.events[target["seq"]:]:
+            event["t_ns"] += shift
+    elif fault == "cleanup_time":
+        journal.events[-1]["t_ns"] = journal.events[journal.marks["cleanup_begin"]]["t_ns"] + 5_000_000_001
+    elif fault == "clock_reversal":
+        target["t_ns"] = journal.events[target["seq"] - 1]["t_ns"] - 1
+    elif fault == "read_size":
+        target["memory"].append(_cec_memory(0x670000, b"x" * 65537))
+    elif fault == "stop_memory":
+        # Every individual read fits 64 KiB, but their aggregate exceeds 1 MiB.
+        target["memory"] = [_cec_memory(0x10000000 + i * 65536, b"x" * 65536)
+                            for i in range(17)]
+    elif fault == "stdout":
+        streams["stdout_bytes"] = b"x" * 65537
+    elif fault == "stderr":
+        streams["stderr_bytes"] = b"x" * 4097
+    report = _cec_replay(_cec_case, journal.events, **streams)
+    assert report["complete"] is False
+    assert report["first_failure"] is not None or report["cleanup_failures"]
+
+
+def test_containment_entry_core_observation_event_budget_preserves_cleanup_reserve(_cec_case):
+    journal = _cec_Journal(_cec_case).initial()
+    # Individually valid inert getpid entry/exit pairs consume the observation
+    # allowance. They do not create tasks, execute an image or change a filter.
+    while len(journal.events) <= 8192 - 128:
+        journal.enter(journal.L, 39)
+        journal.leave(journal.L, 39, result=journal.L)
+    journal.cleanup(reason="failure", pids=(journal.L,))
+    report = _cec_replay(_cec_case, journal.events)
+    assert report["complete"] is False and report["first_failure"] is not None
+    assert report["first_failure"]["seq"] <= 8192 - 128
+    assert report["cleanup_complete"] is True
+    assert report["cleanup_failures"] == []
+
+
+@pytest.mark.parametrize("raw", [
+    b'{"a":1,"a":2}\n', b'{"a":NaN}\n', b'{"a":Infinity}\n',
+    b'{"a":1}\ntrailing', b'[\x80]\n', b'{"a":',
+])
+def test_containment_entry_core_malformed_json_is_rejected(raw):
+    with pytest.raises(ValueError):
+        _cec_checker().parse(raw, 262144)
+
+
+def test_containment_entry_core_parse_bound_precedes_json_processing():
+    with pytest.raises(ValueError):
+        _cec_checker().parse(b" " * 262145, 262144)
+
+
+@pytest.mark.parametrize("fault", ["analysis_complete", "first_failure", "role", "cleanup", "native", "origin"])
+def test_containment_entry_core_rehashed_saved_report_is_never_an_acceptance_input(_cec_case, fault):
+    journal = _cec_Journal(_cec_case).lifecycle()
+    captured = _cec_capture(_cec_case, journal.events)
+    record = json.loads(captured.record_bytes)
+    if fault == "analysis_complete":
+        record["analysis"]["complete"] = False
+    elif fault == "first_failure":
+        record["analysis"]["first_failure"] = {"seq": 1, "code": "authored_forgery"}
+    elif fault == "role":
+        record["analysis"]["roles"]["T"]["pid"] += 1
+    elif fault == "cleanup":
+        record["analysis"]["cleanup_complete"] = False
+    elif fault == "native":
+        record["execution_mode"] = "native"
+    elif fault == "origin":
+        record["evidence_origin"] = "observed_native"
+    with pytest.raises(ValueError):
+        _cec_verify(_cec_case, captured, record_bytes=_cec_canonical(record))
+
+
+@pytest.mark.parametrize("fault", ["payload_bytes", "payload_roster", "source_digest", "source_roster",
+                                       "native_request", "looser_limits", "claim_boundary"])
+def test_containment_entry_core_request_payload_sources_and_authority_are_immutable(_cec_case, fault):
+    journal = _cec_Journal(_cec_case).lifecycle()
+    request = copy.deepcopy(_cec_case.request)
+    payloads = dict(_cec_case.payloads)
+    if fault == "payload_bytes":
+        changed = bytearray(payloads["native/libc.so.6"])
+        changed[-1] ^= 1
+        payloads["native/libc.so.6"] = bytes(changed)
+    elif fault == "payload_roster":
+        payloads["unselected.bin"] = b"additional input"
+    elif fault == "source_digest":
+        request["source_inventory"][0]["sha256"] = "0" * 64
+    elif fault == "source_roster":
+        request["source_inventory"].pop()
+    elif fault == "native_request":
+        request["execution_mode"] = "native"
+    elif fault == "looser_limits":
+        request["limits"]["births"] = 3
+    elif fault == "claim_boundary":
+        request["boundary"]["containment_observed"] = True
+    request_bytes = _cec_canonical(request)
+    with pytest.raises(ValueError):
+        _cec_case.checker.verify_request(request_bytes=request_bytes,
+            expected_request_sha256=_cec_sha(request_bytes), payloads=payloads)
+
+
+def test_containment_entry_core_native_entry_refuses_before_callback_or_subject_access(monkeypatch):
+    calls = []
+    def forbidden(*_args, **_kwargs):
+        calls.append(True)
+        raise AssertionError("native callback or process launch reached")
+    class Untouchable:
+        def __getattribute__(self, _name):
+            forbidden()
+    collector = _cec_collector()
+    monkeypatch.setattr(subprocess, "run", forbidden)
+    monkeypatch.setattr(subprocess, "Popen", forbidden)
+    monkeypatch.setattr(os, "fork", forbidden)
+    monkeypatch.setattr(os, "execve", forbidden)
+    with pytest.raises(ValueError):
+        collector.collect_native(Untouchable(), backend=forbidden, callback=forbidden)
+    assert calls == []
+
+
+def test_containment_entry_core_original_test_prefix_and_registration_remain_unchanged():
+    raw = (ROOT / "tests/test_required_gate_idempotence_containment_v0.py").read_bytes()
+    assert _cec_sha(raw[:1585500]) == "3fdfe37cf736c1976f5c96fff7895c618712c065e5cf3130d53e911374b52efb"
+    for name, size, expected in (
+        ("ci/tools-tests.list", 10531, "4ca6ae37463948b0f825b09f6ccb45b19eb5b6e825315e6550e45fdfb3d9b3e2"),
+        ("ci/pytest-tests.list", 2044, "f3d032e96e751cc0b5dfa8657c52c2be8dfea3f56709bf986ca2e69b60ea4cc7"),
+    ):
+        current = (ROOT / name).read_bytes()
+        assert len(current) == size and _cec_sha(current) == expected
+
+
+@pytest.mark.parametrize("extra_path", ["../../outside.bin", "native/../../outside.bin", "unknown.bin"])
+def test_containment_entry_core_writer_rejects_forged_payload_paths_before_publication(_cec_case, tmp_path, extra_path):
+    core = _cec_core()
+    payloads = dict(_cec_case.payloads)
+    payloads[extra_path] = b"forged payload"
+    forged = core.PreparedEntry(_cec_case.prepared.request_bytes, payloads,
+                               _cec_case.prepared.startup_report_bytes)
+    output = tmp_path / "packet"
+    with pytest.raises(ValueError):
+        core.write_packet(forged, output)
+    assert not output.exists()
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_containment_entry_core_packet_roundtrip_and_existing_output_are_create_only(_cec_case, tmp_path):
+    core = _cec_core()
+    output = tmp_path / "packet"
+    core.write_packet(_cec_case.prepared, output)
+    restored = core.read_packet(output)
+    assert restored.request_bytes == _cec_case.prepared.request_bytes
+    assert dict(restored.payloads) == _cec_case.payloads
+    assert restored.startup_report_bytes == _cec_case.prepared.startup_report_bytes
+    before = {path.relative_to(output).as_posix(): path.read_bytes()
+              for path in output.rglob("*") if path.is_file()}
+    assert len(before) == 13
+    with pytest.raises((ValueError, FileExistsError)):
+        core.write_packet(_cec_case.prepared, output)
+    after = {path.relative_to(output).as_posix(): path.read_bytes()
+             for path in output.rglob("*") if path.is_file()}
+    assert after == before
+
+
+@pytest.mark.parametrize("fault", ["symlink_file", "hardlink_file", "symlink_directory",
+                                       "extra_file", "extra_directory", "missing_file", "report_only"])
+def test_containment_entry_core_packet_read_rejects_unowned_or_incomplete_roster(_cec_case, tmp_path, fault):
+    core = _cec_core()
+    output = tmp_path / "packet"
+    core.write_packet(_cec_case.prepared, output)
+    helper = output / "payloads/helper.elf"
+    if fault in {"symlink_file", "hardlink_file"}:
+        outside = tmp_path / "outside.bin"
+        outside.write_bytes(helper.read_bytes())
+        helper.unlink()
+        if fault == "symlink_file":
+            helper.symlink_to(outside)
+        else:
+            os.link(outside, helper)
+    elif fault == "symlink_directory":
+        native = output / "payloads/native"
+        outside = tmp_path / "native-data"
+        native.rename(outside)
+        native.symlink_to(outside, target_is_directory=True)
+    elif fault == "extra_file":
+        (output / "extra.json").write_bytes(b"{}\n")
+    elif fault == "extra_directory":
+        (output / "unused").mkdir()
+    elif fault == "missing_file":
+        helper.unlink()
+    elif fault == "report_only":
+        shutil.rmtree(output / "payloads")
+    with pytest.raises((ValueError, OSError)):
+        core.read_packet(output)
+
+
+@pytest.mark.parametrize("kind", ["packet", "capture"])
+def test_containment_entry_core_publication_detects_moved_parent_and_preserves_owners(_cec_case, tmp_path, monkeypatch, kind):
+    core = _cec_core()
+    parent, displaced = tmp_path / "parent", tmp_path / "displaced"
+    parent.mkdir()
+    output = parent / "published"
+    owner = b"replacement parent owner\n"
+    if kind == "packet":
+        candidate, writer = _cec_case.prepared, core.write_packet
+    else:
+        candidate = _cec_capture(_cec_case, _cec_Journal(_cec_case).lifecycle().events)
+        writer = _cec_case.collector.write_capture
+    original_read, moved = core._read_at, []
+    def move_parent_after_read(directory, name, maximum):
+        raw = original_read(directory, name, maximum)
+        if not moved:
+            parent.rename(displaced)
+            parent.mkdir()
+            (parent / "owner.txt").write_bytes(owner)
+            moved.append(True)
+        return raw
+    monkeypatch.setattr(core, "_read_at", move_parent_after_read)
+    with pytest.raises((ValueError, OSError)):
+        writer(candidate, output)
+    assert moved == [True]
+    assert (parent / "owner.txt").read_bytes() == owner
+    assert not output.exists()
+    assert (displaced / "published").is_dir()
+    assert any((displaced / "published").iterdir())
+
+
+@pytest.mark.parametrize("kind", ["packet", "capture"])
+def test_containment_entry_core_publication_rereads_files_after_initial_readback(_cec_case, tmp_path, monkeypatch, kind):
+    core = _cec_core()
+    output = tmp_path / "published"
+    if kind == "packet":
+        candidate, writer, selected_name = _cec_case.prepared, core.write_packet, "helper.elf"
+        selected = output / "payloads/helper.elf"
+    else:
+        candidate = _cec_capture(_cec_case, _cec_Journal(_cec_case).lifecycle().events)
+        writer, selected_name = _cec_case.collector.write_capture, "record.json"
+        selected = output / "record.json"
+    replacement = b"owner replacement after successful readback\n"
+    original_read, replaced = core._read_at, []
+    def replace_after_read(directory, name, maximum):
+        raw = original_read(directory, name, maximum)
+        if name == selected_name and not replaced:
+            selected.unlink()
+            selected.write_bytes(replacement)
+            replaced.append(True)
+        return raw
+    monkeypatch.setattr(core, "_read_at", replace_after_read)
+    with pytest.raises((ValueError, OSError)):
+        writer(candidate, output)
+    assert replaced == [True]
+    assert selected.read_bytes() == replacement
+
+
+def test_containment_entry_core_capture_snapshots_events_before_caller_mutation(_cec_case):
+    journal = _cec_Journal(_cec_case).lifecycle()
+    captured = _cec_capture(_cec_case, journal.events)
+    expected = captured.events_bytes
+    journal.events[journal.marks["T_exec_stop"]]["raw"]["exe"] = "00"
+    journal.events.clear()
+    assert captured.events_bytes == expected
+    assert _cec_verify(_cec_case, captured)["analysis"]["complete"] is True
+
+
+def test_containment_entry_core_capture_extent_rejected_before_interpretation(_cec_case):
+    events = [{"seq": 0, "t_ns": 1, "op": "failure", "code": "x" * (32 * 1024 * 1024), "errno": 1}]
+    with pytest.raises(ValueError):
+        _cec_capture(_cec_case, events)
+
+
+@pytest.mark.parametrize("role", ["L", "R", "T"])
+def test_containment_entry_core_unchanged_sock_fprog_padding_is_not_a_semantic_field(_cec_case, role):
+    journal = _cec_Journal(_cec_case).lifecycle()
+    for suffix in ("_filter_enter", "_filter_exit"):
+        event = journal.events[journal.marks[role + suffix]]
+        header = bytearray.fromhex(event["memory"][0]["hex"])
+        header[2:8] = b"\x01\x80\x00\x02\xff\x04"
+        event["memory"][0]["hex"] = header.hex()
+    result = _cec_replay(_cec_case, journal.events)
+    assert result["complete"] is True, result
+    _cec_assert_boundary(result)
+
+
+@pytest.mark.parametrize("pid_argument,options_argument", [
+    (0xFFFFFFFF, 0), ((1 << 64) - 1, 0xFEED000000000000),
+])
+def test_containment_entry_core_wait4_uses_signed_pid_t_and_int_option_semantics(_cec_case, pid_argument, options_argument):
+    journal = _cec_Journal(_cec_case).lifecycle()
+    target = journal.events[journal.marks["R_wait4_park"]]
+    number, *args = _cec_entry_arguments(target)
+    args[0], args[2] = pid_argument, options_argument
+    _cec_set_syscall(target, number, args)
+    result = _cec_replay(_cec_case, journal.events)
+    assert result["complete"] is True, result
+    _cec_assert_boundary(result)
+
+
+@pytest.mark.parametrize("contradictory", [False, True])
+def test_containment_entry_core_overlapping_memory_must_have_one_value(_cec_case, contradictory):
+    journal = _cec_Journal(_cec_case).lifecycle()
+    target = journal.events[journal.marks["R_filter_enter"]]
+    program = target["memory"][1]
+    overlap = bytearray.fromhex(program["hex"])[8:24]
+    if contradictory:
+        overlap[0] ^= 0x80
+    target["memory"].append(_cec_memory(program["address"] + 8, bytes(overlap)))
+    result = _cec_replay(_cec_case, journal.events)
+    if contradictory:
+        assert result["complete"] is False
+        assert result["first_failure"]["seq"] == target["seq"]
+    else:
+        assert result["complete"] is True, result
+    _cec_assert_boundary(result)
+
+
+def test_containment_entry_core_startup_guard_program_requires_readonly_private_mapping(_cec_case):
+    journal = _cec_Journal(_cec_case).lifecycle()
+    target = journal.events[journal.marks["L_filter_enter"]]
+    target["raw"]["maps"] = bytes.fromhex(target["raw"]["maps"]).replace(
+        b"00500000-00510000 r--p", b"00500000-00510000 rw-p").hex()
+    _cec_assert_rejected(_cec_case, journal.events, first_seq=target["seq"])
+
+
+@pytest.mark.parametrize("first_notification", ["parent_fork", "child_stop"])
+def test_containment_entry_core_unacquired_observed_child_prevents_cleanup_completion(_cec_case, first_notification):
+    child_first = first_notification == "child_stop"
+    journal = _cec_Journal(_cec_case, child_first=child_first).lifecycle()
+    marker = "R_newborn" if child_first else "R_fork_event"
+    journal.events = journal.events[:journal.marks[marker] + 1]
+    first = len(journal.events)
+    journal.add("failure", code="authored_abort_before_child_acquire", errno=125)
+    journal.cleanup(reason="failure", pids=(journal.L,))
+    report = _cec_assert_rejected(_cec_case, journal.events, first_seq=first)
+    assert report["cleanup_complete"] is False
+    assert report["cleanup_failures"]
+    assert report["roles"]["L"]["pidfd_hup"] is True
+
+
+def test_containment_entry_core_rejected_extra_fork_still_requires_child_cleanup(_cec_case):
+    journal = _cec_Journal(_cec_case).lifecycle()
+    at = journal.marks["T_exec_stop"] + 1
+    raw = journal.identity(journal.L)
+    raw.update(regs=_cec_regs(56, (0x7E020011, 0, 0, 0, 0, 0)).hex(),
+               event_message=struct.pack("<Q", 9999).hex())
+    journal.events.insert(at, {"op": "wait", "pid": journal.L, "status": 0x1057F,
+                               "raw": raw, "memory": []})
+    _cec_resequence(journal.events)
+    report = _cec_assert_rejected(_cec_case, journal.events, first_seq=at)
+    assert report["cleanup_complete"] is False
+    assert report["cleanup_failures"]
+
+
+def test_containment_entry_core_normal_cleanup_cannot_hide_expired_observation_deadline(_cec_case):
+    journal = _cec_Journal(_cec_case).lifecycle()
+    at = journal.marks["cleanup_begin"]
+    for event in journal.events[at:]:
+        event["t_ns"] += 30_000_000_001
+    report = _cec_assert_rejected(_cec_case, journal.events, first_seq=at)
+    assert "deadline" in report["first_failure"]["code"] or "time" in report["first_failure"]["code"]
+
+
+@pytest.mark.parametrize("role", ["R", "T"])
+@pytest.mark.parametrize("timing", ["before_clone_entry", "before_clone_resume"])
+def test_containment_entry_core_newborn_stop_requires_parent_clone_already_running(_cec_case, role, timing):
+    journal = _cec_Journal(_cec_case).lifecycle()
+    entry = journal.marks[role + "_clone_enter"]
+    newborn = journal.events.pop(journal.marks[role + "_newborn"])
+    at = entry if timing == "before_clone_entry" else entry + 1
+    journal.events.insert(at, newborn)
+    _cec_resequence(journal.events)
+    # The later matching parent FORK remains present. Matching identities cannot
+    # repair a child stop that precedes the syscall which could create it.
+    report = _cec_assert_rejected(_cec_case, journal.events, first_seq=at)
+    _cec_assert_boundary(report)
+
+
+def _cec_checker_cli_case(case, directory):
+    packet, capture = directory / "request-packet", directory / "capture"
+    _cec_core().write_packet(case.prepared, packet)
+    captured = _cec_capture(case, _cec_Journal(case).lifecycle().events)
+    case.collector.write_capture(captured, capture)
+    output = directory / "verification.json"
+    arguments = [
+        "--request", str(packet / "request.json"),
+        "--payloads-dir", str(packet / "payloads"),
+        "--record", str(capture / "record.json"),
+        "--events", str(capture / "events.json"),
+        "--stdout", str(capture / "stdout.bin"),
+        "--stderr", str(capture / "stderr.bin"),
+        "--expected-record-sha256", _cec_sha(captured.record_bytes),
+        "--expected-request-sha256", _cec_sha(case.prepared.request_bytes),
+        "--out", str(output),
+    ]
+    return SimpleNamespace(packet=packet, capture=capture, output=output,
+                           arguments=arguments, captured=captured)
+
+
+def test_containment_entry_core_checker_cli_accepts_actual_empty_output_files(_cec_case, tmp_path, capsys, monkeypatch):
+    invocation = _cec_checker_cli_case(_cec_case, tmp_path)
+    assert (invocation.capture / "stdout.bin").read_bytes() == b""
+    assert (invocation.capture / "stderr.bin").read_bytes() == b""
+    monkeypatch.setattr(subprocess, "run", _cec_forbidden)
+    monkeypatch.setattr(subprocess, "Popen", _cec_forbidden)
+    monkeypatch.setattr(os, "fork", _cec_forbidden)
+    monkeypatch.setattr(os, "execve", _cec_forbidden)
+    assert _cec_case.checker.main(invocation.arguments) == 0
+    terminal = capsys.readouterr()
+    assert terminal.err == ""
+    report = json.loads(terminal.out)
+    assert invocation.output.read_bytes() == _cec_canonical(report)
+    assert report["record_verified"] is True
+    assert report["analysis"]["complete"] is True
+    assert report["analysis"]["cleanup_complete"] is True
+    assert report["analysis"]["first_failure"] is None
+    _cec_assert_boundary(report)
+    _cec_assert_boundary(report["analysis"])
+
+
+@pytest.mark.parametrize("stream,limit", [("stdout", 65536), ("stderr", 4096)])
+@pytest.mark.parametrize("fault", ["file_symlink", "hardlink", "parent_symlink", "over_limit"])
+def test_containment_entry_core_checker_cli_rejects_unsafe_or_oversized_output_files(_cec_case, tmp_path, capsys, monkeypatch, stream, limit, fault):
+    invocation = _cec_checker_cli_case(_cec_case, tmp_path)
+    selected = invocation.capture / (stream + ".bin")
+    if fault in {"file_symlink", "hardlink"}:
+        outside = tmp_path / "owner-output.bin"
+        outside.write_bytes(b"")
+        selected.unlink()
+        if fault == "file_symlink":
+            selected.symlink_to(outside)
+        else:
+            os.link(outside, selected)
+    elif fault == "parent_symlink":
+        alias = tmp_path / "aliased-capture"
+        alias.symlink_to(invocation.capture, target_is_directory=True)
+        at = invocation.arguments.index("--" + stream) + 1
+        invocation.arguments[at] = str(alias / (stream + ".bin"))
+    elif fault == "over_limit":
+        selected.write_bytes(b"x" * (limit + 1))
+    replay_calls = []
+    original_verify = _cec_case.checker.verify_record
+    def record_replay(**kwargs):
+        replay_calls.append(True)
+        return original_verify(**kwargs)
+    monkeypatch.setattr(_cec_case.checker, "verify_record", record_replay)
+    assert _cec_case.checker.main(invocation.arguments) == 2
+    terminal = capsys.readouterr()
+    assert terminal.out == "" and terminal.err
+    assert replay_calls == []  # Reject the file itself, before digest/replay checks.
+    assert not invocation.output.exists()
+
+
+# PR 3096 review regressions: explicit empty collector streams and initial
+# spawn rejection accounting. All event/task bytes remain authored controls.
+# These cases reuse the preceding independent fixture; no subject executes.
+
+def _cec_review_collector_cli_case(case, directory, streams):
+    packet = directory / "request-packet"
+    _cec_core().write_packet(case.prepared, packet)
+    events_bytes = _cec_canonical(_cec_Journal(case).lifecycle().events)
+    events_path = directory / "events.json"
+    events_path.write_bytes(events_bytes)
+    output = directory / "capture"
+    arguments = [
+        "--request-packet", str(packet),
+        "--expected-request-sha256", _cec_sha(case.prepared.request_bytes),
+        "--events", str(events_path),
+        "--expected-events-sha256", _cec_sha(events_bytes),
+        "--observer-pid", "4000", "--out", str(output),
+    ]
+    inputs = {}
+    for name, raw in streams.items():
+        path = directory / (name + ".input.bin")
+        path.write_bytes(raw)
+        inputs[name] = path
+        arguments.extend(("--" + name, str(path)))
+    return SimpleNamespace(arguments=arguments, output=output, streams=streams,
+                           inputs=inputs, events_bytes=events_bytes)
+
+
+@pytest.mark.parametrize("selection", ["stdout", "stderr", "both"])
+def test_containment_entry_core_review_collector_cli_accepts_explicit_empty_streams(_cec_case, tmp_path, capsys, monkeypatch, selection):
+    streams = {name: b"" for name in (("stdout", "stderr") if selection == "both" else (selection,))}
+    invocation = _cec_review_collector_cli_case(_cec_case, tmp_path, streams)
+    monkeypatch.setattr(subprocess, "run", _cec_forbidden)
+    monkeypatch.setattr(subprocess, "Popen", _cec_forbidden)
+    monkeypatch.setattr(os, "fork", _cec_forbidden)
+    monkeypatch.setattr(os, "execve", _cec_forbidden)
+    assert _cec_case.collector.main(invocation.arguments) == 0
+    terminal = capsys.readouterr()
+    assert terminal.err == ""
+    receipt = json.loads(terminal.out)
+    assert receipt["complete"] is True
+    assert receipt["execution_mode"] == "scripted"
+    assert receipt["execution_authorized"] is False and receipt["authority_effect"] == "none"
+    captured = _cec_case.collector.CapturedEntry(
+        (invocation.output / "record.json").read_bytes(),
+        (invocation.output / "events.json").read_bytes(),
+        (invocation.output / "stdout.bin").read_bytes(),
+        (invocation.output / "stderr.bin").read_bytes())
+    assert captured.events_bytes == invocation.events_bytes
+    assert captured.stdout_bytes == captured.stderr_bytes == b""
+    verified = _cec_verify(_cec_case, captured)
+    assert verified["analysis"]["complete"] is True
+    _cec_assert_boundary(verified)
+
+
+def test_containment_entry_core_review_collector_cli_preserves_nonempty_streams_at_each_limit(_cec_case, tmp_path, capsys):
+    stdout, stderr = bytes(range(256)) * 256, bytes(reversed(range(256))) * 16
+    assert len(stdout) == 65536 and len(stderr) == 4096
+    invocation = _cec_review_collector_cli_case(_cec_case, tmp_path, {"stdout": stdout, "stderr": stderr})
+    assert _cec_case.collector.main(invocation.arguments) == 0
+    terminal = capsys.readouterr()
+    assert terminal.err == "" and json.loads(terminal.out)["complete"] is True
+    captured = _cec_case.collector.CapturedEntry(
+        (invocation.output / "record.json").read_bytes(),
+        (invocation.output / "events.json").read_bytes(),
+        (invocation.output / "stdout.bin").read_bytes(),
+        (invocation.output / "stderr.bin").read_bytes())
+    assert captured.stdout_bytes == stdout and captured.stderr_bytes == stderr
+    assert captured.events_bytes == invocation.events_bytes
+    verified = _cec_verify(_cec_case, captured)
+    assert verified["analysis"]["complete"] is True
+    _cec_assert_boundary(verified)
+
+
+@pytest.mark.parametrize("stream,limit", [("stdout", 65536), ("stderr", 4096)])
+@pytest.mark.parametrize("fault", ["file_symlink", "hardlink", "parent_symlink", "over_limit"])
+def test_containment_entry_core_review_collector_cli_keeps_stream_file_safety(_cec_case, tmp_path, capsys, monkeypatch, stream, limit, fault):
+    invocation = _cec_review_collector_cli_case(_cec_case, tmp_path, {stream: b"authored output\0\xff"})
+    selected = invocation.inputs[stream]
+    if fault in {"file_symlink", "hardlink"}:
+        outside = tmp_path / "owner-output.bin"
+        outside.write_bytes(selected.read_bytes())
+        selected.unlink()
+        if fault == "file_symlink":
+            selected.symlink_to(outside)
+        else:
+            os.link(outside, selected)
+    elif fault == "parent_symlink":
+        alias = tmp_path / "aliased-inputs"
+        alias.symlink_to(tmp_path, target_is_directory=True)
+        at = invocation.arguments.index("--" + stream) + 1
+        invocation.arguments[at] = str(alias / selected.name)
+    elif fault == "over_limit":
+        selected.write_bytes(b"x" * (limit + 1))
+    capture_calls = []
+    original_capture = _cec_case.collector.capture_scripted
+    def observed_capture(*args, **kwargs):
+        capture_calls.append(True)
+        return original_capture(*args, **kwargs)
+    monkeypatch.setattr(_cec_case.collector, "capture_scripted", observed_capture)
+    assert _cec_case.collector.main(invocation.arguments) == 2
+    terminal = capsys.readouterr()
+    assert terminal.out == "" and terminal.err
+    assert capture_calls == []
+    assert not invocation.output.exists()
+
+
+def _cec_review_rejected_spawn_events(case, fault="wrong_executable"):
+    journal = _cec_Journal(case)
+    journal.acquire(journal.L)
+    spawn = journal.events[0]
+    if fault == "wrong_executable":
+        spawn["raw"]["exe"] = case.payloads["entry.elf"].hex()
+    elif fault == "missing_executable":
+        del spawn["raw"]["exe"]
+    elif fault == "missing_pidfd_info":
+        del spawn["raw"]["pidfd_info"]
+    elif fault == "malformed_stat":
+        spawn["raw"]["stat"] = b"not a proc stat record\n".hex()
+    elif fault == "missing_raw":
+        del spawn["raw"]
+    elif fault == "extra_spawn_field":
+        spawn["assumed_owned"] = True
+    elif fault == "missing_pid":
+        del spawn["pid"]
+    elif fault == "string_pid":
+        spawn["pid"] = str(spawn["pid"])
+    elif fault == "boolean_pid":
+        spawn["pid"] = True
+    elif fault == "out_of_range_pid":
+        spawn["pid"] = 1 << 63
+    journal.add("cleanup_begin", reason="failure")
+    journal.add("wait_drained", errno=10)
+    return journal
+
+
+@pytest.mark.parametrize("fault", ["wrong_executable", "missing_executable", "missing_pidfd_info",
+                                       "malformed_stat", "missing_raw", "extra_spawn_field",
+                                       "missing_pid", "string_pid", "boolean_pid", "out_of_range_pid"])
+def test_containment_entry_core_review_rejected_spawn_cannot_disappear_into_empty_cleanup(_cec_case, fault):
+    journal = _cec_review_rejected_spawn_events(_cec_case, fault)
+    report = _cec_assert_rejected(_cec_case, journal.events, first_seq=0)
+    assert report["roles"] == {}
+    assert report["task_control_complete"] is False
+    assert report["cleanup_complete"] is False
+    assert report["cleanup_failures"]
+    first_failure = copy.deepcopy(report["first_failure"])
+    # Even another cleanup defect must not replace the admission failure.
+    journal.events[-1]["errno"] = 0
+    secondary = _cec_assert_rejected(_cec_case, journal.events, first_seq=0)
+    assert secondary["first_failure"] == first_failure
+    assert secondary["cleanup_complete"] is False
+    _cec_assert_boundary(secondary)
+
+
+def test_containment_entry_core_review_rejected_spawn_forged_cleanup_summary_fails_replay(_cec_case):
+    journal = _cec_review_rejected_spawn_events(_cec_case)
+    captured = _cec_case.collector.capture_scripted(_cec_case.prepared, journal.events, observer_pid=journal.observer)
+    verified = _cec_verify(_cec_case, captured)
+    assert verified["analysis"]["first_failure"]["seq"] == 0
+    assert verified["analysis"]["cleanup_complete"] is False
+    record = json.loads(captured.record_bytes)
+    record["analysis"]["cleanup_complete"] = True
+    record["analysis"]["cleanup_failures"] = []
+    # The first failure remains intact: the false claim is cleanup completion.
+    assert record["analysis"]["first_failure"] == verified["analysis"]["first_failure"]
+    with pytest.raises(ValueError):
+        _cec_verify(_cec_case, captured, record_bytes=_cec_canonical(record))
+
+
+def test_containment_entry_core_review_valid_spawn_remains_owned_through_early_abort_cleanup(_cec_case):
+    journal = _cec_Journal(_cec_case)
+    journal.acquire(journal.L)
+    journal.add("failure", code="authored_abort_after_owned_spawn", errno=125)
+    journal.cleanup(reason="failure", pids=(journal.L,))
+    report = _cec_assert_rejected(_cec_case, journal.events, first_seq=1)
+    assert set(report["roles"]) == {"L"}
+    assert report["roles"]["L"]["pid"] == journal.L
+    assert report["roles"]["L"]["termination_wait_count"] == 1
+    assert report["roles"]["L"]["pidfd_hup"] is True
+    assert report["cleanup_complete"] is True
+    assert report["cleanup_failures"] == []
+    captured = _cec_case.collector.capture_scripted(_cec_case.prepared, journal.events, observer_pid=journal.observer)
+    assert _cec_verify(_cec_case, captured)["analysis"] == report
+    _cec_assert_boundary(report)
+
+
+def test_containment_entry_core_review_rejected_reused_spawn_pid_is_not_cleared_by_prior_owner(_cec_case):
+    journal = _cec_Journal(_cec_case)
+    journal.acquire(journal.L)
+    later = copy.deepcopy(journal.events[0])
+    later["pidfd"] = 74
+    later["raw"]["stat"] = _cec_proc_stat(journal.L, journal.observer,
+                                         start=1900000 + journal.L, state="S").hex()
+    journal.events.append(later)
+    _cec_resequence(journal.events)
+    journal.cleanup(reason="failure", pids=(journal.L,))
+    report = _cec_assert_rejected(_cec_case, journal.events, first_seq=1)
+    assert report["roles"]["L"]["starttime"] == 900000 + journal.L
+    assert report["roles"]["L"]["pidfd"] == 71
+    assert report["roles"]["L"]["pidfd_hup"] is True
+    assert report["cleanup_complete"] is False
+    assert report["cleanup_failures"]
