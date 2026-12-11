@@ -1,0 +1,2090 @@
+{
+  "$defs": {
+    "analysis": {
+      "additionalProperties": false,
+      "properties": {
+        "birth_count": {
+          "maximum": 2,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "boundary": {
+          "$ref": "#/$defs/boundary"
+        },
+        "cleanup_complete": {
+          "type": "boolean"
+        },
+        "cleanup_failures": {
+          "items": {
+            "pattern": "^containment_entry_[a-z][a-z0-9_]{0,127}$",
+            "type": "string"
+          },
+          "maxItems": 8193,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "event_count": {
+          "maximum": 8192,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "first_failure": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "code": {
+                  "pattern": "^containment_entry_[a-z][a-z0-9_]{0,127}$",
+                  "type": "string"
+                },
+                "seq": {
+                  "maximum": 8192,
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "seq",
+                "code"
+              ],
+              "type": "object"
+            }
+          ]
+        },
+        "observer_pid": {
+          "maximum": 2147483647,
+          "minimum": 2,
+          "type": "integer"
+        },
+        "release_count": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "roles": {
+          "additionalProperties": false,
+          "properties": {
+            "L": {
+              "$ref": "#/$defs/role"
+            },
+            "R": {
+              "$ref": "#/$defs/role"
+            },
+            "T": {
+              "$ref": "#/$defs/role"
+            }
+          },
+          "required": [],
+          "type": "object"
+        },
+        "task_control_complete": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "complete",
+        "task_control_complete",
+        "cleanup_complete",
+        "observer_pid",
+        "first_failure",
+        "cleanup_failures",
+        "event_count",
+        "birth_count",
+        "release_count",
+        "roles",
+        "boundary"
+      ],
+      "type": "object"
+    },
+    "binding": {
+      "additionalProperties": false,
+      "properties": {
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "size_bytes": {
+          "maximum": 33554432,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "size_bytes",
+        "sha256"
+      ],
+      "type": "object"
+    },
+    "boundary": {
+      "additionalProperties": false,
+      "properties": {
+        "authority_effect": {
+          "const": "none",
+          "type": "string"
+        },
+        "b2_complete": {
+          "const": false,
+          "type": "boolean"
+        },
+        "containment_observed": {
+          "const": false,
+          "type": "boolean"
+        },
+        "descriptor_view_qualified": {
+          "const": false,
+          "type": "boolean"
+        },
+        "diagnostic_only": {
+          "const": true,
+          "type": "boolean"
+        },
+        "execution_authorized": {
+          "const": false,
+          "type": "boolean"
+        },
+        "full_host_qualification_completed": {
+          "const": false,
+          "type": "boolean"
+        },
+        "full_joint_terminal_qualified": {
+          "const": false,
+          "type": "boolean"
+        },
+        "l_monitor_park_qualified": {
+          "const": false,
+          "type": "boolean"
+        },
+        "metric_pass": {
+          "type": "null"
+        },
+        "mount_view_qualified": {
+          "const": false,
+          "type": "boolean"
+        },
+        "namespace_view_qualified": {
+          "const": false,
+          "type": "boolean"
+        },
+        "native_execution_observed": {
+          "const": false,
+          "type": "boolean"
+        },
+        "native_mapping_roster_qualified": {
+          "const": false,
+          "type": "boolean"
+        },
+        "original_native_acquisition_performed": {
+          "const": false,
+          "type": "boolean"
+        },
+        "original_signature_admitted": {
+          "const": false,
+          "type": "boolean"
+        },
+        "physical_execution_authenticated": {
+          "const": false,
+          "type": "boolean"
+        },
+        "privileged_filter_readback": {
+          "const": false,
+          "type": "boolean"
+        },
+        "source_binary_equivalence_verified": {
+          "const": false,
+          "type": "boolean"
+        },
+        "startup_helper_execution_observed": {
+          "const": false,
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "diagnostic_only",
+        "native_execution_observed",
+        "startup_helper_execution_observed",
+        "original_native_acquisition_performed",
+        "full_host_qualification_completed",
+        "namespace_view_qualified",
+        "mount_view_qualified",
+        "descriptor_view_qualified",
+        "native_mapping_roster_qualified",
+        "l_monitor_park_qualified",
+        "full_joint_terminal_qualified",
+        "containment_observed",
+        "source_binary_equivalence_verified",
+        "physical_execution_authenticated",
+        "privileged_filter_readback",
+        "original_signature_admitted",
+        "execution_authorized",
+        "b2_complete",
+        "metric_pass",
+        "authority_effect"
+      ],
+      "type": "object"
+    },
+    "capture": {
+      "additionalProperties": false,
+      "properties": {
+        "analysis": {
+          "$ref": "#/$defs/analysis"
+        },
+        "boundary": {
+          "$ref": "#/$defs/boundary"
+        },
+        "events": {
+          "$ref": "#/$defs/binding"
+        },
+        "evidence_origin": {
+          "const": "authored_scripted_control",
+          "type": "string"
+        },
+        "execution_mode": {
+          "const": "scripted",
+          "type": "string"
+        },
+        "observer_pid": {
+          "maximum": 2147483647,
+          "minimum": 2,
+          "type": "integer"
+        },
+        "profile": {
+          "const": "linux_x86_64_containment_entry_control_v0",
+          "type": "string"
+        },
+        "record_type": {
+          "const": "required_gate_idempotence_containment_entry_capture_v0",
+          "type": "string"
+        },
+        "request": {
+          "$ref": "#/$defs/binding"
+        },
+        "stderr": {
+          "$ref": "#/$defs/binding"
+        },
+        "stdout": {
+          "$ref": "#/$defs/binding"
+        }
+      },
+      "required": [
+        "record_type",
+        "profile",
+        "execution_mode",
+        "evidence_origin",
+        "request",
+        "events",
+        "stdout",
+        "stderr",
+        "observer_pid",
+        "analysis",
+        "boundary"
+      ],
+      "type": "object"
+    },
+    "event": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "const": "spawn",
+              "type": "string"
+            },
+            "pid": {
+              "maximum": 2147483647,
+              "minimum": 2,
+              "type": "integer"
+            },
+            "pidfd": {
+              "maximum": 1048575,
+              "minimum": 3,
+              "type": "integer"
+            },
+            "raw": {
+              "additionalProperties": false,
+              "properties": {
+                "exe": {
+                  "maxLength": 524288,
+                  "pattern": "^(?:[0-9a-f]{2})+$",
+                  "type": "string"
+                },
+                "pidfd_info": {
+                  "maxLength": 131072,
+                  "pattern": "^(?:[0-9a-f]{2})+$",
+                  "type": "string"
+                },
+                "stat": {
+                  "maxLength": 131072,
+                  "pattern": "^(?:[0-9a-f]{2})+$",
+                  "type": "string"
+                },
+                "status": {
+                  "maxLength": 131072,
+                  "pattern": "^(?:[0-9a-f]{2})+$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "stat",
+                "status",
+                "pidfd_info",
+                "exe"
+              ],
+              "type": "object"
+            },
+            "seq": {
+              "maximum": 8191,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "t_ns": {
+              "maximum": 18446744073709551615,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "seq",
+            "t_ns",
+            "op",
+            "pid",
+            "pidfd",
+            "raw"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "const": "acquire",
+              "type": "string"
+            },
+            "pid": {
+              "maximum": 2147483647,
+              "minimum": 2,
+              "type": "integer"
+            },
+            "pidfd": {
+              "maximum": 1048575,
+              "minimum": 3,
+              "type": "integer"
+            },
+            "raw": {
+              "additionalProperties": false,
+              "properties": {
+                "exe": {
+                  "maxLength": 524288,
+                  "pattern": "^(?:[0-9a-f]{2})+$",
+                  "type": "string"
+                },
+                "pidfd_info": {
+                  "maxLength": 131072,
+                  "pattern": "^(?:[0-9a-f]{2})+$",
+                  "type": "string"
+                },
+                "stat": {
+                  "maxLength": 131072,
+                  "pattern": "^(?:[0-9a-f]{2})+$",
+                  "type": "string"
+                },
+                "status": {
+                  "maxLength": 131072,
+                  "pattern": "^(?:[0-9a-f]{2})+$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "stat",
+                "status",
+                "pidfd_info",
+                "exe"
+              ],
+              "type": "object"
+            },
+            "seq": {
+              "maximum": 8191,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "t_ns": {
+              "maximum": 18446744073709551615,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "seq",
+            "t_ns",
+            "op",
+            "pid",
+            "pidfd",
+            "raw"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "const": "seize",
+              "type": "string"
+            },
+            "options": {
+              "const": 1048607,
+              "type": "integer"
+            },
+            "pid": {
+              "maximum": 2147483647,
+              "minimum": 2,
+              "type": "integer"
+            },
+            "seq": {
+              "maximum": 8191,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "t_ns": {
+              "maximum": 18446744073709551615,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "seq",
+            "t_ns",
+            "op",
+            "pid",
+            "options"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "const": "interrupt",
+              "type": "string"
+            },
+            "pid": {
+              "maximum": 2147483647,
+              "minimum": 2,
+              "type": "integer"
+            },
+            "seq": {
+              "maximum": 8191,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "t_ns": {
+              "maximum": 18446744073709551615,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "seq",
+            "t_ns",
+            "op",
+            "pid"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "eof": {
+              "const": true,
+              "type": "boolean"
+            },
+            "op": {
+              "const": "release",
+              "type": "string"
+            },
+            "pid": {
+              "maximum": 2147483647,
+              "minimum": 2,
+              "type": "integer"
+            },
+            "seq": {
+              "maximum": 8191,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "t_ns": {
+              "maximum": 18446744073709551615,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "token_hex": {
+              "const": "50554c534576300a",
+              "type": "string"
+            }
+          },
+          "required": [
+            "seq",
+            "t_ns",
+            "op",
+            "pid",
+            "token_hex",
+            "eof"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "memory": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "address": {
+                    "maximum": 18446744073709551615,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "hex": {
+                    "maxLength": 131072,
+                    "pattern": "^(?:[0-9a-f]{2})+$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "address",
+                  "hex"
+                ],
+                "type": "object"
+              },
+              "maxItems": 16,
+              "type": "array"
+            },
+            "op": {
+              "const": "wait",
+              "type": "string"
+            },
+            "pid": {
+              "maximum": 2147483647,
+              "minimum": 2,
+              "type": "integer"
+            },
+            "raw": {
+              "additionalProperties": false,
+              "properties": {
+                "cmdline": {
+                  "maxLength": 131072,
+                  "pattern": "^(?:[0-9a-f]{2})+$",
+                  "type": "string"
+                },
+                "environ": {
+                  "maxLength": 131072,
+                  "pattern": "^(?:[0-9a-f]{2})+$",
+                  "type": "string"
+                },
+                "event_message": {
+                  "maxLength": 16,
+                  "minLength": 16,
+                  "pattern": "^(?:[0-9a-f]{2})+$",
+                  "type": "string"
+                },
+                "exe": {
+                  "maxLength": 524288,
+                  "pattern": "^(?:[0-9a-f]{2})+$",
+                  "type": "string"
+                },
+                "maps": {
+                  "maxLength": 131072,
+                  "pattern": "^(?:[0-9a-f]{2})+$",
+                  "type": "string"
+                },
+                "regs": {
+                  "maxLength": 432,
+                  "minLength": 432,
+                  "pattern": "^(?:[0-9a-f]{2})+$",
+                  "type": "string"
+                },
+                "stat": {
+                  "maxLength": 131072,
+                  "pattern": "^(?:[0-9a-f]{2})+$",
+                  "type": "string"
+                },
+                "status": {
+                  "maxLength": 131072,
+                  "pattern": "^(?:[0-9a-f]{2})+$",
+                  "type": "string"
+                },
+                "syscall_info": {
+                  "maxLength": 160,
+                  "minLength": 48,
+                  "pattern": "^(?:[0-9a-f]{2})+$",
+                  "type": "string"
+                }
+              },
+              "required": [],
+              "type": "object"
+            },
+            "seq": {
+              "maximum": 8191,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "status": {
+              "maximum": 4294967295,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "t_ns": {
+              "maximum": 18446744073709551615,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "seq",
+            "t_ns",
+            "op",
+            "pid",
+            "status",
+            "raw",
+            "memory"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "const": "resume",
+              "type": "string"
+            },
+            "pid": {
+              "maximum": 2147483647,
+              "minimum": 2,
+              "type": "integer"
+            },
+            "request": {
+              "const": "syscall",
+              "type": "string"
+            },
+            "seq": {
+              "maximum": 8191,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "signal": {
+              "const": 0,
+              "type": "integer"
+            },
+            "t_ns": {
+              "maximum": 18446744073709551615,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "seq",
+            "t_ns",
+            "op",
+            "pid",
+            "request",
+            "signal"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "const": "cleanup_begin",
+              "type": "string"
+            },
+            "reason": {
+              "enum": [
+                "normal",
+                "failure"
+              ],
+              "type": "string"
+            },
+            "seq": {
+              "maximum": 8191,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "t_ns": {
+              "maximum": 18446744073709551615,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "seq",
+            "t_ns",
+            "op",
+            "reason"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "const": "adopt",
+              "type": "string"
+            },
+            "pid": {
+              "maximum": 2147483647,
+              "minimum": 2,
+              "type": "integer"
+            },
+            "raw": {
+              "additionalProperties": false,
+              "properties": {
+                "stat": {
+                  "maxLength": 131072,
+                  "pattern": "^(?:[0-9a-f]{2})+$",
+                  "type": "string"
+                },
+                "status": {
+                  "maxLength": 131072,
+                  "pattern": "^(?:[0-9a-f]{2})+$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "stat",
+                "status"
+              ],
+              "type": "object"
+            },
+            "seq": {
+              "maximum": 8191,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "t_ns": {
+              "maximum": 18446744073709551615,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "seq",
+            "t_ns",
+            "op",
+            "pid",
+            "raw"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "errno": {
+              "maximum": 4095,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "op": {
+              "const": "pidfd_signal",
+              "type": "string"
+            },
+            "pid": {
+              "maximum": 2147483647,
+              "minimum": 2,
+              "type": "integer"
+            },
+            "pidfd": {
+              "maximum": 1048575,
+              "minimum": 3,
+              "type": "integer"
+            },
+            "result": {
+              "enum": [
+                -1,
+                0
+              ],
+              "type": "integer"
+            },
+            "seq": {
+              "maximum": 8191,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "signal": {
+              "const": 9,
+              "type": "integer"
+            },
+            "t_ns": {
+              "maximum": 18446744073709551615,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "seq",
+            "t_ns",
+            "op",
+            "pid",
+            "pidfd",
+            "signal",
+            "result",
+            "errno"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "const": "pidfd_poll",
+              "type": "string"
+            },
+            "pid": {
+              "maximum": 2147483647,
+              "minimum": 2,
+              "type": "integer"
+            },
+            "pidfd": {
+              "maximum": 1048575,
+              "minimum": 3,
+              "type": "integer"
+            },
+            "revents": {
+              "maximum": 65535,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "seq": {
+              "maximum": 8191,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "t_ns": {
+              "maximum": 18446744073709551615,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "seq",
+            "t_ns",
+            "op",
+            "pid",
+            "pidfd",
+            "revents"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "errno": {
+              "const": 10,
+              "type": "integer"
+            },
+            "op": {
+              "const": "wait_drained",
+              "type": "string"
+            },
+            "seq": {
+              "maximum": 8191,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "t_ns": {
+              "maximum": 18446744073709551615,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "seq",
+            "t_ns",
+            "op",
+            "errno"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "pattern": "^[a-z][a-z0-9_]{0,127}$",
+              "type": "string"
+            },
+            "errno": {
+              "maximum": 4095,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "op": {
+              "const": "failure",
+              "type": "string"
+            },
+            "seq": {
+              "maximum": 8191,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "t_ns": {
+              "maximum": 18446744073709551615,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "seq",
+            "t_ns",
+            "op",
+            "code",
+            "errno"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "events": {
+      "items": {
+        "$ref": "#/$defs/event"
+      },
+      "maxItems": 8192,
+      "type": "array"
+    },
+    "request": {
+      "additionalProperties": false,
+      "properties": {
+        "boundary": {
+          "$ref": "#/$defs/boundary"
+        },
+        "evidence_origin": {
+          "const": "authored_scripted_control",
+          "type": "string"
+        },
+        "execution_mode": {
+          "const": "scripted",
+          "type": "string"
+        },
+        "limits": {
+          "additionalProperties": false,
+          "properties": {
+            "attempts": {
+              "const": 1,
+              "type": "integer"
+            },
+            "births": {
+              "const": 2,
+              "type": "integer"
+            },
+            "capture_bytes": {
+              "const": 33554432,
+              "type": "integer"
+            },
+            "cleanup_event_reserve": {
+              "const": 128,
+              "type": "integer"
+            },
+            "cleanup_seconds": {
+              "const": 5,
+              "type": "integer"
+            },
+            "events": {
+              "const": 8192,
+              "type": "integer"
+            },
+            "memory_bytes_per_stop": {
+              "const": 1048576,
+              "type": "integer"
+            },
+            "observation_seconds": {
+              "const": 30,
+              "type": "integer"
+            },
+            "raw_read_bytes": {
+              "const": 65536,
+              "type": "integer"
+            },
+            "request_bytes": {
+              "const": 262144,
+              "type": "integer"
+            },
+            "retries": {
+              "const": 0,
+              "type": "integer"
+            },
+            "stderr_bytes": {
+              "const": 4096,
+              "type": "integer"
+            },
+            "stdout_bytes": {
+              "const": 65536,
+              "type": "integer"
+            },
+            "tasks": {
+              "const": 3,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "attempts",
+            "retries",
+            "tasks",
+            "births",
+            "events",
+            "cleanup_event_reserve",
+            "observation_seconds",
+            "cleanup_seconds",
+            "stdout_bytes",
+            "stderr_bytes",
+            "capture_bytes",
+            "raw_read_bytes",
+            "memory_bytes_per_stop",
+            "request_bytes"
+          ],
+          "type": "object"
+        },
+        "payloads": {
+          "items": false,
+          "maxItems": 11,
+          "minItems": 11,
+          "prefixItems": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "path": {
+                  "const": "arguments.bin",
+                  "type": "string"
+                },
+                "sha256": {
+                  "const": "52757caea06d247ac1cf3433c06974bdecba7ecb069e8759f07a91465c882847",
+                  "type": "string"
+                },
+                "size_bytes": {
+                  "const": 454,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "path",
+                "size_bytes",
+                "sha256"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "path": {
+                  "const": "containment.bpf",
+                  "type": "string"
+                },
+                "sha256": {
+                  "const": "9f3570a87b1fde59299d69d242496cbd9d2f1b1631a40dbc5ed8e4976edfa6ab",
+                  "type": "string"
+                },
+                "size_bytes": {
+                  "const": 1160,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "path",
+                "size_bytes",
+                "sha256"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "path": {
+                  "const": "entry.elf",
+                  "type": "string"
+                },
+                "sha256": {
+                  "const": "7a21b2e4d60dc080149d9a919b604e39f6fb29be42d462e979b46d3c439b95ab",
+                  "type": "string"
+                },
+                "size_bytes": {
+                  "const": 9568,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "path",
+                "size_bytes",
+                "sha256"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "path": {
+                  "const": "helper.elf",
+                  "type": "string"
+                },
+                "sha256": {
+                  "const": "8685dea24697a628c244f6fe9e2a0c43e38c95edcf1209e1c6912c3d0091a90a",
+                  "type": "string"
+                },
+                "size_bytes": {
+                  "const": 16552,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "path",
+                "size_bytes",
+                "sha256"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "path": {
+                  "const": "native/bwrap",
+                  "type": "string"
+                },
+                "sha256": {
+                  "const": "573236e5328ac2ebb08f59ae3a9805b4f8d12bdef14be8af4450d5463294985f",
+                  "type": "string"
+                },
+                "size_bytes": {
+                  "const": 80248,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "path",
+                "size_bytes",
+                "sha256"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "path": {
+                  "const": "native/ld-linux-x86-64.so.2",
+                  "type": "string"
+                },
+                "sha256": {
+                  "const": "c8438e4fde1934e61c88311633f00949ff645d5c04cdb8671fa3d78164d2f307",
+                  "type": "string"
+                },
+                "size_bytes": {
+                  "const": 225672,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "path",
+                "size_bytes",
+                "sha256"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "path": {
+                  "const": "native/libc.so.6",
+                  "type": "string"
+                },
+                "sha256": {
+                  "const": "9792e3cbb541c8f44c7acf5f14f4022ea62998ecc787d326bed4d8b6547dfd92",
+                  "type": "string"
+                },
+                "size_bytes": {
+                  "const": 1995216,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "path",
+                "size_bytes",
+                "sha256"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "path": {
+                  "const": "native/libcap.so.2",
+                  "type": "string"
+                },
+                "sha256": {
+                  "const": "41217b0af128444f66dee8adda52b2ceaf19da00e5b0b155e2b87b857671286b",
+                  "type": "string"
+                },
+                "size_bytes": {
+                  "const": 47288,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "path",
+                "size_bytes",
+                "sha256"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "path": {
+                  "const": "native/libpcre2-8.so.0",
+                  "type": "string"
+                },
+                "sha256": {
+                  "const": "92e9b4167f9bbc237ca8f5526d82ee99ec9f8dbd0270ef1dd0ab24e2217f48e3",
+                  "type": "string"
+                },
+                "size_bytes": {
+                  "const": 711216,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "path",
+                "size_bytes",
+                "sha256"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "path": {
+                  "const": "native/libselinux.so.1",
+                  "type": "string"
+                },
+                "sha256": {
+                  "const": "5cb5293b4e7590463b94f7b23152d54807a6a2ccaf8cac9e343908c6692c086c",
+                  "type": "string"
+                },
+                "size_bytes": {
+                  "const": 202984,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "path",
+                "size_bytes",
+                "sha256"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "path": {
+                  "const": "task-guard.bpf",
+                  "type": "string"
+                },
+                "sha256": {
+                  "const": "cc75cb083fb0f6b235eb429384dfb5aaffdd4653891eb2010cd0fd5b6939a51f",
+                  "type": "string"
+                },
+                "size_bytes": {
+                  "const": 272,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "path",
+                "size_bytes",
+                "sha256"
+              ],
+              "type": "object"
+            }
+          ],
+          "type": "array"
+        },
+        "plan": {
+          "additionalProperties": false,
+          "properties": {
+            "path": {
+              "const": "docs/compute/required_gate_idempotence_containment_entry_plan_v0/plan_v0.json",
+              "type": "string"
+            },
+            "sha256": {
+              "const": "dee57c7b8e4abf86227404ba4c9efc51ced69633e1128295a2d2cef8b78318e0",
+              "type": "string"
+            },
+            "size_bytes": {
+              "const": 21284,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "path",
+            "size_bytes",
+            "sha256"
+          ],
+          "type": "object"
+        },
+        "profile": {
+          "const": "linux_x86_64_containment_entry_control_v0",
+          "type": "string"
+        },
+        "record_type": {
+          "const": "required_gate_idempotence_containment_entry_request_v0",
+          "type": "string"
+        },
+        "source_inventory": {
+          "items": false,
+          "maxItems": 22,
+          "minItems": 22,
+          "prefixItems": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "path": {
+                  "const": ".github/workflows/required_gate_idempotence_containment_startup_build_v0.yml",
+                  "type": "string"
+                },
+                "sha256": {
+                  "const": "ece760f79afc9bb03aa7061635d551ffedb427e463137f591776cdec5c26e457",
+                  "type": "string"
+                },
+                "size_bytes": {
+                  "const": 11662,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "path",
+                "size_bytes",
+                "sha256"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "path": {
+                  "const": "docs/compute/required_gate_idempotence_containment_entry_plan_v0/plan_v0.json",
+                  "type": "string"
+                },
+                "sha256": {
+                  "const": "dee57c7b8e4abf86227404ba4c9efc51ced69633e1128295a2d2cef8b78318e0",
+                  "type": "string"
+                },
+                "size_bytes": {
+                  "const": 21284,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "path",
+                "size_bytes",
+                "sha256"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "path": {
+                  "const": "docs/compute/required_gate_idempotence_containment_entry_plan_v0/source_bindings_v0.json",
+                  "type": "string"
+                },
+                "sha256": {
+                  "const": "80190d88ac4e0b654cd8a315b67062aab171a24f81d9fa99108c6d7351930fd0",
+                  "type": "string"
+                },
+                "size_bytes": {
+                  "const": 21350,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "path",
+                "size_bytes",
+                "sha256"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "path": {
+                  "const": "docs/compute/required_gate_idempotence_containment_startup_build_v0/build_policy_v0.json",
+                  "type": "string"
+                },
+                "sha256": {
+                  "const": "ae51b88a38167b731c036832a84d46c37d266b8c47d9b7269e81f3e45c305ff6",
+                  "type": "string"
+                },
+                "size_bytes": {
+                  "const": 2961,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "path",
+                "size_bytes",
+                "sha256"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "path": {
+                  "const": "docs/compute/required_gate_idempotence_containment_task_guard_v0/contract_v0.json",
+                  "type": "string"
+                },
+                "sha256": {
+                  "const": "20a17df1c1307ef5113044335ee70b8aa96d7d68322f1acc1fe5e9a18ba8bf64",
+                  "type": "string"
+                },
+                "size_bytes": {
+                  "const": 12962,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "path",
+                "size_bytes",
+                "sha256"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "path": {
+                  "const": "schemas/required_gate_idempotence_containment_entry_plan_v0.schema.json",
+                  "type": "string"
+                },
+                "sha256": {
+                  "const": "58f46b593fae80fe25ba1911b5aed5134a98d04f5d371e2bdeaebb680c9f28a3",
+                  "type": "string"
+                },
+                "size_bytes": {
+                  "const": 65002,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "path",
+                "size_bytes",
+                "sha256"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "path": {
+                  "const": "schemas/required_gate_idempotence_containment_entry_v0.schema.json",
+                  "type": "string"
+                },
+                "sha256": {
+                  "pattern": "^[0-9a-f]{64}$",
+                  "type": "string"
+                },
+                "size_bytes": {
+                  "maximum": 1048576,
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "path",
+                "size_bytes",
+                "sha256"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "path": {
+                  "const": "schemas/required_gate_idempotence_containment_startup_build_v0.schema.json",
+                  "type": "string"
+                },
+                "sha256": {
+                  "const": "a1d2e06556357fbc7faaab128f10d005f52ede8430a8081a2974c8382dfe95d1",
+                  "type": "string"
+                },
+                "size_bytes": {
+                  "const": 23425,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "path",
+                "size_bytes",
+                "sha256"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "path": {
+                  "const": "schemas/required_gate_idempotence_containment_task_guard_v0.schema.json",
+                  "type": "string"
+                },
+                "sha256": {
+                  "const": "97b753934024c4253a217ab9e906824d016d6144a27f615f7ed678dc5abada44",
+                  "type": "string"
+                },
+                "size_bytes": {
+                  "const": 116458,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "path",
+                "size_bytes",
+                "sha256"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "path": {
+                  "const": "tools/build_required_gate_idempotence_containment_startup_v0.py",
+                  "type": "string"
+                },
+                "sha256": {
+                  "const": "e129a379882dc83c2daa0f7e541ce23d5d82c73fc03091caaa79c305567f7cc5",
+                  "type": "string"
+                },
+                "size_bytes": {
+                  "const": 34520,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "path",
+                "size_bytes",
+                "sha256"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "path": {
+                  "const": "tools/check_required_gate_idempotence_containment_entry_plan_v0.py",
+                  "type": "string"
+                },
+                "sha256": {
+                  "const": "c8f3f70b1780dc14d8e8b6ef684714bbab6be8d691d5685558424610d1231167",
+                  "type": "string"
+                },
+                "size_bytes": {
+                  "const": 154932,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "path",
+                "size_bytes",
+                "sha256"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "path": {
+                  "const": "tools/check_required_gate_idempotence_containment_entry_v0.py",
+                  "type": "string"
+                },
+                "sha256": {
+                  "pattern": "^[0-9a-f]{64}$",
+                  "type": "string"
+                },
+                "size_bytes": {
+                  "maximum": 1048576,
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "path",
+                "size_bytes",
+                "sha256"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "path": {
+                  "const": "tools/check_required_gate_idempotence_containment_startup_build_v0.py",
+                  "type": "string"
+                },
+                "sha256": {
+                  "const": "12d42b91b5680d4c4a3a6f1b444246e119f5d98a2ef5342056c64a96a76aa73f",
+                  "type": "string"
+                },
+                "size_bytes": {
+                  "const": 38415,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "path",
+                "size_bytes",
+                "sha256"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "path": {
+                  "const": "tools/check_required_gate_idempotence_containment_task_guard_v0.py",
+                  "type": "string"
+                },
+                "sha256": {
+                  "const": "5be04d1fbf22c9de4ae0a93d9348ef0740568b68be9c3d60c6027dedb04085ad",
+                  "type": "string"
+                },
+                "size_bytes": {
+                  "const": 40713,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "path",
+                "size_bytes",
+                "sha256"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "path": {
+                  "const": "tools/check_required_gate_idempotence_entry_task_guard_v0.py",
+                  "type": "string"
+                },
+                "sha256": {
+                  "const": "25fa48cc1824c0641fe0ba9265fbe3c698a3f36b19cb29adf212ffa8b049b58e",
+                  "type": "string"
+                },
+                "size_bytes": {
+                  "const": 24395,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "path",
+                "size_bytes",
+                "sha256"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "path": {
+                  "const": "tools/collect_required_gate_idempotence_containment_entry_v0.py",
+                  "type": "string"
+                },
+                "sha256": {
+                  "pattern": "^[0-9a-f]{64}$",
+                  "type": "string"
+                },
+                "size_bytes": {
+                  "maximum": 1048576,
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "path",
+                "size_bytes",
+                "sha256"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "path": {
+                  "const": "tools/prepare_required_gate_idempotence_containment_entry_v0.py",
+                  "type": "string"
+                },
+                "sha256": {
+                  "pattern": "^[0-9a-f]{64}$",
+                  "type": "string"
+                },
+                "size_bytes": {
+                  "maximum": 1048576,
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "path",
+                "size_bytes",
+                "sha256"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "path": {
+                  "const": "tools/required_gate_idempotence_containment_entry_v0.py",
+                  "type": "string"
+                },
+                "sha256": {
+                  "pattern": "^[0-9a-f]{64}$",
+                  "type": "string"
+                },
+                "size_bytes": {
+                  "maximum": 1048576,
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "path",
+                "size_bytes",
+                "sha256"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "path": {
+                  "const": "tools/required_gate_idempotence_containment_policy_v0.py",
+                  "type": "string"
+                },
+                "sha256": {
+                  "const": "105c72f436d4c13d21da160eb185fa3fc17663a8e904b43b7c30f88691573a03",
+                  "type": "string"
+                },
+                "size_bytes": {
+                  "const": 3823,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "path",
+                "size_bytes",
+                "sha256"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "path": {
+                  "const": "tools/required_gate_idempotence_containment_startup_v0.c",
+                  "type": "string"
+                },
+                "sha256": {
+                  "const": "0ae15697c524fc13c2ac0f04d2a1c1d44c7e5952e6b285a4add2799a740d4409",
+                  "type": "string"
+                },
+                "size_bytes": {
+                  "const": 27461,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "path",
+                "size_bytes",
+                "sha256"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "path": {
+                  "const": "tools/required_gate_idempotence_containment_task_guard_v0.py",
+                  "type": "string"
+                },
+                "sha256": {
+                  "const": "b073d370c8081337cb658929a53802bdbfa73d4f0bf4bf677dc716ef9dd76802",
+                  "type": "string"
+                },
+                "size_bytes": {
+                  "const": 19568,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "path",
+                "size_bytes",
+                "sha256"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "path": {
+                  "const": "tools/required_gate_idempotence_entry_task_guard_v0.py",
+                  "type": "string"
+                },
+                "sha256": {
+                  "const": "7d739ea58aa248c6d1785882847ee1d45b9e32925514cc7b0cf510558fbdf83d",
+                  "type": "string"
+                },
+                "size_bytes": {
+                  "const": 23130,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "path",
+                "size_bytes",
+                "sha256"
+              ],
+              "type": "object"
+            }
+          ],
+          "type": "array"
+        },
+        "startup_build": {
+          "additionalProperties": false,
+          "properties": {
+            "archive": {
+              "additionalProperties": false,
+              "properties": {
+                "sha256": {
+                  "const": "aa770c3ea2422e1b10a04937b4f316106c0a52347f3604f6a2c29b6cda5af22d",
+                  "type": "string"
+                },
+                "size_bytes": {
+                  "const": 1480287,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "size_bytes",
+                "sha256"
+              ],
+              "type": "object"
+            },
+            "artifact_id": {
+              "const": 16466495943,
+              "type": "integer"
+            },
+            "record": {
+              "additionalProperties": false,
+              "properties": {
+                "sha256": {
+                  "const": "f824ff423d93302da0d137599db2b0087447955ad69e0646189ce8cb309bffdc",
+                  "type": "string"
+                },
+                "size_bytes": {
+                  "const": 350632,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "size_bytes",
+                "sha256"
+              ],
+              "type": "object"
+            },
+            "report": {
+              "additionalProperties": false,
+              "properties": {
+                "sha256": {
+                  "const": "a2ddb134366914651e01f508187e02e3eb750e4569f6f00a514f0f478f6b7ac0",
+                  "type": "string"
+                },
+                "size_bytes": {
+                  "const": 5724,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "size_bytes",
+                "sha256"
+              ],
+              "type": "object"
+            },
+            "run_attempt": {
+              "const": 1,
+              "type": "integer"
+            },
+            "run_id": {
+              "const": 48668069644,
+              "type": "integer"
+            },
+            "source_commit": {
+              "const": "baedbb32baa375f1dccd2bfea25ab69bbba04ca3",
+              "type": "string"
+            }
+          },
+          "required": [
+            "source_commit",
+            "run_id",
+            "run_attempt",
+            "artifact_id",
+            "archive",
+            "record",
+            "report"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "record_type",
+        "profile",
+        "execution_mode",
+        "evidence_origin",
+        "payloads",
+        "startup_build",
+        "plan",
+        "source_inventory",
+        "limits",
+        "boundary"
+      ],
+      "type": "object"
+    },
+    "role": {
+      "additionalProperties": false,
+      "properties": {
+        "exec_count": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "filter_submissions": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "filter_successes": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "parent_pid": {
+          "maximum": 2147483647,
+          "minimum": 2,
+          "type": "integer"
+        },
+        "pid": {
+          "maximum": 2147483647,
+          "minimum": 2,
+          "type": "integer"
+        },
+        "pidfd": {
+          "maximum": 1048575,
+          "minimum": 3,
+          "type": "integer"
+        },
+        "pidfd_hup": {
+          "type": "boolean"
+        },
+        "r_wait4_park": {
+          "type": "boolean"
+        },
+        "starttime": {
+          "maximum": 18446744073709551615,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "terminal_exec_stop": {
+          "type": "boolean"
+        },
+        "termination_wait_count": {
+          "maximum": 2,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "pid",
+        "pidfd",
+        "starttime",
+        "parent_pid",
+        "exec_count",
+        "filter_submissions",
+        "filter_successes",
+        "terminal_exec_stop",
+        "r_wait4_park",
+        "termination_wait_count",
+        "pidfd_hup"
+      ],
+      "type": "object"
+    },
+    "verification": {
+      "additionalProperties": false,
+      "properties": {
+        "analysis": {
+          "$ref": "#/$defs/analysis"
+        },
+        "boundary": {
+          "$ref": "#/$defs/boundary"
+        },
+        "events": {
+          "$ref": "#/$defs/binding"
+        },
+        "profile": {
+          "const": "linux_x86_64_containment_entry_control_v0",
+          "type": "string"
+        },
+        "record": {
+          "$ref": "#/$defs/binding"
+        },
+        "record_type": {
+          "const": "required_gate_idempotence_containment_entry_verification_v0",
+          "type": "string"
+        },
+        "record_verified": {
+          "const": true,
+          "type": "boolean"
+        },
+        "request": {
+          "$ref": "#/$defs/binding"
+        }
+      },
+      "required": [
+        "record_type",
+        "profile",
+        "record",
+        "request",
+        "events",
+        "analysis",
+        "boundary",
+        "record_verified"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "urn:pulsemech:required-gate-idempotence-containment-entry:v0",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Closed data formats only. Native/full-containment admission, L monitor park, views and authority remain unconditionally unqualified. Semantic raw-event replay is additionally required.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/request"
+    },
+    {
+      "$ref": "#/$defs/capture"
+    },
+    {
+      "$ref": "#/$defs/verification"
+    },
+    {
+      "$ref": "#/$defs/events"
+    }
+  ],
+  "title": "Scripted containment entry task-control core v0"
+}

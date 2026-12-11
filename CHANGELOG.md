@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Implement the [B2 scripted containment-entry task-control core](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_v0.md).
+  Reconstruct the selected startup build and input packet, check raw authored
+  L/R/T control events, preserve incomplete results and independently replay
+  exact event/output bytes. Preserve the original startup artifact and retain
+  the separate native host, view, descriptor and original-containment gates.
+
 - Add a [recorded compile-only build route for the B2 startup helper](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_STARTUP_BUILD_v0.md).
   Bind the existing helper source, fixed recipe and selected compiler; preserve
   two builds and independently check their original files and equal ELF bytes.
