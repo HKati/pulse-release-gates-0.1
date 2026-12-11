@@ -116,8 +116,8 @@ def main(argv=None):
         entry.need(hashlib.sha256(raw_events).hexdigest() == args.expected_events_sha256,
                    "expected_events_digest")
         events = checker.parse(raw_events, maximum=entry.LIMITS["capture_bytes"])
-        stdout = entry.build_check.read_file(args.stdout, entry.LIMITS["stdout_bytes"]) if args.stdout else b""
-        stderr = entry.build_check.read_file(args.stderr, entry.LIMITS["stderr_bytes"]) if args.stderr else b""
+        stdout = checker.read_output_file(args.stdout, entry.LIMITS["stdout_bytes"]) if args.stdout else b""
+        stderr = checker.read_output_file(args.stderr, entry.LIMITS["stderr_bytes"]) if args.stderr else b""
         capture = capture_scripted(prepared, events, observer_pid=args.observer_pid,
                                    stdout_bytes=stdout, stderr_bytes=stderr)
         # Preserve the selected original event encoding, including whitespace.

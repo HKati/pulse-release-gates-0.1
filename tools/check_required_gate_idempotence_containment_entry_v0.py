@@ -962,6 +962,16 @@ class TraceState:
         self.seq += 1
         cleanup_context = self.cleanup
         try:
+            # Initial creation also incurs cleanup before its executable,
+            # identity, pidfd or event shape can be admitted.  Quarantine is
+            # not ownership.  An invalid or already-owned PID is ambiguous;
+            # an existing task's removal must not discharge another spawn.
+            if type(event) is dict and event.get("op") == "spawn":
+                pid = event.get("pid")
+                if type(pid) is int and 2 <= pid <= 2147483647 and pid not in self.tasks:
+                    self.observed_children.add(pid)
+                else:
+                    self.unidentified_birth = True
             # A rejected birth can still describe a created task.  Retain
             # its quarantine obligation before any semantic gate rejects the
             # event, so cleanup cannot silently forget an unacquired child.

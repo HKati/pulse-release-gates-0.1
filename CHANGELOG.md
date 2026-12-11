@@ -11,6 +11,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   L/R/T control events, preserve incomplete results and independently replay
   exact event/output bytes. Preserve the original startup artifact and retain
   the separate native host, view, descriptor and original-containment gates.
+  Accept explicitly supplied empty output files in the collection CLI, and
+  retain cleanup obligations for rejected initial spawns and ambiguous spawn
+  identities. Add focused regressions for both review findings.
 
 - Add a [recorded compile-only build route for the B2 startup helper](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_STARTUP_BUILD_v0.md).
   Bind the existing helper source, fixed recipe and selected compiler; preserve

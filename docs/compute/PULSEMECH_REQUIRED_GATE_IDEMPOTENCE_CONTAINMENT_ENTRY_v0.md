@@ -152,6 +152,10 @@ capture is bounded by 32 MiB.
 The result retains the first failing event and cleanup failures separately.
 Cleanup accounting in incomplete role graphs covers only identities actually
 acquired; an observed but unacquired child keeps cleanup incomplete.
+Initial spawn events create this obligation before event-shape or executable,
+task and pidfd admission. Rejected spawns receive no owned role. Invalid or
+already-owned spawn PIDs retain an unresolved obligation, so removing an
+earlier task cannot discharge an ambiguous second spawn.
 Final accounting uses owned terminal states, pidfd hangup and a global drained
 wait ledger. A fixed count of three waits, a readable pidfd or an isolated ESRCH
 does not establish complete removal.
@@ -215,18 +219,23 @@ python -B tools/check_required_gate_idempotence_containment_entry_v0.py \
   --out /tmp/containment-entry-verification-v0.json
 ```
 
-An empty stdout or stderr is a valid stream. The stream reader retains bounded
+An empty stdout or stderr is a valid stream, including when either or both
+files are explicitly supplied to the collection CLI. Both collection and
+checker CLIs use the empty-aware stream reader. The reader retains bounded
 reads, no-follow path traversal, regular-file and single-link checks, and fresh
 public-path identity verification. Request, record, event and payload files
 retain their nonempty requirements.
 
 ## Development validation
 
-The focused registered-module selection passed **170 tests**: 166 new controls
+The focused registered-module selection passed **195 tests**: 191 new controls
 and four existing preservation/registration checks. The new cases cover valid
 notification orders, raw-evidence contradictions, ABI-sensitive clone/wait and
 filter details, incomplete cleanup, deadline handling, publication races and
-the actual checker CLI's empty-output and unsafe-output-input behavior.
+both CLIs' empty-output and unsafe-output-input behavior. The 25 review
+regressions additionally cover rejected initial spawns, malformed or reused
+spawn identities, retained first failures and rejection of forged successful
+cleanup summaries.
 
 Preparation and collection completed through their Python CLIs using selected
 payloads and an authored event stream. Two fresh checker CLI processes returned

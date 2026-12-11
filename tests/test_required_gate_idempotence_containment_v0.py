@@ -29897,3 +29897,208 @@ def test_containment_entry_core_checker_cli_rejects_unsafe_or_oversized_output_f
     assert terminal.out == "" and terminal.err
     assert replay_calls == []  # Reject the file itself, before digest/replay checks.
     assert not invocation.output.exists()
+
+
+# PR 3096 review regressions: explicit empty collector streams and initial
+# spawn rejection accounting. All event/task bytes remain authored controls.
+# These cases reuse the preceding independent fixture; no subject executes.
+
+def _cec_review_collector_cli_case(case, directory, streams):
+    packet = directory / "request-packet"
+    _cec_core().write_packet(case.prepared, packet)
+    events_bytes = _cec_canonical(_cec_Journal(case).lifecycle().events)
+    events_path = directory / "events.json"
+    events_path.write_bytes(events_bytes)
+    output = directory / "capture"
+    arguments = [
+        "--request-packet", str(packet),
+        "--expected-request-sha256", _cec_sha(case.prepared.request_bytes),
+        "--events", str(events_path),
+        "--expected-events-sha256", _cec_sha(events_bytes),
+        "--observer-pid", "4000", "--out", str(output),
+    ]
+    inputs = {}
+    for name, raw in streams.items():
+        path = directory / (name + ".input.bin")
+        path.write_bytes(raw)
+        inputs[name] = path
+        arguments.extend(("--" + name, str(path)))
+    return SimpleNamespace(arguments=arguments, output=output, streams=streams,
+                           inputs=inputs, events_bytes=events_bytes)
+
+
+@pytest.mark.parametrize("selection", ["stdout", "stderr", "both"])
+def test_containment_entry_core_review_collector_cli_accepts_explicit_empty_streams(_cec_case, tmp_path, capsys, monkeypatch, selection):
+    streams = {name: b"" for name in (("stdout", "stderr") if selection == "both" else (selection,))}
+    invocation = _cec_review_collector_cli_case(_cec_case, tmp_path, streams)
+    monkeypatch.setattr(subprocess, "run", _cec_forbidden)
+    monkeypatch.setattr(subprocess, "Popen", _cec_forbidden)
+    monkeypatch.setattr(os, "fork", _cec_forbidden)
+    monkeypatch.setattr(os, "execve", _cec_forbidden)
+    assert _cec_case.collector.main(invocation.arguments) == 0
+    terminal = capsys.readouterr()
+    assert terminal.err == ""
+    receipt = json.loads(terminal.out)
+    assert receipt["complete"] is True
+    assert receipt["execution_mode"] == "scripted"
+    assert receipt["execution_authorized"] is False and receipt["authority_effect"] == "none"
+    captured = _cec_case.collector.CapturedEntry(
+        (invocation.output / "record.json").read_bytes(),
+        (invocation.output / "events.json").read_bytes(),
+        (invocation.output / "stdout.bin").read_bytes(),
+        (invocation.output / "stderr.bin").read_bytes())
+    assert captured.events_bytes == invocation.events_bytes
+    assert captured.stdout_bytes == captured.stderr_bytes == b""
+    verified = _cec_verify(_cec_case, captured)
+    assert verified["analysis"]["complete"] is True
+    _cec_assert_boundary(verified)
+
+
+def test_containment_entry_core_review_collector_cli_preserves_nonempty_streams_at_each_limit(_cec_case, tmp_path, capsys):
+    stdout, stderr = bytes(range(256)) * 256, bytes(reversed(range(256))) * 16
+    assert len(stdout) == 65536 and len(stderr) == 4096
+    invocation = _cec_review_collector_cli_case(_cec_case, tmp_path, {"stdout": stdout, "stderr": stderr})
+    assert _cec_case.collector.main(invocation.arguments) == 0
+    terminal = capsys.readouterr()
+    assert terminal.err == "" and json.loads(terminal.out)["complete"] is True
+    captured = _cec_case.collector.CapturedEntry(
+        (invocation.output / "record.json").read_bytes(),
+        (invocation.output / "events.json").read_bytes(),
+        (invocation.output / "stdout.bin").read_bytes(),
+        (invocation.output / "stderr.bin").read_bytes())
+    assert captured.stdout_bytes == stdout and captured.stderr_bytes == stderr
+    assert captured.events_bytes == invocation.events_bytes
+    verified = _cec_verify(_cec_case, captured)
+    assert verified["analysis"]["complete"] is True
+    _cec_assert_boundary(verified)
+
+
+@pytest.mark.parametrize("stream,limit", [("stdout", 65536), ("stderr", 4096)])
+@pytest.mark.parametrize("fault", ["file_symlink", "hardlink", "parent_symlink", "over_limit"])
+def test_containment_entry_core_review_collector_cli_keeps_stream_file_safety(_cec_case, tmp_path, capsys, monkeypatch, stream, limit, fault):
+    invocation = _cec_review_collector_cli_case(_cec_case, tmp_path, {stream: b"authored output\0\xff"})
+    selected = invocation.inputs[stream]
+    if fault in {"file_symlink", "hardlink"}:
+        outside = tmp_path / "owner-output.bin"
+        outside.write_bytes(selected.read_bytes())
+        selected.unlink()
+        if fault == "file_symlink":
+            selected.symlink_to(outside)
+        else:
+            os.link(outside, selected)
+    elif fault == "parent_symlink":
+        alias = tmp_path / "aliased-inputs"
+        alias.symlink_to(tmp_path, target_is_directory=True)
+        at = invocation.arguments.index("--" + stream) + 1
+        invocation.arguments[at] = str(alias / selected.name)
+    elif fault == "over_limit":
+        selected.write_bytes(b"x" * (limit + 1))
+    capture_calls = []
+    original_capture = _cec_case.collector.capture_scripted
+    def observed_capture(*args, **kwargs):
+        capture_calls.append(True)
+        return original_capture(*args, **kwargs)
+    monkeypatch.setattr(_cec_case.collector, "capture_scripted", observed_capture)
+    assert _cec_case.collector.main(invocation.arguments) == 2
+    terminal = capsys.readouterr()
+    assert terminal.out == "" and terminal.err
+    assert capture_calls == []
+    assert not invocation.output.exists()
+
+
+def _cec_review_rejected_spawn_events(case, fault="wrong_executable"):
+    journal = _cec_Journal(case)
+    journal.acquire(journal.L)
+    spawn = journal.events[0]
+    if fault == "wrong_executable":
+        spawn["raw"]["exe"] = case.payloads["entry.elf"].hex()
+    elif fault == "missing_executable":
+        del spawn["raw"]["exe"]
+    elif fault == "missing_pidfd_info":
+        del spawn["raw"]["pidfd_info"]
+    elif fault == "malformed_stat":
+        spawn["raw"]["stat"] = b"not a proc stat record\n".hex()
+    elif fault == "missing_raw":
+        del spawn["raw"]
+    elif fault == "extra_spawn_field":
+        spawn["assumed_owned"] = True
+    elif fault == "missing_pid":
+        del spawn["pid"]
+    elif fault == "string_pid":
+        spawn["pid"] = str(spawn["pid"])
+    elif fault == "boolean_pid":
+        spawn["pid"] = True
+    elif fault == "out_of_range_pid":
+        spawn["pid"] = 1 << 63
+    journal.add("cleanup_begin", reason="failure")
+    journal.add("wait_drained", errno=10)
+    return journal
+
+
+@pytest.mark.parametrize("fault", ["wrong_executable", "missing_executable", "missing_pidfd_info",
+                                       "malformed_stat", "missing_raw", "extra_spawn_field",
+                                       "missing_pid", "string_pid", "boolean_pid", "out_of_range_pid"])
+def test_containment_entry_core_review_rejected_spawn_cannot_disappear_into_empty_cleanup(_cec_case, fault):
+    journal = _cec_review_rejected_spawn_events(_cec_case, fault)
+    report = _cec_assert_rejected(_cec_case, journal.events, first_seq=0)
+    assert report["roles"] == {}
+    assert report["task_control_complete"] is False
+    assert report["cleanup_complete"] is False
+    assert report["cleanup_failures"]
+    first_failure = copy.deepcopy(report["first_failure"])
+    # Even another cleanup defect must not replace the admission failure.
+    journal.events[-1]["errno"] = 0
+    secondary = _cec_assert_rejected(_cec_case, journal.events, first_seq=0)
+    assert secondary["first_failure"] == first_failure
+    assert secondary["cleanup_complete"] is False
+    _cec_assert_boundary(secondary)
+
+
+def test_containment_entry_core_review_rejected_spawn_forged_cleanup_summary_fails_replay(_cec_case):
+    journal = _cec_review_rejected_spawn_events(_cec_case)
+    captured = _cec_case.collector.capture_scripted(_cec_case.prepared, journal.events, observer_pid=journal.observer)
+    verified = _cec_verify(_cec_case, captured)
+    assert verified["analysis"]["first_failure"]["seq"] == 0
+    assert verified["analysis"]["cleanup_complete"] is False
+    record = json.loads(captured.record_bytes)
+    record["analysis"]["cleanup_complete"] = True
+    record["analysis"]["cleanup_failures"] = []
+    # The first failure remains intact: the false claim is cleanup completion.
+    assert record["analysis"]["first_failure"] == verified["analysis"]["first_failure"]
+    with pytest.raises(ValueError):
+        _cec_verify(_cec_case, captured, record_bytes=_cec_canonical(record))
+
+
+def test_containment_entry_core_review_valid_spawn_remains_owned_through_early_abort_cleanup(_cec_case):
+    journal = _cec_Journal(_cec_case)
+    journal.acquire(journal.L)
+    journal.add("failure", code="authored_abort_after_owned_spawn", errno=125)
+    journal.cleanup(reason="failure", pids=(journal.L,))
+    report = _cec_assert_rejected(_cec_case, journal.events, first_seq=1)
+    assert set(report["roles"]) == {"L"}
+    assert report["roles"]["L"]["pid"] == journal.L
+    assert report["roles"]["L"]["termination_wait_count"] == 1
+    assert report["roles"]["L"]["pidfd_hup"] is True
+    assert report["cleanup_complete"] is True
+    assert report["cleanup_failures"] == []
+    captured = _cec_case.collector.capture_scripted(_cec_case.prepared, journal.events, observer_pid=journal.observer)
+    assert _cec_verify(_cec_case, captured)["analysis"] == report
+    _cec_assert_boundary(report)
+
+
+def test_containment_entry_core_review_rejected_reused_spawn_pid_is_not_cleared_by_prior_owner(_cec_case):
+    journal = _cec_Journal(_cec_case)
+    journal.acquire(journal.L)
+    later = copy.deepcopy(journal.events[0])
+    later["pidfd"] = 74
+    later["raw"]["stat"] = _cec_proc_stat(journal.L, journal.observer,
+                                         start=1900000 + journal.L, state="S").hex()
+    journal.events.append(later)
+    _cec_resequence(journal.events)
+    journal.cleanup(reason="failure", pids=(journal.L,))
+    report = _cec_assert_rejected(_cec_case, journal.events, first_seq=1)
+    assert report["roles"]["L"]["starttime"] == 900000 + journal.L
+    assert report["roles"]["L"]["pidfd"] == 71
+    assert report["roles"]["L"]["pidfd_hup"] is True
+    assert report["cleanup_complete"] is False
+    assert report["cleanup_failures"]
