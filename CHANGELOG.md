@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Preserve the [Q3/Q1 assisted annotation review package](preservation/q3_q1_review_assisted_v1/README.md)
+  with 204 response-bound AI proposals, the review workbook, original example
+  bindings and recorded structural checks. Keep all human decisions pending
+  and retain the separate Q3 computation, Step 5C/5D and release boundaries.
+
 - Bind both [B2 native-entry capability-drop passes](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_NATIVE_v0.md#9-selected-capability-iteration-evidence)
   to the exact selected bubblewrap ELF and argument route. Preserve the matching
   buildinfo, header package and header; require all 41 paired calls per pass and
