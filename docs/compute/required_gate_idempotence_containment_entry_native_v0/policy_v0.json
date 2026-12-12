@@ -22,6 +22,23 @@
     "startup_helper_execution_observed": false,
     "static_entry_instructions_executed": false
   },
+  "capability_iteration": {
+    "allowed_returns": [
+      0,
+      -1,
+      -22
+    ],
+    "authenticated_build_dependency_closure": false,
+    "buildinfo_signature_verified": false,
+    "calls_per_pass": 41,
+    "first_capability": 0,
+    "last_capability": 40,
+    "passes": 2,
+    "result_scope": "complete_attempted_iteration",
+    "role": "R",
+    "selection_path": "docs/compute/required_gate_idempotence_containment_entry_native_v0/capability_selection_v0.json",
+    "successful_return_status": "setpcap_effective_and_exact_capability_postcondition"
+  },
   "legacy_scripted_profile_unchanged": true,
   "limits": {
     "attempts": 1,
@@ -45,7 +62,7 @@
   "missing_native_obligations": [
     "complete_native_source_and_syscall_closure",
     "selected_glibc_network_setup_closure",
-    "selected_capability_header_and_iteration_closure",
+    "authenticated_bubblewrap_build_dependency_closure",
     "fresh_original_signature_and_explicit_policy_admission",
     "complete_same_observer_same_host_qualification",
     "reviewed_original_attempt_transport_and_watchdog",
@@ -67,7 +84,7 @@
   "source_transition_scope": [
     "launcher_nnp_reassertion",
     "source_dumpability",
-    "bounded_capability_drop_calls",
+    "selected_binary_bound_capability_drop_iterations",
     "launcher_prebirth_wait",
     "second_userns_transition_and_expected_denial",
     "selected_setup_calls"

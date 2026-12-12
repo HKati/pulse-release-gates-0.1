@@ -30119,18 +30119,73 @@ def _nstate_memory(*pairs):
 
 
 def _nstate_validate(progress, role, phase, number, args, *, memory=()):
+    event = _nstate_memory(*memory)
+    if number == 157 and args[0] == 24:
+        event["raw"]["status"] = _nstate_cap_status(
+            _cec_proc_status(4102, 4101, 4000, nnp=1, filters=2, namespace=1).hex(),
+            CapEff=0x100, CapPrm=0x100)
     return _nstate().validate_native_call(role=role, phase=phase, number=number,
-        args=args, event=_nstate_memory(*memory), progress=progress)
+        args=args, event=event, progress=progress)
+
+
+def _nstate_cap_status(raw_status, **values):
+    rows = bytes.fromhex(raw_status).splitlines(keepends=True)
+    return b"".join((name + ":\t" + format(values[name], "016x") + "\n").encode("ascii")
+        if (name := row.split(b":", 1)[0].decode("ascii")) in values else row
+        for row in rows).hex()
 
 
 def _nstate_return(progress, token, result=0, error=0, *, memory=()):
+    event = _nstate_memory(*memory)
+    if token["kind"] == "cap_drop":
+        event["raw"]["status"] = _nstate_cap_status(
+            _cec_proc_status(4102, 4101, 4000, nnp=1, filters=2, namespace=1).hex(),
+            CapEff=0x100, CapPrm=0x100)
     _nstate().apply_native_return(token, result=result, error=error,
-        event=_nstate_memory(*memory), progress=progress)
+        event=event, progress=progress)
 
 
 class _nstate_Journal(_cec_Journal):
+    def __init__(self, case, *, child_first=False, cap_drop_results=None):
+        super().__init__(case, child_first=child_first)
+        # Independently authored selected-kernel credential controls. R has
+        # capabilities inside its user namespace; bounding drops preserve its
+        # effective set until the source's later capset clears that set.
+        full = (1 << 41) - 1
+        self.native_caps = {"CapEff": full, "CapPrm": full, "CapInh": 0,
+                            "CapBnd": full, "CapAmb": 0}
+        self.target_caps = None
+        self.cap_drop_results = dict(cap_drop_results or {})
+        self.cap_drop_pass = -1
+
+    def identity(self, pid, *, traced=True):
+        raw = super().identity(pid, traced=traced)
+        if pid == self.R:
+            raw["status"] = _nstate_cap_status(raw["status"], **self.native_caps)
+        elif pid == self.T and self.target_caps is not None:
+            raw["status"] = _nstate_cap_status(raw["status"], **self.target_caps)
+        return raw
+
+    def birth(self, parent, child, args, *, role):
+        if parent == self.R and child == self.T:
+            self.target_caps = dict(self.native_caps)
+        return super().birth(parent, child, args, role=role)
+
     def call(self, pid, number, args, *, result=0, memory=(), mark=None):
+        if pid == self.R and number == 157 and args[0] == 24:
+            if args[1] == 0:
+                self.cap_drop_pass += 1
+            result = self.cap_drop_results.get((self.cap_drop_pass, args[1]), result)
         self.enter(pid, number, args, memory=memory, mark=mark)
+        if pid == self.R and result == 0:
+            if number == 157 and args[0] == 24:
+                self.native_caps["CapBnd"] &= ~(1 << args[1])
+            elif number == 272 and args[0] == 0x10000000:
+                full = (1 << 41) - 1
+                self.native_caps.update(CapEff=full, CapPrm=full, CapBnd=full,
+                                        CapInh=0, CapAmb=0)
+            elif number == 126:
+                self.native_caps.update(CapEff=0, CapPrm=0, CapInh=0, CapAmb=0)
         self.leave(pid, number, args, result=result, memory=memory)
 
     def capzero(self, pid):
@@ -30161,7 +30216,9 @@ class _nstate_Journal(_cec_Journal):
         self.leave(self.R, 56, l_args, result=0)
         self.call(self.R, 0, transfer, result=8, memory=transfer_memory)
         self.call(self.R, 3, (15, 0, 0, 0, 0, 0))
-        self.call(self.R, 157, (24, 0, 0, 0, 0, 0xBAD), mark="native_capdrop_first")
+        for cap in range(41):
+            self.call(self.R, 157, (24, cap, 0, 0, 0, 0xBAD),
+                mark="native_capdrop_first" if cap == 0 else None)
         self.call(self.R, 95, (0, 91, 92, 93, 94, 95), result=0o22)
         for path in (b"newroot", b"oldroot"):
             self.call(self.R, 83, (0x660500, 0o755, 91, 92, 93, 94),
@@ -30177,7 +30234,9 @@ class _nstate_Journal(_cec_Journal):
         self.call(self.R, 155, (0x660500, 0x660600, 91, 92, 93, 94),
             memory=[_cec_memory(0x660500, b".\0"), _cec_memory(0x660600, b".\0")])
         self.call(self.R, 272, (0x10000000, 91, 92, 93, 94, 95), mark="native_userns_success")
-        self.call(self.R, 157, (24, 0, 0, 0, 0, 0xBEE), mark="native_capdrop_second")
+        for cap in range(41):
+            self.call(self.R, 157, (24, cap, 0, 0, 0, 0xBEE),
+                mark="native_capdrop_second" if cap == 0 else None)
         self.call(self.R, 272, (0x10000000, 91, 92, 93, 94, 95), result=-1,
             mark="native_userns_denial")
         self.capzero(self.R)
@@ -30323,7 +30382,8 @@ def test_containment_entry_native_state_network_does_not_inherit_generic_permiss
 @pytest.mark.parametrize("fault", ["flags", "newns_early", "wrong_role"])
 def test_containment_entry_native_state_userns_requires_source_prefix(fault):
     progress = _nstate().new_progress()
-    progress.update(pivot_count=2, cap_drops=[[{"cap": 0, "result": 0}], []])
+    progress.update(pivot_count=2, cap_drops=[
+        [{"cap": cap, "result": 0} for cap in range(41)], []])
     role, phase, args = "R", "namespace_setup", (0x10000000, 91, 92, 93, 94, 95)
     if fault == "flags":
         args = (0x10020000, *args[1:])
@@ -30338,7 +30398,8 @@ def test_containment_entry_native_state_userns_requires_source_prefix(fault):
 @pytest.mark.parametrize("extra", [(0, 0, 0, 0, 0), (91, 92, 93, 94, (1 << 64) - 1)])
 def test_containment_entry_native_state_userns_ignores_nonargument_registers(extra):
     progress = _nstate().new_progress()
-    progress.update(pivot_count=2, cap_drops=[[{"cap": 0, "result": 0}], []])
+    progress.update(pivot_count=2, cap_drops=[
+        [{"cap": cap, "result": 0} for cap in range(41)], []])
     token = _nstate_validate(progress, "R", "namespace_setup", 272, (0x10000000, *extra))
     assert token["kind"] == "userns_create"
 
@@ -31462,8 +31523,9 @@ def _ned_credentials(raw_status):
         for name in ("Uid", "Gid", *_nes.CAP_FIELDS, "NoNewPrivs", "Seccomp", "Seccomp_filters")}
 
 
-def _ned_stream_with_marks(case, child_first=False):
-    journal = _nstate_Journal(case, child_first=child_first).lifecycle()
+def _ned_stream_with_marks(case, child_first=False, *, cap_drop_results=None):
+    journal = _nstate_Journal(case, child_first=child_first,
+                            cap_drop_results=cap_drop_results).lifecycle()
     controls = copy.deepcopy(journal.events)
     # The frozen scripted helper intentionally accepts a longer stat fixture.
     # Only this new fixture is normalized to the exact Linux 52-field shape.
@@ -31559,9 +31621,9 @@ def _ned_stream_with_marks(case, child_first=False):
     return events, {name: inner_to_outer[inner] for name, inner in journal.marks.items()}
 
 
-def _ned_full_stream(case, child_first=False):
+def _ned_full_stream(case, child_first=False, *, cap_drop_results=None):
     """All 13 raw authored snapshot relations plus a held joint checkpoint."""
-    return _ned_stream_with_marks(case, child_first)[0]
+    return _ned_stream_with_marks(case, child_first, cap_drop_results=cap_drop_results)[0]
 
 
 @pytest.mark.parametrize("child_first", [False, True])
@@ -32311,7 +32373,9 @@ def test_containment_entry_native_review_capset_does_not_claim_to_clear_bounding
             original, b"CapBnd:\t0000000000000001\n").hex()
         status = _nstate().legacy.parse_status(bytes.fromhex(event["raw"]["status"]))
         assert status["CapBnd"] == "0000000000000001"
-        assert all(status[field] == "0000000000000000" for field in ("CapEff", "CapPrm", "CapInh"))
+        if event is returned:
+            assert all(status[field] == "0000000000000000"
+                       for field in ("CapEff", "CapPrm", "CapInh"))
     phase = {"L_monitor": "monitor_setup", "R_namespace": "namespace_setup",
              "R_reaper": "reaper_setup"}[selected]
     before = 1 if selected == "R_reaper" else 0
@@ -32356,26 +32420,741 @@ def test_containment_entry_native_review_rehashed_positive_summary_cannot_hide_f
 @pytest.mark.parametrize("result", [-1, -22])
 def test_containment_entry_native_review_cap_drop_source_outcomes_survive_schema_and_replay(
         _cec_case, _ned_case, result):
-    events = _ned_full_stream(_cec_case)
-    changed = False
-    for event in events:
-        control = event.get("control", {})
-        raw = control.get("raw", {})
-        if control.get("op") != "wait" or control.get("status") != 0x857f:
-            continue
-        registers = list(struct.unpack("<27Q", bytes.fromhex(raw["regs"])))
-        if registers[15] != 157 or registers[14] != 24 or bytes.fromhex(raw["syscall_info"])[0] != 2:
-            continue
-        args = tuple(registers[i] for i in (14, 13, 12, 7, 9, 8))
-        registers[10] = result & ((1 << 64) - 1)
-        raw["regs"] = struct.pack("<27Q", *registers).hex()
-        raw["syscall_info"] = _cec_syscall(157, args, result=result).hex()
-        changed = True
-        break
-    assert changed
+    # A tolerated refusal leaves the selected bit present through the first
+    # pass. Author the paired status bytes accordingly, as well as the result.
+    events = _ned_full_stream(_cec_case, cap_drop_results={(0, 0): result})
     files = _ned_case.modules.collector.collect_authored(
         prepared=_ned_case.prepared, events=events, observer_pid=4000)
     report = _ned_verify(_ned_case, files=files)
     assert report["verification_status"] == "verified_authored_development"
     assert report["analysis"]["control"]["source_transitions"]["R"]["cap_drops"][0][0]["result"] == result
     assert report["boundary"]["native_execution_observed"] is False
+
+
+# Exact capability selection: preserved bytes are inputs to a data-only verifier.
+# No selected ELF, helper, compiler, package tool or original subject executes.
+def _ncap_evidence_module():
+    return module("required_gate_idempotence_containment_entry_capability_v0",
+                  "tools/required_gate_idempotence_containment_entry_capability_v0.py")
+
+
+@pytest.fixture(scope="module")
+def _ncap_evidence_case(_cec_case):
+    checker = _ncap_evidence_module()
+    return SimpleNamespace(checker=checker,
+        bwrap_elf=_cec_case.payloads["native/bwrap"],
+        arguments_raw=_cec_case.payloads["arguments.bin"],
+        selection_raw=(ROOT / checker.SELECTION_PATH).read_bytes(),
+        evidence={path: (ROOT / path).read_bytes() for path in checker.EVIDENCE_BINDINGS})
+
+
+def _ncap_verify_evidence(case, **changes):
+    values = {name: getattr(case, name) for name in
+              ("bwrap_elf", "arguments_raw", "selection_raw", "evidence")}
+    values.update(changes)
+    return case.checker.verify_selection(**values)
+
+
+def _ncap_rebind_selection(value, original, replacement):
+    """An attacker may recompute declared hashes; trusted selection is external."""
+    old_sha, new_sha = digest(original), digest(replacement)
+    changed = 0
+    if isinstance(value, dict):
+        if value.get("sha256") == old_sha:
+            value["sha256"] = new_sha
+            if "size_bytes" in value:
+                value["size_bytes"] = len(replacement)
+            changed += 1
+        for nested in value.values():
+            changed += _ncap_rebind_selection(nested, original, replacement)
+    elif isinstance(value, list):
+        for nested in value:
+            changed += _ncap_rebind_selection(nested, original, replacement)
+    return changed
+
+
+def test_containment_entry_native_capability_evidence_is_data_only_and_repeatable(
+        _ncap_evidence_case, monkeypatch):
+    import socket
+    for name in ("run", "Popen"):
+        monkeypatch.setattr(subprocess, name, _cec_forbidden)
+    for name in ("fork", "execve"):
+        monkeypatch.setattr(os, name, _cec_forbidden)
+    monkeypatch.setattr(socket, "socket", _cec_forbidden)
+    first = _ncap_verify_evidence(_ncap_evidence_case)
+    second = _ncap_verify_evidence(_ncap_evidence_case)
+    assert first == second
+    assert first is not second
+    assert first["selected_capability_iteration_bound"] is True
+    assert first["calls_per_pass"] == 41 and first["pass_count"] == 2
+    assert first["requested_capability_words"] == [0, 0]
+    assert first["binary"]["cap_last_cap"] == 40
+    assert first["binary"]["calls_per_pass_if_requested_words_zero"] == 41
+    assert first["header_package_member_matches"] is True
+    assert first["build_record_package_matches"] is True
+    assert first["build_record_header_dependency_matches"] is True
+    for field in ("signature_verified", "authenticated_build_dependency_closure",
+                  "compiler_header_consumption_verified", "source_binary_equivalence_verified",
+                  "native_execution_observed", "runtime_requested_capabilities_observed"):
+        assert first[field] is False
+    assert first["authority_effect"] == "none"
+    # A returned report is not retained as mutable verification authority.
+    first["injected_after_verification"] = True
+    assert "injected_after_verification" not in _ncap_verify_evidence(_ncap_evidence_case)
+
+
+def test_containment_entry_native_capability_binary_report_keeps_runtime_bitmap_conditional(
+        _ncap_evidence_case):
+    case = _ncap_evidence_case
+    binary = case.checker.verify_binary(case.bwrap_elf)
+    assert binary["calls_per_pass_if_requested_words_zero"] == 41
+    assert "calls_per_pass" not in binary
+    assert "requested_capability_words" not in binary
+
+
+@pytest.mark.parametrize("field", ["signature_verified", "authenticated_build_dependency_closure",
+    "compiler_header_consumption_verified", "source_binary_equivalence_verified",
+    "native_execution_observed", "runtime_requested_capabilities_observed"])
+def test_containment_entry_native_capability_selection_cannot_promote_evidence(
+        _ncap_evidence_case, field):
+    case = _ncap_evidence_case
+    selection = json.loads(case.selection_raw)
+    assert selection[field] is False
+    selection[field] = True
+    with pytest.raises(case.checker.CapabilitySelectionError):
+        _ncap_verify_evidence(case, selection_raw=encoded(selection))
+
+
+@pytest.mark.parametrize("mutation", ["boolean_as_zero", "float_as_count", "last_cap", "missing_field", "extra_field"])
+def test_containment_entry_native_capability_selection_shape_and_bounds_are_closed(
+        _ncap_evidence_case, mutation):
+    case = _ncap_evidence_case
+    selection = json.loads(case.selection_raw)
+    if mutation == "boolean_as_zero":
+        selection["iteration"]["first"] = False
+    elif mutation == "float_as_count":
+        selection["iteration"]["calls_per_pass"] = 41.0
+    elif mutation == "last_cap":
+        selection["iteration"].update(last_inclusive=39, calls_per_pass=40)
+    elif mutation == "missing_field":
+        del selection["binary"]["wrapper"]
+    else:
+        selection["iteration"]["allow_partial"] = True
+    with pytest.raises(case.checker.CapabilitySelectionError):
+        _ncap_verify_evidence(case, selection_raw=encoded(selection))
+
+
+def test_containment_entry_native_capability_selection_duplicate_equal_key_rejected(
+        _ncap_evidence_case):
+    case = _ncap_evidence_case
+    selected = json.loads(case.selection_raw)
+    key = next(iter(selected))
+    # Equal duplicates would otherwise survive an ordinary last-key-wins parse.
+    forged = (case.selection_raw.rstrip()[:-1] + b"," + json.dumps(key).encode()
+              + b":" + json.dumps(selected[key]).encode() + b"}\n")
+    assert json.loads(forged) == selected
+    with pytest.raises(case.checker.CapabilitySelectionError):
+        _ncap_verify_evidence(case, selection_raw=forged)
+
+
+@pytest.mark.parametrize("mutation", ["missing", "extra", "renamed", "mutable_bytes"])
+def test_containment_entry_native_capability_evidence_roster_is_closed(
+        _ncap_evidence_case, mutation):
+    case = _ncap_evidence_case
+    evidence = dict(case.evidence)
+    path = next(iter(evidence))
+    if mutation == "missing":
+        del evidence[path]
+    elif mutation == "extra":
+        evidence["unselected/header.h"] = b"#define CAP_LAST_CAP 40\n"
+    elif mutation == "renamed":
+        evidence["../" + path] = evidence.pop(path)
+    else:
+        evidence[path] = bytearray(evidence[path])
+    with pytest.raises(case.checker.CapabilitySelectionError):
+        _ncap_verify_evidence(case, evidence=evidence)
+
+
+@pytest.mark.parametrize("suffix", [
+    ".buildinfo", "linux-libc-dev_6.12.94-1_all.deb", "linux-capability.h",
+    "bubblewrap_0.12.0.orig.tar.xz", "original_inputs_v0.zip",
+])
+@pytest.mark.parametrize("rebind", [False, True])
+def test_containment_entry_native_capability_changed_evidence_cannot_be_reselected(
+        _ncap_evidence_case, suffix, rebind):
+    case = _ncap_evidence_case
+    path, = [name for name in case.evidence if name.endswith(suffix)]
+    original = case.evidence[path]
+    if suffix == "linux-capability.h":
+        expected = b"#define CAP_CHECKPOINT_RESTORE\t40"
+        assert original.count(expected) == 1
+        changed = original.replace(expected, b"#define CAP_CHECKPOINT_RESTORE\t41")
+    elif suffix == ".buildinfo":
+        expected = b"linux-libc-dev (= 6.12.94-1)"
+        assert original.count(expected) == 1
+        changed = original.replace(expected, b"linux-libc-dev (= 6.12.93-1)")
+    else:
+        changed = original[:-1] + bytes((original[-1] ^ 1,))
+    evidence = dict(case.evidence)
+    evidence[path] = changed
+    selection_raw = case.selection_raw
+    if rebind:
+        selection = json.loads(selection_raw)
+        assert _ncap_rebind_selection(selection, original, changed) > 0
+        selection_raw = encoded(selection)
+    with pytest.raises(case.checker.CapabilitySelectionError):
+        _ncap_verify_evidence(case, selection_raw=selection_raw, evidence=evidence)
+
+
+@pytest.mark.parametrize("change", [
+    "drop_removed", "drop_partial", "add_capability", "duplicate_all",
+    "different_namespace", "missing_nul",
+])
+def test_containment_entry_native_capability_selected_arguments_are_not_replaceable(
+        _ncap_evidence_case, change):
+    case = _ncap_evidence_case
+    original = case.arguments_raw
+    pair = b"--cap-drop\0ALL\0"
+    assert original.count(pair) == 1
+    if change == "drop_removed":
+        changed = original.replace(pair, b"")
+    elif change == "drop_partial":
+        changed = original.replace(pair, b"--cap-drop\0CAP_SYS_ADMIN\0")
+    elif change == "add_capability":
+        changed = original.replace(pair, pair + b"--cap-add\0CAP_SYS_ADMIN\0")
+    elif change == "duplicate_all":
+        changed = original.replace(pair, pair + pair)
+    elif change == "different_namespace":
+        changed = original.replace(b"--unshare-user\0", b"")
+    else:
+        assert original.endswith(b"\0")
+        changed = original[:-1]
+    selection = json.loads(case.selection_raw)
+    assert _ncap_rebind_selection(selection, original, changed) > 0
+    with pytest.raises(case.checker.CapabilitySelectionError):
+        _ncap_verify_evidence(case, arguments_raw=changed, selection_raw=encoded(selection))
+
+
+@pytest.mark.parametrize("offset", [0, 4, 18, 0x568F, 0x56E0, 0x56F9, 0x5E02, 0x5E0F])
+def test_containment_entry_native_capability_binary_substitutions_are_refused(
+        _ncap_evidence_case, offset):
+    case = _ncap_evidence_case
+    changed = bytearray(case.bwrap_elf)
+    changed[offset] ^= 1
+    changed = bytes(changed)
+    with pytest.raises(case.checker.CapabilitySelectionError):
+        case.checker.verify_binary(changed)
+    selection = json.loads(case.selection_raw)
+    assert _ncap_rebind_selection(selection, case.bwrap_elf, changed) > 0
+    # Also recompute the declared reviewed spans where the selected offset lands.
+    for start, size in ((0x5680, 350), (0x5E00, 19)):
+        _ncap_rebind_selection(selection, case.bwrap_elf[start:start + size],
+                              changed[start:start + size])
+    with pytest.raises(case.checker.CapabilitySelectionError):
+        _ncap_verify_evidence(case, bwrap_elf=changed, selection_raw=encoded(selection))
+
+
+# Selected capability-loop development controls. All observations are authored;
+# only the selected ELF/argument bytes are real preserved inputs.
+def _ncap_pairs(events, pass_index):
+    entries = [event for event in events
+               if (value := _nrev_syscall(event)) is not None
+               and value[:3] == (4102, 157, 1) and value[3][0] == 24]
+    assert len(entries) == 82
+    result = []
+    for cap, entered in enumerate(entries[pass_index * 41:(pass_index + 1) * 41]):
+        at = events.index(entered)
+        returned = events[at + 2]
+        assert _nrev_syscall(entered)[3][1] == cap
+        assert _nrev_syscall(returned)[:3] == (4102, 157, 2)
+        assert events[at - 1]["control"]["op"] == "resume"
+        assert events[at + 1]["control"]["op"] == "resume"
+        result.append((at, entered, returned))
+    return result
+
+
+@pytest.fixture(scope="module")
+def _ncap_case(_cec_case):
+    events = _ned_full_stream(_cec_case)
+    assert len(_ncap_pairs(events, 0)) == len(_ncap_pairs(events, 1)) == 41
+    return SimpleNamespace(events=events, control=_cec_case)
+
+
+def _ncap_mutate(case, pass_index, cap, fault):
+    events = copy.deepcopy(case.events)
+    pairs = _ncap_pairs(events, pass_index)
+    at, entered, returned = pairs[cap]
+    if fault == "omit":
+        del events[at - 1:at + 3]
+    elif fault == "duplicate":
+        block = copy.deepcopy(events[at - 1:at + 3])
+        for offset, event in enumerate(block):
+            event["seq"] = len(events) + offset
+        events[at + 3:at + 3] = block
+    elif fault == "skip_forward":
+        args = list(_nrev_syscall(entered)[3])
+        args[1] = cap + 1
+        _cec_set_syscall(entered["control"], 157, tuple(args))
+        _cec_set_syscall(returned["control"], 157, tuple(args), result=0)
+    elif fault == "reorder":
+        assert cap in (0, 39)
+        second = pairs[cap + 1][0]
+        assert second == at + 4
+        events[at - 1:at + 7] = events[second - 1:second + 3] + events[at - 1:at + 3]
+    elif fault == "interrupt":
+        # A permitted generic getpid cannot stand in for the next drop in
+        # the middle of the selected source's uninterrupted prctl loop.
+        _cec_set_syscall(entered["control"], 39, (0,) * 6)
+        _cec_set_syscall(returned["control"], 39, (0,) * 6, result=1)
+    else:
+        raise AssertionError(fault)
+    return _nrev_resequence_stream(events)
+
+
+@pytest.mark.parametrize("child_first", [False, True])
+def test_containment_entry_native_capability_both_exact_passes_and_child_orders(_cec_case, child_first):
+    events = _ned_full_stream(_cec_case, child_first=child_first)
+    report = _ned_checker().analyze_stream(events, request=_cec_case.request,
+        payloads=_cec_case.payloads, observer_pid=4000)
+    assert report["development_checks_complete"], report["first_failure"]
+    control = report["control"]
+    assert control["selected_capability_iterations_complete"]
+    drops = control["source_transitions"]["R"]["cap_drops"]
+    assert drops == [[{"cap": cap, "result": 0} for cap in range(41)] for _ in range(2)]
+    for role in ("L", "T"):
+        assert control["source_transitions"][role]["cap_drops"] == [[], []]
+    assert not control["native_source_closure_complete"]
+    assert not control["native_execution_ready"]
+    assert report["boundary"]["authority_effect"] == "none"
+
+
+@pytest.mark.parametrize("pass_index", [0, 1])
+@pytest.mark.parametrize("cap", [0, 20, 40])
+@pytest.mark.parametrize("fault", ["omit", "duplicate", "skip_forward"])
+def test_containment_entry_native_capability_missing_duplicate_or_out_of_order_member(
+        _ncap_case, pass_index, cap, fault):
+    events = _ncap_mutate(_ncap_case, pass_index, cap, fault)
+    case = _ncap_case.control
+    report = _ned_checker().analyze_stream(events, request=case.request,
+        payloads=case.payloads, observer_pid=4000)
+    assert not report["development_checks_complete"]
+    assert not report["control"]["selected_capability_iterations_complete"]
+    assert report["first_failure"]["code"] in {
+        "containment_entry_native_cap_drop_order_or_bound",
+        "containment_entry_native_cap_drop_first_pass_incomplete",
+        "containment_entry_native_cap_drop_second_pass_incomplete",
+    }, report["first_failure"]
+
+
+@pytest.mark.parametrize("pass_index", [0, 1])
+@pytest.mark.parametrize("cap", [0, 39])
+def test_containment_entry_native_capability_reordered_endpoint_pairs(_ncap_case, pass_index, cap):
+    events = _ncap_mutate(_ncap_case, pass_index, cap, "reorder")
+    case = _ncap_case.control
+    report = _ned_checker().analyze_stream(events, request=case.request,
+        payloads=case.payloads, observer_pid=4000)
+    assert not report["development_checks_complete"]
+    assert report["first_failure"]["code"] == "containment_entry_native_cap_drop_order_or_bound"
+
+
+@pytest.mark.parametrize("pass_index", [0, 1])
+def test_containment_entry_native_capability_full_missing_pass(_ncap_case, pass_index):
+    events = copy.deepcopy(_ncap_case.events)
+    pairs = _ncap_pairs(events, pass_index)
+    del events[pairs[0][0] - 1:pairs[-1][0] + 3]
+    _nrev_resequence_stream(events)
+    case = _ncap_case.control
+    report = _ned_checker().analyze_stream(events, request=case.request,
+        payloads=case.payloads, observer_pid=4000)
+    assert not report["development_checks_complete"]
+    assert not report["control"]["selected_capability_iterations_complete"]
+    expected = "first" if pass_index == 0 else "second"
+    assert report["first_failure"]["code"] == (
+        "containment_entry_native_cap_drop_" + expected + "_pass_incomplete")
+
+
+@pytest.mark.parametrize("pass_index", [0, 1])
+def test_containment_entry_native_capability_generic_syscall_cannot_split_pass(_ncap_case, pass_index):
+    events = _ncap_mutate(_ncap_case, pass_index, 20, "interrupt")
+    case = _ncap_case.control
+    report = _ned_checker().analyze_stream(events, request=case.request,
+        payloads=case.payloads, observer_pid=4000)
+    assert not report["development_checks_complete"]
+    assert len(report["control"]["source_transitions"]["R"]["cap_drops"][pass_index]) == 20
+    expected = "first" if pass_index == 0 else "second"
+    assert report["first_failure"]["code"] == (
+        "containment_entry_native_cap_drop_" + expected + "_pass_incomplete")
+
+
+@pytest.mark.parametrize("pass_index", [0, 1])
+@pytest.mark.parametrize("pending_resume", [False, True])
+def test_containment_entry_native_capability_entry_or_dispatch_is_not_completed_return(
+        _ncap_case, pass_index, pending_resume):
+    events = copy.deepcopy(_ncap_case.events)
+    at = _ncap_pairs(events, pass_index)[40][0]
+    events = events[:at + (2 if pending_resume else 1)]
+    case = _ncap_case.control
+    report = _ned_checker().analyze_stream(events, request=case.request,
+        payloads=case.payloads, observer_pid=4000)
+    assert not report["development_checks_complete"]
+    assert not report["control"]["selected_capability_iterations_complete"]
+    assert len(report["control"]["source_transitions"]["R"]["cap_drops"][pass_index]) == 40
+
+
+@pytest.mark.parametrize("pass_index", [0, 1])
+def test_containment_entry_native_capability_rehashed_complete_summary_cannot_hide_omission(
+        _ncap_case, _ned_case, pass_index):
+    c = _ned_case.modules.common
+    events = _ncap_mutate(_ncap_case, pass_index, 40, "omit")
+    files = dict(_ned_case.files)
+    record = copy.deepcopy(_ned_case.record)
+    files["events.json"] = c.canonical(events)
+    record["events"] = c.binding(files["events.json"])
+    assert record["analysis"]["development_checks_complete"]
+    assert record["analysis"]["control"]["selected_capability_iterations_complete"]
+    files["capture.json"] = c.canonical(record)
+    with pytest.raises(c.NativeEntryError, match="producer_analysis_disagrees"):
+        _ned_verify(_ned_case, files=files)
+
+
+@pytest.mark.parametrize("name", ["verify_binary", "verify_arguments"])
+def test_containment_entry_native_capability_selected_witness_rejection_is_not_swallowed(
+        _cec_case, monkeypatch, name):
+    import required_gate_idempotence_containment_entry_capability_v0 as capability
+    failure = ValueError("selected capability witness failed")
+    def reject(_raw):
+        raise failure
+    monkeypatch.setattr(capability, name, reject)
+    with pytest.raises(ValueError, match="containment_entry_native_capability_binary_selection") as exc:
+        _nstate().NativeTransitionState(_cec_case.request, _cec_case.payloads, 4000)
+    assert exc.value.__cause__ is failure
+
+
+def _ncap_pair(case, *, pass_index=0, cap=0):
+    _at, entered, returned = _ncap_pairs(case.events, pass_index)[cap]
+    entered, returned = copy.deepcopy(entered["control"]), copy.deepcopy(returned["control"])
+    progress = _nstate().new_progress()
+    completed = [{"cap": index, "result": 0} for index in range(41)]
+    prefix = [{"cap": index, "result": 0} for index in range(cap)]
+    progress["cap_drops"] = [prefix, []] if pass_index == 0 else [completed, prefix]
+    if pass_index:
+        progress.update(userns_entered=True, unshare_count=1, pivot_count=2, umask_old=0o22)
+    return progress, entered, returned
+
+
+def _ncap_set_field(control, name, value):
+    raw = bytes.fromhex(control["raw"]["status"])
+    prefix = (name + ":").encode("ascii")
+    rows = raw.splitlines(keepends=True)
+    assert sum(row.startswith(prefix) for row in rows) == 1
+    replacement = b"" if value is None else (name + ":\t" + value + "\n").encode("ascii")
+    control["raw"]["status"] = b"".join(
+        replacement if row.startswith(prefix) else row for row in rows).hex()
+
+
+def _ncap_token(progress, entered):
+    number, *args = _cec_entry_arguments(entered)
+    return _nstate().validate_native_call(role="R", phase="namespace_setup", number=number,
+        args=tuple(args), event=entered, progress=progress)
+
+
+@pytest.mark.parametrize("pass_index", [0, 1])
+@pytest.mark.parametrize("cap", [0, 8, 40])
+@pytest.mark.parametrize("previously_set", [False, True])
+def test_containment_entry_native_capability_success_changes_only_selected_bounding_bit(
+        _ncap_case, pass_index, cap, previously_set):
+    progress, entered, returned = _ncap_pair(_ncap_case, pass_index=pass_index, cap=cap)
+    # Isolated paired-call control: another bounding bit remains present.
+    # Dropping bit8 itself does not remove effective CAP_SETPCAP.
+    before = 2 | ((1 << cap) if previously_set else 0)
+    after = before & ~(1 << cap)
+    for event, bounding in ((entered, before), (returned, after)):
+        event["raw"]["status"] = _nstate_cap_status(event["raw"]["status"],
+            CapEff=0x100, CapPrm=0x100, CapInh=0, CapAmb=0, CapBnd=bounding)
+    token = _ncap_token(progress, entered)
+    _nstate().apply_native_return(token, result=0, error=0, event=returned, progress=progress)
+    assert progress["cap_drops"][pass_index][-1] == {"cap": cap, "result": 0}
+    assert len(progress["cap_drops"][pass_index]) == cap + 1
+    assert _nstate().legacy.parse_status(bytes.fromhex(returned["raw"]["status"]))["CapBnd"] == format(after, "016x")
+    assert after != 0
+
+
+@pytest.mark.parametrize("phase", ["entry", "return"])
+@pytest.mark.parametrize("field", ["CapEff", "CapPrm", "CapInh", "CapAmb", "CapBnd"])
+@pytest.mark.parametrize("value", [None, "0", "000000000000000G"])
+def test_containment_entry_native_capability_raw_sets_are_required_and_canonical(
+        _ncap_case, phase, field, value):
+    progress, entered, returned = _ncap_pair(_ncap_case)
+    if phase == "entry":
+        _ncap_set_field(entered, field, value)
+        with pytest.raises(ValueError, match="cap_drop_entry_capabilities"):
+            _ncap_token(progress, entered)
+    else:
+        token = _ncap_token(progress, entered)
+        _ncap_set_field(returned, field, value)
+        with pytest.raises(ValueError, match="cap_drop_exit_capabilities"):
+            _nstate().apply_native_return(token, result=0, error=0, event=returned, progress=progress)
+    assert progress["cap_drops"] == [[], []]
+
+
+def test_containment_entry_native_capability_success_requires_observed_setpcap(_ncap_case):
+    progress, entered, returned = _ncap_pair(_ncap_case)
+    for event in (entered, returned):
+        event["raw"]["status"] = _nstate_cap_status(event["raw"]["status"], CapEff=0)
+    token = _ncap_token(progress, entered)
+    with pytest.raises(ValueError, match="cap_drop_success_without_setpcap"):
+        _nstate().apply_native_return(token, result=0, error=0, event=returned, progress=progress)
+    assert progress["cap_drops"] == [[], []]
+
+
+def test_containment_entry_native_capability_effective_set_cannot_exceed_permitted(_ncap_case):
+    progress, entered, _returned = _ncap_pair(_ncap_case)
+    entered["raw"]["status"] = _nstate_cap_status(entered["raw"]["status"], CapPrm=0)
+    with pytest.raises(ValueError, match="cap_drop_entry_capabilities"):
+        _ncap_token(progress, entered)
+    assert progress["cap_drops"] == [[], []]
+
+
+@pytest.mark.parametrize("field", ["CapEff", "CapPrm", "CapInh", "CapAmb"])
+def test_containment_entry_native_capability_success_does_not_change_other_sets(_ncap_case, field):
+    progress, entered, returned = _ncap_pair(_ncap_case)
+    token = _ncap_token(progress, entered)
+    status = _nstate().legacy.parse_status(bytes.fromhex(returned["raw"]["status"]))
+    _ncap_set_field(returned, field, format(int(status[field], 16) ^ 1, "016x"))
+    with pytest.raises(ValueError, match="cap_drop_exit_capabilities"):
+        _nstate().apply_native_return(token, result=0, error=0, event=returned, progress=progress)
+    assert progress["cap_drops"] == [[], []]
+
+
+@pytest.mark.parametrize("changed_bit", [0, 1, 40])
+def test_containment_entry_native_capability_success_neither_retains_selected_nor_drops_extra_bit(
+        _ncap_case, changed_bit):
+    progress, entered, returned = _ncap_pair(_ncap_case)
+    token = _ncap_token(progress, entered)
+    status = _nstate().legacy.parse_status(bytes.fromhex(returned["raw"]["status"]))
+    _ncap_set_field(returned, "CapBnd", format(int(status["CapBnd"], 16) ^ (1 << changed_bit), "016x"))
+    with pytest.raises(ValueError, match="cap_drop_exit_bounding_set"):
+        _nstate().apply_native_return(token, result=0, error=0, event=returned, progress=progress)
+    assert progress["cap_drops"] == [[], []]
+
+
+@pytest.mark.parametrize("result", [-1, -22])
+@pytest.mark.parametrize("effective", [0, 0x100])
+def test_containment_entry_native_capability_tolerated_failure_is_unchanged_attempt(
+        _ncap_case, result, effective):
+    progress, entered, returned = _ncap_pair(_ncap_case)
+    for event in (entered, returned):
+        event["raw"]["status"] = _nstate_cap_status(event["raw"]["status"],
+            CapEff=effective, CapPrm=0x100, CapInh=0, CapAmb=0, CapBnd=3)
+    _cec_set_syscall(returned, 157, tuple(_cec_entry_arguments(entered)[1:]), result=result)
+    token = _ncap_token(progress, entered)
+    _nstate().apply_native_return(token, result=result, error=1, event=returned, progress=progress)
+    assert progress["cap_drops"] == [[{"cap": 0, "result": result}], []]
+    assert _nstate().legacy.parse_status(bytes.fromhex(returned["raw"]["status"]))["CapBnd"] == "0000000000000003"
+
+
+@pytest.mark.parametrize("result", [-1, -22])
+@pytest.mark.parametrize("field", ["CapEff", "CapPrm", "CapInh", "CapAmb", "CapBnd"])
+def test_containment_entry_native_capability_tolerated_failure_cannot_mutate_sets(
+        _ncap_case, result, field):
+    progress, entered, returned = _ncap_pair(_ncap_case)
+    returned["raw"]["status"] = entered["raw"]["status"]
+    _cec_set_syscall(returned, 157, tuple(_cec_entry_arguments(entered)[1:]), result=result)
+    token = _ncap_token(progress, entered)
+    status = _nstate().legacy.parse_status(bytes.fromhex(returned["raw"]["status"]))
+    _ncap_set_field(returned, field, format(int(status[field], 16) ^ 1, "016x"))
+    with pytest.raises(ValueError, match="cap_drop_exit_(bounding_set|capabilities)"):
+        _nstate().apply_native_return(token, result=result, error=1, event=returned, progress=progress)
+    assert progress["cap_drops"] == [[], []]
+
+
+def test_containment_entry_native_capability_same_return_cannot_count_twice(_ncap_case):
+    progress, entered, returned = _ncap_pair(_ncap_case)
+    token = _ncap_token(progress, entered)
+    _nstate().apply_native_return(token, result=0, error=0, event=returned, progress=progress)
+    with pytest.raises(ValueError, match="cap_drop_return_order"):
+        _nstate().apply_native_return(token, result=0, error=0, event=returned, progress=progress)
+    assert progress["cap_drops"] == [[{"cap": 0, "result": 0}], []]
+
+
+@pytest.mark.parametrize("pass_index", [0, 1])
+@pytest.mark.parametrize("field", ["CapBnd", "CapEff"])
+def test_containment_entry_native_capability_consistent_pair_cannot_change_previous_exit(
+        _ncap_case, pass_index, field):
+    events = copy.deepcopy(_ncap_case.events)
+    at, entered, returned = _ncap_pairs(events, pass_index)[20]
+    for outer in (entered, returned):
+        control = outer["control"]
+        status = _nstate().legacy.parse_status(bytes.fromhex(control["raw"]["status"]))
+        if field == "CapBnd":
+            # Internally consistent pair tries to regain already dropped bit0.
+            _ncap_set_field(control, field, format(int(status[field], 16) | 1, "016x"))
+        else:
+            # Both E and P change together, so subset validity still holds.
+            for name in ("CapEff", "CapPrm"):
+                _ncap_set_field(control, name, format(int(status[name], 16) & ~1, "016x"))
+    case = _ncap_case.control
+    report = _ned_checker().analyze_stream(json.loads(_cec_canonical(events)),
+        request=case.request, payloads=case.payloads, observer_pid=4000)
+    assert not report["development_checks_complete"]
+    assert report["first_failure"] == {"seq": at,
+        "code": "containment_entry_native_cap_drop_between_calls_changed"}
+    assert len(report["control"]["source_transitions"]["R"]["cap_drops"][pass_index]) == 20
+
+
+@pytest.mark.parametrize("result", [-1, -22])
+@pytest.mark.parametrize("cap", [8, 40])
+def test_containment_entry_native_capability_first_pass_failures_preserved_through_second_pass(
+        _cec_case, _ned_case, result, cap):
+    events = _ned_full_stream(_cec_case, cap_drop_results={(0, cap): result})
+    files = _ned_case.modules.collector.collect_authored(
+        prepared=_ned_case.prepared, events=events, observer_pid=4000)
+    report = _ned_verify(_ned_case, files=files)
+    assert report["verification_status"] == "verified_authored_development"
+    control = report["analysis"]["control"]
+    assert control["selected_capability_iterations_complete"]
+    assert control["source_transitions"]["R"]["cap_drops"][0][cap]["result"] == result
+    assert control["source_transitions"]["R"]["cap_drops"][1][cap]["result"] == 0
+    assert not report["boundary"]["native_execution_observed"]
+
+
+@pytest.mark.parametrize("result", [-1, -22])
+def test_containment_entry_native_capability_attempted_iteration_does_not_imply_empty_bounds_or_closure(
+        _cec_case, _ned_case, result):
+    events = _ned_full_stream(_cec_case, cap_drop_results={(1, 40): result})
+    at, _entered, returned = _ncap_pairs(events, 1)[40]
+    status = _nstate().legacy.parse_status(bytes.fromhex(returned["control"]["raw"]["status"]))
+    assert int(status["CapBnd"], 16) == 1 << 40
+    # Preserve the completely observed loop prefix without claiming the
+    # later terminal credential relation or cleanup was observed.
+    events = events[:at + 3]
+    files = _ned_case.modules.collector.collect_authored(
+        prepared=_ned_case.prepared, events=events, observer_pid=4000)
+    report = _ned_verify(_ned_case, files=files)
+    assert report["verification_status"] == "refused_authored_development"
+    analysis = report["analysis"]
+    assert analysis["control"]["selected_capability_iterations_complete"]
+    assert not analysis["development_checks_complete"]
+    assert not analysis["control"]["cleanup_complete"]
+    assert analysis["control"]["source_transitions"]["R"]["cap_drops"][1][40]["result"] == result
+    assert not report["boundary"]["native_execution_observed"]
+
+
+# The capability witness is mandatory preparation/replay input, not a producer
+# summary. These request mutations deliberately select their recomputed hashes.
+def test_containment_entry_native_capability_request_binds_selected_evidence(_ned_case):
+    c = _ned_case.modules.common
+    request = c.parse(_ned_case.prepared.request_bytes)
+    selected = request["reviewed_inputs"]["capability_iteration"]
+    assert selected["selected_capability_iteration_bound"] is True
+    assert selected["calls_per_pass"] == 41 and selected["pass_count"] == 2
+    assert selected["requested_capability_words"] == [0, 0]
+    assert selected["binary"]["cap_last_cap"] == 40
+    assert selected["arguments"] == c.binding(_ned_case.payloads["arguments.bin"])
+    assert selected["binary"]["binary"] == c.binding(_ned_case.payloads["native/bwrap"])
+    paths = {item["path"] for item in request["sources"]}
+    assert len(paths) == len(request["sources"]) == 12
+    assert "tools/required_gate_idempotence_containment_entry_capability_v0.py" in paths
+    assert c.capability.SELECTION_PATH in paths
+    for field in ("signature_verified", "authenticated_build_dependency_closure",
+                  "compiler_header_consumption_verified", "source_binary_equivalence_verified",
+                  "native_execution_observed", "runtime_requested_capabilities_observed"):
+        assert selected[field] is False
+    assert request["boundary"]["native_collection_available"] is False
+    assert request["boundary"]["authority_effect"] == "none"
+    verified = _ned_verify(_ned_case)
+    assert verified["analysis"]["control"]["selected_capability_iterations_complete"] is True
+
+
+@pytest.mark.parametrize("mutation", ["missing_witness", "short_pass", "one_pass",
+    "nonzero_requested", "changed_buildinfo", "signature_promotion", "header_use_promotion",
+    "missing_verifier", "missing_selection", "changed_selection_binding"])
+def test_containment_entry_native_capability_rehashed_request_cannot_replace_selection(_ned_case, mutation):
+    case = _ned_case
+    c = case.modules.common
+    request = c.parse(case.prepared.request_bytes)
+    witness = request["reviewed_inputs"]["capability_iteration"]
+    if mutation == "missing_witness":
+        del request["reviewed_inputs"]["capability_iteration"]
+    elif mutation == "short_pass":
+        witness["calls_per_pass"] = 40
+    elif mutation == "one_pass":
+        witness["pass_count"] = 1
+    elif mutation == "nonzero_requested":
+        witness["requested_capability_words"] = [1, 0]
+    elif mutation == "changed_buildinfo":
+        witness["buildinfo"]["sha256"] = "0" * 64
+    elif mutation == "signature_promotion":
+        witness["signature_verified"] = True
+    elif mutation == "header_use_promotion":
+        witness["compiler_header_consumption_verified"] = True
+    elif mutation in ("missing_verifier", "missing_selection"):
+        path = ("tools/required_gate_idempotence_containment_entry_capability_v0.py"
+                if mutation == "missing_verifier" else c.capability.SELECTION_PATH)
+        request["sources"] = [row for row in request["sources"] if row["path"] != path]
+    else:
+        witness["selection"]["sha256"] = "f" * 64
+    raw = c.canonical(request)
+    assert c.binding(raw) != c.binding(case.prepared.request_bytes)
+    with pytest.raises(c.NativeEntryError, match="request_selection_or_origin"):
+        case.modules.checker.verify_request(request_bytes=raw,
+            control_request_bytes=case.prepared.control_request_bytes,
+            startup_report_bytes=case.prepared.startup_report_bytes,
+            payloads=case.prepared.payloads,
+            expected_request_sha256=c.binding(raw)["sha256"])
+
+
+@pytest.mark.parametrize("path", ["native/bwrap", "arguments.bin"])
+def test_containment_entry_native_capability_direct_state_keeps_selected_payload_binding(_cec_case, path):
+    payloads = dict(_cec_case.payloads)
+    changed = bytearray(payloads[path])
+    changed[-1] ^= 1
+    payloads[path] = bytes(changed)
+    # The unchanged legacy constructor rejects a replaced selected payload
+    # before the new finite capability witness is inspected.
+    with pytest.raises(ValueError, match="^containment_entry_selected_payload_changed$"):
+        _nstate().NativeTransitionState(_cec_case.request, payloads, 4000)
+
+
+# Capability ambient-subset controls found during independent review.
+
+
+def test_containment_entry_native_capability_nonzero_ambient_set_is_preserved_when_valid(_ncap_case):
+    progress, entered, returned = _ncap_pair(_ncap_case)
+    for event, bounding in ((entered, 3), (returned, 2)):
+        event["raw"]["status"] = _nstate_cap_status(event["raw"]["status"],
+            CapEff=0x100, CapPrm=0x101, CapInh=1, CapAmb=1, CapBnd=bounding)
+    token = _ncap_token(progress, entered)
+    _nstate().apply_native_return(token, result=0, error=0, event=returned, progress=progress)
+    assert progress["cap_drops"] == [[{"cap": 0, "result": 0}], []]
+    status = _nstate().legacy.parse_status(bytes.fromhex(returned["raw"]["status"]))
+    assert status["CapAmb"] == status["CapInh"] == "0000000000000001"
+
+
+@pytest.mark.parametrize("missing_from", ["CapPrm", "CapInh"])
+def test_containment_entry_native_capability_ambient_set_requires_both_parent_sets(_ncap_case, missing_from):
+    progress, entered, _returned = _ncap_pair(_ncap_case)
+    values = {"CapEff": 0x100, "CapPrm": 0x101, "CapInh": 1, "CapAmb": 1}
+    values[missing_from] &= ~1
+    entered["raw"]["status"] = _nstate_cap_status(entered["raw"]["status"], **values)
+    with pytest.raises(ValueError, match="cap_drop_entry_capabilities"):
+        _ncap_token(progress, entered)
+    assert progress["cap_drops"] == [[], []]
+
+
+def test_containment_entry_native_capability_consistently_invalid_ambient_observations_are_rejected(_ncap_case):
+    events = copy.deepcopy(_ncap_case.events)
+    changed = 0
+    for event in events:
+        value = _nrev_syscall(event)
+        if value is not None and value[0:2] == (4102, 157) and value[3][0] == 24:
+            event["control"]["raw"]["status"] = _nstate_cap_status(
+                event["control"]["raw"]["status"], CapAmb=1)
+            changed += 1
+    assert changed == 164
+    case = _ncap_case.control
+    report = _ned_checker().analyze_stream(json.loads(_cec_canonical(events)),
+        request=case.request, payloads=case.payloads, observer_pid=4000)
+    assert not report["development_checks_complete"]
+    assert not report["control"]["selected_capability_iterations_complete"]
+    assert report["first_failure"]["code"] == "containment_entry_native_cap_drop_entry_capabilities"

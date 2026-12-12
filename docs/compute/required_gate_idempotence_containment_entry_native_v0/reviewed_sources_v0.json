@@ -6,6 +6,12 @@
   },
   "authority_effect": "none",
   "baseline_commit": "45475bfe027c6d5bd9e9bd89fea18559401ea1a8",
+  "capability_selection": {
+    "authenticated_build_dependency_closure": false,
+    "buildinfo_signature_verified": false,
+    "path": "docs/compute/required_gate_idempotence_containment_entry_native_v0/capability_selection_v0.json",
+    "review_scope": "selected_binary_iteration_and_recorded_build_header"
+  },
   "complete_native_source_closure": false,
   "members": [
     {

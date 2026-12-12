@@ -22,6 +22,8 @@ from types import MappingProxyType
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import required_gate_idempotence_containment_entry_capability_v0 as capability
+
 PROFILE = "linux_x86_64_containment_entry_native_development_v0"
 TARGET_PROFILE = "linux_x86_64_original_bwrap_minimal_entry_exec_stop_v0"
 REQUEST_TYPE = "required_gate_idempotence_containment_entry_native_development_request_v0"
@@ -58,7 +60,7 @@ BOUNDARY = {"development_only": True, "native_execution_observed": False,
 MISSING_NATIVE_OBLIGATIONS = (
     "complete_native_source_and_syscall_closure",
     "selected_glibc_network_setup_closure",
-    "selected_capability_header_and_iteration_closure",
+    "authenticated_bubblewrap_build_dependency_closure",
     "fresh_original_signature_and_explicit_policy_admission",
     "complete_same_observer_same_host_qualification",
     "reviewed_original_attempt_transport_and_watchdog",
@@ -72,7 +74,8 @@ SOURCE_PATHS = (
     "tools/collect_required_gate_idempotence_containment_entry_native_v0.py",
     "tools/check_required_gate_idempotence_containment_entry_snapshots_v0.py",
     "tools/check_required_gate_idempotence_containment_entry_native_v0.py",
-    SCHEMA_PATH, POLICY_PATH, REVIEW_PATH,
+    "tools/required_gate_idempotence_containment_entry_capability_v0.py",
+    SCHEMA_PATH, POLICY_PATH, REVIEW_PATH, capability.SELECTION_PATH,
 )
 _DIR_FLAGS = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
 _FILE_FLAGS = os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK
@@ -226,8 +229,17 @@ def policy_document():
             "missing_native_obligations": list(MISSING_NATIVE_OBLIGATIONS),
             "legacy_scripted_profile_unchanged": True,
             "source_transition_scope": ["launcher_nnp_reassertion", "source_dumpability",
-                "bounded_capability_drop_calls", "launcher_prebirth_wait",
+                "selected_binary_bound_capability_drop_iterations", "launcher_prebirth_wait",
                 "second_userns_transition_and_expected_denial", "selected_setup_calls"],
+            "capability_iteration": {"selection_path": capability.SELECTION_PATH,
+                "role": "R", "passes": 2, "first_capability": 0,
+                "last_capability": capability.CAP_LAST_CAP,
+                "calls_per_pass": capability.CALLS_PER_PASS,
+                "result_scope": "complete_attempted_iteration",
+                "allowed_returns": [0, -1, -22],
+                "successful_return_status": "setpcap_effective_and_exact_capability_postcondition",
+                "buildinfo_signature_verified": False,
+                "authenticated_build_dependency_closure": False},
             "snapshot_scope": ["helper_fds", "native_maps", "namespace_state", "readonly_view",
                                "terminal_task", "l_monitor", "filter_submission"],
             "native_preflight": "reject_before_argument_inspection_or_side_effects"}
@@ -240,10 +252,14 @@ def reviewed_source_document():
             "review_scope": "source_transition_and_snapshot_development",
             "complete_native_source_closure": False,
             "network_source_reviewed_but_native_route_unqualified": True,
+            "capability_selection": {"path": capability.SELECTION_PATH,
+                "review_scope": "selected_binary_iteration_and_recorded_build_header",
+                "buildinfo_signature_verified": False,
+                "authenticated_build_dependency_closure": False},
             "source_binary_equivalence_verified": False, "authority_effect": "none"}
 
 
-def verify_reviewed_sources():
+def verify_reviewed_sources(*, bwrap_elf, arguments_raw):
     policy_raw = read_regular(ROOT / POLICY_PATH, LIMITS["request_bytes"])
     review_raw = read_regular(ROOT / REVIEW_PATH, LIMITS["request_bytes"])
     need(canonical(parse(policy_raw)) == canonical(policy_document()), "policy_changed")
@@ -266,8 +282,18 @@ def verify_reviewed_sources():
                 need(binding(value) == REVIEWED_MEMBERS[member.name], "source_member_changed")
                 found[member.name] = value
         need(set(found) == set(REVIEWED_MEMBERS), "source_members_missing")
+    evidence = {path: raw if path == ARCHIVE_PATH else
+        read_regular(ROOT / path, selected["size_bytes"])
+        for path, selected in capability.EVIDENCE_BINDINGS.items()}
+    try:
+        iteration = capability.verify_selection(bwrap_elf=bwrap_elf, arguments_raw=arguments_raw,
+            selection_raw=read_regular(ROOT / capability.SELECTION_PATH, LIMITS["request_bytes"]),
+            evidence=evidence)
+    except capability.CapabilitySelectionError as exc:
+        raise NativeEntryError(exc.code) from exc
     return {"policy": binding(policy_raw), "reviewed_sources": binding(review_raw),
-            "archive": dict(ARCHIVE_BINDING), "members": sorted(found)}
+            "archive": dict(ARCHIVE_BINDING), "members": sorted(found),
+            "capability_iteration": iteration}
 
 
 def source_inventory():
@@ -288,10 +314,11 @@ def prepare():
     import required_gate_idempotence_containment_entry_v0 as legacy
     import check_required_gate_idempotence_containment_entry_v0 as control
     before = source_inventory()
-    reviewed = verify_reviewed_sources()
     prepared = legacy.prepare()
     control.verify_request(request_bytes=prepared.request_bytes, payloads=prepared.payloads,
                            expected_request_sha256=binding(prepared.request_bytes)["sha256"])
+    reviewed = verify_reviewed_sources(bwrap_elf=prepared.payloads["native/bwrap"],
+                                      arguments_raw=prepared.payloads["arguments.bin"])
     request = {"record_type": REQUEST_TYPE, "profile": PROFILE, "target_profile": TARGET_PROFILE,
         "evidence_origin": ORIGIN, "execution_mode": "development",
         "control_request": binding(prepared.request_bytes),
