@@ -245,3 +245,54 @@ was started by this development change. The report retains
 
 Byte custody, schema validity, a verified authored relation, physical execution
 and release authority remain separate stages.
+
+## 8. Review corrections after the first implementation
+
+Review of commit `98bd7bedbadf279fa15e15d32db737e0e652f30b` in
+[PR #3098](https://github.com/HKati/pulse-release-gates-0.1/pull/3098) identified
+three missing relations. Each reported counterexample was reproduced against
+the reviewed code and is now covered by explicit rejection controls.
+
+### One held stop, one consistent signalfd observation
+
+`terminal_task:L` and `l_monitor:L` must agree on the signalfd descriptor and
+the device/inode identity decoded from their verified raw `statx` observations.
+The shared witness is recorded only after the first group passes snapshot
+verification; a conflicting second group fails before entering coverage. The
+witness also binds PID, starttime and held-stop sequence. Either snapshot order
+is accepted when the observations agree.
+
+### A shared barrier handoff
+
+The state now links L's selected write and R's selected read through one private
+handoff ledger, bound to the L/R clone relationship and inherited barrier FD.
+A successful R read return requires an earlier validated resume of L's matching
+write. A writer held at syscall entry cannot supply that witness.
+
+L's observed write return is not required to precede R's read return. R may
+enter and block in its read first, L may then resume its write, and R may return
+before the observer sees L's return. Complete development replay still requires
+both successful returns; failed or short writes cannot complete the handoff.
+These are ordering checks on preserved authored controls, not authentication
+of physical kernel execution.
+
+### The observed effect of zero capset
+
+For the selected PID-zero header and all-zero capability data, the matched raw
+exit status must show canonical zero `CapEff`, `CapPrm` and `CapInh`. Memory
+continuity and these three fields are checked before increasing `capset_count`.
+The check applies to L and both R capset phases. Missing, nonzero or malformed
+values fail at that exit, retaining the already completed call count.
+
+### Source and schema agreement
+
+The selected bubblewrap capability-drop source tolerates both `EPERM` and
+`EINVAL`. The state already retained their distinct raw returns, `-1` and `-22`;
+the capture schema now permits both alongside success `0`. Roundtrip controls
+check that these source-tolerated results survive collection and independent
+replay with their exact values preserved.
+
+The review fixes leave the development origin, native execution closure and
+remaining qualification requirements unchanged. Recomputing event/capture
+hashes cannot turn any of the three rejected counterexamples into a verified
+successful producer summary.

@@ -295,6 +295,13 @@ def apply_native_return(token, *, result, error, event, progress):
             _need(_read(event, token["header_pointer"], 8).hex() == token["header"]
                   and _read(event, token["data_pointer"], 24).hex() == token["data"],
                   "capset_submission_changed")
+            status = legacy.parse_status(legacy._unhex(event.get("raw", {}).get("status")))
+            # The selected PID-zero capset clears these three calling-thread sets.
+            # Bounding and ambient sets have distinct semantics and are not
+            # made prerequisites by this return observation.
+            _need(all(status.get(name) == "0000000000000000"
+                      for name in ("CapEff", "CapPrm", "CapInh")),
+                  "capset_exit_capabilities")
             progress["capset_count"] += 1
         elif kind == "launcher_nnp":
             progress["launcher_nnp"] = True
@@ -324,9 +331,55 @@ class NativeTransitionState(legacy.TraceState):
     def __init__(self, request, payloads, observer_pid):
         super().__init__(request, payloads, observer_pid)
         self.native_progress = {}
+        # A process-local read/write flag does not establish a handoff. This
+        # private ledger links the inherited eventfd and both raw call epochs.
+        # Dispatch, not an observed entry stop, permits a pending kernel write
+        # to explain R's read; successful completion still needs both returns.
+        self._barrier_handoff = {"fd": None, "writer_pid": None, "reader_pid": None,
+            "write_entry_seq": None, "write_resume_seq": None, "write_return_seq": None,
+            "read_entry_seq": None, "read_return_seq": None, "write_failed": False}
 
     def _progress(self, task):
         return self.native_progress.setdefault(task["pid"], new_progress())
+
+    def _barrier_entry(self, event, task, kind, args):
+        launcher = self.tasks.get(self.roles.get("L"))
+        reaper = self.tasks.get(self.roles.get("R"))
+        _need(launcher is not None and reaper is not None
+              and reaper["parent"] == launcher["pid"] and launcher["clone_child"] == reaper["pid"]
+              and self._progress(launcher)["child_wait_fd"] == args[0]
+              and self._progress(reaper)["child_wait_fd"] == args[0],
+              "child_barrier_handoff_identity")
+        handoff = self._barrier_handoff
+        identity = (args[0], launcher["pid"], reaper["pid"])
+        if handoff["fd"] is None:
+            handoff["fd"], handoff["writer_pid"], handoff["reader_pid"] = identity
+        _need((handoff["fd"], handoff["writer_pid"], handoff["reader_pid"]) == identity,
+              "child_barrier_handoff_changed")
+        key = "write_entry_seq" if kind == "barrier_write" else "read_entry_seq"
+        expected_pid = handoff["writer_pid" if kind == "barrier_write" else "reader_pid"]
+        _need(task["pid"] == expected_pid and handoff[key] is None
+              and not handoff["write_failed"], "child_barrier_handoff_entry")
+        handoff[key] = event["seq"]
+
+    def _consume(self, event):
+        writer_resume = False
+        if event["op"] == "resume":
+            task = self.tasks.get(event["pid"])
+            token = None if task is None else task.get("native_pending")
+            if token is not None and token["kind"] == "barrier_write":
+                handoff = self._barrier_handoff
+                _need(task["pid"] == handoff["writer_pid"]
+                      and handoff["write_entry_seq"] is not None
+                      and handoff["write_entry_seq"] < event["seq"]
+                      and handoff["write_resume_seq"] is None and not handoff["write_failed"],
+                      "child_barrier_write_resume_order")
+                writer_resume = True
+        super()._consume(event)
+        if writer_resume:
+            # Only a successfully validated control resume can permit kernel
+            # progress; rejected request/signal/phase records never set this.
+            self._barrier_handoff["write_resume_seq"] = event["seq"]
 
     def consume(self, event):
         # A rejected birth can still describe a new task. An already-owned
@@ -434,6 +487,8 @@ class NativeTransitionState(legacy.TraceState):
               and not progress["l_park"], "extension_entry_order")
         if token["kind"] == "launcher_nnp":
             _need(task["guard"] and int(status["NoNewPrivs"]) == 1, "launcher_nnp_inherited_state")
+        elif token["kind"] in ("barrier_write", "barrier_read"):
+            self._barrier_entry(event, task, token["kind"], args)
         task["entry"], task["entry_ip_sp"] = (number, args), (info["ip"], info["sp"])
         task["native_pending"] = token
         if token["kind"] == "monitor_poll":
@@ -448,8 +503,26 @@ class NativeTransitionState(legacy.TraceState):
         _need(regs[15] == number and tuple(regs[index] for index in (14, 13, 12, 7, 9, 8)) == args,
               "extension_return_register_binding")
         _need(token["kind"] != "monitor_poll", "monitor_park_restarted")
+        if token["kind"] in ("barrier_write", "barrier_read"):
+            handoff = self._barrier_handoff
+            if token["kind"] == "barrier_write":
+                _need(handoff["write_resume_seq"] is not None
+                      and handoff["write_resume_seq"] < event["seq"]
+                      and handoff["write_return_seq"] is None,
+                      "child_barrier_write_not_dispatched")
+                if info["result"] != 8 or info["error"] != 0:
+                    handoff["write_failed"] = True
+            elif info["result"] == 8 and info["error"] == 0:
+                _need(handoff["write_resume_seq"] is not None
+                      and handoff["write_resume_seq"] < event["seq"]
+                      and handoff["read_entry_seq"] is not None
+                      and handoff["read_return_seq"] is None and not handoff["write_failed"],
+                      "child_barrier_read_before_write_dispatch")
         apply_native_return(token, result=info["result"], error=info["error"], event=event,
                             progress=self._progress(task))
+        if token["kind"] in ("barrier_write", "barrier_read"):
+            self._barrier_handoff["write_return_seq" if token["kind"] == "barrier_write"
+                                  else "read_return_seq"] = event["seq"]
         if token["kind"] == "launcher_nnp":
             _need(int(status["NoNewPrivs"]) == 1, "launcher_nnp_return_state")
         task["native_pending"] = None
@@ -476,7 +549,10 @@ class NativeTransitionState(legacy.TraceState):
             return False
         lp = self._progress(self.tasks[self.roles["L"]])
         rp = self._progress(self.tasks[self.roles["R"]])
-        return bool(lp["l_park"] and lp["launcher_nnp"] and lp["launcher_wait"]
+        handoff = self._barrier_handoff
+        return bool(handoff["write_return_seq"] is not None and handoff["read_return_seq"] is not None
+            and not handoff["write_failed"]
+            and lp["l_park"] and lp["launcher_nnp"] and lp["launcher_wait"]
             and lp["barrier_written"] and lp["barrier_closed"] and lp["dumpable_count"] == 1
             and rp["extra_userns_denied"] and rp["umask_restored"]
             and rp["pivot_count"] == 2 and rp["dumpable_count"] == 1

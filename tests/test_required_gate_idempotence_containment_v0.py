@@ -31907,3 +31907,475 @@ def test_containment_entry_native_schema_constant_boundaries(_ned_case):
             check.validate_schema("capture", value)
 
 
+
+
+
+
+# Review regression: the two L groups at one held monitor stop must agree on
+# the verified signalfd object, even when each group's raw bytes and declared
+# expected identity are internally consistent. Actual selected payload bytes
+# are reused; every process observation remains authored and data-only.
+def _nsfd_review_events(case, *, monitor_first=False, child_first=False):
+    events = _ned_full_stream(case, child_first=child_first)
+    positions = [index for index, event in enumerate(events)
+                 if event["kind"] == "snapshot" and event["snapshot"]["role"] == "L"
+                 and event["snapshot"]["kind"] in ("terminal_task", "l_monitor")]
+    assert len(positions) == 2
+    first, second = positions
+    if monitor_first:
+        frames = [(events[index]["seq"], events[index]["t_ns"]) for index in positions]
+        events[first], events[second] = events[second], events[first]
+        for index, (sequence, timestamp) in zip(positions, frames):
+            events[index]["seq"], events[index]["t_ns"] = sequence, timestamp
+    return events
+
+
+def _nsfd_review_substitute(events, *, target_kind, field):
+    target = next(event for event in events if event["kind"] == "snapshot"
+                  and event["snapshot"]["role"] == "L"
+                  and event["snapshot"]["kind"] == target_kind)
+    fd = next(int(number) for number, item in target["selection"]["fd_expectations"].items()
+              if item["kind"] == "signalfd")
+    identity = target["selection"]["fd_expectations"][str(fd)]["identity"]
+    row = next(item for item in target["snapshot"]["data"]["fds"]["items"] if item["fd"] == fd)
+    original = identity[field]
+    changed = 9999 if field == "inode" else original + 1
+    identity[field] = changed
+    raw_statx = bytearray.fromhex(row["statx"])
+    offset, encoding = {"inode": (32, "<Q"), "dev_major": (136, "<I"),
+                        "dev_minor": (140, "<I")}[field]
+    struct.pack_into(encoding, raw_statx, offset, changed)
+    row["statx"] = raw_statx.hex()
+    if field == "inode":
+        old = ("ino:\t%d\n" % original).encode("ascii")
+        new = ("ino:\t%d\n" % changed).encode("ascii")
+        raw_info = bytes.fromhex(row["fdinfo"])
+        assert raw_info.count(old) == 1
+        row["fdinfo"] = raw_info.replace(old, new).hex()
+    return target
+
+
+@pytest.mark.parametrize("monitor_first", [False, True])
+@pytest.mark.parametrize("child_first", [False, True])
+def test_containment_entry_native_review_signalfd_same_object_accepts_either_group_order(
+        _cec_case, monitor_first, child_first):
+    events = _nsfd_review_events(_cec_case, monitor_first=monitor_first, child_first=child_first)
+    report = _ned_checker().analyze_stream(events, request=_cec_case.request,
+        payloads=_cec_case.payloads, observer_pid=4000)
+    assert report["development_checks_complete"], report["first_failure"]
+    assert report["first_failure"] is None and report["control"]["cleanup_complete"]
+    assert not report["native_observation_accepted"]
+
+
+@pytest.mark.parametrize("monitor_first", [False, True])
+@pytest.mark.parametrize("target_kind", ["terminal_task", "l_monitor"])
+@pytest.mark.parametrize("field", ["inode", "dev_major", "dev_minor"])
+def test_containment_entry_native_review_signalfd_consistent_group_substitution_rejected(
+        _cec_case, _ned_case, monitor_first, target_kind, field):
+    events = _nsfd_review_events(_cec_case, monitor_first=monitor_first)
+    _nsfd_review_substitute(events, target_kind=target_kind, field=field)
+    # Re-encode the changed evidence before independent semantic replay.
+    raw = _ned_case.modules.common.canonical(events)
+    report = _ned_checker().analyze_stream(json.loads(raw), request=_cec_case.request,
+        payloads=_cec_case.payloads, observer_pid=4000)
+    if field == "inode":
+        # Also recompute the supplied event digest and full capture binding.
+        # The rejection must survive the complete serialized verifier path.
+        files = _ned_case.modules.collector.collect_authored(prepared=_ned_case.prepared,
+            events_bytes=raw, expected_events_sha256=_ned_case.modules.common.binding(raw)["sha256"],
+            observer_pid=4000)
+        verified = _ned_verify(_ned_case, files=files)
+        assert verified["verification_status"] == "refused_authored_development"
+        assert verified["analysis"] == report
+    assert not report["development_checks_complete"]
+    assert report["first_failure"]["code"].endswith("signalfd_object_changed"), report["first_failure"]
+    second_group = max(event["seq"] for event in events if event["kind"] == "snapshot"
+                       and event["snapshot"]["role"] == "L"
+                       and event["snapshot"]["kind"] in ("terminal_task", "l_monitor"))
+    assert report["first_failure"]["seq"] == second_group
+    assert not report["native_observation_accepted"]
+    assert report["boundary"]["authority_effect"] == "none"
+
+
+
+
+# Additive native-state review regressions. All observations are authored;
+# fixture transformations preserve identity/stop bindings and never run subjects.
+def _nrev_resequence_stream(events):
+    prior = {event["seq"]: event for event in events}
+    refs = []
+    for event in events:
+        if event["kind"] == "snapshot":
+            refs.append((event["snapshot"], "stop_seq", prior[event["snapshot"]["stop_seq"]]))
+        elif event["kind"] == "joint_checkpoint":
+            for role, seq in event["stops"].items():
+                refs.append((event["stops"], role, prior[seq]))
+    inner = 0
+    for seq, event in enumerate(events):
+        event["seq"], event["t_ns"] = seq, 1_000_000_000 + seq * 1_000_000
+        if event["kind"] == "control":
+            event["control"]["seq"] = inner
+            event["control"]["t_ns"] = event["t_ns"]
+            inner += 1
+    for target, key, event in refs:
+        target[key] = event["seq"]
+    return events
+
+
+def _nrev_syscall(event):
+    if event["kind"] != "control":
+        return None
+    control = event["control"]
+    raw = control.get("raw", {})
+    if control.get("op") != "wait" or control.get("status") != 0x857F or "syscall_info" not in raw:
+        return None
+    regs = struct.unpack("<27Q", bytes.fromhex(raw["regs"]))
+    phase = bytes.fromhex(raw["syscall_info"])[0]
+    return control["pid"], regs[15], phase, tuple(regs[index] for index in (14, 13, 12, 7, 9, 8))
+
+
+def _nrev_find_call(events, pid, number, phase, fd=None):
+    found = []
+    for event in events:
+        value = _nrev_syscall(event)
+        if value is not None and value[:3] == (pid, number, phase) and (fd is None or value[3][0] == fd):
+            found.append(event)
+    assert len(found) == 1, (pid, number, phase, fd, len(found))
+    return found[0]
+
+
+def _nrev_barrier_stream(case, placement, *, child_first=False):
+    events = _ned_full_stream(case, child_first=child_first)
+    l_clone_return = _nrev_find_call(events, 4101, 56, 2)
+    r_clone_return = _nrev_find_call(events, 4102, 56, 2, 0x7E020011)
+    r_close_return = _nrev_find_call(events, 4102, 3, 2, 15)
+    write_entry = _nrev_find_call(events, 4101, 1, 1, 15)
+    write_return = _nrev_find_call(events, 4101, 1, 2, 15)
+    write_resume = events[events.index(write_return) - 1]
+    assert write_resume["kind"] == "control" and write_resume["control"]["op"] == "resume"
+    read_start, read_end = events.index(r_clone_return) - 1, events.index(r_close_return) + 1
+    block = events[read_start:read_end]
+    assert block[0]["control"]["op"] == "resume"
+    assert all(event["kind"] == "control" and event["control"]["pid"] == 4102 for event in block)
+    del events[read_start:read_end]
+    if placement in ("reader_blocked_first", "reader_held_first", "reader_blocked_write_returned"):
+        read_return = _nrev_find_call(block, 4102, 0, 2, 15)
+        split = block.index(read_return) - int(placement == "reader_held_first")
+        before_write, after_write = block[:split], block[split:]
+        index = events.index(l_clone_return) + 1
+        events[index:index] = before_write
+        target = write_return if placement == "reader_blocked_write_returned" else write_resume
+        index = events.index(target) + 1
+        events[index:index] = after_write
+        return _nrev_resequence_stream(events)
+    if placement == "before_write_entry":
+        target = l_clone_return
+    elif placement == "held_write_entry":
+        target = write_entry
+    elif placement == "write_resumed":
+        target = write_resume
+    elif placement == "write_returned":
+        target = write_return
+    else:
+        raise AssertionError(placement)
+    index = events.index(target) + 1
+    events[index:index] = block
+    return _nrev_resequence_stream(events)
+
+
+def _nrev_replay_state(case, events):
+    state = _nstate().NativeTransitionState(case.request, case.payloads, 4000)
+    for event in events:
+        if event["kind"] == "control":
+            try:
+                state.consume(event["control"])
+            except ValueError:
+                pass
+    return state
+
+
+@pytest.mark.parametrize("placement", ["before_write_entry", "held_write_entry"])
+@pytest.mark.parametrize("child_first", [False, True])
+def test_containment_entry_native_review_barrier_read_return_requires_dispatched_writer(_cec_case, placement, child_first):
+    events = _nrev_barrier_stream(_cec_case, placement, child_first=child_first)
+    read_return = _nrev_find_call(events, 4102, 0, 2, 15)
+    # Hashing the reordered complete journal cannot supply the missing causal
+    # relation; both per-process call streams are individually well paired.
+    raw = _cec_canonical(events)
+    assert len(_cec_sha(raw)) == 64
+    result = _ned_checker().analyze_stream(json.loads(raw), request=_cec_case.request,
+        payloads=_cec_case.payloads, observer_pid=4000)
+    assert not result["development_checks_complete"]
+    assert result["first_failure"] == {"seq": read_return["seq"],
+        "code": "containment_entry_native_child_barrier_read_before_write_dispatch"}
+    assert not result["control"]["source_transitions"]["R"]["barrier_read"]
+    assert not result["native_observation_accepted"]
+
+
+@pytest.mark.parametrize("placement", ["write_resumed", "write_returned",
+    "reader_blocked_first", "reader_held_first", "reader_blocked_write_returned"])
+@pytest.mark.parametrize("child_first", [False, True])
+def test_containment_entry_native_review_barrier_accepts_legal_kernel_interleavings(_cec_case, placement, child_first):
+    events = _nrev_barrier_stream(_cec_case, placement, child_first=child_first)
+    result = _ned_checker().analyze_stream(events, request=_cec_case.request,
+        payloads=_cec_case.payloads, observer_pid=4000)
+    assert result["development_checks_complete"], result["first_failure"]
+    assert result["control"]["native_transition_subset_complete"]
+    assert result["control"]["cleanup_complete"]
+    assert len(result["snapshot_coverage"]) == 13
+    assert not result["native_observation_accepted"]
+
+
+def test_containment_entry_native_review_barrier_reader_can_block_before_writer_and_finish_first(_cec_case):
+    events = _nrev_barrier_stream(_cec_case, "reader_blocked_first")
+    read_entry = _nrev_find_call(events, 4102, 0, 1, 15)
+    read_return = _nrev_find_call(events, 4102, 0, 2, 15)
+    write_entry = _nrev_find_call(events, 4101, 1, 1, 15)
+    write_return = _nrev_find_call(events, 4101, 1, 2, 15)
+    state = _nrev_replay_state(_cec_case, events[:write_entry["seq"]])
+    assert state.first_failure is None
+    assert not state.tasks[4102]["stopped"]
+    assert state.tasks[4102]["native_pending"]["kind"] == "barrier_read"
+    assert state._barrier_handoff["read_entry_seq"] == read_entry["control"]["seq"]
+    assert state._barrier_handoff["write_resume_seq"] is None
+    assert not state.native_progress[4102]["barrier_read"]
+    state = _nrev_replay_state(_cec_case, events[:read_return["seq"] + 1])
+    assert state.first_failure is None
+    assert state.native_progress[4102]["barrier_read"]
+    assert not state.native_progress[4101]["barrier_written"]
+    assert not state.tasks[4101]["stopped"]
+    assert state._barrier_handoff["write_return_seq"] is None
+    assert read_return["seq"] < write_return["seq"]
+    assert not state._subset_ready()
+
+
+@pytest.mark.parametrize("placement", ["write_returned", "reader_blocked_first"])
+@pytest.mark.parametrize("result,error", [(-5, 1), (0, 0), (7, 0)])
+def test_containment_entry_native_review_barrier_failed_writer_never_completes_handoff(_cec_case, placement, result, error):
+    events = _nrev_barrier_stream(_cec_case, placement)
+    write_return = _nrev_find_call(events, 4101, 1, 2, 15)
+    _, number, _, args = _nrev_syscall(write_return)
+    _cec_set_syscall(write_return["control"], number, args, result=result)
+    report = _ned_checker().analyze_stream(events, request=_cec_case.request,
+        payloads=_cec_case.payloads, observer_pid=4000)
+    assert not report["development_checks_complete"]
+    assert report["first_failure"] == {"seq": write_return["seq"],
+        "code": "containment_entry_native_child_barrier_io_result"}
+    state = _nrev_replay_state(_cec_case, events[:write_return["seq"] + 1])
+    assert state._barrier_handoff["write_failed"]
+    assert state._barrier_handoff["write_return_seq"] is None
+    assert not state.native_progress[4101]["barrier_written"]
+    assert not state.can_resume(4101) and not state.can_resume(4102)
+    assert not state._subset_ready()
+    assert not report["native_observation_accepted"]
+
+
+def test_containment_entry_native_review_barrier_rejected_resume_does_not_dispatch_writer(_cec_case):
+    events = _nrev_barrier_stream(_cec_case, "write_resumed")
+    write_entry = _nrev_find_call(events, 4101, 1, 1, 15)
+    resume = events[write_entry["seq"] + 1]
+    assert resume["control"]["op"] == "resume"
+    resume["control"]["signal"] = 9
+    state = _nrev_replay_state(_cec_case, events[:resume["seq"] + 1])
+    assert state.first_failure is not None
+    assert state._barrier_handoff["write_resume_seq"] is None
+    assert not state.can_resume(4101) and not state.can_resume(4102)
+    assert not state.native_progress[4102]["barrier_read"]
+
+
+def test_containment_entry_native_review_barrier_other_descriptor_write_cannot_authorize_read(_cec_case):
+    events = _nrev_barrier_stream(_cec_case, "write_resumed")
+    for phase in (1, 2):
+        target = _nrev_find_call(events, 4101, 1, phase, 15)
+        _, number, _, args = _nrev_syscall(target)
+        _cec_set_syscall(target["control"], number, (14, *args[1:]), result=None if phase == 1 else 8)
+    read_return = _nrev_find_call(events, 4102, 0, 2, 15)
+    result = _ned_checker().analyze_stream(events, request=_cec_case.request,
+        payloads=_cec_case.payloads, observer_pid=4000)
+    assert not result["development_checks_complete"]
+    assert result["first_failure"] == {"seq": read_return["seq"],
+        "code": "containment_entry_native_child_barrier_read_before_write_dispatch"}
+    assert not result["native_observation_accepted"]
+
+
+# Append-only regressions for the reviewed capset return-state gap.
+# This uses the complete authored development fixture; no subject executes.
+
+
+@pytest.fixture(scope="module")
+def _capset_review_case(_cec_case):
+    events = _ned_full_stream(_cec_case)
+    exits = []
+    for event in events:
+        control = event.get("control", {})
+        raw = control.get("raw", {})
+        if "regs" not in raw or "syscall_info" not in raw:
+            continue
+        registers = struct.unpack("<27Q", bytes.fromhex(raw["regs"]))
+        if registers[15] == 126 and bytes.fromhex(raw["syscall_info"])[0] == 2:
+            exits.append((event["seq"], control["pid"]))
+    # L clears its own sets once. R clears twice, before and after creating T.
+    assert [pid for _, pid in exits] == [4101, 4102, 4102]
+    selected = dict(zip(("L_monitor", "R_namespace", "R_reaper"), exits))
+    return SimpleNamespace(base=_cec_case, events=events, exits=selected)
+
+
+def _capset_review_replay(case, events):
+    return _ned_checker().analyze_stream(events, request=case.base.request,
+        payloads=case.base.payloads, observer_pid=4000)
+
+
+def _capset_review_change(case, selected, field, value):
+    events = copy.deepcopy(case.events)
+    sequence, _ = case.exits[selected]
+    raw = events[sequence]["control"]["raw"]
+    rows = bytes.fromhex(raw["status"]).decode("ascii").splitlines(keepends=True)
+    prefix = field + ":"
+    assert sum(row.startswith(prefix) for row in rows) == 1
+    raw["status"] = "".join(
+        row if not row.startswith(prefix) else
+        "" if value is None else field + ":\t" + value + "\n"
+        for row in rows).encode("ascii").hex()
+    return events
+
+
+def _capset_review_rejected_without_progress(case, selected, events):
+    report = _capset_review_replay(case, events)
+    assert report["development_checks_complete"] is False
+    assert report["first_failure"] == {
+        "seq": case.exits[selected][0],
+        "code": "containment_entry_native_capset_exit_capabilities",
+    }
+    assert report["control"]["native_transition_subset_complete"] is False
+    role = selected[0]
+    expected_count = 1 if selected == "R_reaper" else 0
+    assert report["control"]["source_transitions"][role]["capset_count"] == expected_count
+    assert report["native_observation_accepted"] is False
+    assert report["control"]["native_execution_ready"] is False
+
+
+@pytest.mark.parametrize("selected", ["L_monitor", "R_namespace", "R_reaper"])
+@pytest.mark.parametrize("field", ["CapEff", "CapPrm", "CapInh"])
+def test_containment_entry_native_review_capset_zero_effect_at_each_matched_exit(
+        _capset_review_case, selected, field):
+    events = _capset_review_change(_capset_review_case, selected, field, "0000000000000001")
+    _capset_review_rejected_without_progress(_capset_review_case, selected, events)
+
+
+@pytest.mark.parametrize("selected", ["L_monitor", "R_namespace", "R_reaper"])
+@pytest.mark.parametrize("field,value", [
+    ("CapEff", None), ("CapPrm", None), ("CapInh", None),
+    ("CapEff", "000000000000000g"),
+    ("CapPrm", "0"),
+    ("CapInh", "00000000000000000"),
+])
+def test_containment_entry_native_review_capset_exit_status_fields_are_required_and_exact(
+        _capset_review_case, selected, field, value):
+    events = _capset_review_change(_capset_review_case, selected, field, value)
+    _capset_review_rejected_without_progress(_capset_review_case, selected, events)
+
+
+def test_containment_entry_native_review_capset_valid_zero_returns_preserve_both_r_phases(
+        _capset_review_case):
+    report = _capset_review_replay(_capset_review_case, _capset_review_case.events)
+    assert report["development_checks_complete"], report["first_failure"]
+    transitions = report["control"]["source_transitions"]
+    assert {role: row["capset_count"] for role, row in transitions.items()} == {"L": 1, "R": 2, "T": 0}
+    assert report["native_observation_accepted"] is False
+    assert report["control"]["native_execution_ready"] is False
+
+
+@pytest.mark.parametrize("selected", ["L_monitor", "R_namespace", "R_reaper"])
+def test_containment_entry_native_review_capset_does_not_claim_to_clear_bounding_set(
+        _capset_review_case, selected):
+    # This is an isolated paired-call postcondition test. Both observations
+    # already have the same nonzero bounding set; no whole-trace consistency
+    # or capset-induced change to that separate set is asserted.
+    sequence, pid = _capset_review_case.exits[selected]
+    returned = copy.deepcopy(_capset_review_case.events[sequence]["control"])
+    entries = []
+    for event in _capset_review_case.events[:sequence]:
+        control = event.get("control", {})
+        raw = control.get("raw", {})
+        if control.get("pid") != pid or "regs" not in raw or "syscall_info" not in raw:
+            continue
+        registers = struct.unpack("<27Q", bytes.fromhex(raw["regs"]))
+        if registers[15] == 126 and bytes.fromhex(raw["syscall_info"])[0] == 1:
+            entries.append(control)
+    entered = copy.deepcopy(entries[-1])
+    for event in (entered, returned):
+        raw_status = bytes.fromhex(event["raw"]["status"])
+        original = b"CapBnd:\t0000000000000000\n"
+        assert raw_status.count(original) == 1
+        event["raw"]["status"] = raw_status.replace(
+            original, b"CapBnd:\t0000000000000001\n").hex()
+        status = _nstate().legacy.parse_status(bytes.fromhex(event["raw"]["status"]))
+        assert status["CapBnd"] == "0000000000000001"
+        assert all(status[field] == "0000000000000000" for field in ("CapEff", "CapPrm", "CapInh"))
+    phase = {"L_monitor": "monitor_setup", "R_namespace": "namespace_setup",
+             "R_reaper": "reaper_setup"}[selected]
+    before = 1 if selected == "R_reaper" else 0
+    progress = _nstate().new_progress()
+    progress.update(capset_count=before, extra_userns_denied=selected == "R_namespace")
+    registers = struct.unpack("<27Q", bytes.fromhex(entered["raw"]["regs"]))
+    arguments = tuple(registers[index] for index in (14, 13, 12, 7, 9, 8))
+    token = _nstate().validate_native_call(role=selected[0], phase=phase, number=126,
+        args=arguments, event=entered, progress=progress)
+    _nstate().apply_native_return(token, result=0, error=0, event=returned, progress=progress)
+    assert progress["capset_count"] == before + 1
+
+
+
+
+# Review fixes must survive the independent record boundary, including callers
+# that recompute digests while retaining a forged successful producer summary.
+@pytest.mark.parametrize("finding", ["signalfd", "barrier", "capset"])
+def test_containment_entry_native_review_rehashed_positive_summary_cannot_hide_finding(
+        _cec_case, _ned_case, _capset_review_case, finding):
+    import copy
+    c = _ned_case.modules.common
+    if finding == "signalfd":
+        events = _nsfd_review_events(_cec_case)
+        _nsfd_review_substitute(events, target_kind="l_monitor", field="inode")
+    elif finding == "barrier":
+        events = _nrev_barrier_stream(_cec_case, "before_write_entry")
+    else:
+        events = _capset_review_change(_capset_review_case, "L_monitor", "CapEff", "0000000000000001")
+    files = dict(_ned_case.files)
+    record = copy.deepcopy(_ned_case.record)
+    files["events.json"] = c.canonical(events)
+    record["events"] = c.binding(files["events.json"])
+    assert record["analysis"]["development_checks_complete"]
+    files["capture.json"] = c.canonical(record)
+    # _ned_verify selects the newly recomputed capture hash. Neither a stale
+    # file hash nor a stale request explains this semantic rejection.
+    with pytest.raises(c.NativeEntryError, match="producer_analysis_disagrees"):
+        _ned_verify(_ned_case, files=files)
+
+
+@pytest.mark.parametrize("result", [-1, -22])
+def test_containment_entry_native_review_cap_drop_source_outcomes_survive_schema_and_replay(
+        _cec_case, _ned_case, result):
+    events = _ned_full_stream(_cec_case)
+    changed = False
+    for event in events:
+        control = event.get("control", {})
+        raw = control.get("raw", {})
+        if control.get("op") != "wait" or control.get("status") != 0x857f:
+            continue
+        registers = list(struct.unpack("<27Q", bytes.fromhex(raw["regs"])))
+        if registers[15] != 157 or registers[14] != 24 or bytes.fromhex(raw["syscall_info"])[0] != 2:
+            continue
+        args = tuple(registers[i] for i in (14, 13, 12, 7, 9, 8))
+        registers[10] = result & ((1 << 64) - 1)
+        raw["regs"] = struct.pack("<27Q", *registers).hex()
+        raw["syscall_info"] = _cec_syscall(157, args, result=result).hex()
+        changed = True
+        break
+    assert changed
+    files = _ned_case.modules.collector.collect_authored(
+        prepared=_ned_case.prepared, events=events, observer_pid=4000)
+    report = _ned_verify(_ned_case, files=files)
+    assert report["verification_status"] == "verified_authored_development"
+    assert report["analysis"]["control"]["source_transitions"]["R"]["cap_drops"][0][0]["result"] == result
+    assert report["boundary"]["native_execution_observed"] is False

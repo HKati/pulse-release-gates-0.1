@@ -153,6 +153,7 @@ def analyze_stream(events, *, request, payloads, observer_pid, stdout_bytes=b"",
     state = transitions.NativeTransitionState(request, payloads, observer_pid)
     stop_events, inner_to_outer, resumes, observations, coverage = {}, {}, {}, [], {}
     filter_entries, helper, lifecycle, namespaces = {}, None, None, None
+    launcher_signal_observation = None
     first_failure, cleanup_failures, joint = None, [], None
     previous_time, started, cleanup_time, used_bytes = -1, None, None, 2
 
@@ -293,6 +294,24 @@ def analyze_stream(events, *, request, payloads, observer_pid, stdout_bytes=b"",
             result = snapshots.verify_snapshot(snapshot, context, payloads)
             label = _coverage_key(snapshot)
             need(label in REQUIRED_COVERAGE and label not in coverage, "snapshot_duplicate_or_unselected")
+            if role == "L" and name in ("terminal_task", "l_monitor"):
+                # Both groups describe the same held poll stop. The source
+                # transition already binds the descriptor number; now join its
+                # object identity from the successfully checked raw statx too.
+                # Selection alone is not this witness. Either group may arrive
+                # first, and a conflicting second group cannot enter coverage.
+                signal_number = state.native_progress[pid]["signalfd"]
+                signal_rows = [row for row in snapshot["data"]["fds"]["items"]
+                               if row["fd"] == signal_number]
+                need(len(signal_rows) == 1, "signalfd_verified_row")
+                signal_object = snapshots.object_identity(snapshots.parse_statx(
+                    common.unhex(signal_rows[0]["statx"], size=256)))
+                signal_observation = {"pid": result["pid"], "starttime": result["starttime"],
+                    "stop_seq": result["stop_seq"], "fd": signal_number, "object": signal_object}
+                if launcher_signal_observation is None:
+                    launcher_signal_observation = signal_observation
+                else:
+                    _same(signal_observation, launcher_signal_observation, "signalfd_object_changed")
             if name == "helper_fds":
                 helper = result
             elif name == "filter_submission" and snapshot["data"]["phase"] == "entry":
