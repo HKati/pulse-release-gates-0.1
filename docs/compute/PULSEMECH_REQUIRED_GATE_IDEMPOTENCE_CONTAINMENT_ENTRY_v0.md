@@ -262,3 +262,13 @@ Native retry, actual containment and B2 remain unaccepted; `metric_pass=null`
 and `authority_effect=none`. B3's synthetic calculation remains a separate
 implemented component, while the actual acquisition, B4/B5 and later resource
 and release-authority decisions retain their own acceptance objects.
+
+
+## Additive native-entry development work
+
+The [native-entry development core](PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_NATIVE_v0.md)
+adds a separate authored source-transition subset, raw snapshot interpretation
+and bounded packet replay. It leaves this scripted profile and its implementation
+unchanged. Complete native source/host qualification and original acquisition
+remain open; the new development result cannot promote a scripted record to
+native evidence or release authority.

@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Implement the [B2 native-entry development core](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_NATIVE_v0.md).
+  Add source-transition subset checks, raw snapshot relations, bounded observation
+  bookkeeping and independent authored packet replay. Link held L/R/T stops and
+  preserve rejected-creation cleanup debt. Keep the legacy scripted profile
+  unchanged and original native collection closed pending complete source,
+  host, signature and execution prerequisites.
+  Bind the verified L signalfd identity across terminal/monitor snapshots, require
+  a dispatched L barrier write before accepting R's successful read, and check
+  zero effective/permitted/inheritable capabilities at each successful capset
+  return. Preserve the source-tolerated EPERM capability-drop outcome in the
+  capture schema and add review regression coverage.
+
 - Implement the [B2 scripted containment-entry task-control core](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_v0.md).
   Reconstruct the selected startup build and input packet, check raw authored
   L/R/T control events, preserve incomplete results and independently replay
