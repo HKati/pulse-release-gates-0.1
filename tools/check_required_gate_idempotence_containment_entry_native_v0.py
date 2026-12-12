@@ -65,9 +65,10 @@ def verify_request(*, request_bytes, control_request_bytes, startup_report_bytes
     need(isinstance(payloads, Mapping) and set(payloads) == set(legacy.PAYLOAD_BINDINGS), "payload_roster")
     before = common.source_inventory()
     request = common.parse(request_bytes, common.LIMITS["request_bytes"])
-    reviewed = common.verify_reviewed_sources()
     control = legacy.verify_request(request_bytes=control_request_bytes, payloads=payloads,
         expected_request_sha256=common.binding(control_request_bytes)["sha256"])
+    reviewed = common.verify_reviewed_sources(bwrap_elf=payloads["native/bwrap"],
+                                             arguments_raw=payloads["arguments.bin"])
     need(common.binding(startup_report_bytes) == legacy.BUILD_REPORT_BINDING, "startup_report_selection")
     expected = {"record_type": common.REQUEST_TYPE, "profile": common.PROFILE,
         "target_profile": common.TARGET_PROFILE, "evidence_origin": common.ORIGIN,

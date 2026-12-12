@@ -14,6 +14,7 @@ are added.  Legacy request/record origins and acceptance are never rewritten.
 from __future__ import annotations
 
 import copy
+import re
 import struct
 
 import check_required_gate_idempotence_containment_entry_v0 as legacy
@@ -27,7 +28,7 @@ U64 = (1 << 64) - 1
 MISSING_NATIVE_OBLIGATIONS = (
     "selected_network_setup_source_closure",
     "complete_native_syscall_source_closure",
-    "selected_capability_iteration_build_bound",
+    "authenticated_bubblewrap_build_dependency_closure",
     "fresh_original_cryptographic_and_trust_policy_admission",
     "complete_same_observer_same_host_qualification",
     "selected_native_acquisition_and_provenance",
@@ -102,6 +103,43 @@ def new_progress():
         "signalfd": None, "l_park": False, "last_stop_seq": None}
 
 
+def _capability_bounds():
+    # These are reviewed limits of the selected binary and argument route,
+    # never the replay host's current kernel/header capability constants.
+    from required_gate_idempotence_containment_entry_capability_v0 import CAP_LAST_CAP, CALLS_PER_PASS
+    return CAP_LAST_CAP, CALLS_PER_PASS
+
+
+def _capability_prefix_valid(caps):
+    _last, count = _capability_bounds()
+    return (type(caps) is list and len(caps) <= count and
+            all(type(row) is dict and set(row) == {"cap", "result"}
+                and type(row["cap"]) is int and row["cap"] == index
+                and type(row["result"]) is int and row["result"] in (0, -1, -22)
+                for index, row in enumerate(caps)))
+
+
+def _capability_pass_complete(progress, pass_index):
+    _last, count = _capability_bounds()
+    caps = progress["cap_drops"][pass_index]
+    return _capability_prefix_valid(caps) and len(caps) == count
+
+
+def _capability_status(event, code):
+    try:
+        status = legacy.parse_status(legacy._unhex(event.get("raw", {}).get("status")))
+    except (ValueError, KeyError, TypeError) as exc:
+        raise legacy.EntryError("native_" + code) from exc
+    result = {}
+    for name in ("CapEff", "CapPrm", "CapInh", "CapAmb", "CapBnd"):
+        value = status.get(name)
+        _need(type(value) is str and re.fullmatch(r"[0-9a-f]{16}", value), code)
+        result[name] = int(value, 16)
+    _need(result["CapEff"] & ~result["CapPrm"] == 0, code)
+    _need(result["CapAmb"] & ~(result["CapPrm"] & result["CapInh"]) == 0, code)
+    return result
+
+
 def validate_native_call(*, role, phase, number, args, event, progress):
     """Validate an explicit source extension and return its return-check token.
 
@@ -121,6 +159,8 @@ def validate_native_call(*, role, phase, number, args, event, progress):
         _need(False, "network_setup_unqualified")
     if phase == "helper":
         return None
+    if phase == "namespace_setup" and number in (95, 83, 155, 258):
+        _need(_capability_pass_complete(progress, 0), "cap_drop_first_pass_incomplete")
     if number == 157 and args[0] == 38:
         _need(phase == "launcher_setup" and not progress["launcher_nnp"]
               and args[1:5] == (1, 0, 0, 0), "launcher_nnp_shape")
@@ -140,11 +180,15 @@ def validate_native_call(*, role, phase, number, args, event, progress):
         if pass_index == 0:
             _need(progress["pivot_count"] == 0 and progress["umask_old"] is None,
                   "cap_drop_first_pass_phase")
+        else:
+            _need(progress["unshare_count"] == 1 and progress["pivot_count"] == 2
+                  and _capability_pass_complete(progress, 0), "cap_drop_second_pass_phase")
         caps = progress["cap_drops"][pass_index]
-        # 64 is a storage bound matching the two-word capability ABI, not a
-        # selected compiler's CAP_LAST_CAP.  Complete iteration remains open.
-        _need(args[1] < 64 and args[1] == len(caps), "cap_drop_order_or_bound")
-        return {"kind": "cap_drop", "pass": pass_index, "cap": args[1]}
+        last, _count = _capability_bounds()
+        _need(_capability_prefix_valid(caps) and args[1] <= last
+              and args[1] == len(caps), "cap_drop_order_or_bound")
+        return {"kind": "cap_drop", "pass": pass_index, "cap": args[1],
+                "capabilities_before": _capability_status(event, "cap_drop_entry_capabilities")}
     if number == 61 and role == "L":
         _need(phase == "launcher_setup" and progress["launcher_nnp"]
               and not progress["launcher_wait"] and args[0] & 0xFFFFFFFF == 0xFFFFFFFF
@@ -157,7 +201,7 @@ def validate_native_call(*, role, phase, number, args, event, progress):
               and progress["pivot_count"] == 2 and progress["unshare_count"] < 2,
               "userns_transition_shape")
         which = progress["unshare_count"]
-        _need(progress["cap_drops"][which] and
+        _need(_capability_pass_complete(progress, which) and
               (which == 0 or progress["userns_entered"]), "userns_transition_order")
         return {"kind": "userns_create" if which == 0 else "userns_denial"}
     if number == 126:
@@ -260,7 +304,23 @@ def apply_native_return(token, *, result, error, event, progress):
     elif kind == "cap_drop":
         _need((result == 0 and error == 0) or (result in (-1, -22) and error == 1),
               "cap_drop_result")
-        progress["cap_drops"][token["pass"]].append({"cap": token["cap"], "result": result})
+        pass_index, cap = token["pass"], token["cap"]
+        last, _count = _capability_bounds()
+        _need(type(pass_index) is int and pass_index in (0, 1)
+              and type(cap) is int and 0 <= cap <= last, "cap_drop_return_token")
+        caps = progress["cap_drops"][pass_index]
+        _need(_capability_prefix_valid(caps) and cap == len(caps), "cap_drop_return_order")
+        before = token["capabilities_before"]
+        after = _capability_status(event, "cap_drop_exit_capabilities")
+        expected = dict(before)
+        if result == 0:
+            _need(before["CapEff"] & (1 << 8), "cap_drop_success_without_setpcap")
+            expected["CapBnd"] &= ~(1 << cap)
+        _need(after["CapBnd"] == expected["CapBnd"], "cap_drop_exit_bounding_set")
+        _need(after == expected, "cap_drop_exit_capabilities")
+        # A tolerated EPERM/EINVAL is a recorded attempt, not a successful
+        # removal. Do not infer that the whole bounding set became empty.
+        caps.append({"cap": cap, "result": result})
     elif kind == "userns_denial":
         # The source requires failure, not a chosen errno.  Exact same-host
         # qualification must additionally bind its selected observed outcome.
@@ -330,7 +390,20 @@ class NativeTransitionState(legacy.TraceState):
 
     def __init__(self, request, payloads, observer_pid):
         super().__init__(request, payloads, observer_pid)
+        from required_gate_idempotence_containment_entry_capability_v0 import verify_arguments, verify_binary
+        try:
+            binary = verify_binary(self.payloads["native/bwrap"])
+            arguments = verify_arguments(self.payloads["arguments.bin"])
+            last, count = _capability_bounds()
+            _need(binary["cap_last_cap"] == last
+                  and binary["calls_per_pass_if_requested_words_zero"] == count
+                  and arguments["requested_capability_words"] == [0, 0]
+                  and arguments["calls_per_pass"] == count and arguments["pass_count"] == 2,
+                  "capability_iteration_selection")
+        except (ValueError, KeyError, TypeError) as exc:
+            raise legacy.EntryError("native_capability_binary_selection") from exc
         self.native_progress = {}
+        self._capability_last_exit = {}
         # A process-local read/write flag does not establish a handoff. This
         # private ledger links the inherited eventfd and both raw call epochs.
         # Dispatch, not an observed entry stop, permits a pending kernel write
@@ -460,6 +533,15 @@ class NativeTransitionState(legacy.TraceState):
         phase = self._phase(task)
         progress = self._progress(task)
         number, args = info["number"], info["args"]
+        if phase == "namespace_setup" and progress["barrier_closed"]:
+            # The selected source enters the first drop loop directly after
+            # the child barrier and the second directly after userns creation.
+            # An unrelated syscall cannot split a not-yet-completed pass.
+            pass_index = 1 if progress["userns_entered"] else 0
+            if not _capability_pass_complete(progress, pass_index):
+                _need(number == 157 and args[0] == 24,
+                      "cap_drop_first_pass_incomplete" if pass_index == 0
+                      else "cap_drop_second_pass_incomplete")
         token = validate_native_call(role=task["role"], phase=phase, number=number,
             args=args, event=event, progress=progress)
         _need(number in PHASE_CALLS[phase], "syscall_outside_selected_phase")
@@ -487,6 +569,12 @@ class NativeTransitionState(legacy.TraceState):
               and not progress["l_park"], "extension_entry_order")
         if token["kind"] == "launcher_nnp":
             _need(task["guard"] and int(status["NoNewPrivs"]) == 1, "launcher_nnp_inherited_state")
+        elif token["kind"] == "cap_drop":
+            _need(progress["barrier_read"] and progress["barrier_closed"], "cap_drop_before_barrier")
+            key = (task["pid"], token["pass"])
+            previous = self._capability_last_exit.get(key)
+            _need(previous is None if token["cap"] == 0 else
+                  previous == token["capabilities_before"], "cap_drop_between_calls_changed")
         elif token["kind"] in ("barrier_write", "barrier_read"):
             self._barrier_entry(event, task, token["kind"], args)
         task["entry"], task["entry_ip_sp"] = (number, args), (info["ip"], info["sp"])
@@ -520,6 +608,9 @@ class NativeTransitionState(legacy.TraceState):
                       "child_barrier_read_before_write_dispatch")
         apply_native_return(token, result=info["result"], error=info["error"], event=event,
                             progress=self._progress(task))
+        if token["kind"] == "cap_drop":
+            self._capability_last_exit[(task["pid"], token["pass"])] = _capability_status(
+                event, "cap_drop_exit_capabilities")
         if token["kind"] in ("barrier_write", "barrier_read"):
             self._barrier_handoff["write_return_seq" if token["kind"] == "barrier_write"
                                   else "read_return_seq"] = event["seq"]
@@ -556,6 +647,7 @@ class NativeTransitionState(legacy.TraceState):
             and lp["barrier_written"] and lp["barrier_closed"] and lp["dumpable_count"] == 1
             and rp["extra_userns_denied"] and rp["umask_restored"]
             and rp["pivot_count"] == 2 and rp["dumpable_count"] == 1
+            and _capability_pass_complete(rp, 0) and _capability_pass_complete(rp, 1)
             and rp["barrier_read"] and rp["barrier_closed"])
 
     def _control_ready(self):
@@ -576,7 +668,13 @@ class NativeTransitionState(legacy.TraceState):
         return copy.deepcopy(result)
 
     def finish(self):
+        transition_failed = self.first_failure is not None
         result = super().finish()
+        reaper = self.tasks.get(self.roles.get("R"))
+        progress = None if reaper is None else self._progress(reaper)
+        result["selected_capability_iterations_complete"] = bool(
+            not transition_failed and progress is not None
+            and _capability_pass_complete(progress, 0) and _capability_pass_complete(progress, 1))
         result["native_transition_subset_complete"] = bool(result["complete"] and self._subset_ready())
         result["native_transition_complete"] = False
         result["native_source_closure_complete"] = False

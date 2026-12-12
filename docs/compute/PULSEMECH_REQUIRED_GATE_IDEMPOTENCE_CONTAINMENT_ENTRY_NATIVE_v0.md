@@ -1,8 +1,13 @@
 # B2 native-entry development core v0
 
 **Status:** implemented data-only development components; original native
-collection remains closed. **Issue:** #2879. **Baseline:**
+collection remains closed. **Issue:** #2879. **Initial development baseline:**
 `45475bfe027c6d5bd9e9bd89fea18559401ea1a8` after PR #3096.
+
+The selected capability-iteration increment is based on
+`311ef8f50521c49e094790298ea82c6e97c8bb05` after PR #3098. It adds a mandatory
+exact-binary/argument witness and complete attempted iterations; its recorded
+build metadata does not authenticate compiler dependency consumption.
 
 This increment implements source-derived transition checks, seven raw snapshot
 interpreters, bounded observation primitives, packet preparation and independent
@@ -27,7 +32,7 @@ does not model. In particular:
 | --- | --- |
 | Launcher reasserts `PR_SET_NO_NEW_PRIVS` after startup guard installation | Require the selected launcher phase, inherited guard and NNP state, exact meaningful arguments and successful paired return. |
 | Launcher and reaper restore dumpability | Check selected `PR_SET_DUMPABLE(1)` phases and return values. |
-| Reaper drops bounding capabilities | Check bounded, ordered calls and phase separation. Exact selected capability-header loop closure remains open. |
+| Reaper drops bounding capabilities | Require two complete ordered passes over capabilities 0–40, bound to the exact selected ELF and argument route, with paired raw capability checks. |
 | Launcher checks for existing children with `waitpid(..., WNOHANG)` | Check the prebirth wait route and its selected `ECHILD` result. |
 | Reaper enters a second user namespace and tests that another is denied | Check the ordered successful transition and expected denial. |
 | Setup creates selected directories, pivots, restores umask and zeroes capabilities | Check the modeled arguments, memory and paired results within their phases. |
@@ -39,8 +44,10 @@ qualified development terminal states fails.
 
 These are a **source-transition subset**. Networking setup remains explicitly
 rejected: the complete selected libc `if_nametoindex` and netlink route has not
-been qualified. A short authored capability-drop sequence does not certify the
-selected build's complete `CAP_LAST_CAP` iteration.
+been qualified. Each selected capability pass now requires all 41 paired calls;
+short prefixes cannot complete it. The selected ELF fixes the loop bound, and
+the retained header agrees with that bound. Authenticated build dependencies,
+compiler header consumption and full source/binary equivalence remain unproved.
 
 ## 2. Source and input custody
 
@@ -178,9 +185,15 @@ they do not become an unbounded sidecar for newly collected evidence.
 
 ## 6. Files and data-only commands
 
-The implementation consists of seven Python tools, the new schema, policy and
-source selection. Regression cases are appended to the already registered
-`tests/test_required_gate_idempotence_containment_v0.py`; no test-manifest or
+The implementation consists of eight Python modules, the schema, policy and
+source selections. The capability verifier adds three exact preserved inputs:
+the recorded buildinfo, selected header package and extracted header. It also
+reuses the existing original-input ZIP and bubblewrap source archive.
+
+Native fixtures now supply both complete capability passes and consistent
+paired credential observations. New regression cases are appended to the
+already registered `tests/test_required_gate_idempotence_containment_v0.py`.
+The preceding legacy scripted test section is unchanged; no test-manifest or
 workflow topology change is required.
 
 Prepare a fresh development request directory:
@@ -227,8 +240,10 @@ route. It does not require the offline replay machine to be the original host.
 
 The following work remains outside this increment:
 
-1. Complete selected source/syscall closure, including networking and the
-   selected capability header/iteration.
+1. Complete the remaining selected source/syscall closure, including the
+   selected glibc networking route, and authenticate build dependencies where
+   such a provenance claim is required. The selected capability loop's finite
+   binary/argument relation is now checked separately as described below.
 2. Fresh original distribution signature and explicit runtime policy admission.
 3. Full same-observer, same-host qualification at original acquisition time.
 4. Reviewed launch/control/cleanup transport and interruptible attempt watchdog.
@@ -296,3 +311,128 @@ The review fixes leave the development origin, native execution closure and
 remaining qualification requirements unchanged. Recomputing event/capture
 hashes cannot turn any of the three rejected counterexamples into a verified
 successful producer summary.
+
+## 9. Selected capability-iteration evidence
+
+### The selected bound and its evidence
+
+The [capability selection](required_gate_idempotence_containment_entry_native_v0/capability_selection_v0.json)
+records one fixed source and binary review. The
+[data-only verifier](../../tools/required_gate_idempotence_containment_entry_capability_v0.py)
+reconstructs the following joins from exact bytes:
+
+1. The preserved bubblewrap buildinfo names the same package version and
+   SHA-256 as the bubblewrap package inside the original-input archive.
+2. The package's `usr/bin/bwrap` equals the archive's selected `native/bwrap`
+   and the freshly prepared payload, byte for byte.
+3. The buildinfo declares `linux-libc-dev (= 6.12.94-1)`. The preserved header
+   package has that exact package identity, and its capability header equals
+   the separately retained header.
+4. The header defines `CAP_LAST_CAP` through `CAP_CHECKPOINT_RESTORE` as 40.
+   The exact selected ELF contains the reviewed loop and wrapper in its
+   executable `PT_LOAD` segment. Its increment-and-compare route ends at 41.
+   The verifier checks the selected function spans, wrapper/caller relations
+   and the call's `prctl` PLT/GOT relocation.
+5. The complete selected `arguments.bin` supplies `--cap-drop ALL` and no
+   capability-add route. The binary loop bound is interpreted under that
+   independently checked source-route selection.
+
+The reviewed machine-code spans are the 350-byte loop at virtual address and
+file offset `0x5680`, and the 19-byte wrapper at `0x5e00`. These are a finite
+selected-byte witness, not a general machine-code verifier. The selection
+records their exact digests and the relevant call-site addresses.
+
+| Preserved object | Bytes | SHA-256 |
+| --- | ---: | --- |
+| Bubblewrap buildinfo | 7,988 | `0253bcb9174aa8ad3531bf65c826b27ad45b5e2e4358cd7825df4eaae3e95a61` |
+| `linux-libc-dev_6.12.94-1_all.deb` | 2,847,668 | `6183985d8fa4b97d277e8b55b10ad247bd98bc23aa8b531c1f79f05bfbf50997` |
+| Selected `linux/capability.h` | 13,523 | `52ba398e069d5d0188434361ceaf3915256a01df205d331d23ea3536cd464ccd` |
+| Selected bubblewrap package, already preserved | 56,876 | `70aca4fa8daeacb677ec00e8063eb586f08ae3d94b1f11e684370b5524c43431` |
+| Selected bubblewrap ELF, already preserved | 80,248 | `573236e5328ac2ebb08f59ae3a9805b4f8d12bdef14be8af4450d5463294985f` |
+| Selected arguments, reconstructed by the legacy preparer | 454 | `52757caea06d247ac1cf3433c06974bdecba7ecb069e8759f07a91465c882847` |
+
+The retained inputs are available under
+[`preservation/required_gate_idempotence_containment_entry_native_v0/capability_selection_v0/`](../../preservation/required_gate_idempotence_containment_entry_native_v0/capability_selection_v0/).
+The selection also records the original
+[buildinfo URL](https://buildinfos.debian.net/buildinfo-pool/b/bubblewrap/bubblewrap_0.12.0-1~deb13u1_amd64.buildinfo)
+and [header-package snapshot URL](https://snapshot.debian.org/file/3ce41db3e9e4c73adc415c26ce4325b66f67586d).
+Replay uses the preserved bytes and makes no network request.
+
+### Two complete attempted passes
+
+R must supply exactly one matched entry/resume/return for each capability from
+0 through 40 in each of two passes. The first pass completes before the
+modeled root-filesystem setup operations. The second completes after the
+successful second-userns transition and before the additional-userns denial
+probe. Another syscall cannot split a live capability-drop pass. Missing,
+duplicated, reordered or extra members cannot satisfy either boundary.
+
+The kernel's
+[`cap_prctl_drop` implementation](https://github.com/torvalds/linux/blob/c1481c94e74c955e0448ddf46b8615a44d840c1e/security/commoncap.c)
+supplies the reviewed operation-local capability relation. Each selected entry
+and return carries canonical raw `CapEff`, `CapPrm`, `CapInh`, `CapAmb` and
+`CapBnd`. Effective capabilities must be a subset of permitted capabilities.
+Ambient capabilities must belong to both the permitted and inheritable sets,
+as specified by the [Linux capability contract](https://man7.org/linux/man-pages/man7/capabilities.7.html).
+
+For a successful return, entry `CapEff` must contain `CAP_SETPCAP` (bit 8), and:
+
+```text
+exit CapBnd = entry CapBnd & ~(1 << selected_capability)
+exit CapEff/CapPrm/CapInh/CapAmb = their entry values
+```
+
+An already-clear bounding bit may be successfully dropped. Dropping bounding
+bit 8 does not itself clear effective bit 8. The source-tolerated raw results
+`-1` (`EPERM`) and `-22` (`EINVAL`) retain all five capability sets unchanged.
+The verifier does not infer a missing effective bit from `EPERM`, because
+another policy may deny an otherwise capable caller.
+
+The next entry in the same pass must agree with the previous verified exit.
+Thus a self-consistent entry/return pair cannot silently regain a previously
+dropped bit or change the other sets between calls. A private witness enforces
+this relation without turning an authored status into a physical observation.
+
+The ledger advances only after the selected return and these relations pass.
+The report field `selected_capability_iterations_complete` describes the two
+observed attempted iterations. It can remain true for a completed iteration
+prefix whose later terminal state or cleanup is incomplete. In particular,
+tolerated failures do not establish that the bounding set is empty. The full
+development completion condition separately requires terminal snapshots,
+the joint checkpoint and cleanup.
+
+### Mandatory request binding and retained limits
+
+Preparation and independent request verification both reconstruct the
+capability witness in `reviewed_inputs.capability_iteration`. The source
+inventory contains the new verifier and selection document, for twelve
+entries in total. The original eleven payloads and request-packet roster
+remain the same. A changed witness, source inventory or evidence byte cannot
+be admitted by recomputing the request or capture digest.
+
+The strengthened development profile has changed implementation and policy
+bindings. Earlier requests remain records of their selected source revision;
+they do not replay as current requests under the changed source inventory.
+The five legacy scripted implementation/schema files remain unchanged.
+
+The buildinfo signature is preserved but has not been authenticated. The
+declared header dependency does not prove which header the compiler consumed.
+The binary-only report therefore names its count
+`calls_per_pass_if_requested_words_zero`; the full report joins the exact
+selected argument route without claiming a runtime bitmap readback.
+
+These flags remain false:
+
+```text
+signature_verified
+authenticated_build_dependency_closure
+compiler_header_consumption_verified
+source_binary_equivalence_verified
+native_execution_observed
+runtime_requested_capabilities_observed
+```
+
+The full native source/syscall route, original signature and policy admission,
+same-host qualification, transport/watchdog and owner-authorized native attempt
+remain outstanding. All original development and authority limits in section 7
+continue to apply.

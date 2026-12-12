@@ -1,0 +1,138 @@
+{
+  "arguments": {
+    "cap_add_allowed": false,
+    "required_option_pair": [
+      "--cap-drop",
+      "ALL"
+    ],
+    "selected_requested_capability_words": [
+      0,
+      0
+    ],
+    "sha256": "52757caea06d247ac1cf3433c06974bdecba7ecb069e8759f07a91465c882847",
+    "size_bytes": 454
+  },
+  "authenticated_build_dependency_closure": false,
+  "authority_effect": "none",
+  "baseline_commit": "311ef8f50521c49e094790298ea82c6e97c8bb05",
+  "binary": {
+    "executable_load": {
+      "file_bytes": 39761,
+      "file_offset": 12288,
+      "flags": 5,
+      "virtual_address": 12288
+    },
+    "first_userns_call_address": 19751,
+    "loop": {
+      "file_offset": 22144,
+      "sha256": "f04e3d5810d0a9ffd41a47f9beb6418a206bd7b27fa5141615201fc71478e426",
+      "size_bytes": 350,
+      "virtual_address": 22144
+    },
+    "machine": "ELF64-x86-64",
+    "prctl_got_address": 81488,
+    "prctl_plt_address": 13408,
+    "requested_caps_address": 82224,
+    "second_userns_call_address": 20396,
+    "sha256": "573236e5328ac2ebb08f59ae3a9805b4f8d12bdef14be8af4450d5463294985f",
+    "size_bytes": 80248,
+    "wrapper": {
+      "file_offset": 24064,
+      "sha256": "e7c5c4d7f75b60b9b8ebbcfefcd69af43b87c83c46afb86cef7bc54ed6b5b5af",
+      "size_bytes": 19,
+      "virtual_address": 24064
+    }
+  },
+  "bubblewrap_package": {
+    "archive_member": "origin/bubblewrap_0.12.0-1~deb13u1_amd64.deb",
+    "elf_member": "usr/bin/bwrap",
+    "sha256": "70aca4fa8daeacb677ec00e8063eb586f08ae3d94b1f11e684370b5524c43431",
+    "size_bytes": 56876
+  },
+  "buildinfo": {
+    "architecture": "amd64",
+    "declared_header_dependency": {
+      "package": "linux-libc-dev",
+      "version": "6.12.94-1"
+    },
+    "declared_libcap_dependency": {
+      "package": "libcap-dev",
+      "version": "1:2.75-10+deb13u1+b1"
+    },
+    "path": "preservation/required_gate_idempotence_containment_entry_native_v0/capability_selection_v0/bubblewrap_0.12.0-1~deb13u1_amd64.buildinfo",
+    "source": "bubblewrap",
+    "version": "0.12.0-1~deb13u1"
+  },
+  "compiler_header_consumption_verified": false,
+  "evidence": [
+    {
+      "path": "preservation/required_gate_idempotence_containment_entry_native_v0/capability_selection_v0/bubblewrap_0.12.0-1~deb13u1_amd64.buildinfo",
+      "sha256": "0253bcb9174aa8ad3531bf65c826b27ad45b5e2e4358cd7825df4eaae3e95a61",
+      "size_bytes": 7988
+    },
+    {
+      "path": "preservation/required_gate_idempotence_containment_entry_native_v0/capability_selection_v0/linux-capability.h",
+      "sha256": "52ba398e069d5d0188434361ceaf3915256a01df205d331d23ea3536cd464ccd",
+      "size_bytes": 13523
+    },
+    {
+      "path": "preservation/required_gate_idempotence_containment_entry_native_v0/capability_selection_v0/linux-libc-dev_6.12.94-1_all.deb",
+      "sha256": "6183985d8fa4b97d277e8b55b10ad247bd98bc23aa8b531c1f79f05bfbf50997",
+      "size_bytes": 2847668
+    },
+    {
+      "path": "preservation/required_gate_idempotence_containment_entry_plan_v0/raw/bubblewrap_0.12.0.orig.tar.xz",
+      "sha256": "9760d007363e3abba7c747489910f9f82d9fca53ba3bd3282e396fa3c97a3314",
+      "size_bytes": 126452
+    },
+    {
+      "path": "preservation/required_gate_idempotence_exec_stop_v0/original_inputs_v0.zip",
+      "sha256": "70b57f9a40cb375e267e215b3704be21c9f6d8987cadc13d92dfcc8db56d9c8a",
+      "size_bytes": 24816167
+    }
+  ],
+  "header": {
+    "cap_last_cap": 40,
+    "cap_last_cap_alias": "CAP_CHECKPOINT_RESTORE",
+    "member": "usr/include/linux/capability.h",
+    "package_path": "preservation/required_gate_idempotence_containment_entry_native_v0/capability_selection_v0/linux-libc-dev_6.12.94-1_all.deb",
+    "path": "preservation/required_gate_idempotence_containment_entry_native_v0/capability_selection_v0/linux-capability.h"
+  },
+  "iteration": {
+    "allowed_raw_results": [
+      0,
+      -1,
+      -22
+    ],
+    "calls_per_pass": 41,
+    "first": 0,
+    "last_inclusive": 40,
+    "pass_count": 2,
+    "prctl_option": 24
+  },
+  "native_execution_observed": false,
+  "record_type": "required_gate_idempotence_containment_entry_capability_selection_v0",
+  "retrieval_urls": {
+    "buildinfo": "https://buildinfos.debian.net/buildinfo-pool/b/bubblewrap/bubblewrap_0.12.0-1~deb13u1_amd64.buildinfo",
+    "header_package": "https://snapshot.debian.org/file/3ce41db3e9e4c73adc415c26ce4325b66f67586d"
+  },
+  "runtime_requested_capabilities_observed": false,
+  "selection_scope": "exact_selected_elf_zero_requested_capability_iteration",
+  "signature_verified": false,
+  "source": {
+    "loop": {
+      "offset": 24412,
+      "sha256": "e830eff5ca3d7ad883475ed1036ec3d52b3f3a13e9a29a491d285f9314c6a899",
+      "size_bytes": 1614
+    },
+    "member": "bubblewrap-0.12.0/bubblewrap.c",
+    "sha256": "3f17ee26057cae9d660801ca8d9ba84722f1bafdcd072d5151ee1c64eeeb15f4",
+    "size_bytes": 113001,
+    "wrapper": {
+      "offset": 26027,
+      "sha256": "1c369a9d69b46a1bb34a142a8e27002d39218f6dffd38de080ae225d737ec862",
+      "size_bytes": 213
+    }
+  },
+  "source_binary_equivalence_verified": false
+}

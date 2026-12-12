@@ -93,7 +93,7 @@
           "const": [
             "complete_native_source_and_syscall_closure",
             "selected_glibc_network_setup_closure",
-            "selected_capability_header_and_iteration_closure",
+            "authenticated_bubblewrap_build_dependency_closure",
             "fresh_original_signature_and_explicit_policy_admission",
             "complete_same_observer_same_host_qualification",
             "reviewed_original_attempt_transport_and_watchdog",
@@ -270,6 +270,152 @@
         "static_entry_instructions_executed": false
       }
     },
+    "capability_selection": {
+      "additionalProperties": false,
+      "properties": {
+        "arguments": {
+          "const": {
+            "sha256": "52757caea06d247ac1cf3433c06974bdecba7ecb069e8759f07a91465c882847",
+            "size_bytes": 454
+          }
+        },
+        "authenticated_build_dependency_closure": {
+          "const": false
+        },
+        "authority_effect": {
+          "const": "none"
+        },
+        "binary": {
+          "const": {
+            "allowed_drop_results": [
+              0,
+              -1,
+              -22
+            ],
+            "binary": {
+              "sha256": "573236e5328ac2ebb08f59ae3a9805b4f8d12bdef14be8af4450d5463294985f",
+              "size_bytes": 80248
+            },
+            "calls_per_pass_if_requested_words_zero": 41,
+            "cap_last_cap": 40,
+            "loop": {
+              "file_offset": 22144,
+              "sha256": "f04e3d5810d0a9ffd41a47f9beb6418a206bd7b27fa5141615201fc71478e426",
+              "size_bytes": 350,
+              "virtual_address": 22144
+            },
+            "prctl_option": 24,
+            "wrapper": {
+              "file_offset": 24064,
+              "sha256": "e7c5c4d7f75b60b9b8ebbcfefcd69af43b87c83c46afb86cef7bc54ed6b5b5af",
+              "size_bytes": 19,
+              "virtual_address": 24064
+            }
+          }
+        },
+        "bubblewrap_package": {
+          "const": {
+            "sha256": "70aca4fa8daeacb677ec00e8063eb586f08ae3d94b1f11e684370b5524c43431",
+            "size_bytes": 56876
+          }
+        },
+        "build_record_header_dependency_matches": {
+          "const": true
+        },
+        "build_record_package_matches": {
+          "const": true
+        },
+        "buildinfo": {
+          "const": {
+            "sha256": "0253bcb9174aa8ad3531bf65c826b27ad45b5e2e4358cd7825df4eaae3e95a61",
+            "size_bytes": 7988
+          }
+        },
+        "calls_per_pass": {
+          "const": 41
+        },
+        "compiler_header_consumption_verified": {
+          "const": false
+        },
+        "header": {
+          "const": {
+            "sha256": "52ba398e069d5d0188434361ceaf3915256a01df205d331d23ea3536cd464ccd",
+            "size_bytes": 13523
+          }
+        },
+        "header_package": {
+          "const": {
+            "sha256": "6183985d8fa4b97d277e8b55b10ad247bd98bc23aa8b531c1f79f05bfbf50997",
+            "size_bytes": 2847668
+          }
+        },
+        "header_package_member_matches": {
+          "const": true
+        },
+        "native_execution_observed": {
+          "const": false
+        },
+        "pass_count": {
+          "const": 2
+        },
+        "record_type": {
+          "const": "required_gate_idempotence_containment_entry_capability_verification_v0"
+        },
+        "requested_capability_words": {
+          "const": [
+            0,
+            0
+          ]
+        },
+        "runtime_requested_capabilities_observed": {
+          "const": false
+        },
+        "selected_capability_iteration_bound": {
+          "const": true
+        },
+        "selection": {
+          "$ref": "#/$defs/binding"
+        },
+        "signature_verified": {
+          "const": false
+        },
+        "source": {
+          "const": {
+            "sha256": "3f17ee26057cae9d660801ca8d9ba84722f1bafdcd072d5151ee1c64eeeb15f4",
+            "size_bytes": 113001
+          }
+        },
+        "source_binary_equivalence_verified": {
+          "const": false
+        }
+      },
+      "required": [
+        "arguments",
+        "authenticated_build_dependency_closure",
+        "authority_effect",
+        "binary",
+        "bubblewrap_package",
+        "build_record_header_dependency_matches",
+        "build_record_package_matches",
+        "buildinfo",
+        "calls_per_pass",
+        "compiler_header_consumption_verified",
+        "header",
+        "header_package",
+        "header_package_member_matches",
+        "native_execution_observed",
+        "pass_count",
+        "record_type",
+        "requested_capability_words",
+        "runtime_requested_capabilities_observed",
+        "selected_capability_iteration_bound",
+        "selection",
+        "signature_verified",
+        "source",
+        "source_binary_equivalence_verified"
+      ],
+      "type": "object"
+    },
     "capture": {
       "additionalProperties": false,
       "properties": {
@@ -382,12 +528,14 @@
           ]
         },
         "missing_native_obligations": {
-          "items": {
-            "maxLength": 256,
-            "type": "string"
-          },
-          "maxItems": 32,
-          "type": "array"
+          "const": [
+            "selected_network_setup_source_closure",
+            "complete_native_syscall_source_closure",
+            "authenticated_bubblewrap_build_dependency_closure",
+            "fresh_original_cryptographic_and_trust_policy_admission",
+            "complete_same_observer_same_host_qualification",
+            "selected_native_acquisition_and_provenance"
+          ]
         },
         "native_execution_ready": {
           "const": false
@@ -427,6 +575,9 @@
           "required": [],
           "type": "object"
         },
+        "selected_capability_iterations_complete": {
+          "type": "boolean"
+        },
         "source_transitions": {
           "additionalProperties": false,
           "properties": {
@@ -448,7 +599,7 @@
                       "additionalProperties": false,
                       "properties": {
                         "cap": {
-                          "maximum": 63,
+                          "maximum": 40,
                           "minimum": 0,
                           "type": "integer"
                         },
@@ -466,7 +617,7 @@
                       ],
                       "type": "object"
                     },
-                    "maxItems": 64,
+                    "maxItems": 41,
                     "type": "array"
                   },
                   "maxItems": 2,
@@ -618,7 +769,7 @@
                       "additionalProperties": false,
                       "properties": {
                         "cap": {
-                          "maximum": 63,
+                          "maximum": 40,
                           "minimum": 0,
                           "type": "integer"
                         },
@@ -636,7 +787,7 @@
                       ],
                       "type": "object"
                     },
-                    "maxItems": 64,
+                    "maxItems": 41,
                     "type": "array"
                   },
                   "maxItems": 2,
@@ -788,7 +939,7 @@
                       "additionalProperties": false,
                       "properties": {
                         "cap": {
-                          "maximum": 63,
+                          "maximum": 40,
                           "minimum": 0,
                           "type": "integer"
                         },
@@ -806,7 +957,7 @@
                       ],
                       "type": "object"
                     },
-                    "maxItems": 64,
+                    "maxItems": 41,
                     "type": "array"
                   },
                   "maxItems": 2,
@@ -965,7 +1116,8 @@
         "native_source_closure_complete",
         "native_execution_ready",
         "missing_native_obligations",
-        "source_transitions"
+        "source_transitions",
+        "selected_capability_iterations_complete"
       ],
       "type": "object"
     },
@@ -2946,7 +3098,7 @@
           "const": [
             "complete_native_source_and_syscall_closure",
             "selected_glibc_network_setup_closure",
-            "selected_capability_header_and_iteration_closure",
+            "authenticated_bubblewrap_build_dependency_closure",
             "fresh_original_signature_and_explicit_policy_admission",
             "complete_same_observer_same_host_qualification",
             "reviewed_original_attempt_transport_and_watchdog",
@@ -2996,6 +3148,9 @@
                 "size_bytes": 126452
               }
             },
+            "capability_iteration": {
+              "$ref": "#/$defs/capability_selection"
+            },
             "members": {
               "const": [
                 "bubblewrap-0.12.0/bubblewrap.c",
@@ -3013,7 +3168,8 @@
             "policy",
             "reviewed_sources",
             "archive",
-            "members"
+            "members",
+            "capability_iteration"
           ],
           "type": "object"
         },
@@ -3042,7 +3198,8 @@
             ],
             "type": "object"
           },
-          "maxItems": 10,
+          "maxItems": 12,
+          "minItems": 12,
           "type": "array"
         },
         "startup_report": {
@@ -3115,7 +3272,7 @@
   },
   "$id": "urn:pulsemech:containment-entry-native-development:v0",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "description": "Syntax and constant boundary checks. Source, ownership, syscall, snapshot and cleanup relations require the independent checker; schema validity confers no native or release authority.",
+  "description": "Authored native-entry development controls with selected binary-bound capability iterations. This schema does not establish native execution or release authority.",
   "oneOf": [
     {
       "$ref": "#/$defs/request"

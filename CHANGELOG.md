@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Bind both [B2 native-entry capability-drop passes](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_NATIVE_v0.md#9-selected-capability-iteration-evidence)
+  to the exact selected bubblewrap ELF and argument route. Preserve the matching
+  buildinfo, header package and header; require all 41 paired calls per pass and
+  consistent capability observations at and between returns. Retain tolerated
+  EPERM/EINVAL as unchanged attempted operations. Keep build authentication and
+  compiler header consumption unverified, native collection closed, and
+  `authority_effect=none`.
+
 - Implement the [B2 native-entry development core](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_NATIVE_v0.md).
   Add source-transition subset checks, raw snapshot relations, bounded observation
   bookkeeping and independent authored packet replay. Link held L/R/T stops and
