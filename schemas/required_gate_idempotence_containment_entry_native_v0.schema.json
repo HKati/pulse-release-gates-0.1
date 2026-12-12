@@ -1,0 +1,3131 @@
+{
+  "$defs": {
+    "analysis": {
+      "additionalProperties": false,
+      "properties": {
+        "boundary": {
+          "$ref": "#/$defs/boundary"
+        },
+        "cleanup_failures": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "maxLength": 256,
+                "type": "string"
+              },
+              "seq": {
+                "maximum": 8192,
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "seq",
+              "code"
+            ],
+            "type": "object"
+          },
+          "maxItems": 8192,
+          "type": "array"
+        },
+        "control": {
+          "$ref": "#/$defs/control_analysis"
+        },
+        "declared_expected_inputs_origin": {
+          "const": "authored_selection"
+        },
+        "development_checks_complete": {
+          "type": "boolean"
+        },
+        "first_failure": {
+          "$ref": "#/$defs/failure"
+        },
+        "joint_development_checkpoint": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "seq": {
+                  "maximum": 8192,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "stops": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "L": {
+                      "maximum": 8192,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "R": {
+                      "maximum": 8192,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "T": {
+                      "maximum": 8192,
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "L",
+                    "R",
+                    "T"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "seq",
+                "stops"
+              ],
+              "type": "object"
+            }
+          ]
+        },
+        "missing_native_obligations": {
+          "const": [
+            "complete_native_source_and_syscall_closure",
+            "selected_glibc_network_setup_closure",
+            "selected_capability_header_and_iteration_closure",
+            "fresh_original_signature_and_explicit_policy_admission",
+            "complete_same_observer_same_host_qualification",
+            "reviewed_original_attempt_transport_and_watchdog",
+            "separate_owner_native_execution_decision"
+          ]
+        },
+        "missing_snapshot_coverage": {
+          "items": {
+            "maxLength": 256,
+            "type": "string"
+          },
+          "maxItems": 13,
+          "type": "array"
+        },
+        "native_observation_accepted": {
+          "const": false
+        },
+        "outer_event_count": {
+          "maximum": 8192,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "snapshot_coverage": {
+          "items": {
+            "maxLength": 256,
+            "type": "string"
+          },
+          "maxItems": 13,
+          "type": "array"
+        },
+        "snapshot_observations": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "authority_effect": {
+                "const": "none"
+              },
+              "b2_complete": {
+                "const": false
+              },
+              "kind": {
+                "enum": [
+                  "terminal_task",
+                  "helper_fds",
+                  "native_maps",
+                  "readonly_view",
+                  "l_monitor",
+                  "namespace_state",
+                  "filter_submission"
+                ]
+              },
+              "metric_pass": {
+                "const": null
+              },
+              "native_observation_accepted": {
+                "const": false
+              },
+              "physical_execution_authenticated": {
+                "const": false
+              },
+              "pid": {
+                "maximum": 2147483647,
+                "minimum": 2,
+                "type": "integer"
+              },
+              "relations": {
+                "type": "object"
+              },
+              "role": {
+                "enum": [
+                  "L",
+                  "R",
+                  "T"
+                ]
+              },
+              "seq": {
+                "maximum": 8192,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "snapshot": {
+                "$ref": "#/$defs/binding"
+              },
+              "starttime": {
+                "maximum": 18446744073709551615,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "stop_seq": {
+                "maximum": 8192,
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "seq",
+              "kind",
+              "role",
+              "pid",
+              "starttime",
+              "stop_seq",
+              "snapshot",
+              "relations",
+              "native_observation_accepted",
+              "physical_execution_authenticated",
+              "b2_complete",
+              "metric_pass",
+              "authority_effect"
+            ],
+            "type": "object"
+          },
+          "maxItems": 13,
+          "type": "array"
+        }
+      },
+      "required": [
+        "development_checks_complete",
+        "outer_event_count",
+        "first_failure",
+        "cleanup_failures",
+        "control",
+        "snapshot_observations",
+        "snapshot_coverage",
+        "missing_snapshot_coverage",
+        "joint_development_checkpoint",
+        "declared_expected_inputs_origin",
+        "native_observation_accepted",
+        "boundary",
+        "missing_native_obligations"
+      ],
+      "type": "object"
+    },
+    "binding": {
+      "additionalProperties": false,
+      "properties": {
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "size_bytes": {
+          "maximum": 33554432,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "size_bytes",
+        "sha256"
+      ],
+      "type": "object"
+    },
+    "boundary": {
+      "const": {
+        "authority_effect": "none",
+        "b2_complete": false,
+        "bootstrap_execution_observed": false,
+        "containment_observed": false,
+        "development_only": true,
+        "execution_authorized": false,
+        "full_host_qualification_completed": false,
+        "full_native_source_closure_reviewed": false,
+        "metric_pass": null,
+        "model_call_count": 0,
+        "native_collection_available": false,
+        "native_execution_observed": false,
+        "native_retry_authorized": false,
+        "operator_application_count": 0,
+        "original_signature_admitted": false,
+        "physical_execution_authenticated": false,
+        "privileged_filter_readback": false,
+        "selected_python_executed": false,
+        "source_binary_equivalence_verified": false,
+        "startup_helper_execution_observed": false,
+        "static_entry_instructions_executed": false
+      }
+    },
+    "capture": {
+      "additionalProperties": false,
+      "properties": {
+        "analysis": {
+          "$ref": "#/$defs/analysis"
+        },
+        "boundary": {
+          "$ref": "#/$defs/boundary"
+        },
+        "events": {
+          "$ref": "#/$defs/binding"
+        },
+        "evidence_origin": {
+          "const": "authored_native_entry_development_control"
+        },
+        "execution_mode": {
+          "const": "development"
+        },
+        "observer_pid": {
+          "maximum": 2147483647,
+          "minimum": 2,
+          "type": "integer"
+        },
+        "profile": {
+          "const": "linux_x86_64_containment_entry_native_development_v0"
+        },
+        "record_type": {
+          "const": "required_gate_idempotence_containment_entry_native_development_capture_v0"
+        },
+        "request": {
+          "$ref": "#/$defs/binding"
+        },
+        "stderr": {
+          "$ref": "#/$defs/binding"
+        },
+        "stdout": {
+          "$ref": "#/$defs/binding"
+        }
+      },
+      "required": [
+        "record_type",
+        "profile",
+        "evidence_origin",
+        "execution_mode",
+        "request",
+        "events",
+        "stdout",
+        "stderr",
+        "observer_pid",
+        "analysis",
+        "boundary"
+      ],
+      "type": "object"
+    },
+    "control_analysis": {
+      "additionalProperties": false,
+      "properties": {
+        "birth_count": {
+          "maximum": 2,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "boundary": {
+          "$ref": "#/$defs/legacy_boundary"
+        },
+        "cleanup_complete": {
+          "type": "boolean"
+        },
+        "cleanup_failures": {
+          "items": {
+            "pattern": "^containment_entry_[a-z][a-z0-9_]{0,127}$",
+            "type": "string"
+          },
+          "maxItems": 8193,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "event_count": {
+          "maximum": 8192,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "first_failure": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "code": {
+                  "pattern": "^containment_entry_[a-z][a-z0-9_]{0,127}$",
+                  "type": "string"
+                },
+                "seq": {
+                  "maximum": 8192,
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "seq",
+                "code"
+              ],
+              "type": "object"
+            }
+          ]
+        },
+        "missing_native_obligations": {
+          "items": {
+            "maxLength": 256,
+            "type": "string"
+          },
+          "maxItems": 32,
+          "type": "array"
+        },
+        "native_execution_ready": {
+          "const": false
+        },
+        "native_source_closure_complete": {
+          "const": false
+        },
+        "native_transition_complete": {
+          "const": false
+        },
+        "native_transition_subset_complete": {
+          "type": "boolean"
+        },
+        "observer_pid": {
+          "maximum": 2147483647,
+          "minimum": 2,
+          "type": "integer"
+        },
+        "release_count": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "roles": {
+          "additionalProperties": false,
+          "properties": {
+            "L": {
+              "$ref": "#/$defs/legacy_role"
+            },
+            "R": {
+              "$ref": "#/$defs/legacy_role"
+            },
+            "T": {
+              "$ref": "#/$defs/legacy_role"
+            }
+          },
+          "required": [],
+          "type": "object"
+        },
+        "source_transitions": {
+          "additionalProperties": false,
+          "properties": {
+            "L": {
+              "additionalProperties": false,
+              "properties": {
+                "barrier_closed": {
+                  "type": "boolean"
+                },
+                "barrier_read": {
+                  "type": "boolean"
+                },
+                "barrier_written": {
+                  "type": "boolean"
+                },
+                "cap_drops": {
+                  "items": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "cap": {
+                          "maximum": 63,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "result": {
+                          "enum": [
+                            0,
+                            -22
+                          ]
+                        }
+                      },
+                      "required": [
+                        "cap",
+                        "result"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 64,
+                    "type": "array"
+                  },
+                  "maxItems": 2,
+                  "type": "array"
+                },
+                "capset_count": {
+                  "maximum": 18446744073709551615,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "child_wait_fd": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "maximum": 18446744073709551615,
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  ]
+                },
+                "dumpable_count": {
+                  "maximum": 18446744073709551615,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "extra_userns_denied": {
+                  "type": "boolean"
+                },
+                "l_park": {
+                  "type": "boolean"
+                },
+                "last_stop_seq": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "maximum": 18446744073709551615,
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  ]
+                },
+                "launcher_nnp": {
+                  "type": "boolean"
+                },
+                "launcher_wait": {
+                  "type": "boolean"
+                },
+                "lifecycle_fd": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "maximum": 18446744073709551615,
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  ]
+                },
+                "mkdir_count": {
+                  "maximum": 18446744073709551615,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "pivot_count": {
+                  "maximum": 18446744073709551615,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "signalfd": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "maximum": 18446744073709551615,
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  ]
+                },
+                "umask_old": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "maximum": 18446744073709551615,
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  ]
+                },
+                "umask_restored": {
+                  "type": "boolean"
+                },
+                "unshare_count": {
+                  "maximum": 18446744073709551615,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "userns_entered": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "launcher_nnp",
+                "launcher_wait",
+                "dumpable_count",
+                "capset_count",
+                "unshare_count",
+                "userns_entered",
+                "extra_userns_denied",
+                "pivot_count",
+                "mkdir_count",
+                "umask_old",
+                "umask_restored",
+                "cap_drops",
+                "lifecycle_fd",
+                "child_wait_fd",
+                "barrier_written",
+                "barrier_read",
+                "barrier_closed",
+                "signalfd",
+                "l_park",
+                "last_stop_seq"
+              ],
+              "type": "object"
+            },
+            "R": {
+              "additionalProperties": false,
+              "properties": {
+                "barrier_closed": {
+                  "type": "boolean"
+                },
+                "barrier_read": {
+                  "type": "boolean"
+                },
+                "barrier_written": {
+                  "type": "boolean"
+                },
+                "cap_drops": {
+                  "items": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "cap": {
+                          "maximum": 63,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "result": {
+                          "enum": [
+                            0,
+                            -22
+                          ]
+                        }
+                      },
+                      "required": [
+                        "cap",
+                        "result"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 64,
+                    "type": "array"
+                  },
+                  "maxItems": 2,
+                  "type": "array"
+                },
+                "capset_count": {
+                  "maximum": 18446744073709551615,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "child_wait_fd": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "maximum": 18446744073709551615,
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  ]
+                },
+                "dumpable_count": {
+                  "maximum": 18446744073709551615,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "extra_userns_denied": {
+                  "type": "boolean"
+                },
+                "l_park": {
+                  "type": "boolean"
+                },
+                "last_stop_seq": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "maximum": 18446744073709551615,
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  ]
+                },
+                "launcher_nnp": {
+                  "type": "boolean"
+                },
+                "launcher_wait": {
+                  "type": "boolean"
+                },
+                "lifecycle_fd": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "maximum": 18446744073709551615,
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  ]
+                },
+                "mkdir_count": {
+                  "maximum": 18446744073709551615,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "pivot_count": {
+                  "maximum": 18446744073709551615,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "signalfd": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "maximum": 18446744073709551615,
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  ]
+                },
+                "umask_old": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "maximum": 18446744073709551615,
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  ]
+                },
+                "umask_restored": {
+                  "type": "boolean"
+                },
+                "unshare_count": {
+                  "maximum": 18446744073709551615,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "userns_entered": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "launcher_nnp",
+                "launcher_wait",
+                "dumpable_count",
+                "capset_count",
+                "unshare_count",
+                "userns_entered",
+                "extra_userns_denied",
+                "pivot_count",
+                "mkdir_count",
+                "umask_old",
+                "umask_restored",
+                "cap_drops",
+                "lifecycle_fd",
+                "child_wait_fd",
+                "barrier_written",
+                "barrier_read",
+                "barrier_closed",
+                "signalfd",
+                "l_park",
+                "last_stop_seq"
+              ],
+              "type": "object"
+            },
+            "T": {
+              "additionalProperties": false,
+              "properties": {
+                "barrier_closed": {
+                  "type": "boolean"
+                },
+                "barrier_read": {
+                  "type": "boolean"
+                },
+                "barrier_written": {
+                  "type": "boolean"
+                },
+                "cap_drops": {
+                  "items": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "cap": {
+                          "maximum": 63,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "result": {
+                          "enum": [
+                            0,
+                            -22
+                          ]
+                        }
+                      },
+                      "required": [
+                        "cap",
+                        "result"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 64,
+                    "type": "array"
+                  },
+                  "maxItems": 2,
+                  "type": "array"
+                },
+                "capset_count": {
+                  "maximum": 18446744073709551615,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "child_wait_fd": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "maximum": 18446744073709551615,
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  ]
+                },
+                "dumpable_count": {
+                  "maximum": 18446744073709551615,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "extra_userns_denied": {
+                  "type": "boolean"
+                },
+                "l_park": {
+                  "type": "boolean"
+                },
+                "last_stop_seq": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "maximum": 18446744073709551615,
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  ]
+                },
+                "launcher_nnp": {
+                  "type": "boolean"
+                },
+                "launcher_wait": {
+                  "type": "boolean"
+                },
+                "lifecycle_fd": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "maximum": 18446744073709551615,
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  ]
+                },
+                "mkdir_count": {
+                  "maximum": 18446744073709551615,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "pivot_count": {
+                  "maximum": 18446744073709551615,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "signalfd": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "maximum": 18446744073709551615,
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  ]
+                },
+                "umask_old": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "maximum": 18446744073709551615,
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  ]
+                },
+                "umask_restored": {
+                  "type": "boolean"
+                },
+                "unshare_count": {
+                  "maximum": 18446744073709551615,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "userns_entered": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "launcher_nnp",
+                "launcher_wait",
+                "dumpable_count",
+                "capset_count",
+                "unshare_count",
+                "userns_entered",
+                "extra_userns_denied",
+                "pivot_count",
+                "mkdir_count",
+                "umask_old",
+                "umask_restored",
+                "cap_drops",
+                "lifecycle_fd",
+                "child_wait_fd",
+                "barrier_written",
+                "barrier_read",
+                "barrier_closed",
+                "signalfd",
+                "l_park",
+                "last_stop_seq"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [],
+          "type": "object"
+        },
+        "task_control_complete": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "birth_count",
+        "boundary",
+        "cleanup_complete",
+        "cleanup_failures",
+        "complete",
+        "event_count",
+        "first_failure",
+        "observer_pid",
+        "release_count",
+        "roles",
+        "task_control_complete",
+        "native_transition_subset_complete",
+        "native_transition_complete",
+        "native_source_closure_complete",
+        "native_execution_ready",
+        "missing_native_obligations",
+        "source_transitions"
+      ],
+      "type": "object"
+    },
+    "control_event": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "const": "spawn",
+              "type": "string"
+            },
+            "pid": {
+              "maximum": 2147483647,
+              "minimum": 2,
+              "type": "integer"
+            },
+            "pidfd": {
+              "maximum": 1048575,
+              "minimum": 3,
+              "type": "integer"
+            },
+            "raw": {
+              "additionalProperties": false,
+              "properties": {
+                "exe": {
+                  "maxLength": 524288,
+                  "pattern": "^(?:[0-9a-f]{2})+$",
+                  "type": "string"
+                },
+                "pidfd_info": {
+                  "maxLength": 131072,
+                  "pattern": "^(?:[0-9a-f]{2})+$",
+                  "type": "string"
+                },
+                "stat": {
+                  "maxLength": 131072,
+                  "pattern": "^(?:[0-9a-f]{2})+$",
+                  "type": "string"
+                },
+                "status": {
+                  "maxLength": 131072,
+                  "pattern": "^(?:[0-9a-f]{2})+$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "stat",
+                "status",
+                "pidfd_info",
+                "exe"
+              ],
+              "type": "object"
+            },
+            "seq": {
+              "maximum": 8191,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "t_ns": {
+              "maximum": 18446744073709551615,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "seq",
+            "t_ns",
+            "op",
+            "pid",
+            "pidfd",
+            "raw"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "const": "acquire",
+              "type": "string"
+            },
+            "pid": {
+              "maximum": 2147483647,
+              "minimum": 2,
+              "type": "integer"
+            },
+            "pidfd": {
+              "maximum": 1048575,
+              "minimum": 3,
+              "type": "integer"
+            },
+            "raw": {
+              "additionalProperties": false,
+              "properties": {
+                "exe": {
+                  "maxLength": 524288,
+                  "pattern": "^(?:[0-9a-f]{2})+$",
+                  "type": "string"
+                },
+                "pidfd_info": {
+                  "maxLength": 131072,
+                  "pattern": "^(?:[0-9a-f]{2})+$",
+                  "type": "string"
+                },
+                "stat": {
+                  "maxLength": 131072,
+                  "pattern": "^(?:[0-9a-f]{2})+$",
+                  "type": "string"
+                },
+                "status": {
+                  "maxLength": 131072,
+                  "pattern": "^(?:[0-9a-f]{2})+$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "stat",
+                "status",
+                "pidfd_info",
+                "exe"
+              ],
+              "type": "object"
+            },
+            "seq": {
+              "maximum": 8191,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "t_ns": {
+              "maximum": 18446744073709551615,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "seq",
+            "t_ns",
+            "op",
+            "pid",
+            "pidfd",
+            "raw"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "const": "seize",
+              "type": "string"
+            },
+            "options": {
+              "const": 1048607,
+              "type": "integer"
+            },
+            "pid": {
+              "maximum": 2147483647,
+              "minimum": 2,
+              "type": "integer"
+            },
+            "seq": {
+              "maximum": 8191,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "t_ns": {
+              "maximum": 18446744073709551615,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "seq",
+            "t_ns",
+            "op",
+            "pid",
+            "options"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "const": "interrupt",
+              "type": "string"
+            },
+            "pid": {
+              "maximum": 2147483647,
+              "minimum": 2,
+              "type": "integer"
+            },
+            "seq": {
+              "maximum": 8191,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "t_ns": {
+              "maximum": 18446744073709551615,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "seq",
+            "t_ns",
+            "op",
+            "pid"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "eof": {
+              "const": true,
+              "type": "boolean"
+            },
+            "op": {
+              "const": "release",
+              "type": "string"
+            },
+            "pid": {
+              "maximum": 2147483647,
+              "minimum": 2,
+              "type": "integer"
+            },
+            "seq": {
+              "maximum": 8191,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "t_ns": {
+              "maximum": 18446744073709551615,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "token_hex": {
+              "const": "50554c534576300a",
+              "type": "string"
+            }
+          },
+          "required": [
+            "seq",
+            "t_ns",
+            "op",
+            "pid",
+            "token_hex",
+            "eof"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "memory": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "address": {
+                    "maximum": 18446744073709551615,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "hex": {
+                    "maxLength": 131072,
+                    "pattern": "^(?:[0-9a-f]{2})+$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "address",
+                  "hex"
+                ],
+                "type": "object"
+              },
+              "maxItems": 16,
+              "type": "array"
+            },
+            "op": {
+              "const": "wait",
+              "type": "string"
+            },
+            "pid": {
+              "maximum": 2147483647,
+              "minimum": 2,
+              "type": "integer"
+            },
+            "raw": {
+              "additionalProperties": false,
+              "properties": {
+                "cmdline": {
+                  "maxLength": 131072,
+                  "pattern": "^(?:[0-9a-f]{2})+$",
+                  "type": "string"
+                },
+                "environ": {
+                  "maxLength": 131072,
+                  "pattern": "^(?:[0-9a-f]{2})+$",
+                  "type": "string"
+                },
+                "event_message": {
+                  "maxLength": 16,
+                  "minLength": 16,
+                  "pattern": "^(?:[0-9a-f]{2})+$",
+                  "type": "string"
+                },
+                "exe": {
+                  "maxLength": 524288,
+                  "pattern": "^(?:[0-9a-f]{2})+$",
+                  "type": "string"
+                },
+                "maps": {
+                  "maxLength": 131072,
+                  "pattern": "^(?:[0-9a-f]{2})+$",
+                  "type": "string"
+                },
+                "regs": {
+                  "maxLength": 432,
+                  "minLength": 432,
+                  "pattern": "^(?:[0-9a-f]{2})+$",
+                  "type": "string"
+                },
+                "stat": {
+                  "maxLength": 131072,
+                  "pattern": "^(?:[0-9a-f]{2})+$",
+                  "type": "string"
+                },
+                "status": {
+                  "maxLength": 131072,
+                  "pattern": "^(?:[0-9a-f]{2})+$",
+                  "type": "string"
+                },
+                "syscall_info": {
+                  "maxLength": 160,
+                  "minLength": 48,
+                  "pattern": "^(?:[0-9a-f]{2})+$",
+                  "type": "string"
+                }
+              },
+              "required": [],
+              "type": "object"
+            },
+            "seq": {
+              "maximum": 8191,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "status": {
+              "maximum": 4294967295,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "t_ns": {
+              "maximum": 18446744073709551615,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "seq",
+            "t_ns",
+            "op",
+            "pid",
+            "status",
+            "raw",
+            "memory"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "const": "resume",
+              "type": "string"
+            },
+            "pid": {
+              "maximum": 2147483647,
+              "minimum": 2,
+              "type": "integer"
+            },
+            "request": {
+              "const": "syscall",
+              "type": "string"
+            },
+            "seq": {
+              "maximum": 8191,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "signal": {
+              "const": 0,
+              "type": "integer"
+            },
+            "t_ns": {
+              "maximum": 18446744073709551615,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "seq",
+            "t_ns",
+            "op",
+            "pid",
+            "request",
+            "signal"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "const": "cleanup_begin",
+              "type": "string"
+            },
+            "reason": {
+              "enum": [
+                "normal",
+                "failure"
+              ],
+              "type": "string"
+            },
+            "seq": {
+              "maximum": 8191,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "t_ns": {
+              "maximum": 18446744073709551615,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "seq",
+            "t_ns",
+            "op",
+            "reason"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "const": "adopt",
+              "type": "string"
+            },
+            "pid": {
+              "maximum": 2147483647,
+              "minimum": 2,
+              "type": "integer"
+            },
+            "raw": {
+              "additionalProperties": false,
+              "properties": {
+                "stat": {
+                  "maxLength": 131072,
+                  "pattern": "^(?:[0-9a-f]{2})+$",
+                  "type": "string"
+                },
+                "status": {
+                  "maxLength": 131072,
+                  "pattern": "^(?:[0-9a-f]{2})+$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "stat",
+                "status"
+              ],
+              "type": "object"
+            },
+            "seq": {
+              "maximum": 8191,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "t_ns": {
+              "maximum": 18446744073709551615,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "seq",
+            "t_ns",
+            "op",
+            "pid",
+            "raw"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "errno": {
+              "maximum": 4095,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "op": {
+              "const": "pidfd_signal",
+              "type": "string"
+            },
+            "pid": {
+              "maximum": 2147483647,
+              "minimum": 2,
+              "type": "integer"
+            },
+            "pidfd": {
+              "maximum": 1048575,
+              "minimum": 3,
+              "type": "integer"
+            },
+            "result": {
+              "enum": [
+                -1,
+                0
+              ],
+              "type": "integer"
+            },
+            "seq": {
+              "maximum": 8191,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "signal": {
+              "const": 9,
+              "type": "integer"
+            },
+            "t_ns": {
+              "maximum": 18446744073709551615,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "seq",
+            "t_ns",
+            "op",
+            "pid",
+            "pidfd",
+            "signal",
+            "result",
+            "errno"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "const": "pidfd_poll",
+              "type": "string"
+            },
+            "pid": {
+              "maximum": 2147483647,
+              "minimum": 2,
+              "type": "integer"
+            },
+            "pidfd": {
+              "maximum": 1048575,
+              "minimum": 3,
+              "type": "integer"
+            },
+            "revents": {
+              "maximum": 65535,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "seq": {
+              "maximum": 8191,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "t_ns": {
+              "maximum": 18446744073709551615,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "seq",
+            "t_ns",
+            "op",
+            "pid",
+            "pidfd",
+            "revents"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "errno": {
+              "const": 10,
+              "type": "integer"
+            },
+            "op": {
+              "const": "wait_drained",
+              "type": "string"
+            },
+            "seq": {
+              "maximum": 8191,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "t_ns": {
+              "maximum": 18446744073709551615,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "seq",
+            "t_ns",
+            "op",
+            "errno"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "pattern": "^[a-z][a-z0-9_]{0,127}$",
+              "type": "string"
+            },
+            "errno": {
+              "maximum": 4095,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "op": {
+              "const": "failure",
+              "type": "string"
+            },
+            "seq": {
+              "maximum": 8191,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "t_ns": {
+              "maximum": 18446744073709551615,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "seq",
+            "t_ns",
+            "op",
+            "code",
+            "errno"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "events": {
+      "items": {
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "control": {
+                "$ref": "#/$defs/control_event"
+              },
+              "kind": {
+                "const": "control"
+              },
+              "seq": {
+                "maximum": 8192,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "t_ns": {
+                "maximum": 18446744073709551615,
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "seq",
+              "t_ns",
+              "kind",
+              "control"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "joint_checkpoint"
+              },
+              "seq": {
+                "maximum": 8192,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "stops": {
+                "additionalProperties": false,
+                "properties": {
+                  "L": {
+                    "maximum": 8192,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "R": {
+                    "maximum": 8192,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "T": {
+                    "maximum": 8192,
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "L",
+                  "R",
+                  "T"
+                ],
+                "type": "object"
+              },
+              "t_ns": {
+                "maximum": 18446744073709551615,
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "seq",
+              "t_ns",
+              "kind",
+              "stops"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "snapshot"
+              },
+              "selection": {
+                "additionalProperties": false,
+                "properties": {},
+                "required": [],
+                "type": "object"
+              },
+              "seq": {
+                "maximum": 8192,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "snapshot": {
+                "additionalProperties": false,
+                "properties": {
+                  "data": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "maps": {
+                        "description": "Decoded and closed by the kind-specific semantic verifier; this field cannot establish evidence by schema validation alone."
+                      },
+                      "memory": {
+                        "description": "Decoded and closed by the kind-specific semantic verifier; this field cannot establish evidence by schema validation alone."
+                      },
+                      "phase": {
+                        "description": "Decoded and closed by the kind-specific semantic verifier; this field cannot establish evidence by schema validation alone."
+                      },
+                      "regs": {
+                        "description": "Decoded and closed by the kind-specific semantic verifier; this field cannot establish evidence by schema validation alone."
+                      },
+                      "syscall_info": {
+                        "description": "Decoded and closed by the kind-specific semantic verifier; this field cannot establish evidence by schema validation alone."
+                      }
+                    },
+                    "required": [
+                      "maps",
+                      "memory",
+                      "phase",
+                      "regs",
+                      "syscall_info"
+                    ],
+                    "type": "object"
+                  },
+                  "kind": {
+                    "const": "filter_submission"
+                  },
+                  "pid": {
+                    "maximum": 2147483647,
+                    "minimum": 2,
+                    "type": "integer"
+                  },
+                  "role": {
+                    "enum": [
+                      "L",
+                      "R",
+                      "T"
+                    ]
+                  },
+                  "starttime": {
+                    "maximum": 18446744073709551615,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "stat_after": {
+                    "maxLength": 2097152,
+                    "pattern": "^(?:[0-9a-f]{2})*$",
+                    "type": "string"
+                  },
+                  "stat_before": {
+                    "maxLength": 2097152,
+                    "pattern": "^(?:[0-9a-f]{2})*$",
+                    "type": "string"
+                  },
+                  "status_after": {
+                    "maxLength": 2097152,
+                    "pattern": "^(?:[0-9a-f]{2})*$",
+                    "type": "string"
+                  },
+                  "status_before": {
+                    "maxLength": 2097152,
+                    "pattern": "^(?:[0-9a-f]{2})*$",
+                    "type": "string"
+                  },
+                  "stop_seq": {
+                    "maximum": 8192,
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "role",
+                  "pid",
+                  "starttime",
+                  "stop_seq",
+                  "stat_before",
+                  "stat_after",
+                  "status_before",
+                  "status_after",
+                  "data"
+                ],
+                "type": "object"
+              },
+              "t_ns": {
+                "maximum": 18446744073709551615,
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "seq",
+              "t_ns",
+              "kind",
+              "snapshot",
+              "selection"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "snapshot"
+              },
+              "selection": {
+                "additionalProperties": false,
+                "properties": {
+                  "fd_expectations": {
+                    "description": "Decoded and closed by the kind-specific semantic verifier; this field cannot establish evidence by schema validation alone."
+                  }
+                },
+                "required": [
+                  "fd_expectations"
+                ],
+                "type": "object"
+              },
+              "seq": {
+                "maximum": 8192,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "snapshot": {
+                "additionalProperties": false,
+                "properties": {
+                  "data": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "fds": {
+                        "description": "Decoded and closed by the kind-specific semantic verifier; this field cannot establish evidence by schema validation alone."
+                      }
+                    },
+                    "required": [
+                      "fds"
+                    ],
+                    "type": "object"
+                  },
+                  "kind": {
+                    "const": "helper_fds"
+                  },
+                  "pid": {
+                    "maximum": 2147483647,
+                    "minimum": 2,
+                    "type": "integer"
+                  },
+                  "role": {
+                    "enum": [
+                      "L",
+                      "R",
+                      "T"
+                    ]
+                  },
+                  "starttime": {
+                    "maximum": 18446744073709551615,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "stat_after": {
+                    "maxLength": 2097152,
+                    "pattern": "^(?:[0-9a-f]{2})*$",
+                    "type": "string"
+                  },
+                  "stat_before": {
+                    "maxLength": 2097152,
+                    "pattern": "^(?:[0-9a-f]{2})*$",
+                    "type": "string"
+                  },
+                  "status_after": {
+                    "maxLength": 2097152,
+                    "pattern": "^(?:[0-9a-f]{2})*$",
+                    "type": "string"
+                  },
+                  "status_before": {
+                    "maxLength": 2097152,
+                    "pattern": "^(?:[0-9a-f]{2})*$",
+                    "type": "string"
+                  },
+                  "stop_seq": {
+                    "maximum": 8192,
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "role",
+                  "pid",
+                  "starttime",
+                  "stop_seq",
+                  "stat_before",
+                  "stat_after",
+                  "status_before",
+                  "status_after",
+                  "data"
+                ],
+                "type": "object"
+              },
+              "t_ns": {
+                "maximum": 18446744073709551615,
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "seq",
+              "t_ns",
+              "kind",
+              "snapshot",
+              "selection"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "snapshot"
+              },
+              "selection": {
+                "additionalProperties": false,
+                "properties": {
+                  "fd_expectations": {
+                    "description": "Decoded and closed by the kind-specific semantic verifier; this field cannot establish evidence by schema validation alone."
+                  },
+                  "lifecycle_eventfd_id": {
+                    "description": "Decoded and closed by the kind-specific semantic verifier; this field cannot establish evidence by schema validation alone."
+                  }
+                },
+                "required": [
+                  "fd_expectations",
+                  "lifecycle_eventfd_id"
+                ],
+                "type": "object"
+              },
+              "seq": {
+                "maximum": 8192,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "snapshot": {
+                "additionalProperties": false,
+                "properties": {
+                  "data": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "fds": {
+                        "description": "Decoded and closed by the kind-specific semantic verifier; this field cannot establish evidence by schema validation alone."
+                      },
+                      "maps": {
+                        "description": "Decoded and closed by the kind-specific semantic verifier; this field cannot establish evidence by schema validation alone."
+                      },
+                      "poll_address": {
+                        "description": "Decoded and closed by the kind-specific semantic verifier; this field cannot establish evidence by schema validation alone."
+                      },
+                      "poll_array": {
+                        "description": "Decoded and closed by the kind-specific semantic verifier; this field cannot establish evidence by schema validation alone."
+                      },
+                      "regs": {
+                        "description": "Decoded and closed by the kind-specific semantic verifier; this field cannot establish evidence by schema validation alone."
+                      }
+                    },
+                    "required": [
+                      "fds",
+                      "maps",
+                      "poll_address",
+                      "poll_array",
+                      "regs"
+                    ],
+                    "type": "object"
+                  },
+                  "kind": {
+                    "const": "l_monitor"
+                  },
+                  "pid": {
+                    "maximum": 2147483647,
+                    "minimum": 2,
+                    "type": "integer"
+                  },
+                  "role": {
+                    "enum": [
+                      "L",
+                      "R",
+                      "T"
+                    ]
+                  },
+                  "starttime": {
+                    "maximum": 18446744073709551615,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "stat_after": {
+                    "maxLength": 2097152,
+                    "pattern": "^(?:[0-9a-f]{2})*$",
+                    "type": "string"
+                  },
+                  "stat_before": {
+                    "maxLength": 2097152,
+                    "pattern": "^(?:[0-9a-f]{2})*$",
+                    "type": "string"
+                  },
+                  "status_after": {
+                    "maxLength": 2097152,
+                    "pattern": "^(?:[0-9a-f]{2})*$",
+                    "type": "string"
+                  },
+                  "status_before": {
+                    "maxLength": 2097152,
+                    "pattern": "^(?:[0-9a-f]{2})*$",
+                    "type": "string"
+                  },
+                  "stop_seq": {
+                    "maximum": 8192,
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "role",
+                  "pid",
+                  "starttime",
+                  "stop_seq",
+                  "stat_before",
+                  "stat_after",
+                  "status_before",
+                  "status_after",
+                  "data"
+                ],
+                "type": "object"
+              },
+              "t_ns": {
+                "maximum": 18446744073709551615,
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "seq",
+              "t_ns",
+              "kind",
+              "snapshot",
+              "selection"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "snapshot"
+              },
+              "selection": {
+                "additionalProperties": false,
+                "properties": {
+                  "first_userns_identity": {
+                    "description": "Decoded and closed by the kind-specific semantic verifier; this field cannot establish evidence by schema validation alone."
+                  },
+                  "gid_map": {
+                    "description": "Decoded and closed by the kind-specific semantic verifier; this field cannot establish evidence by schema validation alone."
+                  },
+                  "host_userns_identity": {
+                    "description": "Decoded and closed by the kind-specific semantic verifier; this field cannot establish evidence by schema validation alone."
+                  },
+                  "namespace_expectations": {
+                    "description": "Decoded and closed by the kind-specific semantic verifier; this field cannot establish evidence by schema validation alone."
+                  },
+                  "uid_map": {
+                    "description": "Decoded and closed by the kind-specific semantic verifier; this field cannot establish evidence by schema validation alone."
+                  }
+                },
+                "required": [
+                  "first_userns_identity",
+                  "gid_map",
+                  "host_userns_identity",
+                  "namespace_expectations",
+                  "uid_map"
+                ],
+                "type": "object"
+              },
+              "seq": {
+                "maximum": 8192,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "snapshot": {
+                "additionalProperties": false,
+                "properties": {
+                  "data": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "gid_map": {
+                        "description": "Decoded and closed by the kind-specific semantic verifier; this field cannot establish evidence by schema validation alone."
+                      },
+                      "namespace_dirents": {
+                        "description": "Decoded and closed by the kind-specific semantic verifier; this field cannot establish evidence by schema validation alone."
+                      },
+                      "namespaces": {
+                        "description": "Decoded and closed by the kind-specific semantic verifier; this field cannot establish evidence by schema validation alone."
+                      },
+                      "setgroups": {
+                        "description": "Decoded and closed by the kind-specific semantic verifier; this field cannot establish evidence by schema validation alone."
+                      },
+                      "uid_map": {
+                        "description": "Decoded and closed by the kind-specific semantic verifier; this field cannot establish evidence by schema validation alone."
+                      }
+                    },
+                    "required": [
+                      "gid_map",
+                      "namespace_dirents",
+                      "namespaces",
+                      "setgroups",
+                      "uid_map"
+                    ],
+                    "type": "object"
+                  },
+                  "kind": {
+                    "const": "namespace_state"
+                  },
+                  "pid": {
+                    "maximum": 2147483647,
+                    "minimum": 2,
+                    "type": "integer"
+                  },
+                  "role": {
+                    "enum": [
+                      "L",
+                      "R",
+                      "T"
+                    ]
+                  },
+                  "starttime": {
+                    "maximum": 18446744073709551615,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "stat_after": {
+                    "maxLength": 2097152,
+                    "pattern": "^(?:[0-9a-f]{2})*$",
+                    "type": "string"
+                  },
+                  "stat_before": {
+                    "maxLength": 2097152,
+                    "pattern": "^(?:[0-9a-f]{2})*$",
+                    "type": "string"
+                  },
+                  "status_after": {
+                    "maxLength": 2097152,
+                    "pattern": "^(?:[0-9a-f]{2})*$",
+                    "type": "string"
+                  },
+                  "status_before": {
+                    "maxLength": 2097152,
+                    "pattern": "^(?:[0-9a-f]{2})*$",
+                    "type": "string"
+                  },
+                  "stop_seq": {
+                    "maximum": 8192,
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "role",
+                  "pid",
+                  "starttime",
+                  "stop_seq",
+                  "stat_before",
+                  "stat_after",
+                  "status_before",
+                  "status_after",
+                  "data"
+                ],
+                "type": "object"
+              },
+              "t_ns": {
+                "maximum": 18446744073709551615,
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "seq",
+              "t_ns",
+              "kind",
+              "snapshot",
+              "selection"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "snapshot"
+              },
+              "selection": {
+                "additionalProperties": false,
+                "properties": {
+                  "kernel_mapping_names": {
+                    "description": "Decoded and closed by the kind-specific semantic verifier; this field cannot establish evidence by schema validation alone."
+                  }
+                },
+                "required": [
+                  "kernel_mapping_names"
+                ],
+                "type": "object"
+              },
+              "seq": {
+                "maximum": 8192,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "snapshot": {
+                "additionalProperties": false,
+                "properties": {
+                  "data": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "backings": {
+                        "description": "Decoded and closed by the kind-specific semantic verifier; this field cannot establish evidence by schema validation alone."
+                      },
+                      "maps": {
+                        "description": "Decoded and closed by the kind-specific semantic verifier; this field cannot establish evidence by schema validation alone."
+                      }
+                    },
+                    "required": [
+                      "backings",
+                      "maps"
+                    ],
+                    "type": "object"
+                  },
+                  "kind": {
+                    "const": "native_maps"
+                  },
+                  "pid": {
+                    "maximum": 2147483647,
+                    "minimum": 2,
+                    "type": "integer"
+                  },
+                  "role": {
+                    "enum": [
+                      "L",
+                      "R",
+                      "T"
+                    ]
+                  },
+                  "starttime": {
+                    "maximum": 18446744073709551615,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "stat_after": {
+                    "maxLength": 2097152,
+                    "pattern": "^(?:[0-9a-f]{2})*$",
+                    "type": "string"
+                  },
+                  "stat_before": {
+                    "maxLength": 2097152,
+                    "pattern": "^(?:[0-9a-f]{2})*$",
+                    "type": "string"
+                  },
+                  "status_after": {
+                    "maxLength": 2097152,
+                    "pattern": "^(?:[0-9a-f]{2})*$",
+                    "type": "string"
+                  },
+                  "status_before": {
+                    "maxLength": 2097152,
+                    "pattern": "^(?:[0-9a-f]{2})*$",
+                    "type": "string"
+                  },
+                  "stop_seq": {
+                    "maximum": 8192,
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "role",
+                  "pid",
+                  "starttime",
+                  "stop_seq",
+                  "stat_before",
+                  "stat_after",
+                  "status_before",
+                  "status_after",
+                  "data"
+                ],
+                "type": "object"
+              },
+              "t_ns": {
+                "maximum": 18446744073709551615,
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "seq",
+              "t_ns",
+              "kind",
+              "snapshot",
+              "selection"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "snapshot"
+              },
+              "selection": {
+                "additionalProperties": false,
+                "properties": {},
+                "required": [],
+                "type": "object"
+              },
+              "seq": {
+                "maximum": 8192,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "snapshot": {
+                "additionalProperties": false,
+                "properties": {
+                  "data": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "cwd_statx": {
+                        "description": "Decoded and closed by the kind-specific semantic verifier; this field cannot establish evidence by schema validation alone."
+                      },
+                      "exe_chunks": {
+                        "description": "Decoded and closed by the kind-specific semantic verifier; this field cannot establish evidence by schema validation alone."
+                      },
+                      "exe_statx": {
+                        "description": "Decoded and closed by the kind-specific semantic verifier; this field cannot establish evidence by schema validation alone."
+                      },
+                      "mountinfo": {
+                        "description": "Decoded and closed by the kind-specific semantic verifier; this field cannot establish evidence by schema validation alone."
+                      },
+                      "root_statx": {
+                        "description": "Decoded and closed by the kind-specific semantic verifier; this field cannot establish evidence by schema validation alone."
+                      },
+                      "view": {
+                        "description": "Decoded and closed by the kind-specific semantic verifier; this field cannot establish evidence by schema validation alone."
+                      }
+                    },
+                    "required": [
+                      "cwd_statx",
+                      "exe_chunks",
+                      "exe_statx",
+                      "mountinfo",
+                      "root_statx",
+                      "view"
+                    ],
+                    "type": "object"
+                  },
+                  "kind": {
+                    "const": "readonly_view"
+                  },
+                  "pid": {
+                    "maximum": 2147483647,
+                    "minimum": 2,
+                    "type": "integer"
+                  },
+                  "role": {
+                    "enum": [
+                      "L",
+                      "R",
+                      "T"
+                    ]
+                  },
+                  "starttime": {
+                    "maximum": 18446744073709551615,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "stat_after": {
+                    "maxLength": 2097152,
+                    "pattern": "^(?:[0-9a-f]{2})*$",
+                    "type": "string"
+                  },
+                  "stat_before": {
+                    "maxLength": 2097152,
+                    "pattern": "^(?:[0-9a-f]{2})*$",
+                    "type": "string"
+                  },
+                  "status_after": {
+                    "maxLength": 2097152,
+                    "pattern": "^(?:[0-9a-f]{2})*$",
+                    "type": "string"
+                  },
+                  "status_before": {
+                    "maxLength": 2097152,
+                    "pattern": "^(?:[0-9a-f]{2})*$",
+                    "type": "string"
+                  },
+                  "stop_seq": {
+                    "maximum": 8192,
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "role",
+                  "pid",
+                  "starttime",
+                  "stop_seq",
+                  "stat_before",
+                  "stat_after",
+                  "status_before",
+                  "status_after",
+                  "data"
+                ],
+                "type": "object"
+              },
+              "t_ns": {
+                "maximum": 18446744073709551615,
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "seq",
+              "t_ns",
+              "kind",
+              "snapshot",
+              "selection"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "snapshot"
+              },
+              "selection": {
+                "additionalProperties": false,
+                "properties": {
+                  "credentials": {
+                    "description": "Decoded and closed by the kind-specific semantic verifier; this field cannot establish evidence by schema validation alone."
+                  },
+                  "fd_expectations": {
+                    "description": "Decoded and closed by the kind-specific semantic verifier; this field cannot establish evidence by schema validation alone."
+                  },
+                  "lifecycle_eventfd_id": {
+                    "description": "Decoded and closed by the kind-specific semantic verifier; this field cannot establish evidence by schema validation alone."
+                  }
+                },
+                "required": [
+                  "credentials",
+                  "fd_expectations"
+                ],
+                "type": "object"
+              },
+              "seq": {
+                "maximum": 8192,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "snapshot": {
+                "additionalProperties": false,
+                "properties": {
+                  "data": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "cmdline": {
+                        "description": "Decoded and closed by the kind-specific semantic verifier; this field cannot establish evidence by schema validation alone."
+                      },
+                      "environ": {
+                        "description": "Decoded and closed by the kind-specific semantic verifier; this field cannot establish evidence by schema validation alone."
+                      },
+                      "fds": {
+                        "description": "Decoded and closed by the kind-specific semantic verifier; this field cannot establish evidence by schema validation alone."
+                      }
+                    },
+                    "required": [
+                      "cmdline",
+                      "environ",
+                      "fds"
+                    ],
+                    "type": "object"
+                  },
+                  "kind": {
+                    "const": "terminal_task"
+                  },
+                  "pid": {
+                    "maximum": 2147483647,
+                    "minimum": 2,
+                    "type": "integer"
+                  },
+                  "role": {
+                    "enum": [
+                      "L",
+                      "R",
+                      "T"
+                    ]
+                  },
+                  "starttime": {
+                    "maximum": 18446744073709551615,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "stat_after": {
+                    "maxLength": 2097152,
+                    "pattern": "^(?:[0-9a-f]{2})*$",
+                    "type": "string"
+                  },
+                  "stat_before": {
+                    "maxLength": 2097152,
+                    "pattern": "^(?:[0-9a-f]{2})*$",
+                    "type": "string"
+                  },
+                  "status_after": {
+                    "maxLength": 2097152,
+                    "pattern": "^(?:[0-9a-f]{2})*$",
+                    "type": "string"
+                  },
+                  "status_before": {
+                    "maxLength": 2097152,
+                    "pattern": "^(?:[0-9a-f]{2})*$",
+                    "type": "string"
+                  },
+                  "stop_seq": {
+                    "maximum": 8192,
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "role",
+                  "pid",
+                  "starttime",
+                  "stop_seq",
+                  "stat_before",
+                  "stat_after",
+                  "status_before",
+                  "status_after",
+                  "data"
+                ],
+                "type": "object"
+              },
+              "t_ns": {
+                "maximum": 18446744073709551615,
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "seq",
+              "t_ns",
+              "kind",
+              "snapshot",
+              "selection"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "maxItems": 8192,
+      "type": "array"
+    },
+    "failure": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "maxLength": 256,
+              "type": "string"
+            },
+            "seq": {
+              "maximum": 8192,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "seq",
+            "code"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "legacy_analysis": {
+      "additionalProperties": false,
+      "properties": {
+        "birth_count": {
+          "maximum": 2,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "boundary": {
+          "$ref": "#/$defs/legacy_boundary"
+        },
+        "cleanup_complete": {
+          "type": "boolean"
+        },
+        "cleanup_failures": {
+          "items": {
+            "pattern": "^containment_entry_[a-z][a-z0-9_]{0,127}$",
+            "type": "string"
+          },
+          "maxItems": 8193,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "event_count": {
+          "maximum": 8192,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "first_failure": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "code": {
+                  "pattern": "^containment_entry_[a-z][a-z0-9_]{0,127}$",
+                  "type": "string"
+                },
+                "seq": {
+                  "maximum": 8192,
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "seq",
+                "code"
+              ],
+              "type": "object"
+            }
+          ]
+        },
+        "observer_pid": {
+          "maximum": 2147483647,
+          "minimum": 2,
+          "type": "integer"
+        },
+        "release_count": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "roles": {
+          "additionalProperties": false,
+          "properties": {
+            "L": {
+              "$ref": "#/$defs/legacy_role"
+            },
+            "R": {
+              "$ref": "#/$defs/legacy_role"
+            },
+            "T": {
+              "$ref": "#/$defs/legacy_role"
+            }
+          },
+          "required": [],
+          "type": "object"
+        },
+        "task_control_complete": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "complete",
+        "task_control_complete",
+        "cleanup_complete",
+        "observer_pid",
+        "first_failure",
+        "cleanup_failures",
+        "event_count",
+        "birth_count",
+        "release_count",
+        "roles",
+        "boundary"
+      ],
+      "type": "object"
+    },
+    "legacy_boundary": {
+      "additionalProperties": false,
+      "properties": {
+        "authority_effect": {
+          "const": "none",
+          "type": "string"
+        },
+        "b2_complete": {
+          "const": false,
+          "type": "boolean"
+        },
+        "containment_observed": {
+          "const": false,
+          "type": "boolean"
+        },
+        "descriptor_view_qualified": {
+          "const": false,
+          "type": "boolean"
+        },
+        "diagnostic_only": {
+          "const": true,
+          "type": "boolean"
+        },
+        "execution_authorized": {
+          "const": false,
+          "type": "boolean"
+        },
+        "full_host_qualification_completed": {
+          "const": false,
+          "type": "boolean"
+        },
+        "full_joint_terminal_qualified": {
+          "const": false,
+          "type": "boolean"
+        },
+        "l_monitor_park_qualified": {
+          "const": false,
+          "type": "boolean"
+        },
+        "metric_pass": {
+          "type": "null"
+        },
+        "mount_view_qualified": {
+          "const": false,
+          "type": "boolean"
+        },
+        "namespace_view_qualified": {
+          "const": false,
+          "type": "boolean"
+        },
+        "native_execution_observed": {
+          "const": false,
+          "type": "boolean"
+        },
+        "native_mapping_roster_qualified": {
+          "const": false,
+          "type": "boolean"
+        },
+        "original_native_acquisition_performed": {
+          "const": false,
+          "type": "boolean"
+        },
+        "original_signature_admitted": {
+          "const": false,
+          "type": "boolean"
+        },
+        "physical_execution_authenticated": {
+          "const": false,
+          "type": "boolean"
+        },
+        "privileged_filter_readback": {
+          "const": false,
+          "type": "boolean"
+        },
+        "source_binary_equivalence_verified": {
+          "const": false,
+          "type": "boolean"
+        },
+        "startup_helper_execution_observed": {
+          "const": false,
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "diagnostic_only",
+        "native_execution_observed",
+        "startup_helper_execution_observed",
+        "original_native_acquisition_performed",
+        "full_host_qualification_completed",
+        "namespace_view_qualified",
+        "mount_view_qualified",
+        "descriptor_view_qualified",
+        "native_mapping_roster_qualified",
+        "l_monitor_park_qualified",
+        "full_joint_terminal_qualified",
+        "containment_observed",
+        "source_binary_equivalence_verified",
+        "physical_execution_authenticated",
+        "privileged_filter_readback",
+        "original_signature_admitted",
+        "execution_authorized",
+        "b2_complete",
+        "metric_pass",
+        "authority_effect"
+      ],
+      "type": "object"
+    },
+    "legacy_role": {
+      "additionalProperties": false,
+      "properties": {
+        "exec_count": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "filter_submissions": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "filter_successes": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "parent_pid": {
+          "maximum": 2147483647,
+          "minimum": 2,
+          "type": "integer"
+        },
+        "pid": {
+          "maximum": 2147483647,
+          "minimum": 2,
+          "type": "integer"
+        },
+        "pidfd": {
+          "maximum": 1048575,
+          "minimum": 3,
+          "type": "integer"
+        },
+        "pidfd_hup": {
+          "type": "boolean"
+        },
+        "r_wait4_park": {
+          "type": "boolean"
+        },
+        "starttime": {
+          "maximum": 18446744073709551615,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "terminal_exec_stop": {
+          "type": "boolean"
+        },
+        "termination_wait_count": {
+          "maximum": 2,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "pid",
+        "pidfd",
+        "starttime",
+        "parent_pid",
+        "exec_count",
+        "filter_submissions",
+        "filter_successes",
+        "terminal_exec_stop",
+        "r_wait4_park",
+        "termination_wait_count",
+        "pidfd_hup"
+      ],
+      "type": "object"
+    },
+    "request": {
+      "additionalProperties": false,
+      "properties": {
+        "boundary": {
+          "$ref": "#/$defs/boundary"
+        },
+        "control_request": {
+          "$ref": "#/$defs/binding"
+        },
+        "evidence_origin": {
+          "const": "authored_native_entry_development_control"
+        },
+        "execution_mode": {
+          "const": "development"
+        },
+        "limits": {
+          "const": {
+            "attempts": 1,
+            "births": 2,
+            "capture_bytes": 33554432,
+            "capture_members": 2048,
+            "cleanup_byte_reserve": 262144,
+            "cleanup_event_reserve": 128,
+            "cleanup_seconds": 5,
+            "events": 8192,
+            "memory_bytes_per_stop": 1048576,
+            "observation_seconds": 30,
+            "raw_read_bytes": 65536,
+            "record_byte_reserve": 262144,
+            "request_bytes": 262144,
+            "retries": 0,
+            "stderr_bytes": 4096,
+            "stdout_bytes": 65536,
+            "tasks": 3
+          }
+        },
+        "missing_native_obligations": {
+          "const": [
+            "complete_native_source_and_syscall_closure",
+            "selected_glibc_network_setup_closure",
+            "selected_capability_header_and_iteration_closure",
+            "fresh_original_signature_and_explicit_policy_admission",
+            "complete_same_observer_same_host_qualification",
+            "reviewed_original_attempt_transport_and_watchdog",
+            "separate_owner_native_execution_decision"
+          ]
+        },
+        "payloads": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "path": {
+                "maxLength": 256,
+                "type": "string"
+              },
+              "sha256": {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "size_bytes": {
+                "maximum": 33554432,
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "path",
+              "sha256",
+              "size_bytes"
+            ],
+            "type": "object"
+          },
+          "maxItems": 11,
+          "type": "array"
+        },
+        "profile": {
+          "const": "linux_x86_64_containment_entry_native_development_v0"
+        },
+        "record_type": {
+          "const": "required_gate_idempotence_containment_entry_native_development_request_v0"
+        },
+        "reviewed_inputs": {
+          "additionalProperties": false,
+          "properties": {
+            "archive": {
+              "const": {
+                "sha256": "9760d007363e3abba7c747489910f9f82d9fca53ba3bd3282e396fa3c97a3314",
+                "size_bytes": 126452
+              }
+            },
+            "members": {
+              "const": [
+                "bubblewrap-0.12.0/bubblewrap.c",
+                "bubblewrap-0.12.0/network.c"
+              ]
+            },
+            "policy": {
+              "$ref": "#/$defs/binding"
+            },
+            "reviewed_sources": {
+              "$ref": "#/$defs/binding"
+            }
+          },
+          "required": [
+            "policy",
+            "reviewed_sources",
+            "archive",
+            "members"
+          ],
+          "type": "object"
+        },
+        "sources": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "path": {
+                "maxLength": 256,
+                "type": "string"
+              },
+              "sha256": {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "size_bytes": {
+                "maximum": 33554432,
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "path",
+              "sha256",
+              "size_bytes"
+            ],
+            "type": "object"
+          },
+          "maxItems": 10,
+          "type": "array"
+        },
+        "startup_report": {
+          "$ref": "#/$defs/binding"
+        },
+        "target_profile": {
+          "const": "linux_x86_64_original_bwrap_minimal_entry_exec_stop_v0"
+        }
+      },
+      "required": [
+        "record_type",
+        "profile",
+        "target_profile",
+        "evidence_origin",
+        "execution_mode",
+        "control_request",
+        "startup_report",
+        "payloads",
+        "reviewed_inputs",
+        "sources",
+        "limits",
+        "boundary",
+        "missing_native_obligations"
+      ],
+      "type": "object"
+    },
+    "verification": {
+      "additionalProperties": false,
+      "properties": {
+        "analysis": {
+          "$ref": "#/$defs/analysis"
+        },
+        "boundary": {
+          "$ref": "#/$defs/boundary"
+        },
+        "capture": {
+          "$ref": "#/$defs/binding"
+        },
+        "evidence_origin": {
+          "const": "authored_native_entry_development_control"
+        },
+        "profile": {
+          "const": "linux_x86_64_containment_entry_native_development_v0"
+        },
+        "record_type": {
+          "const": "required_gate_idempotence_containment_entry_native_development_verification_v0"
+        },
+        "request": {
+          "$ref": "#/$defs/binding"
+        },
+        "verification_status": {
+          "enum": [
+            "verified_authored_development",
+            "refused_authored_development"
+          ]
+        }
+      },
+      "required": [
+        "record_type",
+        "profile",
+        "evidence_origin",
+        "request",
+        "capture",
+        "verification_status",
+        "analysis",
+        "boundary"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "urn:pulsemech:containment-entry-native-development:v0",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Syntax and constant boundary checks. Source, ownership, syscall, snapshot and cleanup relations require the independent checker; schema validity confers no native or release authority.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/request"
+    },
+    {
+      "$ref": "#/$defs/capture"
+    },
+    {
+      "$ref": "#/$defs/verification"
+    },
+    {
+      "$ref": "#/$defs/events"
+    }
+  ],
+  "title": "Authored native-entry development, v0"
+}

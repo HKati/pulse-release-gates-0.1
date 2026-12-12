@@ -30102,3 +30102,1808 @@ def test_containment_entry_core_review_rejected_reused_spawn_pid_is_not_cleared_
     assert report["roles"]["L"]["pidfd_hup"] is True
     assert report["cleanup_complete"] is False
     assert report["cleanup_failures"]
+
+
+
+
+# Native source-transition subset.  Every raw event below is authored data;
+# network/full-host/native acquisition remain explicitly unqualified.
+def _nstate():
+    return module("required_gate_idempotence_containment_entry_native_state_v0",
+                  "tools/required_gate_idempotence_containment_entry_native_state_v0.py")
+
+
+def _nstate_memory(*pairs):
+    return {"raw": {"maps": _cec_Journal.maps.hex()},
+            "memory": [_cec_memory(address, value) for address, value in pairs]}
+
+
+def _nstate_validate(progress, role, phase, number, args, *, memory=()):
+    return _nstate().validate_native_call(role=role, phase=phase, number=number,
+        args=args, event=_nstate_memory(*memory), progress=progress)
+
+
+def _nstate_return(progress, token, result=0, error=0, *, memory=()):
+    _nstate().apply_native_return(token, result=result, error=error,
+        event=_nstate_memory(*memory), progress=progress)
+
+
+class _nstate_Journal(_cec_Journal):
+    def call(self, pid, number, args, *, result=0, memory=(), mark=None):
+        self.enter(pid, number, args, memory=memory, mark=mark)
+        self.leave(pid, number, args, result=result, memory=memory)
+
+    def capzero(self, pid):
+        mem = [_cec_memory(0x660200, struct.pack("<II", 0x20080522, 0)),
+               _cec_memory(0x660300, b"\0" * 24)]
+        self.call(pid, 126, (0x660200, 0x660300, 91, 92, 93, 94), memory=mem)
+
+    def lifecycle(self):
+        self.initial()
+        self.call(self.L, 157, (38, 1, 0, 0, 0, 0xBAD), mark="native_nnp")
+        self.call(self.L, 290, (0, 0x80800, 0, 0, 0, 0), result=14)
+        self.call(self.L, 61, ((1 << 64) - 1, 0x650000, 1, 0, 0xBAD, 0xBEE), result=-10,
+            memory=[_cec_memory(0x650000, b"\0" * 4)], mark="native_l_wait")
+        self.call(self.L, 290, (0, 0x80000, 0, 0, 0, 0), result=15)
+        l_args = (0x7E020011, 0, 0xDEADBEEF00000001, 0xF123456789, 0xBAADF00D, 0xA5)
+        self.birth(self.L, self.R, l_args, role="R")
+        self.capzero(self.L)
+        self.call(self.L, 157, (4, 1, 0, 0, 0, 0xBAD), mark="native_l_dumpable")
+        transfer = (15, 0x660000, 8, 0, 0, 0)
+        transfer_memory = [_cec_memory(0x660000, struct.pack("<Q", 1))]
+        self.call(self.L, 1, transfer, result=8, memory=transfer_memory)
+        self.call(self.L, 3, (15, 0, 0, 0, 0, 0))
+        self.call(self.L, 289, ((1 << 64) - 1, 0x660400, 8, 0x80800, 91, 92), result=12,
+            memory=[_cec_memory(0x660400, struct.pack("<Q", 1 << 16))])
+        self.enter(self.L, 7, (0x660100, 2, (1 << 64) - 1, 91, 92, 93),
+            memory=[_cec_memory(0x660100, struct.pack("<ihhihh", 12, 1, 0, 14, 1, 0))],
+            mark="native_monitor_poll")
+        self.leave(self.R, 56, l_args, result=0)
+        self.call(self.R, 0, transfer, result=8, memory=transfer_memory)
+        self.call(self.R, 3, (15, 0, 0, 0, 0, 0))
+        self.call(self.R, 157, (24, 0, 0, 0, 0, 0xBAD), mark="native_capdrop_first")
+        self.call(self.R, 95, (0, 91, 92, 93, 94, 95), result=0o22)
+        for path in (b"newroot", b"oldroot"):
+            self.call(self.R, 83, (0x660500, 0o755, 91, 92, 93, 94),
+                memory=[_cec_memory(0x660500, path + b"\0")])
+        self.call(self.R, 155, (0x660500, 0x660600, 91, 92, 93, 94),
+            memory=[_cec_memory(0x660500, b"/tmp\0"), _cec_memory(0x660600, b"oldroot\0")])
+        self.call(self.R, 83, (0x660500, 0o755, 91, 92, 93, 94),
+            memory=[_cec_memory(0x660500, b"proc\0")])
+        for path, mode, result in ((b".", 0o755, -17), (b"empty", 0o700, 0),
+                                   (b"runtime", 0o700, 0), (b"bootstrap", 0o700, 0)):
+            self.call(self.R, 258, (18, 0x660500, mode, 91, 92, 93), result=result,
+                memory=[_cec_memory(0x660500, path + b"\0")])
+        self.call(self.R, 155, (0x660500, 0x660600, 91, 92, 93, 94),
+            memory=[_cec_memory(0x660500, b".\0"), _cec_memory(0x660600, b".\0")])
+        self.call(self.R, 272, (0x10000000, 91, 92, 93, 94, 95), mark="native_userns_success")
+        self.call(self.R, 157, (24, 0, 0, 0, 0, 0xBEE), mark="native_capdrop_second")
+        self.call(self.R, 272, (0x10000000, 91, 92, 93, 94, 95), result=-1,
+            mark="native_userns_denial")
+        self.capzero(self.R)
+        self.call(self.R, 157, (4, 1, 0, 0, 0, 0xBAD))
+        self.call(self.R, 95, (0o22, 91, 92, 93, 94, 95))
+        r_args = (0x01200011, 0, 0, self.ctid, 0, 0xFACE)
+        self.birth(self.R, self.T, r_args, role="T")
+        self.capzero(self.R)
+        self.filter(self.R, "R")
+        self.enter(self.R, 61, ((1 << 64) - 1, 0x650000, 0, 0, 0x44, 0x55),
+            memory=[_cec_memory(0x650000, b"\0" * 4)], mark="R_wait4_park")
+        self.resume(self.T, mark="T_first_resume")
+        self.leave(self.T, 56, r_args, result=0,
+            memory=[_cec_memory(self.ctid, struct.pack("<I", 2))])
+        self.filter(self.T, "T")
+        self.execute(self.T)
+        self.cleanup()
+        return self
+
+
+@pytest.mark.parametrize("child_first", [False, True])
+def test_containment_entry_native_state_authored_subset_and_joint_stops(_cec_case, child_first):
+    state_module = _nstate()
+    journal = _nstate_Journal(_cec_case, child_first=child_first).lifecycle()
+    state = state_module.NativeTransitionState(_cec_case.request, _cec_case.payloads, 4000)
+    for event in journal.events[:journal.marks["cleanup_begin"]]:
+        state.consume(event)
+    context = state.snapshot_context()
+    assert set(context) == {"L", "R", "T"}
+    assert all(value["stopped"] for value in context.values())
+    assert context["L"]["l_park"] and context["R"]["r_park"] and context["T"]["terminal"]
+    assert context["L"]["stop_seq"] == journal.marks["native_monitor_poll"]
+    assert context["R"]["stop_seq"] == journal.marks["R_wait4_park"]
+    assert context["T"]["stop_seq"] == journal.marks["T_exec_stop"]
+    assert all(not state.can_resume(pid) for pid in (4101, 4102, 4103))
+    context["L"]["pid"] = 9999
+    assert state.snapshot_context()["L"]["pid"] == 4101
+    for event in journal.events[journal.marks["cleanup_begin"]:]:
+        state.consume(event)
+    report = state.finish()
+    assert report["complete"] and report["native_transition_subset_complete"]
+    assert not report["native_transition_complete"] and not report["native_source_closure_complete"]
+    assert not report["native_execution_ready"]
+    assert "selected_network_setup_source_closure" in report["missing_native_obligations"]
+    _cec_assert_boundary(report)
+    old = _cec_replay(_cec_case, journal.events)
+    assert old["complete"] is False
+    assert old["first_failure"]["seq"] == journal.marks["native_nnp"]
+
+
+@pytest.mark.parametrize("fault", ["nnp_value", "nnp_role", "dumpable_value", "cap_drop_order",
+    "l_wait_options", "userns_flags", "userns_denial_succeeds", "poll_order", "poll_revents",
+    "poll_timeout", "native_network", "terminal_resume", "missing_cleanup"])
+def test_containment_entry_native_state_rehashed_semantic_mutations(_cec_case, fault):
+    journal = _nstate_Journal(_cec_case).lifecycle()
+    events = journal.events
+    if fault == "terminal_resume":
+        index = journal.marks["cleanup_begin"]
+        events.insert(index, {"op": "resume", "pid": 4103, "request": "syscall", "signal": 0})
+    elif fault == "missing_cleanup":
+        events = events[:journal.marks["cleanup_begin"]]
+    else:
+        mark = {"nnp_value": "native_nnp", "nnp_role": "native_nnp",
+                "dumpable_value": "native_l_dumpable", "cap_drop_order": "native_capdrop_second",
+                "l_wait_options": "native_l_wait", "userns_flags": "native_userns_success",
+                "userns_denial_succeeds": "native_userns_denial", "poll_order": "native_monitor_poll",
+                "poll_revents": "native_monitor_poll", "poll_timeout": "native_monitor_poll",
+                "native_network": "native_userns_success"}[fault]
+        index = journal.marks[mark]
+        target = events[index]
+        number, *args = _cec_entry_arguments(target)
+        if fault in ("nnp_value", "dumpable_value"):
+            args[1] = 0
+        elif fault == "nnp_role":
+            target["pid"] = 4102
+        elif fault == "cap_drop_order":
+            args[1] = 1
+        elif fault == "l_wait_options":
+            args[2] = 0
+        elif fault == "userns_flags":
+            args[0] |= 0x20000
+        elif fault == "userns_denial_succeeds":
+            _cec_set_syscall(events[index + 2], number, tuple(args), result=0)
+        elif fault == "poll_order":
+            target["memory"][0]["hex"] = struct.pack("<ihhihh", 14, 1, 0, 12, 1, 0).hex()
+        elif fault == "poll_revents":
+            target["memory"][0]["hex"] = struct.pack("<ihhihh", 12, 1, 1, 14, 1, 0).hex()
+        elif fault == "poll_timeout":
+            args[2] = 0
+        elif fault == "native_network":
+            number, args = 41, [16, 0x80003, 0, 0, 0, 0]
+        _cec_set_syscall(target, number, tuple(args))
+    _cec_resequence(events)
+    raw = _cec_canonical(events)
+    # A new exact hash is deliberately produced.  Rejection is semantic.
+    assert len(_cec_sha(raw)) == 64
+    report = _nstate().analyze_native_events(json.loads(raw), request=_cec_case.request,
+        payloads=_cec_case.payloads, observer_pid=4000)
+    assert not report["complete"] and not report["native_transition_subset_complete"]
+    assert report["first_failure"] is not None
+    _cec_assert_boundary(report)
+
+
+@pytest.mark.parametrize("role,phase", [("L", "monitor_setup"), ("R", "namespace_setup"), ("T", "target_setup")])
+def test_containment_entry_native_state_nnp_is_source_phase_bound(role, phase):
+    with pytest.raises(ValueError, match="launcher_nnp_shape"):
+        _nstate_validate(_nstate().new_progress(), role, phase, 157, (38, 1, 0, 0, 0, 0))
+
+
+@pytest.mark.parametrize("unused", [0, 1, 0xDEADBEEF01234567, (1 << 64) - 1])
+def test_containment_entry_native_state_ignored_prctl_register_is_not_zero_policy(unused):
+    progress = _nstate().new_progress()
+    token = _nstate_validate(progress, "L", "launcher_setup", 157, (38, 1, 0, 0, 0, unused))
+    _nstate_return(progress, token)
+    assert progress["launcher_nnp"]
+    with pytest.raises(ValueError, match="launcher_nnp_shape"):
+        _nstate_validate(progress, "L", "launcher_setup", 157, (38, 1, 0, 0, 0, unused))
+
+
+@pytest.mark.parametrize("result,error", [(0, 0), (-1, 1), (-22, 1)])
+def test_containment_entry_native_state_bounding_drop_preserves_distinct_outcomes(result, error):
+    progress = _nstate().new_progress()
+    token = _nstate_validate(progress, "R", "namespace_setup", 157, (24, 0, 0, 0, 0, 0xA5))
+    _nstate_return(progress, token, result, error)
+    assert progress["cap_drops"] == [[{"cap": 0, "result": result}], []]
+
+
+@pytest.mark.parametrize("result,error", [(1, 0), (-5, 1), (-22, 0), (True, 0)])
+def test_containment_entry_native_state_rejects_unselected_cap_drop_returns(result, error):
+    progress = _nstate().new_progress()
+    token = _nstate_validate(progress, "R", "namespace_setup", 157, (24, 0, 0, 0, 0, 0))
+    with pytest.raises(ValueError):
+        _nstate_return(progress, token, result, error)
+    assert progress["cap_drops"] == [[], []]
+
+
+@pytest.mark.parametrize("number", [41, 42, 44, 45, 49, 53, 54, 16])
+def test_containment_entry_native_state_network_does_not_inherit_generic_permission(number):
+    with pytest.raises(ValueError, match="network_setup_unqualified"):
+        _nstate_validate(_nstate().new_progress(), "R", "namespace_setup", number, (0,) * 6)
+
+
+@pytest.mark.parametrize("fault", ["flags", "newns_early", "wrong_role"])
+def test_containment_entry_native_state_userns_requires_source_prefix(fault):
+    progress = _nstate().new_progress()
+    progress.update(pivot_count=2, cap_drops=[[{"cap": 0, "result": 0}], []])
+    role, phase, args = "R", "namespace_setup", (0x10000000, 91, 92, 93, 94, 95)
+    if fault == "flags":
+        args = (0x10020000, *args[1:])
+    elif fault == "newns_early":
+        progress["pivot_count"] = 1
+    else:
+        role, phase = "T", "target_setup"
+    with pytest.raises(ValueError):
+        _nstate_validate(progress, role, phase, 272, args)
+
+
+@pytest.mark.parametrize("extra", [(0, 0, 0, 0, 0), (91, 92, 93, 94, (1 << 64) - 1)])
+def test_containment_entry_native_state_userns_ignores_nonargument_registers(extra):
+    progress = _nstate().new_progress()
+    progress.update(pivot_count=2, cap_drops=[[{"cap": 0, "result": 0}], []])
+    token = _nstate_validate(progress, "R", "namespace_setup", 272, (0x10000000, *extra))
+    assert token["kind"] == "userns_create"
+
+
+def test_containment_entry_native_state_signalfd_can_reuse_closed_barrier_number():
+    progress = _nstate().new_progress()
+    progress.update(lifecycle_fd=14, child_wait_fd=15, barrier_written=True,
+                    barrier_closed=True, dumpable_count=1)
+    token = _nstate_validate(progress, "L", "monitor_setup", 289,
+        ((1 << 64) - 1, 0x660400, 8, 0x80800, 0, 0),
+        memory=((0x660400, struct.pack("<Q", 1 << 16)),))
+    _nstate_return(progress, token, 15, 0)
+    assert progress["signalfd"] == 15 and progress["child_wait_fd"] == 15
+    assert progress["barrier_closed"]  # Equal integer, separate object lifetime.
+
+
+@pytest.mark.parametrize("changed", ["header", "data"])
+def test_containment_entry_native_state_capset_return_rechecks_same_memory(changed):
+    progress = _nstate().new_progress()
+    header = struct.pack("<II", 0x20080522, 0)
+    data = b"\0" * 24
+    token = _nstate_validate(progress, "L", "monitor_setup", 126,
+        (0x660200, 0x660300, 0, 0, 0, 0), memory=((0x660200, header), (0x660300, data)))
+    if changed == "header":
+        header = struct.pack("<II", 0x20080522, 1)
+    else:
+        data = b"\x01" + data[1:]
+    with pytest.raises(ValueError, match="capset_submission_changed"):
+        _nstate_return(progress, token, memory=((0x660200, header), (0x660300, data)))
+    assert progress["capset_count"] == 0
+
+
+def test_containment_entry_native_state_rejected_spawn_retains_cleanup_obligation(_cec_case):
+    journal = _cec_Journal(_cec_case)
+    spawn = journal.acquire(journal.L)
+    spawn["raw"]["exe"] = b"wrong selected image".hex()
+    journal.add("cleanup_begin", reason="failure")
+    journal.add("wait_drained", errno=10)
+    result = _nstate().analyze_native_events(journal.events, request=_cec_case.request,
+        payloads=_cec_case.payloads, observer_pid=4000)
+    assert result["first_failure"]["seq"] == 0
+    assert result["first_failure"]["code"] == "containment_entry_owned_executable_bytes"
+    assert result["roles"] == {} and not result["cleanup_complete"]
+    assert "containment_entry_unaccounted_birth_identity" in result["cleanup_failures"]
+    assert not result["native_transition_subset_complete"]
+
+
+def test_containment_entry_native_state_failed_stop_cannot_reuse_previous_snapshot(_cec_case):
+    journal = _nstate_Journal(_cec_case).lifecycle()
+    stop = journal.marks["native_nnp"]
+    state = _nstate().NativeTransitionState(_cec_case.request, _cec_case.payloads, 4000)
+    for event in journal.events[:stop]:
+        state.consume(event)
+    malformed = copy.deepcopy(journal.events[stop])
+    _cec_set_syscall(malformed, 157, (38, 0, 0, 0, 0, 0))
+    with pytest.raises(ValueError):
+        state.consume(malformed)
+    assert state.snapshot_context()["L"]["stop_seq"] is None
+    assert state.first_failure["seq"] == stop
+    assert not state.can_resume(4101)
+
+
+@pytest.mark.parametrize("wait_status", [0x0001057F, 0x0002057F, 0x0003057F])
+@pytest.mark.parametrize("aliased_child", [4000, 4101, 4102])
+def test_containment_entry_native_state_reused_birth_pid_keeps_cleanup_debt(_cec_case, wait_status, aliased_child):
+    journal = _nstate_Journal(_cec_case).lifecycle()
+    failed = journal.marks["T_fork_event"]
+    journal.events = journal.events[:failed + 1]
+    journal.events[failed]["status"] = wait_status
+    journal.events[failed]["raw"]["event_message"] = struct.pack("<Q", aliased_child).hex()
+    journal.cleanup(reason="failure", pids=(journal.R, journal.L))
+    _cec_resequence(journal.events)
+    result = _nstate().analyze_native_events(journal.events, request=_cec_case.request,
+        payloads=_cec_case.payloads, observer_pid=4000)
+    assert result["first_failure"]["seq"] == failed
+    assert all(role["pidfd_hup"] for role in result["roles"].values())
+    assert not result["cleanup_complete"]
+    assert "containment_entry_unaccounted_birth_identity" in result["cleanup_failures"]
+
+
+@pytest.mark.parametrize("reported_pid", [0, -1, True, 4000, 4101, 4102, 4103])
+def test_containment_entry_native_state_ambiguous_newborn_stop_keeps_cleanup_debt(_cec_case, reported_pid):
+    journal = _nstate_Journal(_cec_case).lifecycle()
+    failed = journal.marks["T_fork_event"]
+    newborn = copy.deepcopy(journal.events[journal.marks["T_newborn"]])
+    newborn["pid"] = reported_pid
+    if reported_pid == 4103:
+        newborn["raw"]["stat"] = b"malformed identity".hex()
+    journal.events = journal.events[:failed] + [newborn]
+    journal.cleanup(reason="failure", pids=(journal.R, journal.L))
+    _cec_resequence(journal.events)
+    result = _nstate().analyze_native_events(journal.events, request=_cec_case.request,
+        payloads=_cec_case.payloads, observer_pid=4000)
+    assert result["first_failure"]["seq"] == failed
+    assert all(role["pidfd_hup"] for role in result["roles"].values())
+    assert not result["cleanup_complete"]
+    assert "containment_entry_unaccounted_birth_identity" in result["cleanup_failures"]
+
+
+@pytest.mark.parametrize("role", ["R", "T"])
+def test_containment_entry_native_state_acquired_child_first_still_joins(_cec_case, role):
+    journal = _nstate_Journal(_cec_case, child_first=True).lifecycle()
+    acquired = journal.events.pop(journal.marks["acquire_" + role])
+    journal.events.insert(journal.marks[role + "_fork_event"], acquired)
+    _cec_resequence(journal.events)
+    result = _nstate().analyze_native_events(journal.events, request=_cec_case.request,
+        payloads=_cec_case.payloads, observer_pid=4000)
+    assert result["complete"] and result["native_transition_subset_complete"], result
+    assert result["cleanup_complete"]
+    assert not result["native_execution_ready"]
+
+
+# Native-entry raw-snapshot regressions. All observations below are authored
+# bytes. No test creates a subject, uses ptrace, or performs native qualification.
+import copy as _nes_copy
+import importlib as _nes_importlib
+from pathlib import Path as _nes_Path
+import stat as _nes_statmod
+import struct as _nes_struct
+import sys as _nes_sys
+import pytest as _nes_pytest
+
+_nes_tools = _nes_Path(__file__).resolve().parents[1] / "tools"
+if not _nes_tools.is_dir():
+    _nes_tools = _nes_Path(__file__).resolve().parent / "repo" / "tools"
+_nes_sys.path.insert(0, str(_nes_tools))
+_nes = _nes_importlib.import_module("check_required_gate_idempotence_containment_entry_snapshots_v0")
+_nes_common = _nes_importlib.import_module("required_gate_idempotence_containment_entry_native_v0")
+
+
+def _nes_stat(pid, parent, start=123, comm="bwrap", state="t"):
+    numbers = ["0"] * 49
+    numbers[0], numbers[16], numbers[17], numbers[18], numbers[19] = str(parent), "1", "0", str(start), "65536"
+    return (str(pid) + " (" + comm + ") " + state + " " + " ".join(numbers) + "\n").encode("ascii")
+
+
+def _nes_status(pid, parent, *, count=2, uid=1000, tracer=99, nspid=None):
+    fields = {"Name": "bwrap", "State": "t (tracing stop)", "Tgid": str(pid), "Pid": str(pid),
+        "PPid": str(parent), "TracerPid": str(tracer), "Uid": " ".join([str(uid)] * 4),
+        "Gid": "1000 1000 1000 1000", "Threads": "1", "NSpid": " ".join(map(str, nspid or [pid])),
+        **{name: "0000000000000000" for name in _nes.CAP_FIELDS}, "NoNewPrivs": "1", "Seccomp": "2",
+        "Seccomp_filters": str(count)}
+    return "".join(name + ":\t" + value + "\n" for name, value in fields.items()).encode("ascii")
+
+
+def _nes_statx(inode, mode, *, size=0, major=0, minor=42, mount=10, uid=1000, gid=1000, links=1):
+    raw = bytearray(256)
+    _nes_struct.pack_into("<IIQIIIH", raw, 0, 0x1FFF, 4096, 0, links, uid, gid, mode)
+    _nes_struct.pack_into("<QQQQ", raw, 32, inode, size, (size + 511) // 512, 0)
+    _nes_struct.pack_into("<IIIIQ", raw, 128, 0, 0, major, minor, mount)
+    return bytes(raw)
+
+
+def _nes_dirent(name, inode, dtype, cookie=1, padding=0):
+    raw_name = name.encode("ascii") if isinstance(name, str) else name
+    size = ((19 + len(raw_name) + 1 + 7) // 8) * 8
+    raw = bytearray([padding] * size)
+    _nes_struct.pack_into("<QqHB", raw, 0, inode, cookie, size, dtype)
+    raw[19:19 + len(raw_name)] = raw_name
+    raw[19 + len(raw_name)] = 0
+    return bytes(raw)
+
+
+def _nes_directory(entries):
+    raw = b"".join(_nes_dirent(name, inode, dtype, i + 1) for i, (name, inode, dtype) in enumerate(entries))
+    return {"chunks": [raw.hex()], "eof_result": 0}
+
+
+def _nes_chunks(raw):
+    return [{"offset": index, "hex": raw[index:index + 65536].hex()} for index in range(0, len(raw), 65536)]
+
+
+def _nes_payloads():
+    def elf(dynamic=False):
+        raw = bytearray(4096)
+        raw[:7] = b"\x7fELF\x02\x01\x01"
+        _nes_struct.pack_into("<HHIQQQ", raw, 16, 3 if dynamic else 2, 62, 1, 0x80 if dynamic else 0x400080, 64, 0)
+        _nes_struct.pack_into("<HHH", raw, 52, 64, 56, 1)
+        _nes_struct.pack_into("<IIQQQQQQ", raw, 64, 1, 5, 0, 0 if dynamic else 0x400000, 0, 4096, 4096, 4096)
+        return bytes(raw)
+    result = {"entry.elf": elf(), "arguments.bin": b"a\0" * 227,
+              "containment.bpf": bytes(range(145)) * 8, "helper.elf": elf()}
+    for path in ("bwrap", "ld-linux-x86-64.so.2", "libc.so.6", "libcap.so.2", "libpcre2-8.so.0", "libselinux.so.1"):
+        result["native/" + path] = elf(True)
+    return result
+
+
+def _nes_base(kind, role="T", stop_kind=None, count=2):
+    pid, parent = {"L": (101, 99), "R": (102, 101), "T": (103, 102)}[role]
+    ns = [pid] if role == "L" else [pid, 1 if role == "R" else 2]
+    status = _nes_status(pid, parent, count=count, nspid=ns)
+    snapshot = {"kind": kind, "role": role, "pid": pid, "starttime": 123, "stop_seq": 5,
+        "stat_before": _nes_stat(pid, parent).hex(), "stat_after": _nes_stat(pid, parent).hex(),
+        "status_before": status.hex(), "status_after": status.hex(), "data": {}}
+    context = {"role": role, "pid": pid, "starttime": 123, "parent_pid": parent, "observer_pid": 99,
+        "stop_seq": 5, "snapshot_seq": 6, "last_resume_seq": 4,
+        "stop_kind": stop_kind or ("exec" if role == "T" else "syscall_entry"), "nspid": ns}
+    return snapshot, context, _nes_payloads()
+
+
+def _nes_fds(role, context, payloads, *, helper=False):
+    kinds = {0: "stdin", 1: "stdout", 2: "stderr"}
+    if helper:
+        kinds.update({3: "arguments", 4: "entry", 5: "filter", 6: "launcher", 7: "barrier"})
+    elif role in ("L", "R"):
+        kinds[3] = "eventfd"
+        if role == "L":
+            kinds[4] = "signalfd"
+    contents = {"stdin": b"", "arguments": payloads["arguments.bin"], "entry": payloads["entry.elf"],
+                "filter": payloads["containment.bpf"], "launcher": payloads["native/bwrap"]}
+    expectations, items = {}, []
+    for fd, kind in kinds.items():
+        inode = 500 + fd
+        extra, getfd = "", int(kind in ("launcher", "barrier", "eventfd", "signalfd"))
+        if kind in contents:
+            mode, flags, seals, raw = _nes_statmod.S_IFREG | 0o400, 0, 15, contents[kind]
+            link = "/memfd:input (deleted)"
+        elif kind in ("stdout", "stderr", "barrier"):
+            mode, flags, seals, raw = _nes_statmod.S_IFIFO | 0o600, 0o4000 | int(kind != "barrier"), None, b""
+            link = "pipe:[%d]" % inode
+        else:
+            mode, flags, seals, raw = 0o600, 0o4002, None, b""
+            link = "anon_inode:[%s]" % kind
+            extra = ("eventfd-count:\t0\neventfd-id:\t17\neventfd-semaphore:\t0\n" if kind == "eventfd"
+                     else "sigmask:\t0000000000010000\n")
+        statx = _nes_statx(inode, mode, size=len(raw))
+        info = "pos:\t0\nflags:\t%o\nmnt_id:\t10\nino:\t%d\n" % (flags | (0o2000000 if getfd else 0), inode)
+        items.append({"fd": fd, "link": link.encode("ascii").hex(), "fdinfo": (info + extra).encode("ascii").hex(),
+                      "statx": statx.hex(), "getfd_result": getfd, "getfl_result": flags,
+                      "seals_result": seals, "content_chunks": _nes_chunks(raw)})
+        expectations[str(fd)] = {"kind": kind, "identity": {"dev_major": 0, "dev_minor": 42, "inode": inode}}
+    context["fd_expectations"] = expectations
+    context["lifecycle_eventfd_id"] = 17
+    return {"directory": _nes_directory([(".", 900, 4), ("..", 901, 4)] + [(str(fd), 1000 + fd, 10) for fd in kinds]), "items": items}
+
+
+def _nes_terminal(role="T"):
+    snapshot, context, payloads = _nes_base("terminal_task", role)
+    snapshot["data"] = {"fds": _nes_fds(role, context, payloads),
+        "cmdline": ((_nes.ENTRY_PATH.encode("ascii") + b"\0worker\0") if role == "T" else b"bubblewrap\0--args\0" + b"3\0").hex(),
+        "environ": (b"LC_ALL=C\0TZ=UTC\0PWD=/empty\0" if role == "T" else b"LC_ALL=C\0TZ=UTC\0").hex()}
+    parsed = _nes.parse_status(bytes.fromhex(snapshot["status_before"]))
+    context["credentials"] = {name: list(parsed[name]) if name in ("Uid", "Gid") else parsed[name]
+        for name in ("Uid", "Gid", *_nes.CAP_FIELDS, "NoNewPrivs", "Seccomp", "Seccomp_filters")}
+    if role != "T":
+        context["syscall_number"] = 7 if role == "L" else 61
+    return snapshot, context, payloads
+
+
+def _nes_regs(number, args, *, result=0, ip=0x200000, sp=0x300000):
+    values = [0] * 27
+    values[15], values[10], values[16], values[19] = number, result & ((1 << 64) - 1), ip, sp
+    for index, value in zip((14, 13, 12, 7, 9, 8), args):
+        values[index] = value
+    return _nes_struct.pack("<27Q", *values)
+
+
+def _nes_monitor():
+    snapshot, context, payloads = _nes_base("l_monitor", "L")
+    regs = _nes_regs(7, (0x1000, 2, 0xFFFFFFFF, 0x55, 0x66, 0x77))
+    context["stop_regs_hex"] = regs.hex()
+    snapshot["data"] = {"fds": _nes_fds("L", context, payloads), "regs": regs.hex(),
+        "maps": b"1000-2000 rw-p 00000000 00:00 0 [stack]\n".hex(), "poll_address": 0x1000,
+        "poll_array": _nes_struct.pack("<ihhihh", 4, 1, 0, 3, 1, 0).hex()}
+    return snapshot, context, payloads
+
+
+def _nes_view():
+    snapshot, context, payloads = _nes_base("readonly_view")
+    paths = ("/", "/empty", "/runtime", "/runtime/bootstrap", _nes.ENTRY_PATH)
+    inodes = {path: 100 + index for index, path in enumerate(paths)}
+    rows = []
+    for path in paths:
+        file = path == _nes.ENTRY_PATH
+        raw = payloads["entry.elf"] if file else b""
+        metadata = _nes_statx(inodes[path], (_nes_statmod.S_IFREG | 0o500) if file else (_nes_statmod.S_IFDIR | 0o700),
+                             size=len(raw), mount=11 if file else 10, links=0 if file else 2)
+        parent = path.rsplit("/", 1)[0] or "/"
+        entries = [(".", inodes[path], 4), ("..", inodes[parent], 4)]
+        for child in paths:
+            if child != "/" and (child.rsplit("/", 1)[0] or "/") == path:
+                entries.append((child.rsplit("/", 1)[1], 999 if child == _nes.ENTRY_PATH else inodes[child], 8 if child == _nes.ENTRY_PATH else 4))
+        rows.append({"path": path, "statx_before": metadata.hex(), "statx_after": metadata.hex(),
+                     "content_chunks": _nes_chunks(raw), "directory": None if file else _nes_directory(entries)})
+    snapshot["data"] = {"view": rows,
+        "mountinfo": ("10 1 0:42 / / ro,nosuid,nodev - tmpfs tmpfs rw,size=1024k\n"
+                      "11 10 0:42 /temporary\\040(deleted) " + _nes.ENTRY_PATH + " ro,nosuid,nodev - tmpfs tmpfs rw,size=1024k\n").encode("ascii").hex(),
+        "root_statx": rows[0]["statx_before"], "cwd_statx": rows[1]["statx_before"], "exe_statx": rows[-1]["statx_before"],
+        "exe_chunks": _nes_chunks(payloads["entry.elf"])}
+    context["entry_source_identity"] = {"dev_major": 0, "dev_minor": 43, "inode": 500}
+    return snapshot, context, payloads
+
+
+def _nes_namespaces():
+    snapshot, context, payloads = _nes_base("namespace_state")
+    expected, observations = {}, []
+    first = {"dev_major": 0, "dev_minor": 8, "inode": 200}
+    host = {"dev_major": 0, "dev_minor": 8, "inode": 100}
+    for index, name in enumerate(sorted(_nes.NS_TYPES)):
+        inode = 300 if name == "user" else 400 if name in ("pid", "pid_for_children") else 500 + index
+        identity = {"dev_major": 0, "dev_minor": 8, "inode": inode}
+        expected[name] = {"identity": identity, "owner_identity": dict(first)}
+        observations.append({"name": name, "link": (name.removesuffix("_for_children") + ":[%d]" % inode).encode("ascii").hex(),
+            "statx": _nes_statx(inode, _nes_statmod.S_IFREG | 0o444, minor=8, mount=20).hex(),
+            "nstype_result": _nes.NS_TYPES[name],
+            "owner_statx": _nes_statx(200, _nes_statmod.S_IFREG | 0o444, minor=8, mount=20).hex()})
+    context.update(namespace_expectations=expected, first_userns_identity=first, host_userns_identity=host,
+                   uid_map=[[1000, 1000, 1]], gid_map=[[1000, 1000, 1]])
+    snapshot["data"] = {"namespaces": observations,
+        "namespace_dirents": _nes_directory([(".", 100, 4), ("..", 101, 4)] + [(name, 1000 + i, 10) for i, name in enumerate(expected)]),
+        "uid_map": b"      1000       1000          1\n".hex(),
+        "gid_map": b"      1000       1000          1\n".hex(), "setgroups": b"deny\n".hex()}
+    return snapshot, context, payloads
+
+
+def _nes_filter(phase="entry", entry_witness=None):
+    snapshot, context, payloads = _nes_base("filter_submission", "R", stop_kind="syscall_entry" if phase == "entry" else "syscall_exit", count=1 if phase == "entry" else 2)
+    args = (22, 2, 0x1000, 0xFFFF, 0xEEEE, 0xDDDD)
+    regs = _nes_regs(157, args)
+    syscall = bytearray(80 if phase == "entry" else 33)
+    syscall[0] = 1 if phase == "entry" else 2
+    _nes_struct.pack_into("<IQQ", syscall, 4, 0xC000003E, 0x200000, 0x300000)
+    if phase == "entry":
+        _nes_struct.pack_into("<Q6Q", syscall, 24, 157, *args)
+    header = _nes_struct.pack("<H6sQ", 145, b"PAD123", 0x2000)
+    snapshot["data"] = {"phase": phase, "regs": regs.hex(), "syscall_info": bytes(syscall).hex(),
+        "maps": b"1000-3000 rw-p 00000000 00:00 0 [stack]\n".hex(),
+        "memory": [{"address": 0x1000, "hex": header.hex()}, {"address": 0x2000, "hex": payloads["containment.bpf"].hex()}]}
+    context["stop_regs_hex"] = regs.hex()
+    if phase == "return":
+        snapshot["stop_seq"] = context["stop_seq"] = 8
+        context.update(snapshot_seq=9, last_resume_seq=7, filter_entry=entry_witness)
+    return snapshot, context, payloads
+
+
+def _nes_native_maps():
+    snapshot, context, payloads = _nes_base("native_maps", "L")
+    backings, map_rows = [], []
+    for index, path in enumerate(sorted(name for name in payloads if name.startswith("native/"))):
+        address, inode = (index + 1) * 0x10000, 700 + index
+        meta = _nes_statx(inode, _nes_statmod.S_IFREG | 0o500, size=len(payloads[path])).hex()
+        backings.append({"payload": path, "statx_before": meta, "statx_after": meta,
+                         "content_chunks": _nes_chunks(payloads[path])})
+        map_rows.append("%x-%x r-xp 00000000 00:2a %d /selected/%s\n" % (address, address + 4096, inode, path))
+    map_rows += ["90000-91000 r-xp 00000000 00:00 0 [vdso]\n", "a0000-a1000 r--p 00000000 00:00 0 [vvar]\n",
+                 "b0000-b1000 rw-p 00000000 00:00 0 [stack]\n"]
+    snapshot["data"] = {"maps": "".join(map_rows).encode("ascii").hex(), "backings": backings}
+    context.update(syscall_number=56, kernel_mapping_names=["[vdso]", "[vvar]"])
+    return snapshot, context, payloads
+
+
+def test_native_snapshot_stat_exact_field_positions_and_parenthesized_comm():
+    raw = _nes_stat(103, 102, start=991, comm="a ) tricky ( name")
+    result = _nes.parse_stat(raw)
+    assert result == {"pid": 103, "comm": "a ) tricky ( name", "state": "t", "ppid": 102, "threads": 1, "starttime": 991}
+    with _nes_pytest.raises(_nes_common.NativeEntryError, match="stat_fields"):
+        _nes.parse_stat(raw[:-1] + b" 0\n")
+
+
+@_nes_pytest.mark.parametrize("raw", [b"0 0 0\n", b"0 0 2\n1 2 2\n", b"0 0 2\n2 1 2\n", b"4294967295 0 2\n"])
+def test_native_snapshot_id_maps_reject_zero_overlap_and_overflow(raw):
+    with _nes_pytest.raises(_nes_common.NativeEntryError):
+        _nes.parse_id_map(raw)
+
+
+@_nes_pytest.mark.parametrize("parser,raw", [
+    (_nes.parse_status, _nes_status(103, 102) + b"Pid:\t103\n"),
+    (_nes.parse_status, _nes_status(103, 102).replace(b"CapEff:\t0000000000000000\n", b"")),
+    (_nes.parse_fdinfo, b"pos:\t0\nflags:\t0\nmnt_id:\t10\nino:\t1\nflags:\t0\n"),
+    (_nes.parse_environment, b"LC_ALL=C\0LC_ALL=C\0"),
+    (_nes.parse_environment, b"LC_ALL=C"),
+    (_nes.parse_maps, b"1000-3000 rw-p 0 00:00 0\n2000-4000 rw-p 0 00:00 0\n"),
+    (_nes.parse_mountinfo, b"10 1 0:42 / / ro,rw - tmpfs tmpfs rw\n"),
+    (_nes.parse_mountinfo, b"10 1 0:42 / /../escape ro - tmpfs tmpfs rw\n"),
+])
+def test_native_snapshot_ambiguous_raw_records_rejected(parser, raw):
+    with _nes_pytest.raises(_nes_common.NativeEntryError):
+        parser(raw)
+
+
+def test_native_snapshot_dirent_padding_has_no_zero_semantics():
+    assert _nes.parse_dirents(_nes_dirent("name", 1, 8, padding=0xAB))[0]["name"] == b"name"
+    raw = bytearray(_nes_dirent("name", 1, 8))
+    _nes_struct.pack_into("<H", raw, 16, 0)
+    with _nes_pytest.raises(_nes_common.NativeEntryError):
+        _nes.parse_dirents(bytes(raw))
+    with _nes_pytest.raises(_nes_common.NativeEntryError):
+        _nes.parse_dirents(_nes_dirent("same", 1, 8) * 2)
+
+
+@_nes_pytest.mark.parametrize("role", ["L", "R", "T"])
+def test_native_snapshot_terminal_role_relations_are_data_only(role):
+    snapshot, context, payloads = _nes_terminal(role)
+    report = _nes.verify_snapshot(snapshot, context, payloads)
+    assert report["relations"]["fd_numbers"] == ([0, 1, 2, 3, 4] if role == "L" else [0, 1, 2, 3] if role == "R" else [0, 1, 2])
+    assert report["native_observation_accepted"] is False
+    assert report["authority_effect"] == "none" and report["metric_pass"] is None
+
+
+@_nes_pytest.mark.parametrize("mutation", ["pid", "starttime", "stop", "resume", "bool_pid", "producer_flag", "state_change", "extra_env", "extra_fd", "changed_fd", "bad_flags", "bad_cap"])
+def test_native_snapshot_terminal_rejects_identity_state_and_summary_forgery(mutation):
+    snapshot, context, payloads = _nes_terminal()
+    if mutation == "pid": context["pid"] += 1
+    elif mutation == "starttime": context["starttime"] += 1
+    elif mutation == "stop": context["stop_seq"] += 1
+    elif mutation == "resume": context["last_resume_seq"] = snapshot["stop_seq"]
+    elif mutation == "bool_pid": snapshot["pid"] = True
+    elif mutation == "producer_flag": snapshot["qualified"] = True
+    elif mutation == "state_change": snapshot["status_after"] = _nes_status(103, 102, uid=1001, nspid=[103, 2]).hex()
+    elif mutation == "extra_env": snapshot["data"]["environ"] += b"UNSELECTED=1\0".hex()
+    elif mutation == "extra_fd":
+        snapshot["data"]["fds"]["directory"]["chunks"][0] += _nes_dirent("9", 1009, 10).hex()
+    elif mutation == "changed_fd":
+        snapshot["data"]["fds"]["items"][1]["statx"] = _nes_statx(999, _nes_statmod.S_IFIFO | 0o600).hex()
+    elif mutation == "bad_flags": snapshot["data"]["fds"]["items"][1]["getfl_result"] = 1
+    elif mutation == "bad_cap":
+        for key in ("status_before", "status_after"):
+            snapshot[key] = bytes.fromhex(snapshot[key]).replace(b"CapEff:\t0000000000000000", b"CapEff:\t0000000000000001").hex()
+        context["credentials"]["CapEff"] = 1
+    with _nes_pytest.raises(_nes_common.NativeEntryError):
+        _nes.verify_snapshot(snapshot, context, payloads)
+
+
+def test_native_snapshot_helper_exact_seals_and_selected_bytes():
+    snapshot, context, payloads = _nes_base("helper_fds", "L", "interrupt")
+    snapshot["data"] = {"fds": _nes_fds("L", context, payloads, helper=True)}
+    assert _nes.verify_snapshot(snapshot, context, payloads)["relations"]["entry_source_identity"]["inode"] == 504
+    snapshot["data"]["fds"]["items"][4]["seals_result"] = 7
+    with _nes_pytest.raises(_nes_common.NativeEntryError, match="sealed_fd"):
+        _nes.verify_snapshot(snapshot, context, payloads)
+
+
+def test_native_snapshot_monitor_has_exact_objects_and_nonsemantic_registers():
+    snapshot, context, payloads = _nes_monitor()
+    report = _nes.verify_snapshot(snapshot, context, payloads)
+    assert report["relations"]["eventfd"] == 3 and report["relations"]["signalfd"] == 4
+    assert report["relations"]["poll_timeout"] == -1
+
+
+@_nes_pytest.mark.parametrize("mutation", ["order", "revents", "event_id", "signal_mask", "stop_regs", "memory_address", "extra_flag"])
+def test_native_snapshot_monitor_rejects_plausible_but_wrong_park(mutation):
+    snapshot, context, payloads = _nes_monitor()
+    if mutation == "order": snapshot["data"]["poll_array"] = _nes_struct.pack("<ihhihh", 3, 1, 0, 4, 1, 0).hex()
+    elif mutation == "revents": snapshot["data"]["poll_array"] = _nes_struct.pack("<ihhihh", 4, 1, 1, 3, 1, 0).hex()
+    elif mutation == "event_id": context["lifecycle_eventfd_id"] += 1
+    elif mutation == "signal_mask":
+        item = snapshot["data"]["fds"]["items"][-1]
+        item["fdinfo"] = bytes.fromhex(item["fdinfo"]).replace(b"0000000000010000", b"0000000000000001").hex()
+    elif mutation == "stop_regs": context["stop_regs_hex"] = "00" * 216
+    elif mutation == "memory_address": snapshot["data"]["poll_address"] += 8
+    elif mutation == "extra_flag":
+        item = snapshot["data"]["fds"]["items"][3]
+        item["getfl_result"] |= 0o2000
+        item["fdinfo"] = bytes.fromhex(item["fdinfo"]).replace(b"flags:\t2004002", b"flags:\t2006002").hex()
+    with _nes_pytest.raises(_nes_common.NativeEntryError):
+        _nes.verify_snapshot(snapshot, context, payloads)
+
+
+def test_native_snapshot_view_effective_readonly_with_rw_superblock_and_copy():
+    snapshot, context, payloads = _nes_view()
+    report = _nes.verify_snapshot(snapshot, context, payloads)
+    assert len(report["relations"]["view_paths"]) == 5
+    assert report["relations"]["installed_entry_identity"] != report["relations"]["entry_source_identity"]
+
+
+@_nes_pytest.mark.parametrize("mutation", ["writable", "extra_mount", "hidden_path", "missing_eof", "source_alias", "wrong_exec", "bad_mode", "content_change", "linked_copy"])
+def test_native_snapshot_view_rejects_incomplete_or_substituted_roster(mutation):
+    snapshot, context, payloads = _nes_view()
+    if mutation == "writable":
+        snapshot["data"]["mountinfo"] = bytes.fromhex(snapshot["data"]["mountinfo"]).replace(b"/ / ro,", b"/ / rw,").hex()
+    elif mutation == "extra_mount":
+        snapshot["data"]["mountinfo"] += b"12 10 0:43 / /unexpected ro - tmpfs tmpfs rw\n".hex()
+    elif mutation == "hidden_path": snapshot["data"]["view"][0]["directory"]["chunks"][0] += _nes_dirent("hidden", 777, 8).hex()
+    elif mutation == "missing_eof": snapshot["data"]["view"][0]["directory"]["eof_result"] = 1
+    elif mutation == "source_alias": context["entry_source_identity"] = {"dev_major": 0, "dev_minor": 42, "inode": 104}
+    elif mutation == "wrong_exec": snapshot["data"]["exe_statx"] = snapshot["data"]["root_statx"]
+    elif mutation == "bad_mode":
+        row = snapshot["data"]["view"][-1]
+        row["statx_before"] = row["statx_after"] = _nes_statx(104, _nes_statmod.S_IFREG | 0o700, mount=11, size=4096, links=0).hex()
+    elif mutation == "content_change": snapshot["data"]["exe_chunks"][0]["hex"] = "00" + snapshot["data"]["exe_chunks"][0]["hex"][2:]
+    elif mutation == "linked_copy":
+        row = snapshot["data"]["view"][-1]
+        row["statx_before"] = row["statx_after"] = _nes_statx(104, _nes_statmod.S_IFREG | 0o500, mount=11, size=4096, links=1).hex()
+        snapshot["data"]["exe_statx"] = row["statx_before"]
+    with _nes_pytest.raises(_nes_common.NativeEntryError):
+        _nes.verify_snapshot(snapshot, context, payloads)
+
+
+def test_native_snapshot_namespaces_allow_first_user_owner_of_other_namespaces():
+    snapshot, context, payloads = _nes_namespaces()
+    result = _nes.verify_snapshot(snapshot, context, payloads)["relations"]
+    assert result["namespaces"]["user"] != context["namespace_expectations"]["mnt"]["owner_identity"]
+    assert result["uid_map"] == [[1000, 1000, 1]]
+
+
+@_nes_pytest.mark.parametrize("mutation", ["old_userns", "bad_owner", "missing_ns", "bad_type", "wrong_map", "groups", "bool_map"])
+def test_native_snapshot_namespaces_reject_early_or_incomplete_state(mutation):
+    snapshot, context, payloads = _nes_namespaces()
+    if mutation == "old_userns": context["first_userns_identity"] = dict(context["namespace_expectations"]["user"]["identity"])
+    elif mutation == "bad_owner": context["namespace_expectations"]["mnt"]["owner_identity"]["inode"] += 1
+    elif mutation == "missing_ns": snapshot["data"]["namespaces"].pop()
+    elif mutation == "bad_type": snapshot["data"]["namespaces"][0]["nstype_result"] = True
+    elif mutation == "wrong_map": snapshot["data"]["uid_map"] = b"1001 1000 1\n".hex()
+    elif mutation == "groups": snapshot["data"]["setgroups"] = b"allow\n".hex()
+    elif mutation == "bool_map": context["uid_map"][0][2] = True
+    with _nes_pytest.raises(_nes_common.NativeEntryError):
+        _nes.verify_snapshot(snapshot, context, payloads)
+
+
+def test_native_snapshot_filter_entry_return_preserve_nonzero_padding_and_ignored_args():
+    first, first_context, payloads = _nes_filter()
+    witness = _nes.verify_snapshot(first, first_context, payloads)["relations"]["submission"]
+    final, final_context, payloads = _nes_filter("return", witness)
+    report = _nes.verify_snapshot(final, final_context, payloads)
+    assert report["relations"]["successful_selected_submission"] is True
+    assert report["native_observation_accepted"] is False
+    assert witness["header"][4:16] == b"PAD123".hex()
+
+
+@_nes_pytest.mark.parametrize("mutation", ["program", "padding", "wrong_role", "count", "return_error", "overlap", "unbound_registers"])
+def test_native_snapshot_filter_rejects_forged_continuity(mutation):
+    first, first_context, payloads = _nes_filter()
+    witness = _nes.verify_snapshot(first, first_context, payloads)["relations"]["submission"]
+    final, context, payloads = _nes_filter("return", witness)
+    if mutation == "program": final["data"]["memory"][1]["hex"] = "ff" + final["data"]["memory"][1]["hex"][2:]
+    elif mutation == "padding": final["data"]["memory"][0]["hex"] = final["data"]["memory"][0]["hex"][:4] + "ff" + final["data"]["memory"][0]["hex"][6:]
+    elif mutation == "wrong_role": context["filter_entry"]["role"] = "T"
+    elif mutation == "count": context["filter_entry"]["filter_count_before"] = 2
+    elif mutation == "return_error": final["data"]["syscall_info"] = final["data"]["syscall_info"][:-2] + "01"
+    elif mutation == "overlap": final["data"]["memory"].append({"address": 0x2000, "hex": "ff"})
+    elif mutation == "unbound_registers": context["stop_regs_hex"] = "00" * 216
+    with _nes_pytest.raises(_nes_common.NativeEntryError):
+        _nes.verify_snapshot(final, context, payloads)
+
+
+def test_native_snapshot_native_maps_reconstruct_exact_backing_objects():
+    snapshot, context, payloads = _nes_native_maps()
+    report = _nes.verify_snapshot(snapshot, context, payloads)
+    assert len(report["relations"]["mapped_payloads"]) == 6 and report["relations"]["mapping_count"] == 9
+
+
+@_nes_pytest.mark.parametrize("mutation", ["payload", "extra", "missing_stack", "missing_backing", "wx", "replaced_file"])
+def test_native_snapshot_native_maps_reject_changed_or_incomplete_relations(mutation):
+    snapshot, context, payloads = _nes_native_maps()
+    if mutation == "payload": snapshot["data"]["backings"][0]["content_chunks"][0]["hex"] = "ff" + snapshot["data"]["backings"][0]["content_chunks"][0]["hex"][2:]
+    elif mutation == "extra": snapshot["data"]["maps"] += b"c0000-c1000 r--p 00000000 00:2a 9999 /unknown.so\n".hex()
+    elif mutation == "missing_stack": snapshot["data"]["maps"] = bytes.fromhex(snapshot["data"]["maps"]).replace(b"b0000-b1000 rw-p 00000000 00:00 0 [stack]\n", b"").hex()
+    elif mutation == "missing_backing": snapshot["data"]["backings"].pop()
+    elif mutation == "wx": snapshot["data"]["maps"] = bytes.fromhex(snapshot["data"]["maps"]).replace(b"r-xp", b"rwxp", 1).hex()
+    elif mutation == "replaced_file": snapshot["data"]["backings"][0]["statx_after"] = snapshot["data"]["backings"][1]["statx_after"]
+    with _nes_pytest.raises(_nes_common.NativeEntryError):
+        _nes.verify_snapshot(snapshot, context, payloads)
+
+
+@_nes_pytest.mark.parametrize("role", ["L", "R"])
+def test_native_snapshot_terminal_requires_selected_park_not_any_syscall_stop(role):
+    snapshot, context, payloads = _nes_terminal(role)
+    context["syscall_number"] = 39
+    with _nes_pytest.raises(_nes_common.NativeEntryError, match="terminal_syscall"):
+        _nes.verify_snapshot(snapshot, context, payloads)
+
+
+def test_native_snapshot_proc_environ_is_not_libc_environment_vector():
+    snapshot, context, payloads = _nes_terminal("R")
+    assert _nes.verify_snapshot(snapshot, context, payloads)["native_observation_accepted"] is False
+    # A claim about libc's appended PWD must not be substituted for raw proc
+    # bytes; the terminal target sees PWD only after its own successful exec.
+    snapshot["data"]["environ"] += b"PWD=/empty\0".hex()
+    with _nes_pytest.raises(_nes_common.NativeEntryError, match="launcher_vectors"):
+        _nes.verify_snapshot(snapshot, context, payloads)
+
+
+@_nes_pytest.mark.parametrize("role,count", [("L", 0), ("R", 1), ("T", 1)])
+def test_native_snapshot_terminal_requires_guard_and_role_filter_layers(role, count):
+    snapshot, context, payloads = _nes_terminal(role)
+    before = bytes.fromhex(snapshot["status_before"]).replace(b"Seccomp_filters:\t2", ("Seccomp_filters:\t%d" % count).encode("ascii"))
+    snapshot["status_before"] = snapshot["status_after"] = before.hex()
+    context["credentials"]["Seccomp_filters"] = count
+    with _nes_pytest.raises(_nes_common.NativeEntryError, match="filter_layers"):
+        _nes.verify_snapshot(snapshot, context, payloads)
+
+
+def _nes_split_load_maps(*, bss=False):
+    snapshot, context, payloads = _nes_native_maps()
+    path = "native/bwrap"
+    raw = bytearray(payloads[path]) + bytearray(8192)
+    _nes_struct.pack_into("<H", raw, 56, 2)
+    _nes_struct.pack_into("<IIQQQQQQ", raw, 120, 1, 6, 4096, 4096, 0, 8192, 12288 if bss else 8192, 4096)
+    payloads[path] = bytes(raw)
+    backing = snapshot["data"]["backings"][0]
+    assert backing["payload"] == path
+    backing["statx_before"] = backing["statx_after"] = _nes_statx(700, _nes_statmod.S_IFREG | 0o500, size=len(raw)).hex()
+    backing["content_chunks"] = _nes_chunks(bytes(raw))
+    maps = bytes.fromhex(snapshot["data"]["maps"])
+    first, rest = maps.split(b"\n", 1)
+    split = (b"11000-12000 r--p 00001000 00:2a 700 /selected/native/bwrap\n"
+             b"12000-13000 rw-p 00002000 00:2a 700 /selected/native/bwrap\n")
+    if bss:
+        split += b"13000-14000 rw-p 00000000 00:00 0\n"
+    snapshot["data"]["maps"] = (first + b"\n" + split + rest).hex()
+    return snapshot, context, payloads
+
+
+@_nes_pytest.mark.parametrize("bss", [False, True])
+def test_native_snapshot_load_coverage_accepts_relro_split_and_bss_tail(bss):
+    snapshot, context, payloads = _nes_split_load_maps(bss=bss)
+    result = _nes.verify_snapshot(snapshot, context, payloads)
+    assert result["relations"]["file_load_pages_complete"] is True
+    assert result["relations"]["anonymous_bss_pages_complete"] is True
+
+
+@_nes_pytest.mark.parametrize("mutation", ["whole_nonexec_load", "one_load_page", "bss_page", "bss_protnone", "executable_removed"])
+def test_native_snapshot_load_coverage_rejects_missing_or_inaccessible_segment(mutation):
+    snapshot, context, payloads = _nes_split_load_maps(bss=True)
+    maps = bytes.fromhex(snapshot["data"]["maps"])
+    if mutation == "whole_nonexec_load":
+        maps = b"\n".join(line for line in maps.split(b"\n") if not line.startswith((b"11000-", b"12000-")))
+    elif mutation == "one_load_page":
+        maps = b"\n".join(line for line in maps.split(b"\n") if not line.startswith(b"12000-"))
+    elif mutation == "bss_page":
+        maps = b"\n".join(line for line in maps.split(b"\n") if not line.startswith(b"13000-"))
+    elif mutation == "bss_protnone": maps = maps.replace(b"13000-14000 rw-p", b"13000-14000 ---p")
+    elif mutation == "executable_removed": maps = maps.replace(b"10000-11000 r-xp", b"10000-11000 r--p")
+    snapshot["data"]["maps"] = maps.hex()
+    with _nes_pytest.raises(_nes_common.NativeEntryError):
+        _nes.verify_snapshot(snapshot, context, payloads)
+
+
+def test_native_snapshot_namespace_report_retains_owner_and_ancestry_relations():
+    snapshot, context, payloads = _nes_namespaces()
+    original = _nes.verify_snapshot(snapshot, context, payloads)["relations"]
+    context["first_userns_identity"]["inode"] = 201
+    for selected in context["namespace_expectations"].values():
+        selected["owner_identity"]["inode"] = 201
+    for row in snapshot["data"]["namespaces"]:
+        row["owner_statx"] = _nes_statx(201, _nes_statmod.S_IFREG | 0o444, minor=8, mount=20).hex()
+    changed = _nes.verify_snapshot(snapshot, context, payloads)["relations"]
+    assert original["namespaces"] == changed["namespaces"]
+    assert original["namespace_owners"] != changed["namespace_owners"]
+    assert original["first_userns_identity"] != changed["first_userns_identity"]
+    assert original["host_userns_identity"] == changed["host_userns_identity"]
+    assert _nes_common.canonical(original) != _nes_common.canonical(changed)
+
+
+"""Authored controls for observer primitives; no live subject is started."""
+from dataclasses import FrozenInstanceError
+import errno
+import json
+import os
+from pathlib import Path
+import select
+import sys
+
+import pytest
+
+_b2no_tools = Path(__file__).parent / "repo/tools"
+if not _b2no_tools.is_dir():
+    _b2no_tools = Path(__file__).resolve().parents[1] / "tools"
+sys.path.insert(0, str(_b2no_tools))
+import required_gate_idempotence_containment_entry_native_observer_v0 as _b2no_obs
+
+
+def _b2no_raw_identity(pid=4101, parent=4000, start=9001, *, tracer=4000, state="t"):
+    fields = [state, str(parent)] + ["0"] * 22
+    fields[17] = "1"
+    fields[19] = str(start)
+    raw_stat = (str(pid) + " (authored ) task) " + " ".join(fields) + "\n").encode()
+    raw_status = (f"Pid:\t{pid}\nTgid:\t{pid}\nPPid:\t{parent}\nThreads:\t1\n"
+                  f"TracerPid:\t{tracer}\n").encode()
+    return raw_stat, raw_status
+
+
+def _b2no_ledger(*, all_roles=False):
+    ledger = _b2no_obs.OwnershipLedger(4000)
+    for role, pid, parent, fd, start in (("L", 4101, 4000, 71, 9001),
+            ("R", 4102, 4101, 72, 9002), ("T", 4103, 4102, 73, 9003)):
+        if role != "L" and not all_roles:
+            break
+        token = ledger.record_creation(pid, source="spawn" if role == "L" else "fork")
+        task = ledger.admit(token, role=role, identity=_b2no_obs.TaskIdentity(pid, parent, start),
+                            pidfd=fd, pidfd_identity=(9, pid + 100))
+        raw_stat, raw_status = _b2no_raw_identity(pid, parent, start)
+        ledger.hold_stop(role, wait_status=0x4057F if role == "T" else 0x857F,
+                        stat_bytes=raw_stat, status_bytes=raw_status)
+    return ledger
+
+
+def _b2no_guard_rows(ledger, role="L", *, identity=None):
+    task = ledger.task(role)
+    raw_stat, raw_status = _b2no_raw_identity(task.identity.pid, task.identity.parent_pid,
+                                        task.identity.starttime)
+    return [("pidfd_identity", (task.pidfd,), identity or task.pidfd_identity),
+            ("proc", (task.identity.pid, "stat", _b2no_obs.LIMITS["raw_read_bytes"]), raw_stat),
+            ("proc", (task.identity.pid, "status", _b2no_obs.LIMITS["raw_read_bytes"]), raw_status)]
+
+
+def _b2no_journal():
+    return _b2no_obs.BoundedJournal._for_authored_validation(times=[0] * 1000)
+
+
+def test_observer_public_native_paths_reject_before_argument_or_os_access(monkeypatch):
+    def forbidden(*args, **kwargs):
+        pytest.fail("closed entry invoked a side effect")
+    monkeypatch.setattr(_b2no_obs.os, "open", forbidden)
+    monkeypatch.setattr(_b2no_obs.ctypes, "CDLL", forbidden)
+    class Poison:
+        def __getattribute__(self, _):
+            pytest.fail("closed entry inspected argument")
+    with pytest.raises(_b2no_obs.NativeEntryError, match="native_collection"):
+        _b2no_obs.collect_native(Poison(), selected_host=Poison())
+    with pytest.raises(_b2no_obs.NativeEntryError, match="qualification"):
+        _b2no_obs.ObservationIO(Poison())
+
+
+@pytest.mark.parametrize("ptrace_request", [4, 5, 6, 7, 8, 9, 16, 17, 24, 0x4200, 0x4202, 0x4205, 0x4207])
+def test_observer_transport_rejects_all_unselected_ptrace_before_libc(ptrace_request, monkeypatch):
+    monkeypatch.setattr(_b2no_obs.ctypes, "CDLL", lambda *a, **k: pytest.fail("libc reached"))
+    native = _b2no_obs._LinuxReadOnlyTransport(_b2no_journal())
+    with pytest.raises(_b2no_obs.NativeEntryError, match="ptrace_request_forbidden"):
+        native._ptrace(ptrace_request, 4101, 0, 0)
+
+
+@pytest.mark.parametrize("pid", [None, "4101", True, -1, 1 << 63])
+def test_observer_malformed_creation_retains_cleanup_obligation(pid):
+    ledger = _b2no_obs.OwnershipLedger(4000)
+    token = ledger.record_creation(pid, source="spawn")
+    with pytest.raises(_b2no_obs.NativeEntryError):
+        ledger.admit(token, role="L", identity=_b2no_obs.TaskIdentity(4101, 4000, 9001),
+                     pidfd=71, pidfd_identity=(9, 4201))
+    ledger.record_wait_drained(errno.ECHILD)
+    report = ledger.summary()
+    assert report["unresolved_obligations"] == [0]
+    assert report["owned_roles"] == []
+    assert report["cleanup_ledger_complete"] is False
+
+
+def test_observer_reused_spawn_not_discharged_by_older_owner():
+    ledger = _b2no_ledger()
+    later = ledger.record_creation(4101, source="spawn")
+    with pytest.raises(_b2no_obs.NativeEntryError):
+        ledger.admit(later, role="L", identity=_b2no_obs.TaskIdentity(4101, 4000, 9999),
+                     pidfd=74, pidfd_identity=(9, 9999))
+    ledger.record_termination("L", 9)
+    ledger.record_removal("L", pidfd_events=select.POLLIN | select.POLLHUP)
+    ledger.record_wait_drained(errno.ECHILD)
+    assert ledger.summary()["unresolved_obligations"] == [1]
+    assert ledger.summary()["cleanup_ledger_complete"] is False
+
+
+def test_observer_cleanup_accounting_requires_termination_hup_and_drained_wait():
+    ledger = _b2no_ledger(all_roles=True)
+    for role in ("T", "R", "L"):
+        with pytest.raises(_b2no_obs.NativeEntryError):
+            ledger.record_removal(role, pidfd_events=select.POLLHUP)
+        ledger.record_termination(role, 9)
+        with pytest.raises(_b2no_obs.NativeEntryError):
+            ledger.record_removal(role, pidfd_events=select.POLLIN)
+        ledger.record_removal(role, pidfd_events=select.POLLIN | select.POLLHUP)
+    assert ledger.summary()["cleanup_ledger_complete"] is False
+    with pytest.raises(_b2no_obs.NativeEntryError):
+        ledger.record_wait_drained(0)
+    ledger.record_wait_drained(errno.ECHILD)
+    report = ledger.summary()
+    assert report["cleanup_ledger_complete"] is True
+    assert report["native_cleanup_verified"] is False
+
+
+def test_observer_early_wait_drain_cannot_be_reused_after_later_removal():
+    ledger = _b2no_ledger()
+    with pytest.raises(_b2no_obs.NativeEntryError, match="before_owned_removal"):
+        ledger.record_wait_drained(errno.ECHILD)
+    ledger.record_termination("L", 9)
+    ledger.record_removal("L", pidfd_events=select.POLLIN | select.POLLHUP)
+    assert ledger.summary()["cleanup_ledger_complete"] is False
+    assert ledger.summary()["wait_drained"] is False
+    ledger.record_wait_drained(errno.ECHILD)
+    assert ledger.summary()["cleanup_ledger_complete"] is True
+
+
+def test_observer_consumed_stop_identity_and_terminal_restart():
+    ledger = _b2no_ledger(all_roles=True)
+    held = ledger.held("L")
+    ledger.release_stop("L")
+    with pytest.raises(_b2no_obs.NativeEntryError, match="stale_stop"):
+        ledger.assert_held(held)
+    raw_stat, raw_status = _b2no_raw_identity(tracer=9999)
+    with pytest.raises(_b2no_obs.NativeEntryError, match="stop_identity"):
+        ledger.hold_stop("L", wait_status=0x857F, stat_bytes=raw_stat, status_bytes=raw_status)
+    ledger.seal_terminal()
+    with pytest.raises(_b2no_obs.NativeEntryError, match="restart_forbidden"):
+        ledger.release_stop("T")
+
+
+def test_observer_creation_overflow_remains_incomplete(monkeypatch):
+    monkeypatch.setitem(_b2no_obs.LIMITS, "events", 2)
+    ledger = _b2no_obs.OwnershipLedger(4000)
+    ledger.record_creation(None, source="spawn")
+    ledger.record_creation(None, source="spawn")
+    with pytest.raises(_b2no_obs.NativeEntryError, match="overflow"):
+        ledger.record_creation(None, source="spawn")
+    ledger.record_wait_drained(errno.ECHILD)
+    assert ledger.summary()["creation_obligation_overflow"] == 1
+    assert ledger.summary()["cleanup_ledger_complete"] is False
+
+
+def test_observer_first_failure_survives_cleanup_failure():
+    ledger = _b2no_ledger()
+    ledger.fail("admission_failure")
+    ledger.fail("cleanup_failure")
+    assert ledger.summary()["first_failure"] == "admission_failure"
+    journal = _b2no_journal()
+    journal.fail("admission_failure")
+    journal.begin_cleanup()
+    journal.fail("cleanup_failure")
+    assert journal.summary()["first_failure"] == "admission_failure"
+    assert journal.summary()["cleanup_failures"] == ["cleanup_failure"]
+
+
+def test_observer_journal_reserves_events_for_cleanup(monkeypatch):
+    monkeypatch.setitem(_b2no_obs.LIMITS, "events", 3)
+    monkeypatch.setitem(_b2no_obs.LIMITS, "cleanup_event_reserve", 1)
+    journal = _b2no_journal()
+    journal.append("read", {"one": 1})
+    journal.append("read", {"two": 2})
+    before = journal.events_bytes()
+    with pytest.raises(_b2no_obs.NativeEntryError, match="event_budget"):
+        journal.append("read", {"three": 3})
+    assert journal.events_bytes() == before
+    journal.begin_cleanup()
+    journal.append("cleanup", {"removed": []})
+    assert len(json.loads(journal.events_bytes())) == 3
+    with pytest.raises(_b2no_obs.NativeEntryError, match="event_budget"):
+        journal.append("cleanup", {})
+
+
+def test_observer_journal_immutable_and_byte_bounded(monkeypatch):
+    monkeypatch.setitem(_b2no_obs.LIMITS, "capture_bytes", 700000)
+    journal = _b2no_journal()
+    supplied = {"items": [1, 2]}
+    raw = journal.append("read", supplied)
+    supplied["items"].append(3)
+    assert json.loads(raw)["items"] == [1, 2]
+    assert isinstance(journal.events, tuple)
+    with pytest.raises(_b2no_obs.NativeEntryError, match="byte_budget"):
+        journal.append("read", {"data": "x" * 200000})
+    journal.begin_cleanup()
+    journal.append("cleanup", {"data": "x" * 200000})
+    assert journal.summary()["event_bytes"] == len(journal.events_bytes())
+
+
+def test_observer_cleanup_deadline_is_absolute_and_can_start_after_observation_timeout():
+    journal = _b2no_obs.BoundedJournal._for_authored_validation(
+        times=[0, 31000000000, 31000000000, 36000000000, 36000000001])
+    with pytest.raises(_b2no_obs.NativeEntryError, match="deadline"):
+        journal.check_deadline()
+    assert journal.begin_cleanup() == 31000000000
+    assert journal.check_deadline() == 36000000000
+    with pytest.raises(_b2no_obs.NativeEntryError, match="deadline"):
+        journal.check_deadline()
+
+
+def test_observer_monotonic_clock_regression_rejected():
+    journal = _b2no_obs.BoundedJournal._for_authored_validation(times=[100, 99])
+    with pytest.raises(_b2no_obs.NativeEntryError, match="regressed"):
+        journal.check_deadline()
+
+
+def test_observer_read_control_is_immutable_and_explicitly_authored():
+    ledger, journal = _b2no_ledger(), _b2no_journal()
+    rows = _b2no_guard_rows(ledger) + [("proc", (4101, "maps", _b2no_obs.LIMITS["raw_read_bytes"]),
+                                  b"1000-2000 r--p 00000000 00:00 0\n")] + _b2no_guard_rows(ledger)
+    reader = _b2no_obs.ObservationIO._for_authored_validation(ledger, journal, rows)
+    result = reader.read("L", "proc", "maps")
+    assert result.data == rows[3][2]
+    assert result.evidence_origin == _b2no_obs.AUTHOR_ORIGIN
+    assert journal.summary()["native_execution_observed"] is False
+    with pytest.raises(FrozenInstanceError):
+        result.data = b"forged"
+    assert reader._transport.consumed == len(rows)
+
+
+@pytest.mark.parametrize("operation,selector", [("poke", ""), ("continue", ""), ("proc", "../status"),
+                                               ("link", "fd/../exe"), ("registers", "unused")])
+def test_observer_wrong_command_rejects_before_any_transport(operation, selector):
+    reader = _b2no_obs.ObservationIO._for_authored_validation(_b2no_ledger(), _b2no_journal(), [])
+    with pytest.raises(_b2no_obs.NativeEntryError):
+        reader.read("L", operation, selector)
+    assert reader._transport.consumed == 0
+
+
+def test_observer_changed_pidfd_rejected_before_task_read():
+    ledger = _b2no_ledger()
+    reader = _b2no_obs.ObservationIO._for_authored_validation(ledger, _b2no_journal(),
+        [("pidfd_identity", (71,), (9, 9999))])
+    with pytest.raises(_b2no_obs.NativeEntryError, match="pidfd_changed"):
+        reader.read("L", "proc", "status")
+    assert reader._transport.consumed == 1
+
+
+def test_observer_memory_read_preserves_aligned_bytes_and_exact_requested_slice():
+    ledger, journal = _b2no_ledger(), _b2no_journal()
+    rows = _b2no_guard_rows(ledger) + [
+        ("proc", (4101, "maps", _b2no_obs.LIMITS["raw_read_bytes"]), b"1000-2000 r--p 00000000 00:00 0\n"),
+        ("peek_word", (4101, 0x1000), b"01234567"),
+        ("peek_word", (4101, 0x1008), b"89abcdef"),
+    ] + _b2no_guard_rows(ledger)
+    reader = _b2no_obs.ObservationIO._for_authored_validation(ledger, journal, rows)
+    result = reader.read_memory("L", address=0x1003, size=10)
+    assert result.raw_bytes == b"0123456789abcdef"
+    assert result.data == b"3456789abc"
+    assert result.address == 0x1000 and result.evidence_origin == _b2no_obs.AUTHOR_ORIGIN
+    assert reader._transport.consumed == len(rows)
+
+
+def test_observer_memory_unreadable_mapping_fails_before_ptrace():
+    ledger = _b2no_ledger()
+    rows = _b2no_guard_rows(ledger) + [
+        ("proc", (4101, "maps", _b2no_obs.LIMITS["raw_read_bytes"]), b"1000-2000 ---p 00000000 00:00 0\n")]
+    reader = _b2no_obs.ObservationIO._for_authored_validation(ledger, _b2no_journal(), rows)
+    with pytest.raises(_b2no_obs.NativeEntryError, match="readable_mapping"):
+        reader.read_memory("L", address=0x1000, size=8)
+    assert reader._transport.consumed == len(rows)
+
+
+def test_observer_memory_stop_budget_precedes_native_calls(monkeypatch):
+    monkeypatch.setitem(_b2no_obs.LIMITS, "memory_bytes_per_stop", 8)
+    reader = _b2no_obs.ObservationIO._for_authored_validation(_b2no_ledger(), _b2no_journal(), [])
+    with pytest.raises(_b2no_obs.NativeEntryError, match="stop_budget"):
+        reader.read_memory("L", address=0x1000, size=16)
+    assert reader._transport.consumed == 0
+
+
+def test_observer_publication_roundtrip_accepts_nested_files_and_empty_streams(tmp_path):
+    target = tmp_path / "packet"
+    members = {"record.json": b"{}\n", "stdout.bin": b"", "stderr.bin": b"",
+               "payloads/native/bwrap": b"authored inert executable data"}
+    receipt = _b2no_obs.publish_packet(target, members, expected_names=tuple(members))
+    restored = _b2no_obs.read_packet(target, expected_names=tuple(members))
+    assert dict(restored) == members
+    assert receipt["stdout.bin"]["size_bytes"] == 0
+    assert _b2no_stat_mode(target) == 0o700
+    assert _b2no_stat_mode(target / "payloads/native/bwrap") == 0o600
+    with pytest.raises(TypeError):
+        restored["record.json"] = b"forged"
+
+
+def _b2no_stat_mode(path):
+    return path.stat().st_mode & 0o777
+
+
+def test_observer_publication_never_replaces_existing_directory(tmp_path):
+    target = tmp_path / "packet"
+    target.mkdir()
+    (target / "owner.txt").write_bytes(b"keep")
+    with pytest.raises(OSError):
+        _b2no_obs.publish_packet(target, {"record.json": b"{}"}, expected_names=("record.json",))
+    assert (target / "owner.txt").read_bytes() == b"keep"
+    assert not (target / "record.json").exists()
+
+
+@pytest.mark.parametrize("fault", ["symlink", "hardlink", "extra", "missing"])
+def test_observer_packet_rejects_unsafe_or_incomplete_roster(tmp_path, fault):
+    target = tmp_path / "packet"
+    target.mkdir()
+    outside = tmp_path / "outside"
+    outside.write_bytes(b"{}")
+    selected = target / "record.json"
+    if fault == "symlink":
+        selected.symlink_to(outside)
+    elif fault == "hardlink":
+        os.link(outside, selected)
+    elif fault == "extra":
+        selected.write_bytes(b"{}")
+        (target / "unexpected").write_bytes(b"x")
+    with pytest.raises((_b2no_obs.NativeEntryError, OSError)):
+        _b2no_obs.read_packet(target, expected_names=("record.json",))
+
+
+def test_observer_packet_rejects_symlink_ancestor(tmp_path):
+    real = tmp_path / "real"
+    real.mkdir()
+    linked = tmp_path / "linked"
+    linked.symlink_to(real, target_is_directory=True)
+    with pytest.raises(OSError):
+        _b2no_obs.publish_packet(linked / "packet", {"record.json": b"{}"}, expected_names=("record.json",))
+    assert not (real / "packet").exists()
+
+
+def test_observer_regular_file_premature_eof_is_rejected(tmp_path, monkeypatch):
+    target = tmp_path / "packet"
+    target.mkdir()
+    (target / "record.json").write_bytes(b"abcdefgh")
+    replies = iter((b"abc", b""))
+    monkeypatch.setattr(_b2no_obs.os, "read", lambda *_: next(replies))
+    with pytest.raises(_b2no_obs.NativeEntryError, match="file_changed"):
+        _b2no_obs.read_packet(target, expected_names=("record.json",))
+
+
+@pytest.mark.parametrize("name", ["../escape", "/absolute", "a//b", "a/../b", "a\\b", "a/./b"])
+def test_observer_packet_invalid_name_rejected_before_directory_creation(tmp_path, name):
+    target = tmp_path / "packet"
+    with pytest.raises(_b2no_obs.NativeEntryError):
+        _b2no_obs.publish_packet(target, {name: b"data"}, expected_names=(name,))
+    assert not target.exists()
+
+
+def test_observer_packet_detects_public_parent_replacement(tmp_path, monkeypatch):
+    parent = tmp_path / "parent"
+    parent.mkdir()
+    target = parent / "packet"
+    moved = tmp_path / "moved"
+    original = _b2no_obs._rename_noreplace
+    def replace_parent(parent_fd, source, destination):
+        original(parent_fd, source, destination)
+        parent.rename(moved)
+        parent.mkdir()
+        (parent / "packet").mkdir()
+        (parent / "packet/record.json").write_bytes(b"{}")
+    monkeypatch.setattr(_b2no_obs, "_rename_noreplace", replace_parent)
+    with pytest.raises(_b2no_obs.NativeEntryError, match="replaced"):
+        _b2no_obs.publish_packet(target, {"record.json": b"{}"}, expected_names=("record.json",))
+    assert (moved / "packet/record.json").read_bytes() == b"{}"
+    assert (target / "record.json").read_bytes() == b"{}"
+
+
+
+
+# Total-order native development integration fixtures. Every sample and every
+# expected object identity is authored here. No selected subject is executed.
+def _ned_checker():
+    return module("check_required_gate_idempotence_containment_entry_native_v0",
+                  "tools/check_required_gate_idempotence_containment_entry_native_v0.py")
+
+
+def _ned_fds(role, payloads, *, helper=False):
+    selection = {}
+    data = _nes_fds(role, selection, payloads, helper=helper)
+    if not helper and role in ("L", "R"):
+        replacements = {3: 14, 4: 12}
+        expected = {}
+        for item in data["items"]:
+            old = item["fd"]
+            item["fd"] = replacements.get(old, old)
+            wanted = selection["fd_expectations"][str(old)]
+            if old in replacements:
+                inode = 8001 if old == 3 else 8002
+                wanted["identity"] = {"dev_major": 0, "dev_minor": 9, "inode": inode}
+                item["statx"] = _nes_statx(inode, 0o600, minor=9).hex()
+                info = bytes.fromhex(item["fdinfo"]).decode("ascii")
+                item["fdinfo"] = info.replace("ino:\t" + str(500 + old), "ino:\t" + str(inode)).encode("ascii").hex()
+            expected[str(item["fd"])] = wanted
+        selection["fd_expectations"] = expected
+        data["directory"] = _nes_directory([(".", 900, 4), ("..", 901, 4)] +
+            [(str(item["fd"]), 1000 + item["fd"], 10) for item in data["items"]])
+    if helper or role == "T":
+        selection.pop("lifecycle_eventfd_id", None)
+    return data, selection
+
+
+def _ned_native_maps(payloads):
+    backings, rows = [], []
+    for index, name in enumerate(sorted(name for name in payloads if name.startswith("native/"))):
+        raw = payloads[name]
+        inode, bias = 1700 + index, (index + 1) * 0x10000000
+        metadata = _nes_statx(inode, _nes_statmod.S_IFREG | 0o500, size=len(raw)).hex()
+        backings.append({"payload": name, "statx_before": metadata, "statx_after": metadata,
+                         "content_chunks": _nes_chunks(raw)})
+        phoff = struct.unpack_from("<Q", raw, 32)[0]
+        phsize, phnum = struct.unpack_from("<HH", raw, 54)
+        for ph in range(phnum):
+            kind, flags, offset, virtual, _, filesz, memsz, _ = struct.unpack_from("<IIQQQQQQ", raw, phoff + ph * phsize)
+            if kind != 1:
+                continue
+            base, fileoff = virtual // 4096 * 4096, offset // 4096 * 4096
+            fileend = (offset + filesz + 4095) // 4096 * 4096
+            start, end = bias + base, bias + base + fileend - fileoff
+            permissions = ("r" if flags & 4 else "-") + ("w" if flags & 2 else "-") + ("x" if flags & 1 else "-") + "p"
+            if filesz:
+                rows.append((start, "%x-%x %s %08x 00:2a %d /selected/%s\n" %
+                             (start, end, permissions, fileoff, inode, name)))
+            memoryend = bias + (virtual + memsz + 4095) // 4096 * 4096
+            if memoryend > end:
+                rows.append((end, "%x-%x rw-p 00000000 00:00 0\n" % (end, memoryend)))
+    rows += [(0x7FFF00000000, "7fff00000000-7fff00001000 r-xp 00000000 00:00 0 [vdso]\n"),
+             (0x7FFF00001000, "7fff00001000-7fff00002000 r--p 00000000 00:00 0 [vvar]\n"),
+             (0x7FFFFFFF0000, "7fffffff0000-800000000000 rw-p 00000000 00:00 0 [stack]\n")]
+    return {"maps": "".join(text for _, text in sorted(rows)).encode("ascii").hex(), "backings": backings}, \
+        {"kernel_mapping_names": ["[vdso]", "[vvar]"]}
+
+
+def _ned_view(payloads):
+    snapshot, _, _ = _nes_view()
+    data = snapshot["data"]
+    for row in data["view"]:
+        if row["path"] == _nes.ENTRY_PATH:
+            metadata = _nes_statx(104, _nes_statmod.S_IFREG | 0o500,
+                size=len(payloads["entry.elf"]), mount=11, links=0).hex()
+            row.update(statx_before=metadata, statx_after=metadata,
+                       content_chunks=_nes_chunks(payloads["entry.elf"]))
+            data["exe_statx"] = metadata
+    data["exe_chunks"] = _nes_chunks(payloads["entry.elf"])
+    return data, {}
+
+
+def _ned_namespaces():
+    snapshot, context, _ = _nes_namespaces()
+    # This profile does not request a time namespace. The authored optional time
+    # entries therefore keep the host owner; selected new namespaces have the
+    # first user namespace as owner, while the final user namespace differs.
+    for row in snapshot["data"]["namespaces"]:
+        if row["name"] in ("time", "time_for_children"):
+            row["owner_statx"] = _nes_statx(100, _nes_statmod.S_IFREG | 0o444, minor=8, mount=20).hex()
+            context["namespace_expectations"][row["name"]]["owner_identity"] = dict(context["host_userns_identity"])
+    return snapshot["data"], {name: context[name] for name in
+        ("namespace_expectations", "first_userns_identity", "host_userns_identity", "uid_map", "gid_map")}
+
+
+def _ned_credentials(raw_status):
+    parsed = _nes.parse_status(bytes.fromhex(raw_status))
+    return {name: list(parsed[name]) if name in ("Uid", "Gid") else parsed[name]
+        for name in ("Uid", "Gid", *_nes.CAP_FIELDS, "NoNewPrivs", "Seccomp", "Seccomp_filters")}
+
+
+def _ned_stream_with_marks(case, child_first=False):
+    journal = _nstate_Journal(case, child_first=child_first).lifecycle()
+    controls = copy.deepcopy(journal.events)
+    # The frozen scripted helper intentionally accepts a longer stat fixture.
+    # Only this new fixture is normalized to the exact Linux 52-field shape.
+    for control in controls:
+        raw = control.get("raw", {})
+        if "stat" in raw:
+            parsed = case.checker.parse_stat(bytes.fromhex(raw["stat"]))
+            raw["stat"] = _nes_stat(parsed["pid"], parsed["ppid"], parsed["starttime"],
+                comm="authored-entry", state=parsed["state"]).hex()
+    events, stopped, inner_to_outer = [], {}, {}
+
+    def outer(kind, **fields):
+        seq = len(events)
+        event = {"seq": seq, "t_ns": 1_000_000_000 + seq * 1_000_000, "kind": kind, **fields}
+        if kind == "control":
+            event["control"]["t_ns"] = event["t_ns"]
+        events.append(event)
+        return event
+
+    def snapshot(kind, role, *, phase=None):
+        pid = {"L": journal.L, "R": journal.R, "T": journal.T}[role]
+        stop_seq, stop = stopped[pid]
+        raw = stop["raw"]
+        identity = case.checker.parse_stat(bytes.fromhex(raw["stat"]))
+        selection = {}
+        if kind == "helper_fds":
+            fds, selection = _ned_fds(role, case.payloads, helper=True)
+            data = {"fds": fds}
+        elif kind == "native_maps":
+            data, selection = _ned_native_maps(case.payloads)
+        elif kind == "terminal_task":
+            fds, selection = _ned_fds(role, case.payloads)
+            selection["credentials"] = _ned_credentials(raw["status"])
+            data = {"fds": fds,
+                "cmdline": raw["cmdline"] if role == "T" else b"bubblewrap\0--args\0" + b"3\0",
+                "environ": raw["environ"] if role == "T" else b"LC_ALL=C\0TZ=UTC\0"}
+            for name in ("cmdline", "environ"):
+                if isinstance(data[name], bytes):
+                    data[name] = data[name].hex()
+        elif kind == "l_monitor":
+            fds, selection = _ned_fds(role, case.payloads)
+            regs = struct.unpack("<27Q", bytes.fromhex(raw["regs"]))
+            pointer = regs[14]
+            poll = next(row["hex"] for row in stop["memory"] if row["address"] == pointer)
+            data = {"fds": fds, "regs": raw["regs"], "maps": raw["maps"],
+                    "poll_address": pointer, "poll_array": poll}
+        elif kind == "readonly_view":
+            data, selection = _ned_view(case.payloads)
+        elif kind == "namespace_state":
+            data, selection = _ned_namespaces()
+        elif kind == "filter_submission":
+            data = {"phase": phase, "regs": raw["regs"], "syscall_info": raw["syscall_info"],
+                    "maps": raw["maps"], "memory": copy.deepcopy(stop["memory"])}
+        else:
+            raise AssertionError(kind)
+        envelope = {"kind": kind, "role": role, "pid": pid, "starttime": identity["starttime"],
+            "stop_seq": stop_seq, "stat_before": raw["stat"], "stat_after": raw["stat"],
+            "status_before": raw["status"], "status_after": raw["status"], "data": data}
+        outer("snapshot", snapshot=envelope, selection=selection)
+
+    for control in controls:
+        inner = control["seq"]
+        if inner == journal.marks["R_clone_enter"]:
+            control["raw"]["maps"] = _ned_native_maps(case.payloads)[0]["maps"]
+        if inner == journal.marks["cleanup_begin"]:
+            outer("joint_checkpoint", stops={role: stopped[pid][0] for role, pid in
+                (("L", journal.L), ("R", journal.R), ("T", journal.T))})
+        wrapper = outer("control", control=control)
+        inner_to_outer[inner] = wrapper["seq"]
+        if control["op"] == "resume":
+            stopped.pop(control["pid"], None)
+        elif control["op"] == "wait" and control["status"] & 0x7F == 0x7F:
+            stopped[control["pid"]] = (wrapper["seq"], control)
+        if inner == journal.marks["interrupt_stop"]:
+            snapshot("helper_fds", "L")
+        elif inner == journal.marks["R_clone_enter"]:
+            snapshot("native_maps", "L")
+        elif inner == journal.marks["native_monitor_poll"]:
+            snapshot("terminal_task", "L")
+            snapshot("l_monitor", "L")
+        elif inner == journal.marks["R_wait4_park"]:
+            snapshot("terminal_task", "R")
+            snapshot("namespace_state", "R")
+        elif inner == journal.marks["T_exec_stop"]:
+            snapshot("terminal_task", "T")
+            snapshot("namespace_state", "T")
+            snapshot("readonly_view", "T")
+        for role in ("R", "T"):
+            if inner == journal.marks[role + "_filter_enter"]:
+                snapshot("filter_submission", role, phase="entry")
+            elif inner == journal.marks[role + "_filter_exit"]:
+                snapshot("filter_submission", role, phase="return")
+    return events, {name: inner_to_outer[inner] for name, inner in journal.marks.items()}
+
+
+def _ned_full_stream(case, child_first=False):
+    """All 13 raw authored snapshot relations plus a held joint checkpoint."""
+    return _ned_stream_with_marks(case, child_first)[0]
+
+
+@pytest.mark.parametrize("child_first", [False, True])
+def test_containment_entry_native_integration_complete_authored_relations(_cec_case, child_first):
+    events = _ned_full_stream(_cec_case, child_first)
+    report = _ned_checker().analyze_stream(events, request=_cec_case.request,
+        payloads=_cec_case.payloads, observer_pid=4000)
+    assert report["development_checks_complete"], report
+    assert len(report["snapshot_coverage"]) == 13
+    assert report["control"]["cleanup_complete"]
+    assert report["control"]["native_transition_subset_complete"]
+    assert not report["native_observation_accepted"]
+    assert not report["control"]["native_execution_ready"]
+    assert report["declared_expected_inputs_origin"] == "authored_selection"
+
+
+@pytest.mark.parametrize("fault", ["missing_snapshot", "stdio_replaced", "lifecycle_changed",
+    "namespace_disagrees", "joint_stale", "identity_in_selection", "status_replaced", "filter_witness_in_selection"])
+def test_containment_entry_native_integration_rehashed_semantic_mutations(_cec_case, fault):
+    events = _ned_full_stream(_cec_case)
+    def sample(kind, role):
+        return next(event for event in events if event["kind"] == "snapshot"
+                    and event["snapshot"]["kind"] == kind and event["snapshot"]["role"] == role)
+    if fault == "missing_snapshot":
+        events.remove(sample("readonly_view", "T"))
+        # This omitted snapshot is after every referenced stop. Preserve valid
+        # ordering/times so rejection exercises missing relation coverage.
+        for index, event in enumerate(events):
+            event["seq"] = index
+            event["t_ns"] = 1_000_000_000 + index * 1_000_000
+            if event["kind"] == "control":
+                event["control"]["t_ns"] = event["t_ns"]
+    elif fault == "stdio_replaced":
+        sample("terminal_task", "T")["selection"]["fd_expectations"]["0"]["identity"]["inode"] += 1
+    elif fault == "lifecycle_changed":
+        sample("terminal_task", "R")["selection"]["lifecycle_eventfd_id"] += 1
+    elif fault == "namespace_disagrees":
+        target = sample("namespace_state", "T")
+        target["selection"]["first_userns_identity"]["inode"] = 201
+        for name, expectation in target["selection"]["namespace_expectations"].items():
+            if expectation["owner_identity"]["inode"] == 200:
+                expectation["owner_identity"]["inode"] = 201
+                row = next(row for row in target["snapshot"]["data"]["namespaces"] if row["name"] == name)
+                row["owner_statx"] = _nes_statx(201, _nes_statmod.S_IFREG | 0o444, minor=8, mount=20).hex()
+    elif fault == "joint_stale":
+        next(event for event in events if event["kind"] == "joint_checkpoint")["stops"]["L"] += 1
+    elif fault == "identity_in_selection":
+        sample("terminal_task", "T")["selection"]["pid"] = 4103
+    elif fault == "status_replaced":
+        target = sample("terminal_task", "T")["snapshot"]
+        changed = bytes.fromhex(target["status_before"]).replace(b"Seccomp_filters:\t3", b"Seccomp_filters:\t4").hex()
+        target["status_before"] = target["status_after"] = changed
+    else:
+        target = next(event for event in events if event["kind"] == "snapshot"
+                      and event["snapshot"]["kind"] == "filter_submission"
+                      and event["snapshot"]["data"]["phase"] == "return")
+        target["selection"]["filter_entry"] = {"claimed_valid": True}
+    raw = _cec_canonical(events)
+    assert len(_cec_sha(raw)) == 64
+    report = _ned_checker().analyze_stream(json.loads(raw), request=_cec_case.request,
+        payloads=_cec_case.payloads, observer_pid=4000)
+    assert not report["development_checks_complete"]
+    assert report["first_failure"] is not None
+    assert not report["native_observation_accepted"]
+    if fault == "missing_snapshot":
+        assert report["first_failure"]["code"].endswith("joint_snapshot_coverage")
+    elif fault == "namespace_disagrees":
+        assert report["first_failure"]["code"].endswith("namespace_roles_disagree")
+
+
+
+
+# Native-entry development integration: real selected payloads, authored raw
+# observations, no subject or host-qualification execution.
+def _ned_modules():
+    import importlib
+    return SimpleNamespace(
+        common=importlib.import_module("required_gate_idempotence_containment_entry_native_v0"),
+        checker=importlib.import_module("check_required_gate_idempotence_containment_entry_native_v0"),
+        collector=importlib.import_module("collect_required_gate_idempotence_containment_entry_native_v0"),
+        preparer=importlib.import_module("prepare_required_gate_idempotence_containment_entry_native_v0"),
+        observer=importlib.import_module("required_gate_idempotence_containment_entry_native_observer_v0"))
+
+
+@pytest.fixture(scope="module")
+def _ned_case(_cec_case):
+    modules = _ned_modules()
+    with pytest.MonkeyPatch.context() as patch:
+        for name in ("run", "Popen"):
+            patch.setattr(subprocess, name, _cec_forbidden)
+        for name in ("fork", "execve"):
+            patch.setattr(os, name, _cec_forbidden)
+        prepared = modules.common.prepare()
+        events = _ned_full_stream(_cec_case)
+        files = modules.collector.collect_authored(prepared=prepared, events=events, observer_pid=4000)
+    record = modules.common.parse(files["capture.json"])
+    assert record["analysis"]["development_checks_complete"], record["analysis"]["first_failure"]
+    return SimpleNamespace(modules=modules, prepared=prepared, events=events, files=files,
+        record=record, request=_cec_case.request, payloads=_cec_case.payloads)
+
+
+def _ned_replay(case, events, **kwargs):
+    return case.modules.checker.analyze_stream(events, request=case.request, payloads=case.payloads,
+                                              observer_pid=4000, **kwargs)
+
+
+def _ned_verify(case, *, files=None, prepared=None):
+    files = case.files if files is None else files
+    p = case.prepared if prepared is None else prepared
+    c = case.modules.common
+    return case.modules.checker.verify_capture(record_bytes=files["capture.json"], events_bytes=files["events.json"],
+        stdout_bytes=files["stdout.bin"], stderr_bytes=files["stderr.bin"], request_bytes=p.request_bytes,
+        control_request_bytes=p.control_request_bytes, startup_report_bytes=p.startup_report_bytes, payloads=p.payloads,
+        expected_request_sha256=c.binding(p.request_bytes)["sha256"],
+        expected_record_sha256=c.binding(files["capture.json"])["sha256"])
+
+
+def _ned_resequence(events):
+    for index, event in enumerate(events):
+        event["seq"] = index
+    return events
+
+
+@pytest.mark.parametrize("child_first", [False, True])
+def test_containment_entry_native_full_authored_integration(_cec_case, _ned_case, child_first):
+    events = _ned_full_stream(_cec_case, child_first=child_first)
+    result = _ned_replay(_ned_case, events)
+    assert result["development_checks_complete"], result["first_failure"]
+    assert result["control"]["native_transition_subset_complete"]
+    assert result["control"]["cleanup_complete"]
+    assert len(result["snapshot_coverage"]) == 13
+    assert result["missing_snapshot_coverage"] == []
+    assert result["joint_development_checkpoint"] is not None
+    assert result["boundary"] == _ned_case.modules.common.BOUNDARY
+    assert result["native_observation_accepted"] is False
+
+
+@pytest.mark.parametrize("mutation", ["stop", "pid", "selection_override", "maps", "filter_memory",
+    "lifecycle_identity", "duplicate", "missing", "foreign_stop", "joint_stale", "missing_cleanup"])
+def test_containment_entry_native_cross_component_mutations(_ned_case, mutation):
+    import copy
+    events = copy.deepcopy(_ned_case.events)
+    groups = [event for event in events if event["kind"] == "snapshot"]
+    monitor = next(event for event in groups if event["snapshot"]["kind"] == "l_monitor")
+    if mutation == "stop":
+        monitor["snapshot"]["stop_seq"] -= 1
+    elif mutation == "pid":
+        monitor["snapshot"]["pid"] += 10
+    elif mutation == "selection_override":
+        monitor["selection"]["observer_pid"] = 4000
+    elif mutation == "maps":
+        raw = bytes.fromhex(monitor["snapshot"]["data"]["maps"])
+        monitor["snapshot"]["data"]["maps"] = raw.replace(b"rw-p", b"r--p", 1).hex()
+    elif mutation == "filter_memory":
+        row = next(event for event in groups if event["snapshot"]["kind"] == "filter_submission")
+        memory = row["snapshot"]["data"]["memory"][-1]
+        memory["hex"] = ("00" if memory["hex"][:2] != "00" else "01") + memory["hex"][2:]
+    elif mutation == "lifecycle_identity":
+        monitor["selection"]["lifecycle_eventfd_id"] += 1
+    elif mutation == "duplicate":
+        at = events.index(groups[-1]) + 1
+        events.insert(at, copy.deepcopy(groups[-1]))
+        _ned_resequence(events)
+    elif mutation == "missing":
+        events.remove(groups[-1])
+        _ned_resequence(events)
+    elif mutation == "foreign_stop":
+        terminal = next(event for event in groups if event["snapshot"]["kind"] == "terminal_task"
+                        and event["snapshot"]["role"] == "R")
+        terminal["snapshot"]["stop_seq"] = monitor["snapshot"]["stop_seq"]
+    elif mutation == "joint_stale":
+        next(event for event in events if event["kind"] == "joint_checkpoint")["stops"]["T"] -= 1
+    else:
+        events = events[:next(i for i, event in enumerate(events) if event["kind"] == "control"
+                             and event["control"]["op"] == "cleanup_begin")]
+    result = _ned_replay(_ned_case, events)
+    assert result["development_checks_complete"] is False
+    assert result["first_failure"] is not None
+    assert result["boundary"] == _ned_case.modules.common.BOUNDARY
+
+
+def test_containment_entry_native_first_failure_and_cleanup_debt(_ned_case):
+    import copy
+    events = copy.deepcopy(_ned_case.events)
+    at = next(i for i, event in enumerate(events) if event["kind"] == "control"
+              and event["control"]["op"] == "cleanup_begin")
+    spawn = copy.deepcopy(events[0])
+    spawn["seq"], spawn["t_ns"] = at + 99, events[at]["t_ns"]
+    spawn["control"]["t_ns"] = spawn["t_ns"]
+    events.insert(at, spawn)
+    for index in range(at + 1, len(events)):
+        events[index]["seq"] = index
+    result = _ned_replay(_ned_case, events)
+    assert result["first_failure"]["seq"] == at
+    assert result["first_failure"]["code"] == "native_entry_outer_event_sequence"
+    assert result["control"]["cleanup_complete"] is False
+    assert "containment_entry_unaccounted_birth_identity" in result["control"]["cleanup_failures"]
+
+
+@pytest.mark.parametrize("wait_status", [0x0001057F, 0x0080057F])
+def test_containment_entry_native_outer_rejected_owned_birth_retains_debt(_ned_case, wait_status):
+    import copy
+    events = copy.deepcopy(_ned_case.events)
+    at = next(i for i, event in enumerate(events) if event["kind"] == "control"
+              and event["control"]["op"] == "cleanup_begin")
+    duplicate = copy.deepcopy(next(event for event in events if event["kind"] == "control"
+        and event["control"]["op"] == "wait" and event["control"]["status"] == wait_status
+        and event["control"]["pid"] != 4101))
+    duplicate["seq"], duplicate["t_ns"] = at + 99, events[at]["t_ns"]
+    duplicate["control"]["t_ns"] = duplicate["t_ns"]
+    events.insert(at, duplicate)
+    for index in range(at + 1, len(events)):
+        events[index]["seq"] = index
+    result = _ned_replay(_ned_case, events)
+    assert result["first_failure"]["code"] == "native_entry_outer_event_sequence"
+    assert not result["control"]["cleanup_complete"]
+    assert "containment_entry_unaccounted_birth_identity" in result["control"]["cleanup_failures"]
+
+
+def test_containment_entry_native_controls_without_snapshot_proofs_refused(_cec_case, _ned_case):
+    events = [{"seq": index, "t_ns": event["t_ns"], "kind": "control", "control": event}
+              for index, event in enumerate(_nstate_Journal(_cec_case).lifecycle().events)]
+    result = _ned_replay(_ned_case, events)
+    assert result["control"]["native_transition_subset_complete"]
+    assert not result["development_checks_complete"]
+    assert len(result["missing_snapshot_coverage"]) == 13
+
+
+@pytest.mark.parametrize("output", ["stdout_bytes", "stderr_bytes"])
+def test_containment_entry_native_nonempty_selected_output_refused(_ned_case, output):
+    result = _ned_replay(_ned_case, _ned_case.events, **{output: b"unexpected\n"})
+    assert not result["development_checks_complete"]
+    assert result["first_failure"]["code"] == "native_entry_development_output_not_empty"
+
+
+def test_containment_entry_native_rehash_does_not_promote_changed_evidence(_ned_case):
+    import copy
+    c = _ned_case.modules.common
+    events = copy.deepcopy(_ned_case.events)
+    next(event for event in events if event["kind"] == "joint_checkpoint")["stops"]["L"] += 1
+    files = dict(_ned_case.files)
+    files["events.json"] = c.canonical(events)
+    record = copy.deepcopy(_ned_case.record)
+    record["events"] = c.binding(files["events.json"])
+    files["capture.json"] = c.canonical(record)
+    with pytest.raises(c.NativeEntryError, match="producer_analysis_disagrees"):
+        _ned_verify(_ned_case, files=files)
+
+
+@pytest.mark.parametrize("field,value", [("evidence_origin", "native"), ("execution_mode", "native"),
+                                      ("profile", "linux_x86_64_original_bwrap_minimal_entry_exec_stop_v0")])
+def test_containment_entry_native_rehashed_origin_relabel_refused(_ned_case, field, value):
+    import copy
+    c = _ned_case.modules.common
+    record = copy.deepcopy(_ned_case.record)
+    record[field] = value
+    files = dict(_ned_case.files)
+    files["capture.json"] = c.canonical(record)
+    with pytest.raises(c.NativeEntryError, match="record_origin_or_type"):
+        _ned_verify(_ned_case, files=files)
+
+
+def test_containment_entry_native_exact_noncanonical_events_preserved(_ned_case):
+    c = _ned_case.modules.common
+    raw = (" \n" + json.dumps(_ned_case.events, indent=1) + "\n\n").encode("ascii")
+    files = _ned_case.modules.collector.collect_authored(prepared=_ned_case.prepared,
+        events_bytes=raw, expected_events_sha256=c.binding(raw)["sha256"], observer_pid=4000)
+    assert files["events.json"] == raw
+    assert files["events.json"] != c.canonical(_ned_case.events)
+    assert _ned_verify(_ned_case, files=files)["analysis"]["development_checks_complete"]
+    with pytest.raises(c.NativeEntryError, match="expected_events_digest"):
+        _ned_case.modules.collector.collect_authored(prepared=_ned_case.prepared,
+            events_bytes=raw, expected_events_sha256="0" * 64, observer_pid=4000)
+
+
+def test_containment_entry_native_two_independent_cli_replays(_ned_case, tmp_path):
+    c, observer = _ned_case.modules.common, _ned_case.modules.observer
+    request_dir, capture_dir = tmp_path / "request", tmp_path / "capture"
+    observer.publish_packet(request_dir, c.packet_files(_ned_case.prepared), expected_names=_ned_case.modules.checker.REQUEST_NAMES)
+    observer.publish_packet(capture_dir, _ned_case.files, expected_names=_ned_case.modules.checker.CAPTURE_NAMES)
+    command = [sys.executable, str(ROOT / "tools/check_required_gate_idempotence_containment_entry_native_v0.py"),
+        "--request-dir", str(request_dir), "--capture-dir", str(capture_dir),
+        "--request-sha256", c.binding(_ned_case.prepared.request_bytes)["sha256"],
+        "--capture-sha256", c.binding(_ned_case.files["capture.json"])["sha256"]]
+    first = subprocess.run(command, capture_output=True, check=False, timeout=30)
+    second = subprocess.run(command, capture_output=True, check=False, timeout=30)
+    assert first.returncode == second.returncode == 0, (first.stderr, second.stderr)
+    assert first.stderr == second.stderr == b""
+    assert first.stdout == second.stdout == c.canonical(_ned_verify(_ned_case))
+    assert json.loads(first.stdout)["verification_status"] == "verified_authored_development"
+
+
+def test_containment_entry_native_native_preflight_before_argument_access(monkeypatch, capsys):
+    m = _ned_modules()
+    class Poison:
+        def __fspath__(self):
+            raise AssertionError("native argument inspected")
+        def __iter__(self):
+            raise AssertionError("native argument inspected")
+    with monkeypatch.context() as patch:
+        patch.setattr(os, "open", _cec_forbidden)
+        patch.setattr(m.common, "prepare", _cec_forbidden)
+        for function in (m.common.collect_native, m.collector.collect_native, m.observer.collect_native):
+            with pytest.raises(m.common.NativeEntryError):
+                function(Poison(), request=Poison())
+        assert m.collector.main(["--mode", "native"]) == 2
+    assert "not_implemented_or_authorized" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("raw", [b'{"a":1,"a":2}', b'{"a":1.0}', b'{"a":NaN}', b'{"a":Infinity}',
+                                b'{"a":18446744073709551616}', b'[[[[[[[[[[[[[[[[[[[[[[[[[[0]]]]]]]]]]]]]]]]]]]]]]]]]]'])
+def test_containment_entry_native_strict_json(raw):
+    c = _ned_modules().common
+    with pytest.raises(c.NativeEntryError):
+        c.parse(raw)
+
+
+def test_containment_entry_native_common_premature_eof_rejected(tmp_path, monkeypatch):
+    c = _ned_modules().common
+    path = tmp_path / "source.py"
+    path.write_bytes(b"eight123")
+    original = os.read
+    seen = False
+    def short(fd, amount):
+        nonlocal seen
+        if seen:
+            return b""
+        seen = True
+        return original(fd, min(amount, 3))
+    with monkeypatch.context() as patch:
+        patch.setattr(os, "read", short)
+        with pytest.raises(c.NativeEntryError, match="file_extent"):
+            c.read_regular(path, 64)
+
+
+def test_containment_entry_native_schema_constant_boundaries(_ned_case):
+    import copy
+    check, c = _ned_case.modules.checker, _ned_case.modules.common
+    for field in ("native_collection_available", "native_execution_observed", "b2_complete", "execution_authorized"):
+        value = copy.deepcopy(_ned_case.record)
+        value["boundary"][field] = True
+        with pytest.raises(c.NativeEntryError, match="schema_capture"):
+            check.validate_schema("capture", value)
+
+

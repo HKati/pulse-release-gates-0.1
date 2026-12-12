@@ -1,0 +1,26 @@
+{
+  "archive": {
+    "path": "preservation/required_gate_idempotence_containment_entry_plan_v0/raw/bubblewrap_0.12.0.orig.tar.xz",
+    "sha256": "9760d007363e3abba7c747489910f9f82d9fca53ba3bd3282e396fa3c97a3314",
+    "size_bytes": 126452
+  },
+  "authority_effect": "none",
+  "baseline_commit": "45475bfe027c6d5bd9e9bd89fea18559401ea1a8",
+  "complete_native_source_closure": false,
+  "members": [
+    {
+      "member": "bubblewrap-0.12.0/bubblewrap.c",
+      "sha256": "3f17ee26057cae9d660801ca8d9ba84722f1bafdcd072d5151ee1c64eeeb15f4",
+      "size_bytes": 113001
+    },
+    {
+      "member": "bubblewrap-0.12.0/network.c",
+      "sha256": "1cfe04fcc38d33d5197feb96fc503d3fd51d234fb9392699a00bf4780ed6e9f0",
+      "size_bytes": 5429
+    }
+  ],
+  "network_source_reviewed_but_native_route_unqualified": true,
+  "record_type": "required_gate_idempotence_containment_entry_native_reviewed_sources_v0",
+  "review_scope": "source_transition_and_snapshot_development",
+  "source_binary_equivalence_verified": false
+}
