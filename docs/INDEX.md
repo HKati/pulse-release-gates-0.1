@@ -359,6 +359,13 @@ snapshot.
   of a named operation and proves second-sheet sufficiency for the validity
   of every finite named operation sequence. The executable probe reports all
   four question-specific comparisons. Its authority effect is `none`.
+- Extraparadoxon relations and time — research checkpoint:
+  [PULSEMECH_EXTRAPARADOX_RELATIONS_AND_TIME_RESEARCH_STATUS_v0.md](PULSEMECH_EXTRAPARADOX_RELATIONS_AND_TIME_RESEARCH_STATUS_v0.md)
+  **Reader / audit surface; supporting research note.** Preserves the declared
+  two-sheet model, necessary internal operation and sufficient named-score
+  observations. Includes proofs, counterexamples, Workshop applicability limits,
+  complete verification programs and deterministic results with content hashes.
+  Physical-time correspondence remains open; `authority_effect = none`.
 - Field comparison binding and missing observation support:
   [PULSEMECH_FIELD_COMPARISON_BINDING_v0.md](PULSEMECH_FIELD_COMPARISON_BINDING_v0.md)
   **Reader / audit surface with an executable synthetic companion.** Adds a

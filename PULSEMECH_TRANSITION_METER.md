@@ -414,6 +414,14 @@ or stronger causal claim must remain separately identified.
 > these questions through evidence rather than treating them as
 > interchangeable.**
 
+A bounded example is preserved in the
+[two-sheet research checkpoint](docs/PULSEMECH_EXTRAPARADOX_RELATIONS_AND_TIME_RESEARCH_STATUS_v0.md).
+Specified named endpoint relations, or sufficient named-score observations,
+force an intervening operation in every admissible connecting history while
+the actual history and its length remain undetermined. The note includes a
+ten-state counterexample, Workshop applicability limits and reproducible checks.
+Physical-time correspondence remains open.
+
 ---
 
 ## 5. Transition Measurement Necessity
