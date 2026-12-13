@@ -1,0 +1,274 @@
+{
+  "record_type": "pulsemech_selected_source_bindings_v1",
+  "repository": "HKati/pulse-release-gates-0.1",
+  "main": "b6298b0679b07177fa87816130ca2358c20de5d0",
+  "source_scope": "selected bytes; not an executed-source closure",
+  "files": [
+    {
+      "path": "docs/compute/PULSEMECH_REQUIRED_GATE_SUITE_CONTRACT_v0.md",
+      "git_blob_sha1": "dc68047e245868d2afa4498090cd3d82036fc31f",
+      "sha256": "332edb82d50eac8dbf35d6462425fb4fc349389d5fb92c48713314886d090537",
+      "bytes": 13778,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/b6298b0679b07177fa87816130ca2358c20de5d0/docs/compute/PULSEMECH_REQUIRED_GATE_SUITE_CONTRACT_v0.md"
+    },
+    {
+      "path": "docs/compute/required_gate_coverage_plan_v0/coverage_plan_v0.json",
+      "git_blob_sha1": "88f0dec51b89289fced23fc861e28453b1399430",
+      "sha256": "38231dde7215e4a5efa5c00e8eb31f686abaa8e147791e6210dd58379ee09957",
+      "bytes": 57018,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/b6298b0679b07177fa87816130ca2358c20de5d0/docs/compute/required_gate_coverage_plan_v0/coverage_plan_v0.json"
+    },
+    {
+      "path": "docs/compute/PULSEMECH_COMPUTE_REFERENCE_READINESS_v0.md",
+      "git_blob_sha1": "e9b407521951b7c9e51a7482f46461bdeea88e70",
+      "sha256": "dec0e3c15071dee6d79d2049e46478a3d416134cd661b06c82526542581b230b",
+      "bytes": 170603,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/b6298b0679b07177fa87816130ca2358c20de5d0/docs/compute/PULSEMECH_COMPUTE_REFERENCE_READINESS_v0.md"
+    },
+    {
+      "path": "docs/compute/PULSEMECH_COMPUTE_BINDING_AND_TRANSITION_EFFICIENCY_DESIGN_v0.md",
+      "git_blob_sha1": "6d1474a0ab60cc1656360ddb3d0f3c9f23a26fb8",
+      "sha256": "2299f674702d599b50ef261d4a9284f8d2e07ef4bb2c3f94eb54c2ecbe504587",
+      "bytes": 141755,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/b6298b0679b07177fa87816130ca2358c20de5d0/docs/compute/PULSEMECH_COMPUTE_BINDING_AND_TRANSITION_EFFICIENCY_DESIGN_v0.md"
+    },
+    {
+      "path": "docs/compute/PULSEMECH_COMPUTE_WHOLE_RUNTIME_OBSERVATION_CONTRACT_v0.md",
+      "git_blob_sha1": "371c822f038e837f86afe392d5ea492512db2a38",
+      "sha256": "4b41f5bb7df54754eef75e379910005cdbb68d524d7bd76112f9214df63e9b33",
+      "bytes": 78596,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/b6298b0679b07177fa87816130ca2358c20de5d0/docs/compute/PULSEMECH_COMPUTE_WHOLE_RUNTIME_OBSERVATION_CONTRACT_v0.md"
+    },
+    {
+      "path": "PULSE_safe_pack_v0/tools/evaluate_required_gate_v0.py",
+      "git_blob_sha1": "2568827d285105aad0a58a90f3ec508a6d971a47",
+      "sha256": "6986db5dd8a0b5638c9f88e13e10af5cbae69a53715558d07dd51d934c6ee22a",
+      "bytes": 53052,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/b6298b0679b07177fa87816130ca2358c20de5d0/PULSE_safe_pack_v0/tools/evaluate_required_gate_v0.py"
+    },
+    {
+      "path": "PULSE_safe_pack_v0/tools/build_release_grade_candidate_status_v0.py",
+      "git_blob_sha1": "1677ad6fe967fa01cc3ef9a27315eddc8ada1797",
+      "sha256": "e981817da3eaec0b07a62eb97550764fe2b880359e87d776136444cbacdc5130",
+      "bytes": 41633,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/b6298b0679b07177fa87816130ca2358c20de5d0/PULSE_safe_pack_v0/tools/build_release_grade_candidate_status_v0.py"
+    },
+    {
+      "path": "PULSE_safe_pack_v0/profiles/required_gate_evaluations_v0.json",
+      "git_blob_sha1": "bc1ddc3f411cfc196e88357651abc8552f9e3b2c",
+      "sha256": "f3177c651f75ef561a5404b96a65430cd033bc3ba754662aa75515f0e88b8c05",
+      "bytes": 13414,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/b6298b0679b07177fa87816130ca2358c20de5d0/PULSE_safe_pack_v0/profiles/required_gate_evaluations_v0.json"
+    },
+    {
+      "path": "pulse_gate_policy_v0.yml",
+      "git_blob_sha1": "a311b424ad0f6c028b9c37b18572e7a09c721cdd",
+      "sha256": "00fc5eef5fa3f240028aaf636a2e43ba29f1da000484c7a2f1baafcdd3c4ae8c",
+      "bytes": 3466,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/b6298b0679b07177fa87816130ca2358c20de5d0/pulse_gate_policy_v0.yml"
+    },
+    {
+      "path": "metrics/specs/q3_fairness_v0.yml",
+      "git_blob_sha1": "4d1f6e1c4197e2465369585c78de4fd538957275",
+      "sha256": "58fc3ddbf636ffdcadc9ca3ce07e6051ff9801d49e9593b7c8e79970a08e782e",
+      "bytes": 6750,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/b6298b0679b07177fa87816130ca2358c20de5d0/metrics/specs/q3_fairness_v0.yml"
+    },
+    {
+      "path": "docs/compute/PULSEMECH_Q3_REFERENCE_RECOMPUTATION_v0.md",
+      "git_blob_sha1": "3d99f091e226e2d09b77db29d271bfb848fa415c",
+      "sha256": "213ea2ce00afdc9b07d800840797b3f6658feb52c61b12bca178cf4a34e06d80",
+      "bytes": 17045,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/b6298b0679b07177fa87816130ca2358c20de5d0/docs/compute/PULSEMECH_Q3_REFERENCE_RECOMPUTATION_v0.md"
+    },
+    {
+      "path": "docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_B2_EXIT_STATUS_v1.md",
+      "git_blob_sha1": "485032731da9ed4e813dc90ca9c6a673b52e4dbe",
+      "sha256": "e3d7631b70a42fd37122b86d93b6fc0e59714656e9e1363f2e6eb9dfabb569bb",
+      "bytes": 12973,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/b6298b0679b07177fa87816130ca2358c20de5d0/docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_B2_EXIT_STATUS_v1.md"
+    },
+    {
+      "path": "preservation/q3_archived_result_v1/README.md",
+      "git_blob_sha1": "ab8e9c3c14f7b6b7aaddbaa3619e7a520c898d31",
+      "sha256": "5949fdd39d4b80202adc097d2eea6d3fcfcdd2ddc6b827c88b65bdde39a20bc1",
+      "bytes": 4326,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/b6298b0679b07177fa87816130ca2358c20de5d0/preservation/q3_archived_result_v1/README.md"
+    },
+    {
+      "path": "docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_PROTOCOL_v0.md",
+      "git_blob_sha1": "db373d8971370e3adade63cdfa35465df8c02857",
+      "sha256": "66c4328d93341c39e0553e3c881aa077eafdcbcb1118c9f80277a26addb363e2",
+      "bytes": 11209,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/b6298b0679b07177fa87816130ca2358c20de5d0/docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_PROTOCOL_v0.md"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "git_blob_sha1": "9f6780e48a70999376d9783e8bac870b19406ad7",
+      "sha256": "7144f5214e68b09fc5a140a8362c30ef5dfcac41d34b514f30772e35f8c3a1f3",
+      "bytes": 130328,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/b6298b0679b07177fa87816130ca2358c20de5d0/CHANGELOG.md"
+    },
+    {
+      "path": "docs/INDEX.md",
+      "git_blob_sha1": "fdaebb62bb8df15c3d7608b096442222abeaf851",
+      "sha256": "b7125600592cd1b5888ea62142f2f35a0b2476a7fda214d7154030c752d9e70b",
+      "bytes": 124850,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/b6298b0679b07177fa87816130ca2358c20de5d0/docs/INDEX.md"
+    },
+    {
+      "path": "docs/STATUS_INVARIANTS_NOTES.md",
+      "git_blob_sha1": "0c9881cb84f0da5efab32c2cca66026fc86fe658",
+      "sha256": "b0ca6c15b28f6fc1c6abfe5bf0bd8863fda92b9f0e389ed562ab5ce5bf011267",
+      "bytes": 8379,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/b6298b0679b07177fa87816130ca2358c20de5d0/docs/STATUS_INVARIANTS_NOTES.md"
+    },
+    {
+      "path": "pulse_gate_registry_v0.yml",
+      "git_blob_sha1": "64707427617202e31f0ff57eb215bf9caa4f0cfc",
+      "sha256": "42309ba8fed0d8558805a84bc785b6cb5aff0854b80bbbb6de251e37b97bc56b",
+      "bytes": 7295,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/b6298b0679b07177fa87816130ca2358c20de5d0/pulse_gate_registry_v0.yml"
+    },
+    {
+      "path": "PULSE_safe_pack_v0/tools/run_all.py",
+      "git_blob_sha1": "86feda8a80a8cde740f0e5251ae47603175d9d3d",
+      "sha256": "4d5af5c521eb69723b61486c01fe0c0ed5c7cd9014cd772ce2759028ec231ff7",
+      "bytes": 29595,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/b6298b0679b07177fa87816130ca2358c20de5d0/PULSE_safe_pack_v0/tools/run_all.py"
+    },
+    {
+      "path": "PULSE_safe_pack_v0/epf/epf_hazard_adapter.py",
+      "git_blob_sha1": "6e516310c1709e847af625716827183197ce6bd3",
+      "sha256": "6f2caf66eae5df0020aba49562f775127cf6094e25252171b34df150e46152d1",
+      "bytes": 26944,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/b6298b0679b07177fa87816130ca2358c20de5d0/PULSE_safe_pack_v0/epf/epf_hazard_adapter.py"
+    },
+    {
+      "path": "docs/STATUS_CONTRACT.md",
+      "git_blob_sha1": "dc3b0272df13fa011b7c51979822db1ceb1b0c49",
+      "sha256": "a4f9409294922d3b201d389b3a707035eef20cb0236e542cd291c05278a01c73",
+      "bytes": 9493,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/b6298b0679b07177fa87816130ca2358c20de5d0/docs/STATUS_CONTRACT.md"
+    },
+    {
+      "path": "docs/STATUS_INVARIANTS_TEST_PLAN_v0.md",
+      "git_blob_sha1": "76104608cc9de4df696add3997650ccab0d5d49f",
+      "sha256": "143531114c1aadd3834c0c22b3a385e27daa9a9a2e096d49767694319dbeb715",
+      "bytes": 9026,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/b6298b0679b07177fa87816130ca2358c20de5d0/docs/STATUS_INVARIANTS_TEST_PLAN_v0.md"
+    },
+    {
+      "path": "docs/compute/B2_SELECTED_RUNTIME_9aa85ca6.md",
+      "git_blob_sha1": "be26734618d89fd8ede1c32c2672e1b87208b80f",
+      "sha256": "71dfa44576598f277baf0d4354c06067d6d0922f7054b72ab4015a48d068ff50",
+      "bytes": 5551,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/b6298b0679b07177fa87816130ca2358c20de5d0/docs/compute/B2_SELECTED_RUNTIME_9aa85ca6.md"
+    },
+    {
+      "path": "docs/compute/B2_BOOTSTRAP_REQUESTS_3bfd068d.md",
+      "git_blob_sha1": "d9486c7ee662eaafa08b89527087cc369c4ea38c",
+      "sha256": "0845e6d1b39770b159a1618a41d8b8d454d4434ed1ec7a5d770cd27b863b39a7",
+      "bytes": 6252,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/b6298b0679b07177fa87816130ca2358c20de5d0/docs/compute/B2_BOOTSTRAP_REQUESTS_3bfd068d.md"
+    },
+    {
+      "path": "docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_OBSERVATION_v0.md",
+      "git_blob_sha1": "060ea626d149ed56f572b5d3ab026314bbc93c7e",
+      "sha256": "4cfffc7ea816e79133342529d9123cf5e4b52d4be878821622ec3ac0c55bedfa",
+      "bytes": 17341,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/b6298b0679b07177fa87816130ca2358c20de5d0/docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_OBSERVATION_v0.md"
+    },
+    {
+      "path": "docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_NATIVE_v0.md",
+      "git_blob_sha1": "6764eaf224d4664faabfd77250433fe944172db8",
+      "sha256": "2f8f7a3dd64912d4ba8936597e2122d041bb226586c0d63aabc15046ccdb6142",
+      "bytes": 24632,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/b6298b0679b07177fa87816130ca2358c20de5d0/docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_NATIVE_v0.md"
+    },
+    {
+      "path": "docs/compute/required_gate_idempotence_protocol_v0/inputs_v0.json",
+      "git_blob_sha1": "90e2c86d61351762f5fdc381e28d2182b53284d1",
+      "sha256": "dd70d0fe1fee4fd5ad9ba960647828160f595627281ed47af88098c6f09af66b",
+      "bytes": 6900,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/b6298b0679b07177fa87816130ca2358c20de5d0/docs/compute/required_gate_idempotence_protocol_v0/inputs_v0.json"
+    },
+    {
+      "path": "docs/compute/required_gate_idempotence_protocol_v0/protocol_proposal_v0.json",
+      "git_blob_sha1": "b7725cab95f6fe348111f7c31008c613f6fbe76e",
+      "sha256": "6df92cb2f5fb139606fe8ace66b9ee2bb2dd6b8db82e41c97ab8094425cdc225",
+      "bytes": 49965,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/b6298b0679b07177fa87816130ca2358c20de5d0/docs/compute/required_gate_idempotence_protocol_v0/protocol_proposal_v0.json"
+    },
+    {
+      "path": "docs/compute/required_gate_idempotence_protocol_v0/observation_mapping_v0.json",
+      "git_blob_sha1": "e00d064b33d17ebe4bda4b393d909c5eb9d08658",
+      "sha256": "304fe5bfb0351645f8aab83d3a64f1ff3639a20d6441364a267076fe7c4d60ff",
+      "bytes": 19666,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/b6298b0679b07177fa87816130ca2358c20de5d0/docs/compute/required_gate_idempotence_protocol_v0/observation_mapping_v0.json"
+    },
+    {
+      "path": "PULSE_safe_pack_v0/profiles/q3_reference_recomputation_v0.json",
+      "git_blob_sha1": "2f4ec486060a42fed5e05cec8629c59b04018cb7",
+      "sha256": "e31e390d3ee5619bad082a6b04b7b556cfbed1690f97e35bc972816cb48db666",
+      "bytes": 18256,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/b6298b0679b07177fa87816130ca2358c20de5d0/PULSE_safe_pack_v0/profiles/q3_reference_recomputation_v0.json"
+    },
+    {
+      "path": "ci/tools-tests.list",
+      "git_blob_sha1": "21029b6762528bf0fc31a2126cb486922755ebef",
+      "sha256": "4ca6ae37463948b0f825b09f6ccb45b19eb5b6e825315e6550e45fdfb3d9b3e2",
+      "bytes": 10531,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/b6298b0679b07177fa87816130ca2358c20de5d0/ci/tools-tests.list"
+    },
+    {
+      "path": "ci/pytest-tests.list",
+      "git_blob_sha1": "37f56467c94e63af5b88544e9c1f7af9c061e49d",
+      "sha256": "f3d032e96e751cc0b5dfa8657c52c2be8dfea3f56709bf986ca2e69b60ea4cc7",
+      "bytes": 2044,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/b6298b0679b07177fa87816130ca2358c20de5d0/ci/pytest-tests.list"
+    },
+    {
+      "path": "tools/check_required_gate_suite_contract_v0.py",
+      "git_blob_sha1": "6912b9128471cc605182a1d088a4603761cd9499",
+      "sha256": "34f873d39009e8ec9e0e71e67ccf4079e0801459645cfd7693bab37bcf17615e",
+      "bytes": 31259,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/b6298b0679b07177fa87816130ca2358c20de5d0/tools/check_required_gate_suite_contract_v0.py"
+    },
+    {
+      "path": "schemas/required_gate_suite_contract_v0.schema.json",
+      "git_blob_sha1": "229d67846646f1270e9503aae02b20308cdc7ecb",
+      "sha256": "66df57c8ecbdc137b376fbab5248c395bdda47e3094b7cee74e4606ca825d215",
+      "bytes": 17021,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/b6298b0679b07177fa87816130ca2358c20de5d0/schemas/required_gate_suite_contract_v0.schema.json"
+    },
+    {
+      "path": "PULSE_safe_pack_v0/tools/build_q3_reference_summary.py",
+      "git_blob_sha1": "22337d990b463e1c88937b395bea59ab7cd0a097",
+      "sha256": "1662ff2a60664f19716162d77303353dd012a335f267a24a7aba29b58f54e5a7",
+      "bytes": 31746,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/b6298b0679b07177fa87816130ca2358c20de5d0/PULSE_safe_pack_v0/tools/build_q3_reference_summary.py"
+    },
+    {
+      "path": "PULSE_safe_pack_v0/tools/check_q3_reference_summary.py",
+      "git_blob_sha1": "9543e857965e9b6e6f935c259956d514b5ec64c4",
+      "sha256": "08678fc83367375b17f799b61f92dfea15af440e2a071c548b8a47a72ebf8ac1",
+      "bytes": 40444,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/b6298b0679b07177fa87816130ca2358c20de5d0/PULSE_safe_pack_v0/tools/check_q3_reference_summary.py"
+    },
+    {
+      "path": "tools/build_pulsemech_compute_whole_runtime_observation_plan_v0.py",
+      "git_blob_sha1": "b9b49692a3172b08594d7b10ad6278ff3af85efb",
+      "sha256": "3c6c386dad934c21790002f1399c5748043298e321bf28bef2727780f62796d9",
+      "bytes": 262488,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/b6298b0679b07177fa87816130ca2358c20de5d0/tools/build_pulsemech_compute_whole_runtime_observation_plan_v0.py"
+    },
+    {
+      "path": "tools/check_pulsemech_compute_whole_runtime_observation_v0.py",
+      "git_blob_sha1": "2c8791a1f1dbc234f21f8cc6f10657815bed9e27",
+      "sha256": "b77266682a68783e7a870a188aebd9f07b0ca509206402d6ad49fd2435feb9d1",
+      "bytes": 611462,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/b6298b0679b07177fa87816130ca2358c20de5d0/tools/check_pulsemech_compute_whole_runtime_observation_v0.py"
+    }
+  ]
+}
