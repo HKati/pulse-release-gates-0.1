@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Add the [post-Q3 suite/dependency handoff](docs/compute/PULSEMECH_REQUIRED_GATE_SUITE_DEPENDENCY_HANDOFF_v1.md).
+  Reconcile all twelve unsupported gates with completed Q3 preservation,
+  selected B2 runtime/bootstrap work and the implemented synthetic B3 checker.
+  Record eight concrete decision groups, the Q3 integration inventory and
+  original R2 dependencies. Keep operational selections, actual acquisition,
+  release applicability and Step 5C/5D acceptance explicitly separate.
+
 - Add the [extraparadoxon relations-and-time research checkpoint](docs/PULSEMECH_EXTRAPARADOX_RELATIONS_AND_TIME_RESEARCH_STATUS_v0.md).
   Preserve the finite model, the all-finite-path intervening-operation proof,
   sufficient named-score observations and the ten-state counterexample.

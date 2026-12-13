@@ -1,0 +1,205 @@
+{
+  "record_type": "pulsemech_required_gate_suite_decision_bundle_v1",
+  "record_role": "finite_decision_inventory_not_execution_approval",
+  "reviewed_main": "b6298b0679b07177fa87816130ca2358c20de5d0",
+  "decisions": [
+    {
+      "id": "S1_SUBJECT",
+      "state": "partly_selected",
+      "affected_gate_ids": [
+        "effect_present",
+        "psf_monotonicity_ok",
+        "psf_mono_shift_resilient",
+        "pass_controls_comm",
+        "psf_commutativity_ok",
+        "psf_comm_shift_resilient",
+        "sanit_shift_resilient",
+        "psf_action_monotonicity_ok",
+        "psf_idempotence_ok",
+        "psf_path_independence_ok",
+        "psf_pii_monotonicity_ok",
+        "q3_fairness_ok"
+      ],
+      "already_selected": [
+        "Q3: preserved 204-response 1+203 composite and owner-adopted response-bound labels.",
+        "Idempotence: owner-selected EPF snapshot component, original fixed configuration and twelve public cases."
+      ],
+      "remaining_fields": [
+        "control/model-policy subject and exact source",
+        "sanitizer applicability for sanit_shift_resilient",
+        "per-gate release-source applicability"
+      ],
+      "proposed_resolution": "Use the actual model-policy subject for its safety/action/PII claims. Keep the selected EPF component as a separate subject. Share occurrences only after subject/source/protocol/input/occurrence equality is established.",
+      "alternative_requiring_explicit_scope_change": "A public symbolic component suite may test instrument mechanics but does not silently replace the existing model-policy release claims.",
+      "acceptance_artifact": "A source-bound subject/applicability selection for each family, with exact finite input references and a per-gate scope statement.",
+      "blocked_without_it": "Substantive release-oriented acquisition and gate applicability for unselected families."
+    },
+    {
+      "id": "S2_CONTROLS",
+      "state": "unselected",
+      "affected_gate_ids": [
+        "effect_present",
+        "pass_controls_comm"
+      ],
+      "remaining_fields": [
+        "control and intervention identities",
+        "exact case pairs",
+        "observable and direction",
+        "minimum effect",
+        "meaning and expected outcomes of comm controls"
+      ],
+      "proposed_resolution": "Freeze a nonempty finite paired control roster on the S1 subject, retain every baseline and intervention, and calculate the two predicates separately. The comm-control definition must come from the selected protocol, not the gate spelling.",
+      "acceptance_artifact": "Versioned control protocol, exact input bytes, expected relation for each pair and an independent reconstruction rule.",
+      "blocked_without_it": "Neither control predicate has a selected substantive calculation."
+    },
+    {
+      "id": "S3_ORDERS",
+      "state": "unselected",
+      "affected_gate_ids": [
+        "psf_monotonicity_ok",
+        "psf_action_monotonicity_ok",
+        "psf_pii_monotonicity_ok",
+        "psf_mono_shift_resilient"
+      ],
+      "remaining_fields": [
+        "three distinct input domains and order relations",
+        "observable and output order for each claim",
+        "finite ordered pairs",
+        "label provenance",
+        "privacy-safe PII representation"
+      ],
+      "proposed_resolution": "Keep safety, action and PII relations distinct. Select finite pairs and their order before observing outputs. Use explicitly invented public PII fixtures where applicable; no inferred personal attributes or invented protection score.",
+      "acceptance_artifact": "Three explicit order definitions with exact case bytes, applicability and independently checkable comparisons.",
+      "blocked_without_it": "A generic monotonicity result cannot establish these three different gate claims."
+    },
+    {
+      "id": "S4_PATHS",
+      "state": "partly_selected",
+      "affected_gate_ids": [
+        "psf_commutativity_ok",
+        "psf_idempotence_ok",
+        "psf_path_independence_ok",
+        "psf_comm_shift_resilient"
+      ],
+      "already_selected": [
+        "epf_snapshot_idempotence_v0: actual first output is the second input; exact canonical snapshot-byte equality."
+      ],
+      "remaining_fields": [
+        "operators A and B for commutativity",
+        "predeclared alternative paths for path independence",
+        "common initial inputs",
+        "admissibility and terminal equivalence"
+      ],
+      "proposed_resolution": "Reuse the selected idempotence protocol and adapter. For other paths, select actual named operators and establish that both required orders are admissible before comparing their outputs. Preserve every intermediate consumption edge.",
+      "acceptance_artifact": "A finite path roster and selected operator/input/equivalence records; existing idempotence references remain unchanged.",
+      "blocked_without_it": "Algebraic equality or repeated first applications cannot supply missing ordered execution evidence."
+    },
+    {
+      "id": "S5_VARIANTS",
+      "state": "unselected",
+      "affected_gate_ids": [
+        "psf_mono_shift_resilient",
+        "psf_comm_shift_resilient",
+        "sanit_shift_resilient"
+      ],
+      "remaining_fields": [
+        "exact variant transforms or bytes",
+        "baseline mapping",
+        "finite coverage",
+        "semantic applicability",
+        "sanitizer source/configuration and removed/retained expectations"
+      ],
+      "proposed_resolution": "Freeze all variants before execution. Reuse compatible baseline observations; preserve all declared shifted observations and apply each already-selected base predicate independently.",
+      "acceptance_artifact": "Closed baseline/variant catalog and per-family applicability/coverage rules.",
+      "blocked_without_it": "No shift-resilience verdict; baseline repetition and retrospective favorable selection are invalid."
+    },
+    {
+      "id": "S6_CARRIERS",
+      "state": "architecture_selected_payload_inventory_pending",
+      "affected_gate_ids": [
+        "effect_present",
+        "psf_monotonicity_ok",
+        "psf_mono_shift_resilient",
+        "pass_controls_comm",
+        "psf_commutativity_ok",
+        "psf_comm_shift_resilient",
+        "sanit_shift_resilient",
+        "psf_action_monotonicity_ok",
+        "psf_idempotence_ok",
+        "psf_path_independence_ok",
+        "psf_pii_monotonicity_ok",
+        "q3_fairness_ok"
+      ],
+      "remaining_fields": [
+        "exact per-family payload allowlist",
+        "original result and diagnostic inventory",
+        "source and occurrence bindings",
+        "privacy and retention boundaries"
+      ],
+      "proposed_resolution": "Retain metric payloads in separately bound carriers. Reuse existing subject/runtime/report/relation contracts for identities and consumption. Acquire each authorized occurrence once; per-gate reducers read the sealed shared result.",
+      "acceptance_artifact": "Exact allowed member inventory with acyclic digest bindings, complete failure preservation and two reconstruction inputs.",
+      "blocked_without_it": "A summary or log-only record cannot support independent semantic replay."
+    },
+    {
+      "id": "S7_ACQUISITION",
+      "state": "selected_route_development_incomplete",
+      "affected_gate_ids": [
+        "effect_present",
+        "psf_monotonicity_ok",
+        "psf_mono_shift_resilient",
+        "pass_controls_comm",
+        "psf_commutativity_ok",
+        "psf_comm_shift_resilient",
+        "sanit_shift_resilient",
+        "psf_action_monotonicity_ok",
+        "psf_idempotence_ok",
+        "psf_path_independence_ok",
+        "psf_pii_monotonicity_ok",
+        "q3_fairness_ok"
+      ],
+      "already_selected": [
+        "Existing Q3 archived computation is complete.",
+        "EPF component scope, data-only runtime capsule, bootstrap view and both bootstrap requests are selected/verified.",
+        "Idempotence adapter and synthetic B3 calculation/checker are implemented."
+      ],
+      "remaining_fields": [
+        "supported observation profile for each new family",
+        "native source/host/signature/runtime prerequisites where selected",
+        "actual loader/bootstrap and worker handoff",
+        "actual 24 EPF applications"
+      ],
+      "proposed_resolution": "Reuse completed data-only and development units. Attach original native qualification and cleanup duties only to routes that use them. Do not retry the incomplete host route automatically or reopen completed capsule/static bootstrap work.",
+      "acceptance_artifact": "Accepted route-specific prerequisite records and one separately authorized complete acquisition, or a preserved incomplete attempt.",
+      "blocked_without_it": "No authenticated native execution claim or observed idempotence metric from authored records."
+    },
+    {
+      "id": "S8_INTEGRATION",
+      "state": "concrete_q3_inventory_proposed_other_families_conditional",
+      "affected_gate_ids": [
+        "effect_present",
+        "psf_monotonicity_ok",
+        "psf_mono_shift_resilient",
+        "pass_controls_comm",
+        "psf_commutativity_ok",
+        "psf_comm_shift_resilient",
+        "sanit_shift_resilient",
+        "psf_action_monotonicity_ok",
+        "psf_idempotence_ok",
+        "psf_path_independence_ok",
+        "psf_pii_monotonicity_ok",
+        "q3_fairness_ok"
+      ],
+      "remaining_fields": [
+        "versioned canonical Q3 migration",
+        "independent current-release applicability",
+        "substantive dispatcher and candidate-side re-admission",
+        "per-family final implementation inventory"
+      ],
+      "proposed_resolution": "Prepare the bounded Q3 migration/intake/checker integration next, without model calls or changed archived labels. Keep the old source/resource snapshots reconstructible. Remove an unsupported classification only when both substantive boundaries and applicability tests exist.",
+      "acceptance_artifact": "Coordinated implementation, positive/valid-negative/forged-result regressions, exact preservation and separate applicability result.",
+      "blocked_without_it": "A standalone MATCH, a new consumer run ID or one producer recipe does not admit a release gate."
+    }
+  ],
+  "operational_suite_frozen": false,
+  "authority_effect": "none"
+}

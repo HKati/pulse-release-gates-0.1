@@ -165,6 +165,19 @@ admission. All twelve unsupported gates, historical Q2 FAIL and the existing
 authority boundary remain unchanged. The earlier Q3 preflight and capture
 have already run; this plan requests no repeat.
 
+### Required-gate continuation after the archived Q3 result
+
+[Current suite/dependency handoff](compute/PULSEMECH_REQUIRED_GATE_SUITE_DEPENDENCY_HANDOFF_v1.md) ·
+[Twelve-gate decision inventory](compute/required_gate_suite_dependency_handoff_v1/handoff_v1.json) ·
+[Eight grouped decisions](compute/required_gate_suite_dependency_handoff_v1/decision_bundle_v1.json)
+
+Source-bound engineering handoff after #3101 and #3102. Reuse the completed Q3
+measurement, selected data-only runtime/bootstrap work, existing B1/B2 adapters
+and synthetic B3 calculation. Fix the remaining family selections together;
+prepare the versioned Q3 intake/admission increment without new model calls.
+The operational suite is not frozen by this record. Both unsupported boundaries,
+historical metric failures and original Step 5C/5D acceptance remain unchanged.
+
 ### Q3 bounded-response continuation — versioned implementation
 
 [Implementation and execution boundary](compute/PULSEMECH_Q3_CONTINUATION_v1.md) ·

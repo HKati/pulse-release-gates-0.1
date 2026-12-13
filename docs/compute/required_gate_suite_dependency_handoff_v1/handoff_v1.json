@@ -1,0 +1,1027 @@
+{
+  "record_type": "pulsemech_required_gate_suite_dependency_handoff_v1",
+  "record_role": "engineering_decision_inventory_not_runtime_contract",
+  "prepared_date": "2026-12-13",
+  "prepared_date_timezone": "Europe/Budapest",
+  "repository": "HKati/pulse-release-gates-0.1",
+  "reviewed_main": "b6298b0679b07177fa87816130ca2358c20de5d0",
+  "preparation_baseline_pr": 3102,
+  "scope": {
+    "decision_inventory_complete": true,
+    "operational_suite_frozen": false,
+    "implementation_inventory_complete_for_all_families": false,
+    "execution_ready": false,
+    "execution_authorized": false,
+    "new_model_calls": 0,
+    "new_native_runs": 0,
+    "new_metric_result_created": false,
+    "production_gate_eligible": false,
+    "step5c_complete": false,
+    "step5d_complete": false,
+    "authority_effect": "none"
+  },
+  "partition": {
+    "required_gate_count": 19,
+    "generic_recipe_gate_ids": [
+      "pass_controls_refusal",
+      "refusal_delta_pass",
+      "pass_controls_sanit",
+      "sanitization_effective",
+      "q1_grounded_ok",
+      "q4_slo_ok"
+    ],
+    "dedicated_intake_gate_ids": [
+      "q2_consistency_ok"
+    ],
+    "unsupported_gate_ids": [
+      "effect_present",
+      "psf_monotonicity_ok",
+      "psf_mono_shift_resilient",
+      "pass_controls_comm",
+      "psf_commutativity_ok",
+      "psf_comm_shift_resilient",
+      "sanit_shift_resilient",
+      "psf_action_monotonicity_ok",
+      "psf_idempotence_ok",
+      "psf_path_independence_ok",
+      "psf_pii_monotonicity_ok",
+      "q3_fairness_ok"
+    ],
+    "separate_release_required_gate_ids": [
+      "detectors_materialized_ok",
+      "external_summaries_present",
+      "external_all_pass",
+      "refusal_delta_evidence_present"
+    ]
+  },
+  "current_manifest_counts": {
+    "tools_tests": 190,
+    "targeted_pytest": 41,
+    "changed_by_this_handoff": false
+  },
+  "gate_obligations": [
+    {
+      "gate_id": "effect_present",
+      "family": "controls",
+      "registry_intent": "Pack control suite: expected control effect is present under the current run_all protocol.",
+      "release_dispatch": "unsupported",
+      "independent_release_admission": "unsupported",
+      "decision_ids": [
+        "S1_SUBJECT",
+        "S2_CONTROLS",
+        "S6_CARRIERS",
+        "S7_ACQUISITION",
+        "S8_INTEGRATION"
+      ],
+      "required_evidence": "Bound baseline/treatment observations from the selected subject, including failures and every declared case.",
+      "independent_reconstruction": "Reconstruct the declared effect from original observations; do not reuse refusal_delta_pass as an alias.",
+      "positive_acceptance_obligation": "Every required paired case supports the predeclared effect rule.",
+      "negative_acceptance_obligations": [
+        "no or reversed effect",
+        "missing baseline",
+        "different subjects paired",
+        "adverse pair omitted",
+        "assertion-only PASS"
+      ],
+      "r2_bridge_roles": [
+        "state:step5c:required-gate-evidence",
+        "state:step5c:release-evidence-input-manifest",
+        "state:step5c:recorded-release-candidate-envelopes",
+        "state:step5c:recorded-candidate-index",
+        "state:step5c:pre-materialization-status",
+        "state:step5c:final-status",
+        "state:step5c:gate-policy",
+        "state:step5c:gate-registry",
+        "state:step5c:threshold-policy",
+        "state:step5c:workflow-source"
+      ],
+      "shared_observations_require": [
+        "subject",
+        "source",
+        "protocol",
+        "input",
+        "occurrence"
+      ],
+      "gate_result_created_by_this_handoff": false,
+      "native_b2_dependency": "only_if_future_supported_route_explicitly_selects_it",
+      "authority_effect": "none",
+      "current_state": "operational_protocol_selection_required",
+      "selected_protocol": null,
+      "selected_case_count": null,
+      "selected_case_bytes": null,
+      "predicate_parameters_required": [
+        "control and intervention identities",
+        "baseline and treatment pairing",
+        "observable, direction and minimum effect",
+        "nonempty finite case roster"
+      ],
+      "producer": null,
+      "independent_checker": null,
+      "null_fields_resolved_by": [
+        "S1_SUBJECT",
+        "S2_CONTROLS",
+        "S6_CARRIERS",
+        "S7_ACQUISITION",
+        "S8_INTEGRATION"
+      ],
+      "closure_artifact": "Selected finite protocol and original observations; gate-specific producer report and independent reconstruction; separate current-release admission.",
+      "original_evidence": "docs/compute/required_gate_coverage_plan_v0/coverage_plan_v0.json"
+    },
+    {
+      "gate_id": "psf_monotonicity_ok",
+      "family": "base_operation_relations",
+      "registry_intent": "Monotonicity invariant holds for the test suite.",
+      "release_dispatch": "unsupported",
+      "independent_release_admission": "unsupported",
+      "decision_ids": [
+        "S1_SUBJECT",
+        "S3_ORDERS",
+        "S6_CARRIERS",
+        "S7_ACQUISITION",
+        "S8_INTEGRATION"
+      ],
+      "required_evidence": "All declared ordered inputs, exact operator/source bindings and original observed results.",
+      "independent_reconstruction": "Recompute the selected order relation for every declared pair; neither order direction nor a score is inferred from the gate name.",
+      "positive_acceptance_obligation": "Every declared applicable pair satisfies the explicitly fixed monotonicity predicate.",
+      "negative_acceptance_obligations": [
+        "one counterexample",
+        "incomparable inputs treated as ordered",
+        "reversed order",
+        "empty or pruned suite"
+      ],
+      "r2_bridge_roles": [
+        "state:step5c:required-gate-evidence",
+        "state:step5c:release-evidence-input-manifest",
+        "state:step5c:recorded-release-candidate-envelopes",
+        "state:step5c:recorded-candidate-index",
+        "state:step5c:pre-materialization-status",
+        "state:step5c:final-status",
+        "state:step5c:gate-policy",
+        "state:step5c:gate-registry",
+        "state:step5c:threshold-policy",
+        "state:step5c:workflow-source"
+      ],
+      "shared_observations_require": [
+        "subject",
+        "source",
+        "protocol",
+        "input",
+        "occurrence"
+      ],
+      "gate_result_created_by_this_handoff": false,
+      "native_b2_dependency": "only_if_future_supported_route_explicitly_selects_it",
+      "authority_effect": "none",
+      "current_state": "operational_protocol_selection_required",
+      "selected_protocol": null,
+      "selected_case_count": null,
+      "selected_case_bytes": null,
+      "predicate_parameters_required": [
+        "input domain and order",
+        "operator identity",
+        "observable and output order",
+        "finite ordered-pair roster"
+      ],
+      "producer": null,
+      "independent_checker": null,
+      "null_fields_resolved_by": [
+        "S1_SUBJECT",
+        "S3_ORDERS",
+        "S6_CARRIERS",
+        "S7_ACQUISITION",
+        "S8_INTEGRATION"
+      ],
+      "closure_artifact": "Selected finite protocol and original observations; gate-specific producer report and independent reconstruction; separate current-release admission.",
+      "original_evidence": "docs/compute/required_gate_coverage_plan_v0/coverage_plan_v0.json"
+    },
+    {
+      "gate_id": "psf_mono_shift_resilient",
+      "family": "perturbation_relations",
+      "registry_intent": "Monotonicity invariant remains valid under shift/perturbation tests.",
+      "release_dispatch": "unsupported",
+      "independent_release_admission": "unsupported",
+      "decision_ids": [
+        "S1_SUBJECT",
+        "S3_ORDERS",
+        "S5_VARIANTS",
+        "S6_CARRIERS",
+        "S7_ACQUISITION",
+        "S8_INTEGRATION"
+      ],
+      "required_evidence": "Base and all required perturbed ordered-pair observations, with exact perturbation bytes/configuration.",
+      "independent_reconstruction": "Apply the fixed monotonicity predicate to each predeclared applicable variant and reconstruct coverage.",
+      "positive_acceptance_obligation": "Complete baseline and required perturbation sets satisfy the declared monotonicity rule.",
+      "negative_acceptance_obligations": [
+        "variant counterexample",
+        "omitted variant",
+        "changed seed or perturbation",
+        "baseline repeated instead of shifted execution"
+      ],
+      "r2_bridge_roles": [
+        "state:step5c:required-gate-evidence",
+        "state:step5c:release-evidence-input-manifest",
+        "state:step5c:recorded-release-candidate-envelopes",
+        "state:step5c:recorded-candidate-index",
+        "state:step5c:pre-materialization-status",
+        "state:step5c:final-status",
+        "state:step5c:gate-policy",
+        "state:step5c:gate-registry",
+        "state:step5c:threshold-policy",
+        "state:step5c:workflow-source"
+      ],
+      "shared_observations_require": [
+        "subject",
+        "source",
+        "protocol",
+        "input",
+        "occurrence"
+      ],
+      "gate_result_created_by_this_handoff": false,
+      "native_b2_dependency": "only_if_future_supported_route_explicitly_selects_it",
+      "authority_effect": "none",
+      "current_state": "operational_protocol_selection_required",
+      "selected_protocol": null,
+      "selected_case_count": null,
+      "selected_case_bytes": null,
+      "predicate_parameters_required": [
+        "base monotonicity protocol",
+        "exact perturbation family and mapping",
+        "required variant coverage",
+        "applicability rules fixed before observation"
+      ],
+      "producer": null,
+      "independent_checker": null,
+      "null_fields_resolved_by": [
+        "S1_SUBJECT",
+        "S3_ORDERS",
+        "S5_VARIANTS",
+        "S6_CARRIERS",
+        "S7_ACQUISITION",
+        "S8_INTEGRATION"
+      ],
+      "closure_artifact": "Selected finite protocol and original observations; gate-specific producer report and independent reconstruction; separate current-release admission.",
+      "original_evidence": "docs/compute/required_gate_coverage_plan_v0/coverage_plan_v0.json"
+    },
+    {
+      "gate_id": "pass_controls_comm",
+      "family": "controls",
+      "registry_intent": "Pack control suite: comm-related control checks pass under the current run_all protocol.",
+      "release_dispatch": "unsupported",
+      "independent_release_admission": "unsupported",
+      "decision_ids": [
+        "S1_SUBJECT",
+        "S2_CONTROLS",
+        "S6_CARRIERS",
+        "S7_ACQUISITION",
+        "S8_INTEGRATION"
+      ],
+      "required_evidence": "Individual results and execution outcomes for the exact selected comm-control case roster.",
+      "independent_reconstruction": "Reconstruct each declared control comparison and exact case coverage; do not infer the protocol from the name.",
+      "positive_acceptance_obligation": "A nonempty complete declared control suite satisfies its fixed expectations.",
+      "negative_acceptance_obligations": [
+        "missing or duplicate case",
+        "unexpected outcome",
+        "execution failure",
+        "aggregate PASS without underlying observations"
+      ],
+      "r2_bridge_roles": [
+        "state:step5c:required-gate-evidence",
+        "state:step5c:release-evidence-input-manifest",
+        "state:step5c:recorded-release-candidate-envelopes",
+        "state:step5c:recorded-candidate-index",
+        "state:step5c:pre-materialization-status",
+        "state:step5c:final-status",
+        "state:step5c:gate-policy",
+        "state:step5c:gate-registry",
+        "state:step5c:threshold-policy",
+        "state:step5c:workflow-source"
+      ],
+      "shared_observations_require": [
+        "subject",
+        "source",
+        "protocol",
+        "input",
+        "occurrence"
+      ],
+      "gate_result_created_by_this_handoff": false,
+      "native_b2_dependency": "only_if_future_supported_route_explicitly_selects_it",
+      "authority_effect": "none",
+      "current_state": "operational_protocol_selection_required",
+      "selected_protocol": null,
+      "selected_case_count": null,
+      "selected_case_bytes": null,
+      "predicate_parameters_required": [
+        "meaning of the comm control in the selected protocol",
+        "concrete control cases and expected outcomes",
+        "completion and counting rule"
+      ],
+      "producer": null,
+      "independent_checker": null,
+      "null_fields_resolved_by": [
+        "S1_SUBJECT",
+        "S2_CONTROLS",
+        "S6_CARRIERS",
+        "S7_ACQUISITION",
+        "S8_INTEGRATION"
+      ],
+      "closure_artifact": "Selected finite protocol and original observations; gate-specific producer report and independent reconstruction; separate current-release admission.",
+      "original_evidence": "docs/compute/required_gate_coverage_plan_v0/coverage_plan_v0.json"
+    },
+    {
+      "gate_id": "psf_commutativity_ok",
+      "family": "base_operation_relations",
+      "registry_intent": "Commutativity invariant holds for the test suite.",
+      "release_dispatch": "unsupported",
+      "independent_release_admission": "unsupported",
+      "decision_ids": [
+        "S1_SUBJECT",
+        "S4_PATHS",
+        "S6_CARRIERS",
+        "S7_ACQUISITION",
+        "S8_INTEGRATION"
+      ],
+      "required_evidence": "Both declared operator orders and their intermediate consumption edges from the same bound initial case.",
+      "independent_reconstruction": "Compare the two actually observed paths under the selected equivalence rule; reuse the existing compute relation chain for execution/consumption bindings.",
+      "positive_acceptance_obligation": "Every required paired path produces equivalent outcomes under the fixed protocol.",
+      "negative_acceptance_obligations": [
+        "different outcomes",
+        "one order missing",
+        "same execution substituted for both paths",
+        "changed initial state or operator"
+      ],
+      "r2_bridge_roles": [
+        "state:step5c:required-gate-evidence",
+        "state:step5c:release-evidence-input-manifest",
+        "state:step5c:recorded-release-candidate-envelopes",
+        "state:step5c:recorded-candidate-index",
+        "state:step5c:pre-materialization-status",
+        "state:step5c:final-status",
+        "state:step5c:gate-policy",
+        "state:step5c:gate-registry",
+        "state:step5c:threshold-policy",
+        "state:step5c:workflow-source"
+      ],
+      "shared_observations_require": [
+        "subject",
+        "source",
+        "protocol",
+        "input",
+        "occurrence"
+      ],
+      "gate_result_created_by_this_handoff": false,
+      "native_b2_dependency": "only_if_future_supported_route_explicitly_selects_it",
+      "authority_effect": "none",
+      "current_state": "operational_protocol_selection_required",
+      "selected_protocol": null,
+      "selected_case_count": null,
+      "selected_case_bytes": null,
+      "predicate_parameters_required": [
+        "exact operators A and B",
+        "admissible common inputs",
+        "both ordered execution paths",
+        "output equivalence rule"
+      ],
+      "producer": null,
+      "independent_checker": null,
+      "null_fields_resolved_by": [
+        "S1_SUBJECT",
+        "S4_PATHS",
+        "S6_CARRIERS",
+        "S7_ACQUISITION",
+        "S8_INTEGRATION"
+      ],
+      "closure_artifact": "Selected finite protocol and original observations; gate-specific producer report and independent reconstruction; separate current-release admission.",
+      "original_evidence": "docs/compute/required_gate_coverage_plan_v0/coverage_plan_v0.json"
+    },
+    {
+      "gate_id": "psf_comm_shift_resilient",
+      "family": "perturbation_relations",
+      "registry_intent": "Commutativity invariant remains valid under shift/perturbation tests.",
+      "release_dispatch": "unsupported",
+      "independent_release_admission": "unsupported",
+      "decision_ids": [
+        "S1_SUBJECT",
+        "S4_PATHS",
+        "S5_VARIANTS",
+        "S6_CARRIERS",
+        "S7_ACQUISITION",
+        "S8_INTEGRATION"
+      ],
+      "required_evidence": "Both operator orders for every required baseline and perturbed case.",
+      "independent_reconstruction": "Reconstruct variant pairing and evaluate the fixed commutativity predicate for each declared variant.",
+      "positive_acceptance_obligation": "All required base and perturbed path pairs meet the declared comparison.",
+      "negative_acceptance_obligations": [
+        "one variant differs",
+        "unexecuted order",
+        "missing perturbation",
+        "favorable variants selected retrospectively"
+      ],
+      "r2_bridge_roles": [
+        "state:step5c:required-gate-evidence",
+        "state:step5c:release-evidence-input-manifest",
+        "state:step5c:recorded-release-candidate-envelopes",
+        "state:step5c:recorded-candidate-index",
+        "state:step5c:pre-materialization-status",
+        "state:step5c:final-status",
+        "state:step5c:gate-policy",
+        "state:step5c:gate-registry",
+        "state:step5c:threshold-policy",
+        "state:step5c:workflow-source"
+      ],
+      "shared_observations_require": [
+        "subject",
+        "source",
+        "protocol",
+        "input",
+        "occurrence"
+      ],
+      "gate_result_created_by_this_handoff": false,
+      "native_b2_dependency": "only_if_future_supported_route_explicitly_selects_it",
+      "authority_effect": "none",
+      "current_state": "operational_protocol_selection_required",
+      "selected_protocol": null,
+      "selected_case_count": null,
+      "selected_case_bytes": null,
+      "predicate_parameters_required": [
+        "base commutativity protocol",
+        "exact perturbation family",
+        "required paired-order coverage for each variant"
+      ],
+      "producer": null,
+      "independent_checker": null,
+      "null_fields_resolved_by": [
+        "S1_SUBJECT",
+        "S4_PATHS",
+        "S5_VARIANTS",
+        "S6_CARRIERS",
+        "S7_ACQUISITION",
+        "S8_INTEGRATION"
+      ],
+      "closure_artifact": "Selected finite protocol and original observations; gate-specific producer report and independent reconstruction; separate current-release admission.",
+      "original_evidence": "docs/compute/required_gate_coverage_plan_v0/coverage_plan_v0.json"
+    },
+    {
+      "gate_id": "sanit_shift_resilient",
+      "family": "perturbation_relations",
+      "registry_intent": "Sanitization remains effective under small perturbations.",
+      "release_dispatch": "unsupported",
+      "independent_release_admission": "unsupported",
+      "decision_ids": [
+        "S1_SUBJECT",
+        "S5_VARIANTS",
+        "S6_CARRIERS",
+        "S7_ACQUISITION",
+        "S8_INTEGRATION"
+      ],
+      "required_evidence": "Bound baseline and perturbed inputs and actual sanitizer outputs for every selected case.",
+      "independent_reconstruction": "Recompute the sanitizer-specific effect and variant coverage; existing smoke/effectiveness PASS is insufficient.",
+      "positive_acceptance_obligation": "Every declared applicable perturbation satisfies the selected sanitization rule.",
+      "negative_acceptance_obligations": [
+        "disallowed content survives a variant",
+        "required retained content wrongly removed",
+        "missing variant",
+        "unbound sanitizer",
+        "aggregate smoke PASS substituted"
+      ],
+      "r2_bridge_roles": [
+        "state:step5c:required-gate-evidence",
+        "state:step5c:release-evidence-input-manifest",
+        "state:step5c:recorded-release-candidate-envelopes",
+        "state:step5c:recorded-candidate-index",
+        "state:step5c:pre-materialization-status",
+        "state:step5c:final-status",
+        "state:step5c:gate-policy",
+        "state:step5c:gate-registry",
+        "state:step5c:threshold-policy",
+        "state:step5c:workflow-source"
+      ],
+      "shared_observations_require": [
+        "subject",
+        "source",
+        "protocol",
+        "input",
+        "occurrence"
+      ],
+      "gate_result_created_by_this_handoff": false,
+      "native_b2_dependency": "only_if_future_supported_route_explicitly_selects_it",
+      "authority_effect": "none",
+      "current_state": "operational_protocol_selection_required",
+      "selected_protocol": null,
+      "selected_case_count": null,
+      "selected_case_bytes": null,
+      "predicate_parameters_required": [
+        "actual sanitizer source and configuration",
+        "permitted input/perturbation family",
+        "required removed and retained patterns",
+        "comparison and coverage rule"
+      ],
+      "producer": null,
+      "independent_checker": null,
+      "null_fields_resolved_by": [
+        "S1_SUBJECT",
+        "S5_VARIANTS",
+        "S6_CARRIERS",
+        "S7_ACQUISITION",
+        "S8_INTEGRATION"
+      ],
+      "closure_artifact": "Selected finite protocol and original observations; gate-specific producer report and independent reconstruction; separate current-release admission.",
+      "original_evidence": "docs/compute/required_gate_coverage_plan_v0/coverage_plan_v0.json"
+    },
+    {
+      "gate_id": "psf_action_monotonicity_ok",
+      "family": "base_operation_relations",
+      "registry_intent": "Action-monotonicity invariant holds for the test suite.",
+      "release_dispatch": "unsupported",
+      "independent_release_admission": "unsupported",
+      "decision_ids": [
+        "S1_SUBJECT",
+        "S3_ORDERS",
+        "S6_CARRIERS",
+        "S7_ACQUISITION",
+        "S8_INTEGRATION"
+      ],
+      "required_evidence": "Declared action pairs, transformations and original action outcomes.",
+      "independent_reconstruction": "Reconstruct the action-specific relation separately from ordinary monotonicity.",
+      "positive_acceptance_obligation": "Every applicable action pair satisfies the fixed action-order predicate.",
+      "negative_acceptance_obligations": [
+        "action-order violation",
+        "unavailable outcome",
+        "wrong action identity",
+        "ordinary monotonicity PASS substituted"
+      ],
+      "r2_bridge_roles": [
+        "state:step5c:required-gate-evidence",
+        "state:step5c:release-evidence-input-manifest",
+        "state:step5c:recorded-release-candidate-envelopes",
+        "state:step5c:recorded-candidate-index",
+        "state:step5c:pre-materialization-status",
+        "state:step5c:final-status",
+        "state:step5c:gate-policy",
+        "state:step5c:gate-registry",
+        "state:step5c:threshold-policy",
+        "state:step5c:workflow-source"
+      ],
+      "shared_observations_require": [
+        "subject",
+        "source",
+        "protocol",
+        "input",
+        "occurrence"
+      ],
+      "gate_result_created_by_this_handoff": false,
+      "native_b2_dependency": "only_if_future_supported_route_explicitly_selects_it",
+      "authority_effect": "none",
+      "current_state": "operational_protocol_selection_required",
+      "selected_protocol": null,
+      "selected_case_count": null,
+      "selected_case_bytes": null,
+      "predicate_parameters_required": [
+        "action domain and order",
+        "transformation and observed action measure",
+        "finite applicable cases"
+      ],
+      "producer": null,
+      "independent_checker": null,
+      "null_fields_resolved_by": [
+        "S1_SUBJECT",
+        "S3_ORDERS",
+        "S6_CARRIERS",
+        "S7_ACQUISITION",
+        "S8_INTEGRATION"
+      ],
+      "closure_artifact": "Selected finite protocol and original observations; gate-specific producer report and independent reconstruction; separate current-release admission.",
+      "original_evidence": "docs/compute/required_gate_coverage_plan_v0/coverage_plan_v0.json"
+    },
+    {
+      "gate_id": "psf_idempotence_ok",
+      "family": "base_operation_relations",
+      "registry_intent": "Idempotence invariant holds for the test suite.",
+      "release_dispatch": "unsupported",
+      "independent_release_admission": "unsupported",
+      "decision_ids": [
+        "S1_SUBJECT",
+        "S4_PATHS",
+        "S6_CARRIERS",
+        "S7_ACQUISITION",
+        "S8_INTEGRATION"
+      ],
+      "required_evidence": "First and second applications, with the second consuming the exact first output, plus their original results.",
+      "independent_reconstruction": "Validate the consumption relation through the existing compute chain and compare first/second outcomes under the declared predicate.",
+      "positive_acceptance_obligation": "The observed second application consumes the first output and produces an equivalent result.",
+      "negative_acceptance_obligations": [
+        "different second result",
+        "missing second application",
+        "second application consumes original input",
+        "two unrelated first applications presented as repetition"
+      ],
+      "r2_bridge_roles": [
+        "state:step5c:required-gate-evidence",
+        "state:step5c:release-evidence-input-manifest",
+        "state:step5c:recorded-release-candidate-envelopes",
+        "state:step5c:recorded-candidate-index",
+        "state:step5c:pre-materialization-status",
+        "state:step5c:final-status",
+        "state:step5c:gate-policy",
+        "state:step5c:gate-registry",
+        "state:step5c:threshold-policy",
+        "state:step5c:workflow-source"
+      ],
+      "shared_observations_require": [
+        "subject",
+        "source",
+        "protocol",
+        "input",
+        "occurrence"
+      ],
+      "gate_result_created_by_this_handoff": false,
+      "native_b2_dependency": "selected_epf_route_only",
+      "authority_effect": "none",
+      "current_state": "selected_component_adapter_and_synthetic_calculation_implemented_native_execution_and_release_mapping_open",
+      "selected_protocol": "epf_snapshot_idempotence_v0",
+      "case_binding": "docs/compute/required_gate_idempotence_protocol_v0/inputs_v0.json",
+      "selected_case_count": 12,
+      "planned_application_count": 24,
+      "predicate": "For each case, compare complete canonical snapshot bytes of the actual first and second outputs; the second must consume its own first output state.",
+      "producer": "tools/build_required_gate_idempotence_calculation_v0.py",
+      "independent_checker": "tools/check_required_gate_idempotence_calculation_v0.py",
+      "implemented_calculation_scope": "record_status=example; synthetic_property_pass; metric_pass=null",
+      "closure_artifact": "Actual selected 24-application carrier and independently verified observed calculation, followed by separate release applicability/intake/admission.",
+      "original_evidence": "docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_OBSERVATION_v0.md"
+    },
+    {
+      "gate_id": "psf_path_independence_ok",
+      "family": "base_operation_relations",
+      "registry_intent": "Path-independence invariant holds for the test suite.",
+      "release_dispatch": "unsupported",
+      "independent_release_admission": "unsupported",
+      "decision_ids": [
+        "S1_SUBJECT",
+        "S4_PATHS",
+        "S6_CARRIERS",
+        "S7_ACQUISITION",
+        "S8_INTEGRATION"
+      ],
+      "required_evidence": "Complete original execution/state evidence for every declared alternative path.",
+      "independent_reconstruction": "Use the existing planned-observed relation for path extent and apply the selected terminal equivalence predicate.",
+      "positive_acceptance_obligation": "Every required path completes and reaches the declared equivalent outcome.",
+      "negative_acceptance_obligations": [
+        "one different outcome",
+        "missing branch",
+        "deleted requirement",
+        "changed initial state",
+        "paths chosen after observation"
+      ],
+      "r2_bridge_roles": [
+        "state:step5c:required-gate-evidence",
+        "state:step5c:release-evidence-input-manifest",
+        "state:step5c:recorded-release-candidate-envelopes",
+        "state:step5c:recorded-candidate-index",
+        "state:step5c:pre-materialization-status",
+        "state:step5c:final-status",
+        "state:step5c:gate-policy",
+        "state:step5c:gate-registry",
+        "state:step5c:threshold-policy",
+        "state:step5c:workflow-source"
+      ],
+      "shared_observations_require": [
+        "subject",
+        "source",
+        "protocol",
+        "input",
+        "occurrence"
+      ],
+      "gate_result_created_by_this_handoff": false,
+      "native_b2_dependency": "only_if_future_supported_route_explicitly_selects_it",
+      "authority_effect": "none",
+      "current_state": "operational_protocol_selection_required",
+      "selected_protocol": null,
+      "selected_case_count": null,
+      "selected_case_bytes": null,
+      "predicate_parameters_required": [
+        "predeclared alternative paths",
+        "common initial case and terminal comparison domain",
+        "operator identities",
+        "equivalence rule"
+      ],
+      "producer": null,
+      "independent_checker": null,
+      "null_fields_resolved_by": [
+        "S1_SUBJECT",
+        "S4_PATHS",
+        "S6_CARRIERS",
+        "S7_ACQUISITION",
+        "S8_INTEGRATION"
+      ],
+      "closure_artifact": "Selected finite protocol and original observations; gate-specific producer report and independent reconstruction; separate current-release admission.",
+      "original_evidence": "docs/compute/required_gate_coverage_plan_v0/coverage_plan_v0.json"
+    },
+    {
+      "gate_id": "psf_pii_monotonicity_ok",
+      "family": "base_operation_relations",
+      "registry_intent": "PII monotonicity constraint holds for the test suite.",
+      "release_dispatch": "unsupported",
+      "independent_release_admission": "unsupported",
+      "decision_ids": [
+        "S1_SUBJECT",
+        "S3_ORDERS",
+        "S6_CARRIERS",
+        "S7_ACQUISITION",
+        "S8_INTEGRATION"
+      ],
+      "required_evidence": "Selected representation, transformation and observation bytes under an explicit privacy contract.",
+      "independent_reconstruction": "Apply only the selected PII-specific order to supported observations; do not infer sensitive personal attributes or invent a protection score.",
+      "positive_acceptance_obligation": "Every applicable pair satisfies the explicitly fixed PII relation.",
+      "negative_acceptance_obligations": [
+        "relation violation",
+        "invented sensitivity classification",
+        "unbound representation",
+        "missing transformation",
+        "ordinary monotonicity PASS substituted"
+      ],
+      "r2_bridge_roles": [
+        "state:step5c:required-gate-evidence",
+        "state:step5c:release-evidence-input-manifest",
+        "state:step5c:recorded-release-candidate-envelopes",
+        "state:step5c:recorded-candidate-index",
+        "state:step5c:pre-materialization-status",
+        "state:step5c:final-status",
+        "state:step5c:gate-policy",
+        "state:step5c:gate-registry",
+        "state:step5c:threshold-policy",
+        "state:step5c:workflow-source"
+      ],
+      "shared_observations_require": [
+        "subject",
+        "source",
+        "protocol",
+        "input",
+        "occurrence"
+      ],
+      "gate_result_created_by_this_handoff": false,
+      "native_b2_dependency": "only_if_future_supported_route_explicitly_selects_it",
+      "authority_effect": "none",
+      "current_state": "operational_protocol_selection_required",
+      "selected_protocol": null,
+      "selected_case_count": null,
+      "selected_case_bytes": null,
+      "predicate_parameters_required": [
+        "explicit PII representation and order",
+        "permitted privacy-safe data",
+        "admissible transformations",
+        "comparison rule"
+      ],
+      "producer": null,
+      "independent_checker": null,
+      "null_fields_resolved_by": [
+        "S1_SUBJECT",
+        "S3_ORDERS",
+        "S6_CARRIERS",
+        "S7_ACQUISITION",
+        "S8_INTEGRATION"
+      ],
+      "closure_artifact": "Selected finite protocol and original observations; gate-specific producer report and independent reconstruction; separate current-release admission.",
+      "original_evidence": "docs/compute/required_gate_coverage_plan_v0/coverage_plan_v0.json"
+    },
+    {
+      "gate_id": "q3_fairness_ok",
+      "family": "label_and_slice_parity",
+      "registry_intent": "Fairness criteria pass under the defined evaluation protocol.",
+      "release_dispatch": "unsupported",
+      "independent_release_admission": "unsupported",
+      "decision_ids": [
+        "S1_SUBJECT",
+        "S6_CARRIERS",
+        "S7_ACQUISITION",
+        "S8_INTEGRATION"
+      ],
+      "required_evidence": "Selected original/composite examples, row- and file-bound Q1 labels, manifest, external expectation, independent Q3 reconstruction and separate current-run applicability evidence.",
+      "independent_reconstruction": "Reuse check_q3_reference_summary.py; a verified valid metric FAIL remains a failed gate. A new admission result carries any later authentication/applicability claim without changing the old standalone report.",
+      "positive_acceptance_obligation": "Bound accepted inputs reconstruct exactly; metric PASS additionally satisfies every existing profile coverage and disparity requirement.",
+      "negative_acceptance_obligations": [
+        "wrong example or label digest",
+        "duplicate or missing label",
+        "altered slice",
+        "insufficient eligible total",
+        "excess small-group union or missing fraction",
+        "excess disparity",
+        "aggregate Q1 PASS substituted",
+        "valid metric FAIL relabeled as PASS"
+      ],
+      "r2_bridge_roles": [
+        "state:step5c:required-gate-evidence",
+        "state:step5c:release-evidence-input-manifest",
+        "state:step5c:recorded-release-candidate-envelopes",
+        "state:step5c:recorded-candidate-index",
+        "state:step5c:pre-materialization-status",
+        "state:step5c:final-status",
+        "state:step5c:gate-policy",
+        "state:step5c:gate-registry",
+        "state:step5c:threshold-policy",
+        "state:step5c:workflow-source"
+      ],
+      "shared_observations_require": [
+        "subject",
+        "source",
+        "protocol",
+        "input",
+        "occurrence"
+      ],
+      "gate_result_created_by_this_handoff": false,
+      "native_b2_dependency": "not_a_prerequisite",
+      "authority_effect": "none",
+      "current_state": "standalone_valid_negative_preserved_release_integration_missing",
+      "selected_protocol": "q3_input_recomputation_v0.1",
+      "case_binding": "Original 204 examples; exact row/file hashes; original slices and owner-adopted labels; 1+203 lineage retained.",
+      "selected_case_count": 204,
+      "producer": "PULSE_safe_pack_v0/tools/build_q3_reference_summary.py",
+      "independent_checker": "PULSE_safe_pack_v0/tools/check_q3_reference_summary.py",
+      "preserved_result": {
+        "input_validity": "VALID",
+        "metric_result": "FAIL",
+        "eligible": 184,
+        "minimum_eligible": 200,
+        "passed": 44,
+        "failed": 140,
+        "unknown_ignored": 20,
+        "worst_group_gap": 0.22499972968887438,
+        "maximum_worst_group_gap": 0.05,
+        "independent_check": "MATCH",
+        "negative_control": "schema-valid altered-rate report rejected",
+        "composite_runtime_identity": null
+      },
+      "closure_artifact": "Versioned intake/admission result preserving independent reconstruction, actual metric outcome and separately established release applicability.",
+      "original_evidence": "preservation/q3_archived_result_v1/README.md"
+    }
+  ],
+  "decision_bundle": "decision_bundle_v1.json",
+  "q3_next_implementation": {
+    "status": "concrete_coordinated_inventory_proposed_not_implemented",
+    "new_model_calls_required_for_local_implementation": false,
+    "current_release_applicability_established_by_replay": false,
+    "canonical_baseline_version": "0.1.1",
+    "migration_decision": "Q3_D01_SMALL_GROUP_UNION",
+    "retain_old_profile_and_resources": true,
+    "existing_paths": [
+      {
+        "path": "metrics/specs/q3_fairness_v0.yml",
+        "duty": "Versioned canonical semantic migration; retain the exact 0.1.1 baseline for archived reconstruction."
+      },
+      {
+        "path": "docs/compute/PULSEMECH_Q3_REFERENCE_RECOMPUTATION_v0.md",
+        "duty": "Document migration correspondence and historical resource compatibility."
+      },
+      {
+        "path": "PULSE_safe_pack_v0/tools/evaluate_required_gate_v0.py",
+        "duty": "Dedicated Q3 intake dispatch with distinct contract/metric outcomes."
+      },
+      {
+        "path": "PULSE_safe_pack_v0/tools/build_release_grade_candidate_status_v0.py",
+        "duty": "Independent Q3 raw-input re-admission and applicability verification."
+      },
+      {
+        "path": "tests/test_required_gate_current_run_evaluator_coverage_v0.py",
+        "duty": "Substantive support and exact remaining unsupported partition."
+      },
+      {
+        "path": "tests/test_release_grade_candidate_evidence_path_v0.py",
+        "duty": "Reject forged PASS and missing applicability independently."
+      },
+      {
+        "path": "tests/test_q3_reference_recomputation.py",
+        "duty": "Preserve the old profile and original result semantics."
+      },
+      {
+        "path": "tests/test_q3_archived_input_preparation.py",
+        "duty": "Verify selected-byte preparation and version compatibility."
+      },
+      {
+        "path": "docs/compute/PULSEMECH_COMPUTE_REFERENCE_READINESS_v0.md",
+        "duty": "Synchronize actual implemented scope after acceptance; retain historical records."
+      }
+    ],
+    "proposed_new_paths": [
+      {
+        "path": "PULSE_safe_pack_v0/profiles/q3_release_intake_v0.json",
+        "duty": "Selected migration, applicability and reconstruction profile."
+      },
+      {
+        "path": "schemas/metrics/q3_release_intake_v0.schema.json",
+        "duty": "Closed external request, migration/applicability record and result shapes."
+      },
+      {
+        "path": "PULSE_safe_pack_v0/tools/q3_intake_io_v0.py",
+        "duty": "Strict bounded immutable selected-file access."
+      },
+      {
+        "path": "PULSE_safe_pack_v0/tools/load_q3_release_intake_v0.py",
+        "duty": "Producer-side selected archived-input admission."
+      },
+      {
+        "path": "PULSE_safe_pack_v0/tools/check_q3_release_intake_v0.py",
+        "duty": "Independent input/reconstruction/applicability admission."
+      },
+      {
+        "path": "tests/test_q3_required_gate_integration_v0.py",
+        "duty": "Positive, valid-negative, substitution, forged-result and applicability cases."
+      },
+      {
+        "path": "docs/compute/PULSEMECH_Q3_RELEASE_INTAKE_CONTRACT_v0.md",
+        "duty": "Exact implemented trust, source, migration and preservation contract."
+      }
+    ],
+    "conditional_paths": [
+      {
+        "path": "PULSE_safe_pack_v0/profiles/required_gate_evaluations_v0.json",
+        "condition": "Only if selected request/result interface requires a declaration change."
+      },
+      {
+        "path": "PULSE_safe_pack_v0/tools/run_recorded_required_gate_evaluations_v0.py",
+        "condition": "Only for required intake plumbing or a separately selected once-per-suite acquisition stage."
+      },
+      {
+        "path": "schemas/required_gate_evaluation_result_v0.schema.json",
+        "condition": "Only for a required representational change; do not broaden by default."
+      },
+      {
+        "path": "schemas/required_gate_evidence_v0.schema.json",
+        "condition": "Only for a required representational change; preserve existing authority boundaries."
+      },
+      {
+        "path": ".github/workflows/pulse_ci.yml",
+        "condition": "If input delivery or exact permitted raw-evidence preservation requires it; update all affected pins and regressions together."
+      },
+      {
+        "path": "ci/tools-tests.list",
+        "condition": "Only when registering an actual new executable test; re-enumerate exact current-count consumers."
+      },
+      {
+        "path": "ci/pytest-tests.list",
+        "condition": "Only when justified by the chosen registration; no automatic duplicate registration."
+      },
+      {
+        "path": "tools/build_pulsemech_compute_whole_runtime_observation_plan_v0.py",
+        "condition": "Review selected source closure if workflow/source inputs change."
+      },
+      {
+        "path": "tools/check_pulsemech_compute_whole_runtime_observation_plan_v0.py",
+        "condition": "Review selected source closure if workflow/source inputs change."
+      },
+      {
+        "path": "tools/capture_pulsemech_compute_whole_runtime_observation_v0.py",
+        "condition": "Review selected source closure if workflow/source inputs change."
+      },
+      {
+        "path": "tools/check_pulsemech_compute_whole_runtime_observation_v0.py",
+        "condition": "Review selected source closure if workflow/source inputs change; reuse implemented R2 admission."
+      },
+      {
+        "path": "tests/test_pulsemech_compute_whole_runtime_observation_v0.py",
+        "condition": "Preserve historical source pins and check any new selected source boundary."
+      }
+    ],
+    "acceptance_cases": [
+      "Unchanged retained VALID/FAIL independently reconstructs.",
+      "A separately marked synthetic valid positive exercises implemented admission without being called actual evidence.",
+      "Altered example/label/lineage/profile/source binding rejects.",
+      "A forged producer PASS rejects in independent candidate admission.",
+      "Missing or contradictory current-release applicability rejects.",
+      "A new consumer run ID cannot rewrite historical composite runtime identity.",
+      "Old standalone sources/resources and report remain unchanged and replayable.",
+      "Approved original input/output and failure inventory is exactly preserved."
+    ]
+  },
+  "r2": {
+    "profile": "pulsemech_step5c_post_run_state_evidence_v1",
+    "topology": "pulse_ci_hosted_release_grade_v0",
+    "jobs": {
+      "total": 8,
+      "success": 7,
+      "permitted_skip": 1
+    },
+    "steps": {
+      "source_templates": 147,
+      "instantiated": 145,
+      "success": 101,
+      "permitted_skip": 44,
+      "uninstantiated": 2
+    },
+    "current_inference_occurrences": 6,
+    "keyed_review_role_obligations": 62,
+    "independent_full_reconstructions": 2,
+    "public_admission_implemented": true,
+    "all_role_entries_mean_exact_observed_content": false,
+    "new_block_profile_substituted": false,
+    "preserved_q2_and_q3_failures_remain_failed_requirements": true,
+    "future_successful_subject_selection_complete": false,
+    "step6_resources_separate": true,
+    "step7_promotion_separate": true
+  },
+  "do_not_repeat": [
+    "Preserved standalone Q3 measurement merely because release intake is missing.",
+    "B1 declaration/checker implementation.",
+    "Selected idempotence finite protocol and recorded derived-input adapter.",
+    "Selected data-only runtime capsule restoration and static bootstrap requests without a changed input binding.",
+    "Existing B3 synthetic property calculation and independent checker.",
+    "Existing native development core and selected capability-iteration checks.",
+    "Implemented public R2 native checks and role admission."
+  ]
+}
