@@ -5297,12 +5297,30 @@ _HOSTED_ORDER_HISTORICAL_REPLACEMENTS = (
  )
 
 
+def _workflow_before_tools_tests_180_budget(raw):
+    """Restore only the reviewed tools-tests budget delta for historical tests."""
+    assert hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest() == (
+        'a1a4c2a9474a8dce1f306816e21467ae29ac3bca'
+    ), 'unreviewed hosted-order workflow bytes'
+    before_job, separator, tools_job = raw.partition(b'  tools-tests:\n')
+    assert separator and raw.count(separator) == 1
+    current = b'    timeout-minutes: 180\n'
+    assert tools_job.count(current) == 1
+    restored = before_job + separator + tools_job.replace(
+        current, b'    timeout-minutes: 120\n', 1)
+    assert hashlib.sha1(b'blob ' + str(len(restored)).encode() + b'\0' + restored).hexdigest() == (
+        'd80f7b77ef710d4797a6127c7b28727eba1e961d'
+    ), 'pre-180-minute smoke-budget workflow checkpoint mismatch'
+    return restored
+
+
 def _workflow_before_setup_python_v710(raw):
     """Remove only the reviewed setup-python delta from current test inputs.
 
     Keep the independently reviewed upload-artifact update intact for its
     existing inverse; both intermediate and historical byte identities bind.
     """
+    raw = _workflow_before_tools_tests_180_budget(raw)
     assert hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest() == (
         'd80f7b77ef710d4797a6127c7b28727eba1e961d'
     ), 'unreviewed hosted-order workflow bytes'
@@ -5395,7 +5413,7 @@ def _workflow_before_hosted_evidence_ordering(raw=None):
         raw = (ROOT / BUILDER.SUBJECT_WORKFLOW_PATH).read_bytes()
     # Inversion must not erase an unreviewed edit inside a replaced region.
     assert hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest() == (
-        'd80f7b77ef710d4797a6127c7b28727eba1e961d'
+        'a1a4c2a9474a8dce1f306816e21467ae29ac3bca'
     ), 'unreviewed hosted-order workflow bytes'
     raw = _workflow_before_q2_intake(raw)
     for current, historical in _HOSTED_ORDER_HISTORICAL_REPLACEMENTS:
@@ -5454,7 +5472,7 @@ def test_hosted_order_history_preserves_job_step_and_input_inventory():
 
 
 @pytest.mark.parametrize(('before', 'after'), [
-    (b'    timeout-minutes: 120\n', b'    timeout-minutes: 121\n'),
+    (b'    timeout-minutes: 180\n', b'    timeout-minutes: 181\n'),
     (b'permissions:\n  contents: read\n', b'permissions:\n  contents: write\n'),
     (b'        default: "false"\n', b'        default: "true"\n'),
     (b"steps.llamaguard_evidence_upload.outcome == 'success'",
@@ -5509,7 +5527,7 @@ def test_smoke_budget_all_workflow_pins_require_the_same_reviewed_bytes(side):
     path = module.SUBJECT_WORKFLOW_PATH
     data = (ROOT / path).read_bytes()
     current = hashlib.sha1(b'blob ' + str(len(data)).encode() + b'\0' + data).hexdigest()
-    assert current == 'd80f7b77ef710d4797a6127c7b28727eba1e961d'
+    assert current == 'a1a4c2a9474a8dce1f306816e21467ae29ac3bca'
     assert module.EXPECTED_SUBJECT_WORKFLOW_BLOB_SHA1 == current
     for values in vars(module).values():
         if isinstance(values, dict) and path in values:
@@ -5522,7 +5540,7 @@ def test_smoke_budget_d3_d6_pins_require_the_same_reviewed_bytes(side):
     path = BUILDER.SUBJECT_WORKFLOW_PATH
     data = (ROOT / path).read_bytes()
     current = hashlib.sha1(b'blob ' + str(len(data)).encode() + b'\0' + data).hexdigest()
-    assert current == 'd80f7b77ef710d4797a6127c7b28727eba1e961d'
+    assert current == 'a1a4c2a9474a8dce1f306816e21467ae29ac3bca'
     pins = module._D3_SOURCE_PINS
     items = list(pins.items()) if isinstance(pins, dict) else list(pins)
     selected = [pin for name, pin in items if name == path]
@@ -5531,7 +5549,7 @@ def test_smoke_budget_d3_d6_pins_require_the_same_reviewed_bytes(side):
 
 
 @pytest.mark.parametrize('side', ['builder', 'checker'])
-@pytest.mark.parametrize('minutes', [15, 30, 31, 46, 45, 119, 121])
+@pytest.mark.parametrize('minutes', [15, 30, 31, 46, 45, 119, 120, 121, 179, 181])
 def test_smoke_budget_stale_or_unreviewed_rehashed_sources_fail_closed(
     source_fixture, monkeypatch, side, minutes,
 ):
@@ -5542,7 +5560,7 @@ def test_smoke_budget_stale_or_unreviewed_rehashed_sources_fail_closed(
         if kwargs.get('path') == module.SUBJECT_WORKFLOW_PATH:
             prefix, job = obj.data.split(b'  tools-tests:\n')
             data = prefix + b'  tools-tests:\n' + job.replace(
-                b'    timeout-minutes: 120\n',
+                b'    timeout-minutes: 180\n',
                 ('    timeout-minutes: %s\n' % minutes).encode(), 1)
             assert data != obj.data
             new_blob = hashlib.sha1(b'blob ' + str(len(data)).encode() + b'\0' + data).hexdigest()

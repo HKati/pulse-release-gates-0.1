@@ -74,7 +74,7 @@ def test_tools_smoke_setup_pins_the_actual_replay_requirement():
                   if step.get('uses', '').startswith('actions/setup-python@')]
         assert len(setups) == 1
         assert setups[0]['with']['python-version'] == version
-    assert doc['jobs']['tools-tests']['timeout-minutes'] == '120'
+    assert doc['jobs']['tools-tests']['timeout-minutes'] == '180'
     assert all('continue-on-error' not in step for step in doc['jobs']['tools-tests']['steps'])
 
 
