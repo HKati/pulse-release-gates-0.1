@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Increase the `PULSE CI` Tools smoke tests job budget from 120 to 180 minutes
+  so the existing sequential smoke and targeted pytest suites share a usable
+  completion window. Renew the exact workflow source pins and their existing
+  regressions while preserving historical checkpoints, job topology, test
+  manifests and failure propagation.
+
+- Preserve the [independently checked archived Q3 result](preservation/q3_archived_result_v1/README.md)
+  from 204 owner-adopted AI reference labels. Retain the valid metric FAIL,
+  both failure reasons, exact independent reconstruction and altered-rate
+  rejection. Keep the 1+203 lineage and separate release/Step 5C/5D boundaries.
+
 - Preserve the [Q3/Q1 assisted annotation review package](preservation/q3_q1_review_assisted_v1/README.md)
   with 204 response-bound AI proposals, the review workbook, original example
   bindings and recorded structural checks. Keep all human decisions pending
