@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Add the [extraparadoxon relations-and-time research checkpoint](docs/PULSEMECH_EXTRAPARADOX_RELATIONS_AND_TIME_RESEARCH_STATUS_v0.md).
+  Preserve the finite model, the all-finite-path intervening-operation proof,
+  sufficient named-score observations and the ten-state counterexample.
+  Map the result to the Workshop dimension-opening requirements and embed
+  reproducible checks and bound results; physical-time correspondence remains open.
+
 - Increase the `PULSE CI` Tools smoke tests job budget from 120 to 180 minutes
   so the existing sequential smoke and targeted pytest suites share a usable
   completion window. Renew the exact workflow source pins and their existing

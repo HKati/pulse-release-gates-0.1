@@ -85,3 +85,13 @@ python -m unittest discover -s examples/rve_two_projections_v0 -p "test_rve_two_
 ```
 
 The first command prints the reference report to standard output. Each row of the audit pairs a claim with the domain on which it was tested. The proof for arbitrary finite sequences concerns the declared operation family with fixed column names. Reconstruction of individual first-sheet relations, physical correspondence, a global irreversible direction and the physical extraparadoxon direction are separate questions. RVE remains a proposed research concept. This example has diagnostic scope and `authority_effect = none`.
+
+## Research continuation
+
+The [relations-and-time checkpoint](PULSEMECH_EXTRAPARADOX_RELATIONS_AND_TIME_RESEARCH_STATUS_v0.md)
+continues this operation rule. Specified endpoint relations, or the sufficient
+named-score observations, imply a necessary internal C operation in every
+admissible connecting history. Equal first-sheet measurements and equal
+available-operation sets alone do not establish that conclusion. The note
+includes a ten-state counterexample and reproducible checks. Physical-time
+correspondence remains open; `authority_effect = none`.
