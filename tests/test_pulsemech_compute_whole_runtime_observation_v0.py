@@ -1462,6 +1462,11 @@ def test_inference_extent_cannot_be_repaired_by_names_or_equal_bytes(source_fixt
     with pytest.raises(VERIFIER.VerificationError): inference_projection(source_fixture, mutate=change)
 
 
+# Current example carrier: 96 bound source files and five fixed metadata records.
+# Retain a fixed expected extent independently of the generated plan/ZIP.
+CURRENT_PREPARED_MEMBER_COUNT = 101
+
+
 def prepared_fixture_members(source_fixture):
     """Independently encode the declared prepared-carrier member contract."""
     f = source_fixture
@@ -1724,7 +1729,7 @@ def test_two_real_prepares_preserve_the_complete_declared_source_set(
         assert diagnostic['record_status'] == 'example'
         assert diagnostic['output_sha256'] == digest(raw)
         assert diagnostic['output_size_bytes'] == len(raw)
-        assert diagnostic['member_count'] == len(expected_members) == 84
+        assert diagnostic['member_count'] == len(expected_members) == CURRENT_PREPARED_MEMBER_COUNT
         assert diagnostic['authority_boundary'] == VERIFIER.AUTHORITY_BOUNDARY
         plan, members, stored_raw = read_prepared_example(f, target)
         assert plan == f.plan and stored_raw == raw
@@ -4054,7 +4059,7 @@ def test_preattest_actual_restore_shell_with_local_mock_download(source_fixture,
 
 def test_preattest_mapping_does_not_promote_runtime_completion(source_fixture):
     assert len(source_fixture.plan['state_templates']) == 62 and len(source_fixture.plan['source_inventory']) == 96
-    assert len(prepared_fixture_members(source_fixture)) == 84
+    assert len(prepared_fixture_members(source_fixture)) == CURRENT_PREPARED_MEMBER_COUNT
     assert 'evidence_profile' not in source_fixture.plan
     assert source_fixture.plan['authority_boundary']['authority_effect'] == 'none'
     with pytest.raises(VERIFIER.VerificationError, match='declared_state_evidence_incomplete'):
@@ -4350,7 +4355,7 @@ def test_required_argument_role_remains_unavailable_until_runtime_integration(so
     plan = source_fixture.plan
     assert len(plan['state_templates']) == 62
     assert len(plan['source_inventory']) == 96
-    assert len(prepared_fixture_members(source_fixture)) == 84
+    assert len(prepared_fixture_members(source_fixture)) == CURRENT_PREPARED_MEMBER_COUNT
     assert 'evidence_profile' not in plan
     packet = runtime_projection_example(source_fixture)
     state = next(row for row in packet['state_observations'] if row['state_id'] == REQUIRED_ARGUMENT_STATE)
@@ -4674,7 +4679,7 @@ def test_bundle_actual_copy_shells_match_synthetic_preservation(tmp_path, source
 def test_bundle_mapping_does_not_change_role_inventory_or_runtime_acceptance(source_fixture):
     assert len(source_fixture.plan['state_templates']) == 62
     assert len(source_fixture.plan['source_inventory']) == 96
-    assert len(prepared_fixture_members(source_fixture)) == 84
+    assert len(prepared_fixture_members(source_fixture)) == CURRENT_PREPARED_MEMBER_COUNT
     source = (SOURCES / 'check_pulsemech_compute_whole_runtime_observation_v0.py').read_text()
     assert 'declared_state_evidence_incomplete' in source
     assert not any('artifact_id' in s for s in source_fixture.plan['state_templates'])
@@ -4932,7 +4937,7 @@ def test_provenance_exact_r21_shell_uses_five_synthetic_contents(source_fixture,
 def test_provenance_mapping_keeps_full_role_extent_and_unaccepted_evidence(source_fixture):
     plan = source_fixture.plan
     assert len(plan['state_templates']) == 62 and len(plan['source_inventory']) == 96
-    assert len(prepared_fixture_members(source_fixture)) == 84
+    assert len(prepared_fixture_members(source_fixture)) == CURRENT_PREPARED_MEMBER_COUNT
     packet = runtime_projection_example(source_fixture)
     with pytest.raises(VERIFIER.VerificationError, match='declared_state_evidence_incomplete'):
         VERIFIER._require_declared_state_completion(plan, packet, {})
@@ -5227,7 +5232,7 @@ def test_floor_actual_shell_reads_current_pre_materialization_files_only(source_
 def test_floor_local_mapping_preserves_global_extent_and_runtime_acceptance_stop(source_fixture):
     assert len(source_fixture.plan['state_templates']) == 62
     assert len(source_fixture.plan['source_inventory']) == 96
-    assert len(prepared_fixture_members(source_fixture)) == 84
+    assert len(prepared_fixture_members(source_fixture)) == CURRENT_PREPARED_MEMBER_COUNT
     rows, steps = provenance_rows(source_fixture.plan)
     assert rows['status-baseline']['state_id'] != rows['pre-materialization-status']['state_id']
     assert rows['status-baseline']['state_id'] != rows['final-status']['state_id']
@@ -5626,7 +5631,7 @@ def test_smoke_budget_new_workflow_is_preserved_without_evidence_promotion(sourc
     assert prepared_fixture_members(source_fixture)['sources/' + BUILDER.SUBJECT_WORKFLOW_PATH] == data
     assert len(source_fixture.plan['state_templates']) == 62
     assert len(source_fixture.plan['source_inventory']) == 96
-    assert len(prepared_fixture_members(source_fixture)) == 84
+    assert len(prepared_fixture_members(source_fixture)) == CURRENT_PREPARED_MEMBER_COUNT
     assert 'evidence_profile' not in source_fixture.plan
     with pytest.raises(VERIFIER.VerificationError, match='declared_state_evidence_incomplete'):
         VERIFIER._require_declared_state_completion(source_fixture.plan, runtime_projection_example(source_fixture), {})
@@ -5890,7 +5895,7 @@ def test_lg_preservation_actual_copy_shell_is_bounded_local_evidence(source_fixt
 def test_lg_preservation_keeps_full_state_profile_unfinished(source_fixture):
     assert len(source_fixture.plan['state_templates']) == 62
     assert len(source_fixture.plan['source_inventory']) == 96
-    assert len(prepared_fixture_members(source_fixture)) == 84
+    assert len(prepared_fixture_members(source_fixture)) == CURRENT_PREPARED_MEMBER_COUNT
     assert 'evidence_profile' not in source_fixture.plan
     assert source_fixture.plan['authority_boundary']['authority_effect'] == 'none'
     with pytest.raises(VERIFIER.VerificationError, match='declared_state_evidence_incomplete'):
@@ -6158,7 +6163,7 @@ def test_lg_attestation_actual_summary_binding_reads_three_files(tmp_path, lg_at
 
 def test_lg_attestation_mapping_still_cannot_satisfy_runtime_completion(source_fixture):
     assert len(source_fixture.plan['source_inventory']) == 96
-    assert len(prepared_fixture_members(source_fixture)) == 84
+    assert len(prepared_fixture_members(source_fixture)) == CURRENT_PREPARED_MEMBER_COUNT
     assert len(source_fixture.plan['state_templates']) == 62
     assert 'evidence_profile' not in source_fixture.plan
     assert source_fixture.plan['authority_boundary'] == BUILDER.AUTHORITY_BOUNDARY
@@ -6429,7 +6434,7 @@ def test_lg_production_hash_only_input_helper_is_not_content_admission(tmp_path,
 
 def test_lg_production_mapping_keeps_completion_closed(source_fixture):
     assert len(source_fixture.plan['source_inventory']) == 96
-    assert len(prepared_fixture_members(source_fixture)) == 84
+    assert len(prepared_fixture_members(source_fixture)) == CURRENT_PREPARED_MEMBER_COUNT
     assert len(source_fixture.plan['state_templates']) == 62
     assert 'evidence_profile' not in source_fixture.plan
     assert source_fixture.plan['authority_boundary'] == BUILDER.AUTHORITY_BOUNDARY
@@ -6698,7 +6703,7 @@ def test_pre_attest_postcondition_hash_failure_does_not_reach_success(tmp_path):
 def test_pre_attest_postcondition_mapping_keeps_completion_and_inventory_unchanged(source_fixture):
     assert len(source_fixture.plan['state_templates']) == 62
     assert len(source_fixture.plan['source_inventory']) == 96
-    assert len(prepared_fixture_members(source_fixture)) == 84
+    assert len(prepared_fixture_members(source_fixture)) == CURRENT_PREPARED_MEMBER_COUNT
     assert 'evidence_profile' not in source_fixture.plan
     assert source_fixture.plan['authority_boundary']['authority_effect'] == 'none'
     with pytest.raises(VERIFIER.VerificationError, match='declared_state_evidence_incomplete'):
@@ -7009,7 +7014,7 @@ def test_final_postcondition_hash_failure_propagates_without_success(tmp_path):
 def test_final_postcondition_keeps_completion_barrier_and_all_inventories(source_fixture):
     assert len(source_fixture.plan['state_templates']) == 62
     assert len(source_fixture.plan['source_inventory']) == 96
-    assert len(prepared_fixture_members(source_fixture)) == 84
+    assert len(prepared_fixture_members(source_fixture)) == CURRENT_PREPARED_MEMBER_COUNT
     assert 'evidence_profile' not in source_fixture.plan
     assert source_fixture.plan['authority_boundary'] == BUILDER.AUTHORITY_BOUNDARY
     with pytest.raises(VERIFIER.VerificationError, match='declared_state_evidence_incomplete'):
@@ -7259,7 +7264,7 @@ def test_recorded_publication_keeps_r26_hash_extent_distinct(source_fixture):
 def test_recorded_publication_keeps_runtime_intake_and_completion_unfinished(source_fixture):
     assert len(source_fixture.plan['state_templates']) == 62
     assert len(source_fixture.plan['source_inventory']) == 96
-    assert len(prepared_fixture_members(source_fixture)) == 84
+    assert len(prepared_fixture_members(source_fixture)) == CURRENT_PREPARED_MEMBER_COUNT
     assert 'evidence_profile' not in source_fixture.plan
     assert source_fixture.plan['authority_boundary'] == BUILDER.AUTHORITY_BOUNDARY
     packet = runtime_projection_example(source_fixture)
@@ -7496,7 +7501,7 @@ def test_authority_publication_keeps_other_selectors_and_runtime_boundary(source
     r33 = PLAN_CHECKER._source_recorded_publication_expectations(mapping_source_document(), recorded_source_objects)
     assert len(r33['ordered_selectors']) == 27 and len(r33['unmodeled_file_selectors']) == 4
     assert len(source_fixture.plan['source_inventory']) == 96
-    assert len(prepared_fixture_members(source_fixture)) == 84
+    assert len(prepared_fixture_members(source_fixture)) == CURRENT_PREPARED_MEMBER_COUNT
     assert source_fixture.plan['authority_boundary'] == BUILDER.AUTHORITY_BOUNDARY
     assert 'evidence_profile' not in source_fixture.plan
     with pytest.raises(VERIFIER.VerificationError, match='declared_state_evidence_incomplete'):
@@ -7757,7 +7762,7 @@ def test_report_publication_keeps_generic_and_complete_acceptance_boundaries(sou
     assert states['recorded-release-candidate-envelopes']['state_id'] not in steps[('release_grade_recorded_path', 26)]['input_state_ids']
     assert states['release-authority-audit-bundle']['state_id'] not in steps[('release_grade_recorded_path', 33)]['input_state_ids']
     assert len(source_fixture.plan['source_inventory']) == 96
-    assert len(prepared_fixture_members(source_fixture)) == 84
+    assert len(prepared_fixture_members(source_fixture)) == CURRENT_PREPARED_MEMBER_COUNT
     assert source_fixture.plan['authority_boundary'] == BUILDER.AUTHORITY_BOUNDARY
     assert 'evidence_profile' not in source_fixture.plan
     with pytest.raises(VERIFIER.VerificationError, match='declared_state_evidence_incomplete'):
@@ -8407,7 +8412,7 @@ def test_residual_input_gate_order_matches_actual_policy_helper(recorded_source_
 def test_residual_input_complete_graph_and_noncompletion_boundaries(source_fixture, recorded_source_objects):
     plan = source_fixture.plan; states, steps = provenance_rows(plan)
     assert len(states) == 62 and len(plan['source_inventory']) == 96
-    assert len(prepared_fixture_members(source_fixture)) == 84
+    assert len(prepared_fixture_members(source_fixture)) == CURRENT_PREPARED_MEMBER_COUNT
     for step in steps.values():
         assert step['input_state_ids'] == sorted(s['state_id'] for s in states.values()
             if step['occurrence_id'] in s['required_consumer_occurrence_ids'])
@@ -18383,13 +18388,19 @@ _R2C17_FIXTURE_POLICY_ID = 'pulse-step5c-supported-terminal-fixture-v0'
 _R2C17_POLICY_PATH = 'pulse_gate_policy_v0.yml'
 _R2C17_PLAN_PATH = 'PULSE_safe_pack_v0/profiles/required_gate_evaluations_v0.json'
 _R2C17_ORIGINAL_POLICY_BLOB = b'a311b424ad0f6c028b9c37b18572e7a09c721cdd'
-# Only these literal policy pins change in the separate TEST source tree.
+_R2C17_ORIGINAL_PLAN_BLOB = b'bc1ddc3f411cfc196e88357651abc8552f9e3b2c'
+# Only these literal policy and evaluation-plan pins change in the separate
+# TEST source tree. Q3 intake adds an exact plan pin in both plan tools.
 # No validator predicate, source-check function or producer is replaced.
 _R2C17_TEST_PIN_FILES = {
     'tools/build_pulsemech_compute_whole_runtime_observation_plan_v0.py': 1,
     'tools/check_pulsemech_compute_whole_runtime_observation_plan_v0.py': 1,
     'tools/capture_pulsemech_compute_whole_runtime_observation_v0.py': 1,
     'tools/check_pulsemech_compute_whole_runtime_observation_v0.py': 2,
+}
+_R2C17_TEST_PLAN_PIN_FILES = {
+    'tools/build_pulsemech_compute_whole_runtime_observation_plan_v0.py': 1,
+    'tools/check_pulsemech_compute_whole_runtime_observation_plan_v0.py': 1,
 }
 
 
@@ -18402,7 +18413,9 @@ def _r2c17_supported_sources(original):
         set(_R2C17_SUPPORTED_REQUIRED) | _R2C17_FALSE_REQUIRED)
     policy['policy']['id'] = _R2C17_FIXTURE_POLICY_ID
     policy['gates']['required'] = list(_R2C17_SUPPORTED_REQUIRED)
-    plan = json.loads(files[_R2C17_PLAN_PATH][1])
+    original_plan = files[_R2C17_PLAN_PATH][1]
+    assert BUILDER._sha1_git_blob(original_plan).encode() == _R2C17_ORIGINAL_PLAN_BLOB
+    plan = json.loads(original_plan)
     assert set(plan['evaluations']) == (
         set(_R2C17_SUPPORTED_REQUIRED) | _R2C17_FALSE_REQUIRED)
     plan['evaluations'] = {gate: plan['evaluations'][gate] for gate in _R2C17_SUPPORTED_REQUIRED}
@@ -18425,6 +18438,11 @@ def _r2c17_supported_sources(original):
         mode, raw = files[path]
         assert raw.count(_R2C17_ORIGINAL_POLICY_BLOB) == count
         files[path] = (mode, raw.replace(_R2C17_ORIGINAL_POLICY_BLOB, fixture_pin))
+    fixture_plan_pin = BUILDER._sha1_git_blob(files[_R2C17_PLAN_PATH][1]).encode()
+    for path, count in _R2C17_TEST_PLAN_PIN_FILES.items():
+        mode, raw = files[path]
+        assert raw.count(_R2C17_ORIGINAL_PLAN_BLOB) == count
+        files[path] = (mode, raw.replace(_R2C17_ORIGINAL_PLAN_BLOB, fixture_plan_pin))
     assert {name for name in files if files[name] != original.files[name]} == {
         _R2C17_POLICY_PATH, _R2C17_PLAN_PATH, *_R2C17_TEST_PIN_FILES}
     index_raw, tree = _r2c2_index_oracle(files)
@@ -18649,7 +18667,8 @@ def _build_r2c17_native_inputs(r2c17_supported_inputs, tmp_path_factory):
 
 
 @pytest.mark.parametrize('side', ['builder', 'checker'])
-def test_r2c17_repository_tools_reject_six_gate_policy_rebinding(r2c2_plan, side):
+@pytest.mark.parametrize('replace_plan', [False, True])
+def test_r2c17_repository_tools_reject_six_gate_policy_rebinding(r2c2_plan, side, replace_plan):
     original = r2c2_plan.source
     changed = _r2c17_supported_sources(original)
     files = dict(changed.files)
@@ -18657,14 +18676,20 @@ def test_r2c17_repository_tools_reject_six_gate_policy_rebinding(r2c2_plan, side
     # alone must not expand the repository implementations' reviewed profile.
     for path in _R2C17_TEST_PIN_FILES:
         files[path] = original.files[path]
+    if not replace_plan:
+        files[_R2C17_PLAN_PATH] = original.files[_R2C17_PLAN_PATH]
+    expected_code = ('reviewed_source_profile_mismatch' if replace_plan
+                     else 'required_argument_semantic_source_drift')
+    refused_path = _R2C17_PLAN_PATH if replace_plan else _R2C17_POLICY_PATH
+    expected_error = expected_code + ': ' + re.escape(refused_path)
     index, tree = _r2c2_index_oracle(files)
     sources = {path: files[path][1] for _, path in PLAN_CHECKER._LOCAL_R2_SOURCE_ROLES}
     pins = {'expected_source_tree': tree, 'expected_source_index_sha256': digest(index)}
     if side == 'builder':
-        with pytest.raises(BUILDER.PlanError, match='required_argument_semantic_source_drift'):
+        with pytest.raises(BUILDER.PlanError, match=expected_error):
             BUILDER._build_local_r2_plan(files, **pins)
     else:
-        with pytest.raises(PLAN_CHECKER.PlanError, match='required_argument_semantic_source_drift'):
+        with pytest.raises(PLAN_CHECKER.PlanError, match=expected_error):
             PLAN_CHECKER._check_local_r2_plan(r2c2_plan.raw, index, sources,
                 expected_plan_sha256=digest(r2c2_plan.raw), **pins)
 
@@ -18676,10 +18701,15 @@ def test_r2c17_supported_fixture_never_relabels_repository_policy(r2c2_sources, 
     assert {name for name in original if original[name] != tested[name]} == {
         _R2C17_POLICY_PATH, _R2C17_PLAN_PATH, *_R2C17_TEST_PIN_FILES}
     fixture_pin = BUILDER._sha1_git_blob(tested[_R2C17_POLICY_PATH][1]).encode()
+    fixture_plan_pin = BUILDER._sha1_git_blob(tested[_R2C17_PLAN_PATH][1]).encode()
     for name, count in _R2C17_TEST_PIN_FILES.items():
         mode, raw = original[name]
         assert raw.count(_R2C17_ORIGINAL_POLICY_BLOB) == count
-        assert tested[name] == (mode, raw.replace(_R2C17_ORIGINAL_POLICY_BLOB, fixture_pin))
+        expected = raw.replace(_R2C17_ORIGINAL_POLICY_BLOB, fixture_pin)
+        if name in _R2C17_TEST_PLAN_PIN_FILES:
+            assert raw.count(_R2C17_ORIGINAL_PLAN_BLOB) == _R2C17_TEST_PLAN_PIN_FILES[name]
+            expected = expected.replace(_R2C17_ORIGINAL_PLAN_BLOB, fixture_plan_pin)
+        assert tested[name] == (mode, expected)
     # The installed repository-profile implementation still rejects this
     # differently scoped policy, even under an internally consistent new tree.
     source = r2c17_native_inputs.f.carrier.plan.source
@@ -18691,6 +18721,8 @@ def test_r2c17_supported_fixture_never_relabels_repository_policy(r2c2_sources, 
             **fixture_plan.pins)
     assert source.profile.VERIFIER is not VERIFIER
     assert dict(VERIFIER._D3_SOURCE_PINS)[_R2C17_POLICY_PATH].encode() == _R2C17_ORIGINAL_POLICY_BLOB
+    assert BUILDER._Q3_SOURCE_PINS[_R2C17_PLAN_PATH].encode() == _R2C17_ORIGINAL_PLAN_BLOB
+    assert PLAN_CHECKER._Q3_SOURCE_PINS[_R2C17_PLAN_PATH].encode() == _R2C17_ORIGINAL_PLAN_BLOB
     original_policy = yaml.safe_load(original[_R2C17_POLICY_PATH][1])
     tested_policy = yaml.safe_load(tested[_R2C17_POLICY_PATH][1])
     assert original[_R2C17_POLICY_PATH][1] == (ROOT / _R2C17_POLICY_PATH).read_bytes()
