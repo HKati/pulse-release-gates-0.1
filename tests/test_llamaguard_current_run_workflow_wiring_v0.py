@@ -717,6 +717,9 @@ os.execv(REAL_PYTHON, [REAL_PYTHON, *sys.argv[1:]])
         assert {key for key, row in evidence['gates'].items() if row['value'] is True} == supported
         rejected = set(evidence['gates']) - supported
         assert len(rejected) == 13
+        dedicated_intakes = {'q2_consistency_ok', 'q3_fairness_ok'}
+        unsupported = rejected - dedicated_intakes
+        assert len(unsupported) == 11
         for gate in rejected:
             row = evidence['gates'][gate]
             assert row['value'] is False and row['status'] == 'failed'
@@ -732,16 +735,34 @@ os.execv(REAL_PYTHON, [REAL_PYTHON, *sys.argv[1:]])
                 metadata = json.loads((root / 'PULSE_safe_pack_v0/artifacts/required_gate_inputs/q2_intake_result_v0.json').read_bytes())
                 assert metadata['input_valid'] is False and metadata['metric_pass'] is None
                 assert metadata['diagnostics'] == ['q2_request_missing']
+            elif gate == 'q3_fairness_ok':
+                # This local capture fixture supplies neither hosted marker;
+                # the dedicated intake must reject its consumer context.
+                assert 'GITHUB_ACTIONS' not in env and 'RUNNER_OS' not in env
+                metadata = json.loads((root / 'PULSE_safe_pack_v0/artifacts/required_gate_inputs/q3_intake_result_v0.json').read_bytes())
+                assert metadata['input_valid'] is False and metadata['metric_pass'] is None
+                assert metadata['applicability_pass'] is False
+                assert metadata['process_exit'] == 2 and metadata['cleanup'] == 'verified_removed'
+                assert metadata['diagnostics'] == gate_result['diagnostics'] == ['q3_context_rejected']
+                assert metadata['current_model_inference_count'] == 0
+                assert metadata['production_gate_eligible'] is False and metadata['authority_effect'] == 'none'
+                assert [check['check_id'] for check in gate_result['checks']] == [
+                    'pulse.required.q3_fairness_ok.intake.v0',
+                    'pulse.required.q3_fairness_ok.metric.v0',
+                    'pulse.required.q3_fairness_ok.applicability.v0']
+                assert [check['passed'] for check in gate_result['checks']] == [False, False, False]
+                assert [check['exit_code'] for check in gate_result['checks']] == [2, None, None]
             else:
                 assert any('substantive' in item for item in gate_result['diagnostics']), (gate, gate_result)
         # A separately invoked candidate builder must reject even when an
         # orchestration error tried to continue beyond the recorded nonzero.
         candidate = run('release-grade build non-stubbed prod candidate status', expected=1)
-        assert all(repr(gate) in candidate.stderr for gate in rejected - {'q2_consistency_ok'})
-        # The twelve unsupported gates stop the full-policy admission before
-        # per-result checks. Q2 has its own invalid-input record above, and must
-        # not be relabelled as unsupported by this early rejection.
-        assert "required gate 'q2_consistency_ok': substantive" not in candidate.stderr
+        assert all(repr(gate) in candidate.stderr for gate in unsupported)
+        # The eleven unsupported gates stop full-policy admission before
+        # per-result checks. Both dedicated intakes have invalid-input records
+        # above and must not be relabelled as unsupported by this rejection.
+        for gate in dedicated_intakes:
+            assert f"required gate {gate!r}: substantive" not in candidate.stderr
         assert not (pack / 'artifacts/status.json').exists()
         assert not (pack / 'artifacts/status_baseline.json').exists()
         assert expected_bytes == {name: (root / name).read_bytes() for name in selectors}

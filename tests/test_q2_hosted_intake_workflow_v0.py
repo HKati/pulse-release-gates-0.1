@@ -139,16 +139,26 @@ def test_actual_other_python_stops_the_smoke_step_before_the_manifest(tmp_path):
 
 def test_full_current_source_closure_and_all_candidate_pin_families_agree():
     from test_pulsemech_compute_whole_runtime_observation_v0 import BUILDER,PLAN_CHECKER,VERIFIER,CAPTURER
+    import q3_intake_io_v0 as q3_io
     candidate=IO.PACK+'tools/build_release_grade_candidate_status_v0.py'
     for module in (BUILDER,PLAN_CHECKER):
-        assert len(module.SOURCE_ROLES)==60 and len(module._CURRENT_SOURCE_ROLES)==79
-        assert len(module._LOCAL_R2_SOURCE_ROLES)==87 and len(module.PUBLIC_R2_SOURCE_ROLES)==92
+        assert len(module.SOURCE_ROLES)==60 and len(module._CURRENT_SOURCE_ROLES)==96
+        assert len(module._LOCAL_R2_SOURCE_ROLES)==104 and len(module.PUBLIC_R2_SOURCE_ROLES)==109
         paths={p for _,p in module._CURRENT_SOURCE_ROLES}
         assert set(IO.SOURCE_PATHS)<=paths
+        assert set(q3_io.SOURCE_PATHS)-{q3_io.ARCHIVE_PATH}<=paths
+        assert q3_io.ARCHIVE_PATH not in paths
+        assert q3_io.ARCHIVE_PATH not in {p for _,p in module.PUBLIC_R2_SOURCE_ROLES}
+        assert module._Q3_EXTERNAL_METRIC_CARRIER_BINDINGS=={
+            'preservation/q3_archived_result_v1/Q3_ARCHIVED_RESULT_v1.zip':{
+                'sha256':'c192387e5571281f4ec5dcaeb730eff3e3f9149d730d7ef5c94fc26b78847805',
+                'size_bytes':394962,'member_count':49}}
         expected=module._sha1_git_blob((ROOT/candidate).read_bytes())
         assert all(pins[candidate]==expected for pins in
                    (module._RECORDED_SEMANTIC_PINS,module._FLOOR_SOURCE_PINS,module._RESIDUAL_SOURCE_PINS))
         for path,pin in module._Q2_SOURCE_PINS.items():
+            assert pin==module._sha1_git_blob((ROOT/path).read_bytes())
+        for path,pin in module._Q3_SOURCE_PINS.items():
             assert pin==module._sha1_git_blob((ROOT/path).read_bytes())
         assert module.EXPECTED_SUBJECT_WORKFLOW_BLOB_SHA1==module._sha1_git_blob((ROOT/module.SUBJECT_WORKFLOW_PATH).read_bytes())
     assert dict(VERIFIER._D3_SOURCE_PINS)==CAPTURER._D3_SOURCE_PINS

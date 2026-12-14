@@ -7313,7 +7313,7 @@ _LOCAL_R2_RECORDED_INPUT_SOURCES = (
     ('PULSE_safe_pack_v0/tools/build_release_evidence_input_manifest_v0.py', '95b457754514c0dea7ede27cd8b3204cf26f0a01'),
     ('PULSE_safe_pack_v0/tools/check_release_evidence_input_manifest_v0.py', 'd373d493d3112b469efaba15bbd66e0e1c238b08'),
     ('PULSE_safe_pack_v0/tools/check_external_summary_attestation_v1.py', '7fa6539f614d3d30bb603c523889f38bf4c012c1'),
-    ('PULSE_safe_pack_v0/tools/run_recorded_required_gate_evaluations_v0.py', 'eea0efcd8cca0ba4a27cf8d419a5cfe5befbe5e2'),
+    ('PULSE_safe_pack_v0/tools/run_recorded_required_gate_evaluations_v0.py', 'b2becad97b5c48774d23c4666d20133b20af0a35'),
     ('schemas/required_gate_evidence_v0.schema.json', '25faa66e69e3b4292f0f12ae10bf4b68177b253a'),
     ('schemas/status/status_v1.schema.json', '37b14b5d8766c803f41e0567e325a6ed1964a72f'),
     ('schemas/recorded_release_candidate_envelope_v0.schema.json', 'ca7e6542f2f24f761fd2b57f8bebc82eaba68f28'),

@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Integrate the [fixed archived Q3 intake and independent admission](docs/compute/PULSEMECH_Q3_RELEASE_INTAKE_CONTRACT_v0.md).
+  Select canonical Q3 specification 0.2.0 while preserving the original v0
+  resources, input, labels and report. Reconstruct the retained VALID/FAIL and
+  check input, metric and release applicability separately. Keep the null
+  composite runtime identity and unestablished applicability blocking; add no
+  model calls or workflow inputs. Coordinate dispatcher, candidate, supervised
+  runner, source bindings and focused regressions.
+
 - Add the [post-Q3 suite/dependency handoff](docs/compute/PULSEMECH_REQUIRED_GATE_SUITE_DEPENDENCY_HANDOFF_v1.md).
   Reconcile all twelve unsupported gates with completed Q3 preservation,
   selected B2 runtime/bootstrap work and the implemented synthetic B3 checker.

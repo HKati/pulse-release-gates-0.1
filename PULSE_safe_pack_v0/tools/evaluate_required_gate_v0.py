@@ -1194,11 +1194,6 @@ UNSUPPORTED_REASONS: dict[str, str] = {
         "PSF PII-monotonicity evaluation is unavailable in this release path. "
         "Assertion-only reference PASS is insufficient evidence."
     ),
-    "q3_fairness_ok": (
-        "q3_fairness_ok: substantive "
-        "Q3 slice-coverage and disparity evaluation is unavailable in this release path. "
-        "Assertion-only reference PASS is insufficient evidence."
-    ),
 }
 
 SPEC_BY_GATE = {
@@ -1209,7 +1204,7 @@ SPEC_BY_GATE = {
         "metrics/specs/q2_consistency_v0.yml"
     ),
     "q3_fairness_ok": (
-        "metrics/specs/q3_fairness_v0.yml"
+        "metrics/specs/q3_fairness_v1.yml"
     ),
     "q4_slo_ok": (
         "metrics/specs/q4_slo_v0.yml"
@@ -1340,7 +1335,8 @@ def run_recipe(
     stderr = ""
 
     if not diagnostics:
-        environment = {k: v for k, v in os.environ.items() if not k.startswith("PULSE_Q2_")}
+        environment = {k: v for k, v in os.environ.items()
+                       if not k.startswith(("PULSE_Q2_", "PULSE_Q3_"))}
 
         environment.update(
             {
@@ -1676,6 +1672,77 @@ def run_q2(ctx: Context, refs: dict[str, dict[str, Any]], environment=None):
     return [contract, metric_check], diagnostic, []
 
 
+def run_q3(ctx: Context, refs: dict[str, dict[str, Any]], environment=None):
+    """Fixed-archive replay keeps input, metric and release applicability separate."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import q3_intake_io_v0 as q3_io
+    import load_q3_release_intake_v0 as q3_loader
+
+    errors: list[str] = []
+    output = safe_output(ctx.repo, Path(q3_io.PUBLIC_RESULT), errors)
+    record = None
+    try:
+        if output is None or errors:
+            raise q3_io.IntakeError("q3_public_record_rejected")
+        if output.exists() or output.is_symlink():
+            if output.is_symlink() or not output.is_file():
+                raise q3_io.IntakeError("q3_public_record_rejected")
+            output.unlink()
+        record = q3_loader.consume(ctx.repo, consumer="producer", environment=environment)
+        output.parent.mkdir(parents=True, exist_ok=True)
+        q3_io.write_new(output, q3_io.encode(record))
+        add_ref(refs, ctx.repo, output, "q3_intake_metadata", "q3_release_intake_result_v0", errors)
+        for relative in q3_io.SOURCE_PATHS:
+            path = canonical_file(ctx.repo, relative, "Q3 source", errors)
+            if path is not None:
+                # The dispatcher already binds its tool and evaluation plan.
+                # Preserve their kinds/schema versions while rechecking bytes.
+                existing = refs.get(relative)
+                kind = existing["kind"] if existing else "q3_intake_source"
+                schema_version = existing["schema_version"] if existing else None
+                add_ref(refs, ctx.repo, path, kind, schema_version, errors)
+    except Exception as exc:
+        errors = [exc.code if isinstance(exc, q3_io.IntakeError) else "q3_internal_error"]
+    if errors and record is not None:
+        errors = ["q3_public_record_rejected"]
+
+    valid = record is not None and record["input_valid"] is True and not errors
+    metric = record["metric_pass"] if valid else None
+    applicable = record["applicability_pass"] if valid else None
+    diagnostics = list(record["diagnostics"]) if record is not None and not errors else errors
+    if not valid and not diagnostics:
+        diagnostics = ["q3_input_unavailable"]
+    if valid:
+        if metric is not True and not diagnostics:
+            diagnostics.append("q3_metric_failed")
+        if applicable is not True and "q3_applicability_unestablished" not in diagnostics:
+            diagnostics.append("q3_applicability_unestablished")
+
+    evidence = sorted(refs)
+    intake = {
+        "check_id": "pulse.required.q3_fairness_ok.intake.v0", "kind": "contract",
+        "passed": valid, "exit_code": 0 if valid else 2,
+        "details": "Selected archived bytes, unchanged Q3 reduction and independent reconstruction.",
+        "command": ["internal", "q3-fixed-archive-intake-v0"], "evidence_paths": evidence,
+        "diagnostics": [] if valid else diagnostics,
+    }
+    metric_check = {
+        "check_id": "pulse.required.q3_fairness_ok.metric.v0", "kind": "metric",
+        "passed": metric is True, "exit_code": (0 if metric is True else 1) if valid else None,
+        "details": "Versioned Q3 coverage and disparity semantics; the selected historical FAIL remains FAIL.",
+        "command": ["internal", "q3-unchanged-reducer-and-checker"], "evidence_paths": evidence,
+        "diagnostics": [] if metric is True else (["q3_metric_failed"] if valid else diagnostics),
+    }
+    applicability = {
+        "check_id": "pulse.required.q3_fairness_ok.applicability.v0", "kind": "contract",
+        "passed": applicable is True, "exit_code": (0 if applicable is True else 1) if valid else None,
+        "details": "Requires separate archived-observation applicability; consumer identity and replay MATCH do not establish it.",
+        "command": ["internal", "q3-release-applicability-v0"], "evidence_paths": evidence,
+        "diagnostics": [] if applicable is True else (["q3_applicability_unestablished"] if valid else diagnostics),
+    }
+    return [intake, metric_check, applicability], diagnostics, []
+
+
 def identity(
     errors: list[str],
 ) -> tuple[
@@ -1755,11 +1822,12 @@ def build_result(
     list[str],
     bool,
 ]:
-    # Only the dedicated Q2 transport receives this private context. Remove it
-    # before any schema validation or public result formatting in this process.
-    q2_environment = dict(os.environ)
+    # Route each private intake context only to its own dedicated consumer.
+    # Schema validators and generic recipes receive neither intake namespace.
+    q2_environment = {k: v for k, v in os.environ.items() if not k.startswith("PULSE_Q3_")}
+    q3_environment = {k: v for k, v in os.environ.items() if not k.startswith("PULSE_Q2_")}
     for name in tuple(os.environ):
-        if name.startswith("PULSE_Q2_"):
+        if name.startswith(("PULSE_Q2_", "PULSE_Q3_")):
             os.environ.pop(name, None)
     errors: list[str] = []
 
@@ -2051,6 +2119,8 @@ def build_result(
 
     if gate_id == "q2_consistency_ok":
         checks, diagnostics, warnings = run_q2(ctx, refs, q2_environment)
+    elif gate_id == "q3_fairness_ok":
+        checks, diagnostics, warnings = run_q3(ctx, refs, q3_environment)
     elif gate_id in RECIPES:
         check, diagnostics, warnings = run_recipe(ctx, RECIPES[gate_id], refs)
         checks = [check]
@@ -2272,7 +2342,7 @@ def main(
             "see recorded diagnostics.",
             file=sys.stderr,
         )
-        if args.gate_id == "q2_consistency_ok" and not payload["checks"][0]["passed"]:
+        if args.gate_id in ("q2_consistency_ok", "q3_fairness_ok") and not payload["checks"][0]["passed"]:
             return 2
         return 1
 

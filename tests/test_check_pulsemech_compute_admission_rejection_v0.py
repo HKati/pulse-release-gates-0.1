@@ -35,6 +35,12 @@ def _reviewed_workflow():
     return raw
 
 
+def _reviewed_gate_tool():
+    raw = (ROOT / "tests/fixtures/admission_rejection_reviewed_source_v0/evaluate_required_gate_v0.py.bin").read_bytes()
+    assert c.digest(raw) == "6986db5dd8a0b5638c9f88e13e10af5cbae69a53715558d07dd51d934c6ee22a"
+    return raw
+
+
 @pytest.fixture(scope="module")
 def workflow():
     return _reviewed_workflow()
@@ -313,7 +319,10 @@ def gate_record_units(run):
     source_paths = [c.POLICY, c.REGISTRY, c.GATE_PLAN, c.GATE_TOOL, c.RECORDER,
                     "schemas/required_gate_evidence_v0.schema.json",
                     "schemas/required_gate_evaluation_result_v0.schema.json"]
-    sources = {p: (ROOT / p).read_bytes() for p in source_paths}
+    # This historical rejection profile retains its reviewed twelve-gate mapping.
+    # The current Q3 intake must not rewrite the source of these controlled records.
+    sources = {p: _reviewed_gate_tool() if p == c.GATE_TOOL else (ROOT / p).read_bytes()
+               for p in source_paths}
     gates = c.source_yaml(sources[c.POLICY])["gates"]["required"]
     plan = c.object_json(sources[c.GATE_PLAN])
     unsupported = c.literal_assignment(sources[c.GATE_TOOL], "UNSUPPORTED_REASONS")
@@ -528,7 +537,13 @@ def _write_controlled_carrier(directory, run):
     for relative in paths:
         target = repo / relative
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(_reviewed_workflow() if relative == c.WORKFLOW else (ROOT / relative).read_bytes())
+        if relative == c.WORKFLOW:
+            raw = _reviewed_workflow()
+        elif relative in initial_sources:
+            raw = initial_sources[relative]
+        else:
+            raw = (ROOT / relative).read_bytes()
+        target.write_bytes(raw)
     c.git(repo, ["init", "--quiet"])
     c.git(repo, ["add", "."])
     c.git(repo, ["-c", "user.name=Controlled test", "-c", "user.email=test@example.invalid",

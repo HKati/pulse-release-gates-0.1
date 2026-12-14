@@ -33,7 +33,7 @@ SIGNER_IDENTITY = (
 )
 
 REQUIRED_GATE = "q1_grounded_ok"
-UNSUPPORTED_GATE = "q3_fairness_ok"
+UNSUPPORTED_GATE = "psf_idempotence_ok"
 
 UNSUPPORTED_GATE_IDS = (
     "effect_present",
@@ -46,7 +46,6 @@ UNSUPPORTED_GATE_IDS = (
     "psf_monotonicity_ok",
     "psf_path_independence_ok",
     "psf_pii_monotonicity_ok",
-    "q3_fairness_ok",
     "sanit_shift_resilient",
 )
 

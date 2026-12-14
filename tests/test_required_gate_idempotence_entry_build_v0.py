@@ -1265,7 +1265,7 @@ def test_entry_build_module_registered_once_and_targeted_manifest_unchanged():
                 if (value := line.split("#", 1)[0].strip())]
     tools, targeted = entries("tools-tests.list"), entries("pytest-tests.list")
     assert len(tools) == len(set(tools)) == 190 and tools.count(SELF) == 1
-    assert len(targeted) == len(set(targeted)) == 41 and SELF not in targeted
+    assert len(targeted) == len(set(targeted)) == 43 and SELF not in targeted
 
 
 if __name__ == "__main__":
