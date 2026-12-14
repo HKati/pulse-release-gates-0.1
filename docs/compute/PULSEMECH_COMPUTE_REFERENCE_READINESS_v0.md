@@ -1,5 +1,12 @@
 # Step 5C reference readiness and first Q2 reduction unit
 
+> Current implementation: [section 19](#19-q3-fixed-archive-integration-and-current-partition)
+> records the versioned Q3 contract, fixed archived-input replay and independent
+> candidate refusal. The current partition is six recipes, two dedicated intakes
+> and eleven unsupported gates. The retained Q3 result is VALID/FAIL with
+> release applicability UNESTABLISHED. Earlier source-bound checkpoints and
+> their cardinalities retain their historical meanings.
+>
 > Latest bounded checkpoint: [section 17](#17-recorded-q2-4-field-comparison-checkpoint)
 > records the completed field comparison of `37600313529/1` and `39057898256/1`.
 > [Section 16](#16-recorded-q2-2q2-3-native-worker-and-offline-verification-checkpoint)
@@ -8,13 +15,13 @@
 > original checkpoint meanings. Full Q2-4 acceptance, durable owner-held custody
 > and full Q2/Step 5C/5D acceptance remain open.
 >
-> Current continuation: [section 18](#18-required-gate-coverage-plan-after-accepted-rejection-verification)
+> Historical continuation plan: [section 18](#18-required-gate-coverage-plan-after-accepted-rejection-verification)
 > records the proposed twelve-gate implementation plan after the accepted
 > admission-rejection verification preserved by #3016. It selects no new
 > execution and changes no gate. Earlier sections retain their original
 > checkpoint meanings; their pending statements are not new run instructions.
 
-## Current hosted Q2 integration status
+## Historical hosted Q2 integration checkpoint
 
 The coordinated implementation continues from main
 `288bb9a45764d2a30f72fdf4c417e9dd5b3087c5`, tree
@@ -2789,3 +2796,61 @@ No alternate decision path is added. `authority_effect=none`; all twelve current
 unsupported classifications and the historical Q2 negative remain in force.
 Full Step 5C/5D acceptance and release authority remain separate. Keep
 [#2879](https://github.com/HKati/pulse-release-gates-0.1/issues/2879) open.
+
+
+## 19. Q3 fixed-archive integration and current partition
+
+This bounded implementation continues from merged #3103 at
+`ba4d2e1878968fc9ff37fcc5872f671e25645a21`. The
+[Q3 release-intake contract](PULSEMECH_Q3_RELEASE_INTAKE_CONTRACT_v0.md)
+is the current description of the completed migration, fixed-input replay,
+independent admission and remaining applicability boundary. Sections 1–18 and
+the source-bound dependency handoff retain their original checkpoint meanings.
+
+The canonical evaluator now selects `metrics/specs/q3_fairness_v1.yml`, version
+`0.2.0`. It explicitly adopts the previously accepted reference profile's
+small-group union rule and its other closed semantics. The old v0 specification,
+reference profile, tools, schemas, standalone document and original archive
+retain their bytes for historical replay. No threshold or archived label is
+changed.
+
+The selected archive contains the original 204 responses with their 1+203
+lineage. Recalculation preserves 184 eligible responses, 44 passes, 140 failures,
+20 ignored UNKNOWN labels and the worst-group gap `0.22499972968887438`.
+The input is VALID and the metric is FAIL. The separate independent checker
+reconstructs that result. Composite runtime identity remains null; current
+arithmetic replay does not establish applicability to a current release model.
+
+| Current requirement class | Count | Meaning |
+| --- | ---: | --- |
+| Existing recipes | 6 | Existing substantive evaluators retained. |
+| Dedicated archived intakes | 2 | Q2 and Q3 have their own bounded input and independent admission paths. |
+| Unsupported requirements | 11 | Their original substantive obligations still block admission. |
+| Total required gates | 19 | No required gate is removed from policy. |
+| Additional release requirements | 4 | Existing release-only requirements retained. |
+
+Q3 leaves both unsupported lists together only because the dedicated route now
+performs actual input, metric and applicability checks and independently refuses
+forged acceptance. For the selected archived case, the metric and applicability
+checks remain false. Intake availability does not establish a successful release
+reference, the other eleven protocols or full Step 5C/5D acceptance.
+
+The public intake record stays under the existing `required_gate_inputs/**`
+diagnostics selection. Raw archived prompts/responses remain in their separate
+fixed metric carrier, bound by the reviewed intake profile; they are not added
+to the generic R2 source/state payload. Current source bindings cover the added
+code/schema/profile dependencies and refresh the changed runner, evaluator and
+candidate identities. Workflow jobs, steps and observation-role meanings remain
+unchanged.
+
+The test manifests now contain **190 tools-script paths and 43 targeted pytest
+paths**. The two Q3 modules are added once to targeted pytest; all existing
+entries and older-count rejection controls are retained. Earlier 182/40 or
+190/41 counts describe the source at those checkpoints.
+
+Proceed through the grouped finite decisions in the
+[post-Q3 suite/dependency handoff](PULSEMECH_REQUIRED_GATE_SUITE_DEPENDENCY_HANDOFF_v1.md).
+The retained Q2 and Q3 negatives are completed measurements, not invitations to
+relabel, top up or repeat until PASS. Original Q1–Q5 milestones remain distinct
+from Step 6 resource work and Step 7 promotion. Full #2879 acceptance still needs
+the originally selected complete applicable reference and its evidence.

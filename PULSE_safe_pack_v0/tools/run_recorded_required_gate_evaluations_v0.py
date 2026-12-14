@@ -890,11 +890,11 @@ def run(
     list[str],
     bool,
 ]:
-    # Only the dedicated Q2 transport receives this private context. Remove it
-    # before any schema validation or public result formatting in this process.
-    q2_environment = dict(os.environ)
+    # Keep private intake context out of parent schema checks and other gates.
+    q2_environment = {k: v for k, v in os.environ.items() if not k.startswith("PULSE_Q3_")}
+    q3_environment = {k: v for k, v in os.environ.items() if not k.startswith("PULSE_Q2_")}
     for name in tuple(os.environ):
-        if name.startswith("PULSE_Q2_"):
+        if name.startswith(("PULSE_Q2_", "PULSE_Q3_")):
             os.environ.pop(name, None)
     errors: list[str] = []
     repo = repo.resolve()
@@ -1181,8 +1181,13 @@ def run(
         rc: int | None = None
 
         if not diagnostics:
-            env = (dict(q2_environment) if gate == "q2_consistency_ok" else
-                   {k: v for k, v in os.environ.items() if not k.startswith("PULSE_Q2_")})
+            if gate == "q2_consistency_ok":
+                env = dict(q2_environment)
+            elif gate == "q3_fairness_ok":
+                env = dict(q3_environment)
+            else:
+                env = {k: v for k, v in os.environ.items()
+                       if not k.startswith(("PULSE_Q2_", "PULSE_Q3_"))}
             env.update(
                 {
                     "PULSE_REQUIRED_GATE_ID": gate,
@@ -1218,6 +1223,22 @@ def run(
                     rc = 2
                 stdout = "q2_private_output_suppressed\n"
                 stderr = "" if rc == 0 else "q2_gate_rejected\n"
+            elif gate == "q3_fairness_ok":
+                try:
+                    sys.path.insert(0, str(Path(__file__).resolve().parent))
+                    import q3_intake_io_v0 as q3_io
+                    support = repo / q3_io.PUBLIC_RESULT
+                    if support.is_symlink() or (support.exists() and not support.is_file()):
+                        rc = 2
+                    else:
+                        if support.exists():
+                            support.unlink()
+                        rc = q3_io.run_q3_command(_expand(entry["command"], repo, gate),
+                                                  repo=repo, environment=env, timeout=timeout)
+                except Exception:
+                    rc = 2
+                stdout = "q3_private_output_suppressed\n"
+                stderr = "" if rc == 0 else "q3_gate_rejected\n"
             else:
                 try:
                     result = subprocess.run(

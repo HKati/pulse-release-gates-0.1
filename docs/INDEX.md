@@ -158,12 +158,12 @@ plan retains the implementation sequence selected after #3016. B1 now supplies
 the shared metric-suite/obligation contract and structural checker. The B2
 proposal specifies one finite component protocol; its offline adapter now checks
 selected bytes and recorded application relationships. Actual acquisition,
-runtime closure, substantive calculation and release applicability remain open. Eleven requirements still lack
-complete operational protocols; Q3 already has standalone mathematics but needs
-accepted inputs/labels, specification migration and coordinated release
-admission. All twelve unsupported gates, historical Q2 FAIL and the existing
-authority boundary remain unchanged. The earlier Q3 preflight and capture
-have already run; this plan requests no repeat.
+runtime closure and release applicability remain open. Read the source-bound
+plan as its original checkpoint. The current Q3 integration below preserves the
+completed archived calculation and supplies its dedicated intake and independent
+refusal path. The current partition is six recipes, two dedicated intakes and
+eleven unsupported gates. Historical metric failures remain unchanged; the
+earlier Q3 preflight and capture have already run.
 
 ### Required-gate continuation after the archived Q3 result
 
@@ -171,12 +171,28 @@ have already run; this plan requests no repeat.
 [Twelve-gate decision inventory](compute/required_gate_suite_dependency_handoff_v1/handoff_v1.json) ·
 [Eight grouped decisions](compute/required_gate_suite_dependency_handoff_v1/decision_bundle_v1.json)
 
-Source-bound engineering handoff after #3101 and #3102. Reuse the completed Q3
+Source-bound engineering handoff after #3101 and #3102, merged in #3103. Reuse the completed Q3
 measurement, selected data-only runtime/bootstrap work, existing B1/B2 adapters
 and synthetic B3 calculation. Fix the remaining family selections together;
-prepare the versioned Q3 intake/admission increment without new model calls.
-The operational suite is not frozen by this record. Both unsupported boundaries,
-historical metric failures and original Step 5C/5D acceptance remain unchanged.
+the next Q3 intake/admission increment is implemented below without new model
+calls. The handoff itself retains its twelve-gate source-bound inventory and
+does not freeze the operational suite. Original Step 5C/5D acceptance is retained.
+
+### Q3 fixed archived-input integration — current implementation
+
+[Intake and independent admission contract](compute/PULSEMECH_Q3_RELEASE_INTAKE_CONTRACT_v0.md) ·
+[Canonical Q3 specification 0.2.0](../metrics/specs/q3_fairness_v1.yml) ·
+[Current readiness checkpoint](compute/PULSEMECH_COMPUTE_REFERENCE_READINESS_v0.md#19-q3-fixed-archive-integration-and-current-partition)
+
+The dedicated evaluator consumes the pinned original archive, verifies its
+historical report and produces a separately bound current arithmetic replay.
+Candidate admission independently reconstructs the raw input and report without
+calling the producer. Input validity, metric outcome and release applicability
+are separate checks. The actual result remains VALID/FAIL: 184 eligible,
+44 passes, 140 failures and 20 ignored UNKNOWN labels. Null composite runtime
+identity keeps applicability UNESTABLISHED. The unchanged historical tools and
+v0 resources remain replayable; the current canonical contract selects v1.
+No new inference or successful release reference is supplied.
 
 ### Q3 bounded-response continuation — versioned implementation
 
@@ -262,22 +278,25 @@ snapshot.
   This does not close the custody obligations for the other Q2 archives.
 - Offline Q3 archived-input preparation:
   [Selected-original package preparation](compute/PULSEMECH_Q3_ARCHIVED_INPUT_PREPARATION_v0.md)
-  **Current implementation with synthetic conformance tests.** Packages separately
+  **Implemented preparation with preserved actual archived result.** Packages separately
   selected original bytes for the unchanged Q3 producer and checker, with pinned
   resource/source identities and no-overwrite publication. Preparation is not
   metric scoring, complete semantic validation, provenance authentication,
   current-run evidence or release activation; `authority_effect = none`.
-  Real inputs and Step 5C/5D acceptance remain open; keep #2879 open.
+  The selected original input and resulting VALID/FAIL are now
+  [preserved](../preservation/q3_archived_result_v1/README.md) and consumed by the
+  dedicated intake above. Full Step 5C/5D acceptance remains open.
 - Standalone Q3 input-bound reference recomputation:
   [Q3 reference profile, producer and independent checker](compute/PULSEMECH_Q3_REFERENCE_RECOMPUTATION_v0.md)
-  **Current implementation with synthetic conformance tests.** Implements the
+  **Immutable reference implementation with preserved actual VALID/FAIL.** Implements the
   separately versioned `q3_input_recomputation_v0.1` profile, complete input and
   label bindings, marginal Wilson-gap reconstruction and deduplicated-union
   small-group coverage. An external caller-selected expectation and independent
   checker protect the selected input/report relation. Real dataset provenance,
   label correctness, current-run release applicability and full Step 5C/5D
-  remain open. Canonical Q3 spec 0.1.1 and historical Q2 49/50 FAIL are preserved;
-  no release activation, `authority_effect = none`; #2879 stays open.
+  remain open. Historical Q3 spec 0.1.1 and Q2 49/50 FAIL are preserved; the new
+  dedicated evaluator selects canonical Q3 spec 0.2.0. Reference reports retain
+  `authority_effect = none`; #2879 stays open.
 - Q2 repository-preservation metadata stage:
   [Preservation stage contract](../preservation/q2_reference_closure_v0/PRESERVATION_CONTRACT_v0.md)
   **Reader / audit surface; metadata-only proposal.** Records the planned five
@@ -655,7 +674,7 @@ Read these documents in this order:
   work. Synthetic result examples are specification material, not observed
   language measurements; `authority_effect = none`.
 - [compute/PULSEMECH_COMPUTE_BINDING_AND_TRANSITION_EFFICIENCY_DESIGN_v0.md](compute/PULSEMECH_COMPUTE_BINDING_AND_TRANSITION_EFFICIENCY_DESIGN_v0.md) — **Current implementation and completed bounded proof.** Detailed compute contracts, completed Step 3G automation and regressions, exact historical Step 4A capture, bounded Step 4B preservation, accepted Step 5A runtime-bound construction and the completed Step 5B owner-dispatched six-process reference with exact preservation and source-bound replay; whole-runtime observation, complete Step 5 closure and later measurement remain separate.  
-- [compute/PULSEMECH_COMPUTE_REFERENCE_READINESS_v0.md](compute/PULSEMECH_COMPUTE_REFERENCE_READINESS_v0.md#18-required-gate-coverage-plan-after-accepted-rejection-verification) — **Current proposed coverage plan and preserved implementation history.** Section 18 continues after #3016 with the exact nineteen-gate partition, eleven protocol-definition gaps, Q3 input/migration/admission obligations, a shared metric-suite companion over the existing compute chain and the complete current test-cardinality dependency inventory for the proposed B1 unit. It activates no gate and requests no execution. Sections 1–17 retain their earlier bounded results and limitations; #2879 remains open.
+- [compute/PULSEMECH_COMPUTE_REFERENCE_READINESS_v0.md](compute/PULSEMECH_COMPUTE_REFERENCE_READINESS_v0.md#19-q3-fixed-archive-integration-and-current-partition) — **Current Q3 fixed-archive integration and preserved implementation history.** Section 19 records the canonical migration, dedicated intake, independent refusal and six-recipe/two-intake/eleven-unsupported partition. The actual Q3 result remains VALID/FAIL with unestablished applicability. Earlier source-bound plans retain their historical counts and acceptance meanings; #2879 remains open.
 - [compute/PULSEMECH_Q2_RELEASE_HOST_TOKENIZER_CONTRACT_v0.md](compute/PULSEMECH_Q2_RELEASE_HOST_TOKENIZER_CONTRACT_v0.md) — **Implementation contract with recorded bounded Q2-1 reference.** Closed tokenizer-only source/input/projection/result contracts, four isolated occurrences, preserved historical 49/50 FAIL, separate canonical replay and the reviewed owner-run procedure. The recorded checkpoint preserves earlier rejected runs; full model/worker/release-host verification and authority remain separate.
 - [compute/PULSEMECH_Q2_RELEASE_HOST_WORKER_CONTRACT_v0.md](compute/PULSEMECH_Q2_RELEASE_HOST_WORKER_CONTRACT_v0.md) — **Strict v0 implementation contract.** Combined Q2-2/Q2-3 fixed-capsule worker, explicit owner execution/retention consent, independent checks and fail-closed custody. The later acquisition used the explicit v1 extension, not strict historical-platform equality;
   see [section 16](compute/PULSEMECH_COMPUTE_REFERENCE_READINESS_v0.md#16-recorded-q2-2q2-3-native-worker-and-offline-verification-checkpoint). Q2-4 acceptance remains separate.

@@ -1515,7 +1515,7 @@ The full capture and separately supplied release capsule remain outside the
 repository and public artifact tree.
 
 The existing 60 source roles remain present with their original meanings.
-Nineteen current Q2 obligations yield 79 current entries, including the runner
+At this Q2 integration checkpoint, nineteen obligations yield 79 current entries, including the runner
 previously present only among local recorded dependencies. Deduplicated local
 R2 has 87 source entries and public R2 has 92. Candidate semantics are pinned in
 all three candidate families; D3/D6 and local recorded-input pins also refer to
@@ -1539,3 +1539,34 @@ reject the production gate. Independent candidate admission retains the literal
 a producer PASS, remaining directory or public carrier cannot substitute for
 that check. Public R2 reconstruction, terminal testing, archive-only replay and
 live release subject verification remain separate claims.
+
+## Dedicated fixed archived Q3 intake and source closure
+
+The [Q3 intake contract](PULSEMECH_Q3_RELEASE_INTAKE_CONTRACT_v0.md) adds a
+reviewed fixed archive, canonical Q3 specification 0.2.0, current arithmetic
+replay and independent candidate refusal. It adds no subject dispatch input,
+workflow job, model invocation or whole-runtime state role.
+
+Both independent plan implementations add seventeen unique implementation and
+contract dependencies to the Q2-era source inventory above. Current source
+closure is now 96 entries, local R2 closure 104 and public R2 closure 109. The
+original sixty source roles keep their meanings. Shared dispatcher, runner and
+candidate pins are refreshed together with the separate Q3 dependency pins.
+
+The original Q3 ZIP remains a separate fixed metric carrier. The reviewed
+intake profile binds its path, size, member count and SHA-256; intake checks the
+actual ZIP bytes independently. Generic source snapshots contain the selected
+code, schemas and profiles, and exclude that raw prompts/responses archive.
+The source projection does not claim an observed read or private metric
+reconstruction merely because the profile records a digest.
+
+The retained Q3 result is input VALID, metric FAIL and release applicability
+UNESTABLISHED. Its 204 archived responses, original 1+203 lineage and null
+composite runtime identity are not current inference occurrences. A current
+consumer source/run identity identifies arithmetic replay only.
+
+The original eight-job terminal profile, seven successes and one permitted
+skip, 147 source step templates, 145 instantiated subject steps, 62 keyed state
+duties and six current LlamaGuard inference occurrences remain unchanged. The
+dedicated Q3 route supplies substantive independent refusal for the selected
+negative; it does not supply the actual successful whole-runtime reference.

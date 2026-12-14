@@ -69,7 +69,6 @@ UNSUPPORTED_REQUIRED_GATES = frozenset({
     "psf_monotonicity_ok",
     "psf_path_independence_ok",
     "psf_pii_monotonicity_ok",
-    "q3_fairness_ok",
     "sanit_shift_resilient",
 })
 
@@ -616,12 +615,15 @@ def _verify_result(
     plan_sha: str,
     errors: list[str],
     q2_environment: dict[str, str] | None = None,
+    q3_environment: dict[str, str] | None = None,
 ) -> list[str]:
     # Direct per-result callers also keep credentials out of schema checks.
     if q2_environment is None:
-        q2_environment = dict(os.environ)
+        q2_environment = {k: v for k, v in os.environ.items() if not k.startswith("PULSE_Q3_")}
+    if q3_environment is None:
+        q3_environment = {k: v for k, v in os.environ.items() if not k.startswith("PULSE_Q2_")}
     for name in tuple(os.environ):
-        if name.startswith("PULSE_Q2_"):
+        if name.startswith(("PULSE_Q2_", "PULSE_Q3_")):
             os.environ.pop(name, None)
     result = _load_json(
         result_path,
@@ -842,6 +844,22 @@ def _verify_result(
             code = exc.code if q2_io is not None and isinstance(exc, q2_io.IntakeError) else "q2_admission_rejected"
             errors.append("q2_consistency_ok: " + code)
 
+    if gate == "q3_fairness_ok" and not errors:
+        # A producer PASS is insufficient: reacquire the selected archive and
+        # independently reconstruct its metric and separate applicability.
+        q3_io = None
+        try:
+            sys.path.insert(0, str(Path(__file__).resolve().parent))
+            import q3_intake_io_v0 as q3_io
+            import check_q3_release_intake_v0 as q3_admission
+            if q3_io.PUBLIC_RESULT not in input_refs:
+                raise q3_io.IntakeError("q3_admission_rejected")
+            q3_admission.admit(repo, repo / q3_io.PUBLIC_RESULT, run_identity, subject,
+                               environment=q3_environment)
+        except Exception as exc:
+            code = exc.code if q3_io is not None and isinstance(exc, q3_io.IntakeError) else "q3_admission_rejected"
+            errors.append("q3_fairness_ok: " + code)
+
     warnings = result.get("warnings")
 
     if not isinstance(warnings, list):
@@ -909,11 +927,11 @@ def build_candidate_status(
     plan_path: Path,
     builder_path: Path,
 ) -> tuple[dict[str, Any] | None, list[str]]:
-    # Only the dedicated Q2 transport receives this private context. Remove it
-    # before any schema validation or public result formatting in this process.
-    q2_environment = dict(os.environ)
+    # Route each private intake context only to its own independent admission.
+    q2_environment = {k: v for k, v in os.environ.items() if not k.startswith("PULSE_Q3_")}
+    q3_environment = {k: v for k, v in os.environ.items() if not k.startswith("PULSE_Q2_")}
     for name in tuple(os.environ):
-        if name.startswith("PULSE_Q2_"):
+        if name.startswith(("PULSE_Q2_", "PULSE_Q3_")):
             os.environ.pop(name, None)
     errors: list[str] = []
     repo = repo.resolve()
@@ -1416,6 +1434,7 @@ def build_candidate_status(
                 plan_sha=plan_sha,
                 errors=local,
                 q2_environment=q2_environment if gate == "q2_consistency_ok" else {},
+                q3_environment=q3_environment if gate == "q3_fairness_ok" else {},
             )
 
             result_warnings.extend(

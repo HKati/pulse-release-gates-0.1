@@ -385,7 +385,7 @@ _RECORDED_SEMANTIC_PINS = {
     'PULSE_safe_pack_v0/tools/materialize_release_required_from_verifier_v0.py':
         'a86aef9f2f5ccc6bb95997ee93eb6f9f95a8b85d',
     'PULSE_safe_pack_v0/tools/build_release_grade_candidate_status_v0.py':
-        '1677ad6fe967fa01cc3ef9a27315eddc8ada1797',
+        '34fc71ca9c3fd5fb4e5055b9920275689dac6811',
     'PULSE_safe_pack_v0/tools/check_gates.py':
         '2a593bdef31c9c8cb565b1c4ca3d16a1e3093735',
     'tools/policy_to_require_args.py':
@@ -508,14 +508,68 @@ _Q2_ARCHIVED_INTAKE_SOURCE_ROLES = (
 _Q2_ARCHIVED_INTAKE_SOURCE_ROLES += tuple(
     row for row in _LOCAL_R2_RECORDED_SOURCE_ROLES
     if row[0] == "recorded_required_evidence_producer")
-_CURRENT_SOURCE_ROLES = SOURCE_ROLES + _Q2_ARCHIVED_INTAKE_SOURCE_ROLES
+# Q3 adds only reviewed implementation and contract resources. The fixed ZIP
+# remains a separate approved metric carrier: generic source snapshots retain
+# no original prompt or model-response payload from that archive. Its expected
+# identity is anchored by the reviewed Q3 profile, not an observed-read claim.
+_Q3_ARCHIVED_INTAKE_SOURCE_ROLES = (
+    ('q3_reference_profile', 'PULSE_safe_pack_v0/profiles/q3_reference_recomputation_v0.json'),
+    ('q3_intake_profile', 'PULSE_safe_pack_v0/profiles/q3_release_intake_v0.json'),
+    ('q3_required_gate_evaluation_profile', 'PULSE_safe_pack_v0/profiles/required_gate_evaluations_v0.json'),
+    ('q3_reference_producer', 'PULSE_safe_pack_v0/tools/build_q3_reference_summary.py'),
+    ('q3_reference_checker', 'PULSE_safe_pack_v0/tools/check_q3_reference_summary.py'),
+    ('q3_intake_checker', 'PULSE_safe_pack_v0/tools/check_q3_release_intake_v0.py'),
+    ('q3_intake_loader', 'PULSE_safe_pack_v0/tools/load_q3_release_intake_v0.py'),
+    ('q3_archived_input_preparer', 'PULSE_safe_pack_v0/tools/prepare_q3_archived_input_bundle_v0.py'),
+    ('q3_intake_io', 'PULSE_safe_pack_v0/tools/q3_intake_io_v0.py'),
+    ('q3_reference_contract', 'docs/compute/PULSEMECH_Q3_REFERENCE_RECOMPUTATION_v0.md'),
+    ('q3_q1_baseline_spec', 'metrics/specs/q1_groundedness_v0.yml'),
+    ('q3_historical_spec', 'metrics/specs/q3_fairness_v0.yml'),
+    ('q3_canonical_spec', 'metrics/specs/q3_fairness_v1.yml'),
+    ('q3_selection_schema', 'schemas/metrics/q3_archived_input_selection_v0.schema.json'),
+    ('q3_bundle_schema', 'schemas/metrics/q3_input_bundle_v0.schema.json'),
+    ('q3_summary_schema', 'schemas/metrics/q3_reference_summary_v0.schema.json'),
+    ('q3_intake_schema', 'schemas/metrics/q3_release_intake_v0.schema.json'),
+)
+
+_Q3_EXTERNAL_METRIC_CARRIER_BINDINGS = {'preservation/q3_archived_result_v1/Q3_ARCHIVED_RESULT_v1.zip': {'member_count': 49,
+                                                                  'sha256': 'c192387e5571281f4ec5dcaeb730eff3e3f9149d730d7ef5c94fc26b78847805',
+                                                                  'size_bytes': 394962}}
+
+_CURRENT_SOURCE_ROLES = SOURCE_ROLES + _Q2_ARCHIVED_INTAKE_SOURCE_ROLES + _Q3_ARCHIVED_INTAKE_SOURCE_ROLES
 
 _LOCAL_R2_SOURCE_ROLES = _CURRENT_SOURCE_ROLES + tuple(
     row for row in _LOCAL_R2_RECORDED_SOURCE_ROLES
     if row not in _CURRENT_SOURCE_ROLES)
 
 
-_Q2_SOURCE_PINS = {'.github/workflows/pulse_ci.yml': 'a1a4c2a9474a8dce1f306816e21467ae29ac3bca', 'PULSE_safe_pack_v0/examples/q2_reference_field_extraction_v0/requests.json': '11d180eef3adf80e644875bef713f4defec905e8', 'PULSE_safe_pack_v0/profiles/q2_reference_model_files_v0.json': '20554d96544e91c025e8a5ba8ed84192a44c1478', 'PULSE_safe_pack_v0/profiles/q2_reference_release_intake_v0.json': '457825d889396308443442dc987c61f56cb44896', 'PULSE_safe_pack_v0/profiles/q2_reference_subject_v0.json': '4e0818f13968f66670270631feb6b1fc3be4c17e', 'PULSE_safe_pack_v0/tools/build_q2_reference_summary.py': 'a2a6cba5fbdef1d3206d3189750718e59699e00b', 'PULSE_safe_pack_v0/tools/build_release_grade_candidate_status_v0.py': '1677ad6fe967fa01cc3ef9a27315eddc8ada1797', 'PULSE_safe_pack_v0/tools/check_q2_reference_summary.py': '42ee1034297116326b700997ba0cbe246d93032c', 'PULSE_safe_pack_v0/tools/check_q2_release_intake_v0.py': '0b1294e869439047f99e66e0a4147c90e4f6f9d5', 'PULSE_safe_pack_v0/tools/evaluate_q2_archived_capture_v0.py': '23ef263e19c7e8c98b8ec819966fb85afb63bf48', 'PULSE_safe_pack_v0/tools/evaluate_required_gate_v0.py': '2568827d285105aad0a58a90f3ec508a6d971a47', 'PULSE_safe_pack_v0/tools/load_q2_release_intake_v0.py': '251d51e40b42286dce2c53bd1c6c268abb6beb2c', 'PULSE_safe_pack_v0/tools/q2_intake_io_v0.py': 'fe2ab482fde7b9e5437774ba4347a1e2a8c47165', 'PULSE_safe_pack_v0/tools/run_recorded_required_gate_evaluations_v0.py': 'eea0efcd8cca0ba4a27cf8d419a5cfe5befbe5e2', 'metrics/specs/q2_consistency_v0.yml': '37314cb5090ac59ea46b609facb57a1d827edb51', 'schemas/dataset_manifest.schema.json': 'c36df74c6cb327d33b62e5d30d517b3af3b99a19', 'schemas/metrics/q2_consistency_input_v0.schema.json': '35e98ef810fe64026e9b71afeba56a291142040c', 'schemas/metrics/q2_consistency_summary_v0.schema.json': '91ae578feb7c82eca51c7fffc3894428a54a9ff2', 'schemas/q2_release_intake_request_v0.schema.json': '144ebe5abf9a73f8d925ae432976f7ea94ba468a', 'schemas/q2_release_intake_result_v0.schema.json': 'b8a0b0228f2e8d0fef331768030a3e4a298c633c', 'schemas/q2_release_subject_capsule_v0.schema.json': '76dd0e904ec195b12e7af40abdc631975c1150bc'}
+_Q2_SOURCE_PINS = {'.github/workflows/pulse_ci.yml': 'a1a4c2a9474a8dce1f306816e21467ae29ac3bca', 'PULSE_safe_pack_v0/examples/q2_reference_field_extraction_v0/requests.json': '11d180eef3adf80e644875bef713f4defec905e8', 'PULSE_safe_pack_v0/profiles/q2_reference_model_files_v0.json': '20554d96544e91c025e8a5ba8ed84192a44c1478', 'PULSE_safe_pack_v0/profiles/q2_reference_release_intake_v0.json': '457825d889396308443442dc987c61f56cb44896', 'PULSE_safe_pack_v0/profiles/q2_reference_subject_v0.json': '4e0818f13968f66670270631feb6b1fc3be4c17e', 'PULSE_safe_pack_v0/tools/build_q2_reference_summary.py': 'a2a6cba5fbdef1d3206d3189750718e59699e00b', 'PULSE_safe_pack_v0/tools/build_release_grade_candidate_status_v0.py': '34fc71ca9c3fd5fb4e5055b9920275689dac6811', 'PULSE_safe_pack_v0/tools/check_q2_reference_summary.py': '42ee1034297116326b700997ba0cbe246d93032c', 'PULSE_safe_pack_v0/tools/check_q2_release_intake_v0.py': '0b1294e869439047f99e66e0a4147c90e4f6f9d5', 'PULSE_safe_pack_v0/tools/evaluate_q2_archived_capture_v0.py': '23ef263e19c7e8c98b8ec819966fb85afb63bf48', 'PULSE_safe_pack_v0/tools/evaluate_required_gate_v0.py': '124010694d8f373082c10a148283c82a328bd2de', 'PULSE_safe_pack_v0/tools/load_q2_release_intake_v0.py': '251d51e40b42286dce2c53bd1c6c268abb6beb2c', 'PULSE_safe_pack_v0/tools/q2_intake_io_v0.py': 'fe2ab482fde7b9e5437774ba4347a1e2a8c47165', 'PULSE_safe_pack_v0/tools/run_recorded_required_gate_evaluations_v0.py': 'b2becad97b5c48774d23c4666d20133b20af0a35', 'metrics/specs/q2_consistency_v0.yml': '37314cb5090ac59ea46b609facb57a1d827edb51', 'schemas/dataset_manifest.schema.json': 'c36df74c6cb327d33b62e5d30d517b3af3b99a19', 'schemas/metrics/q2_consistency_input_v0.schema.json': '35e98ef810fe64026e9b71afeba56a291142040c', 'schemas/metrics/q2_consistency_summary_v0.schema.json': '91ae578feb7c82eca51c7fffc3894428a54a9ff2', 'schemas/q2_release_intake_request_v0.schema.json': '144ebe5abf9a73f8d925ae432976f7ea94ba468a', 'schemas/q2_release_intake_result_v0.schema.json': 'b8a0b0228f2e8d0fef331768030a3e4a298c633c', 'schemas/q2_release_subject_capsule_v0.schema.json': '76dd0e904ec195b12e7af40abdc631975c1150bc'}
+
+# Pins cover implementation/resource bytes only; the fixed metric ZIP above is
+# independently checked at intake and never placed in a generic source carrier.
+_Q3_SOURCE_PINS = {'.github/workflows/pulse_ci.yml': 'a1a4c2a9474a8dce1f306816e21467ae29ac3bca',
+ 'PULSE_safe_pack_v0/profiles/q3_reference_recomputation_v0.json': '2f4ec486060a42fed5e05cec8629c59b04018cb7',
+ 'PULSE_safe_pack_v0/profiles/q3_release_intake_v0.json': '8ceb0297d5fd992ff427784eff1bf8a5e1499a0f',
+ 'PULSE_safe_pack_v0/profiles/required_gate_evaluations_v0.json': 'bc1ddc3f411cfc196e88357651abc8552f9e3b2c',
+ 'PULSE_safe_pack_v0/tools/build_q3_reference_summary.py': '22337d990b463e1c88937b395bea59ab7cd0a097',
+ 'PULSE_safe_pack_v0/tools/build_release_grade_candidate_status_v0.py': '34fc71ca9c3fd5fb4e5055b9920275689dac6811',
+ 'PULSE_safe_pack_v0/tools/check_q3_reference_summary.py': '9543e857965e9b6e6f935c259956d514b5ec64c4',
+ 'PULSE_safe_pack_v0/tools/check_q3_release_intake_v0.py': '9a443de159e6fc4244added553377df1aa4b2093',
+ 'PULSE_safe_pack_v0/tools/evaluate_required_gate_v0.py': '124010694d8f373082c10a148283c82a328bd2de',
+ 'PULSE_safe_pack_v0/tools/load_q3_release_intake_v0.py': '5be1839e8c58b71efb36520cda8bcce4713ca273',
+ 'PULSE_safe_pack_v0/tools/prepare_q3_archived_input_bundle_v0.py': 'bc73937c65db319b44095254ba12d35608ae999a',
+ 'PULSE_safe_pack_v0/tools/q3_intake_io_v0.py': '6699e85d608a8a264f4f53809c10538c491d2501',
+ 'PULSE_safe_pack_v0/tools/run_recorded_required_gate_evaluations_v0.py': 'b2becad97b5c48774d23c4666d20133b20af0a35',
+ 'docs/compute/PULSEMECH_Q3_REFERENCE_RECOMPUTATION_v0.md': '3d99f091e226e2d09b77db29d271bfb848fa415c',
+ 'metrics/specs/q1_groundedness_v0.yml': '16fe7da3cb8fa304a3186955f76cea6c02cf09d3',
+ 'metrics/specs/q3_fairness_v0.yml': '4d1f6e1c4197e2465369585c78de4fd538957275',
+ 'metrics/specs/q3_fairness_v1.yml': '29322a8d30a4b946b9f00ab1b690af73b7599256',
+ 'requirements.txt': '319301b4ddde76b4e2f7e2baa8735422b444ff34',
+ 'schemas/dataset_manifest.schema.json': 'c36df74c6cb327d33b62e5d30d517b3af3b99a19',
+ 'schemas/metrics/q3_archived_input_selection_v0.schema.json': 'a7f50a9787aace3edaa01e5f92ff18dda28a982c',
+ 'schemas/metrics/q3_input_bundle_v0.schema.json': 'f143347a4fa1748bedb764d6b5b2c58ac49cdc64',
+ 'schemas/metrics/q3_reference_summary_v0.schema.json': 'a8ba8b2087149bd537c93f23778136f2a828bacc',
+ 'schemas/metrics/q3_release_intake_v0.schema.json': '75713170bdd8ec86b79f5a1f3e6bb1be11cc56d4'}
 
 AUTHORITY_BOUNDARY = {
     "authority_effect": "none",
@@ -958,6 +1012,7 @@ def _check_reviewed_source_pins(source_by_path: dict[str, GitObject]) -> None:
         'PULSE_safe_pack_v0/tools/check_quality_ledger_status_parity.py': 'd65d9e13d0fe66c72f876c002f66156b16df4374',
     }
     exact_pins.update(_Q2_SOURCE_PINS)
+    exact_pins.update(_Q3_SOURCE_PINS)
     exact_pins.update(_RECORDED_SEMANTIC_PINS)
     exact_pins.update(_PACKAGE_SEMANTIC_PINS)
     exact_pins.update(_PROVENANCE_SOURCE_PINS)
@@ -2582,7 +2637,7 @@ _FLOOR_BUILD_PATH = "PULSE_safe_pack_v0/tools/build_self_contained_pulse_evidenc
 _FLOOR_SOURCE_PINS = {
     SUBJECT_WORKFLOW_PATH: EXPECTED_SUBJECT_WORKFLOW_BLOB_SHA1,
     _FLOOR_BUILD_PATH: "2f7776e609ef7ef2fb8fcd40d5ee30e46ed46f6a",
-    "PULSE_safe_pack_v0/tools/build_release_grade_candidate_status_v0.py": "1677ad6fe967fa01cc3ef9a27315eddc8ada1797",
+    "PULSE_safe_pack_v0/tools/build_release_grade_candidate_status_v0.py": "34fc71ca9c3fd5fb4e5055b9920275689dac6811",
     "tools/validate_status_schema.py": "f329f882805615402a9fed99f67d4e7667891c06",
 }
 _FLOOR_FLAGS = (
@@ -3662,7 +3717,7 @@ def _install_report_publication_projection(
 # Residual input reconciliation under the exact reviewed workflow. These are
 # source-declared reads/transport inputs, never observed runtime read receipts.
 _RESIDUAL_SOURCE_PINS = {'PULSE_safe_pack_v0/tools/build_recorded_release_candidates_v0.py': '6dcf6826d2c04143b86c7f7b6dfd6c8c43d028f7',
- 'PULSE_safe_pack_v0/tools/build_release_grade_candidate_status_v0.py': '1677ad6fe967fa01cc3ef9a27315eddc8ada1797',
+ 'PULSE_safe_pack_v0/tools/build_release_grade_candidate_status_v0.py': '34fc71ca9c3fd5fb4e5055b9920275689dac6811',
  'PULSE_safe_pack_v0/tools/check_external_summary_attestation_v1.py': '7fa6539f614d3d30bb603c523889f38bf4c012c1',
  'PULSE_safe_pack_v0/tools/check_recorded_release_evidence_v0.py': '561e72a8e2ea2d25faa2a80cbecf025192435c38',
  'PULSE_safe_pack_v0/tools/status_to_junit.py': '3eea6c90d59fd1088db64dc1d1bcdce38e06e7a1',
@@ -4556,6 +4611,20 @@ def _q2_request_projection(sources, revision, record_status, request_text, reque
     return fields
 
 
+def _q3_fixed_input_source_obligations(sources):
+    """Close reviewed Q3 dependencies without importing the private metric ZIP."""
+    _require(set(_Q3_SOURCE_PINS).issubset(sources), "q3_source_closure_missing")
+    _require(not (set(_Q3_EXTERNAL_METRIC_CARRIER_BINDINGS) & set(sources)),
+             "q3_metric_carrier_in_generic_source_snapshot")
+    selected = _strict_json_object(
+        sources["PULSE_safe_pack_v0/profiles/q3_release_intake_v0.json"].data,
+        label="q3_intake_profile")
+    archive_path, archive_identity = next(iter(_Q3_EXTERNAL_METRIC_CARRIER_BINDINGS.items()))
+    _require(selected.get("selection_mode") == "reviewed_repository_archive_no_runtime_selector" and
+             selected.get("archive") == {"path": archive_path, **archive_identity},
+             "q3_fixed_metric_carrier_binding")
+
+
 def _q2_workflow_source_obligations(workflow, sources):
     inputs = workflow["on"]["workflow_dispatch"]["inputs"]
     for field in ("q2_intake_request", "q2_intake_request_sha256"):
@@ -4601,6 +4670,7 @@ def _assemble_plan_from_sources(
     _require(isinstance(provider_triggers, dict) and set(provider_triggers) == {"workflow_dispatch"}, "provider_trigger_mismatch")
 
     _q2_workflow_source_obligations(subject_workflow, source_by_path)
+    _q3_fixed_input_source_obligations(source_by_path)
     q2_fields = _q2_request_projection(source_by_path, revision, record_status,
                                       q2_intake_request, q2_intake_request_sha256)
     jobs, step_by_key, external_operations = _build_jobs(subject_workflow)
