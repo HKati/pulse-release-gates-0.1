@@ -1135,6 +1135,11 @@ RECIPES: dict[str, Recipe] = {
 
 }
 
+# Q4's former aggregate reducer is preserved for an explicitly source-bound
+# mechanical TEST profile. The default Q4 route requires raw selected requests.
+Q4_AGGREGATE_REFERENCE_RECIPE = RECIPES.pop("q4_slo_ok")
+
+
 # No assertion-only reference reducer is an admissible implementation
 # for these requirements. A future substantive path needs coordinated
 # producer and independent candidate-admission review before activation.
@@ -1336,7 +1341,7 @@ def run_recipe(
 
     if not diagnostics:
         environment = {k: v for k, v in os.environ.items()
-                       if not k.startswith(("PULSE_Q2_", "PULSE_Q3_"))}
+                       if not k.startswith(("PULSE_Q2_", "PULSE_Q3_", "PULSE_Q4_"))}
 
         environment.update(
             {
@@ -1743,6 +1748,89 @@ def run_q3(ctx: Context, refs: dict[str, dict[str, Any]], environment=None):
     return [intake, metric_check, applicability], diagnostics, []
 
 
+def run_q4(ctx: Context, refs: dict[str, dict[str, Any]], environment=None):
+    """Request arithmetic and applicability remain separate required checks."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import q4_request_io_v0 as q4_io
+    import q4_request_intake_v0 as q4_intake
+
+    # Run before error-record replacement too: invalid selection cannot destroy
+    # the caller's raw carrier merely by naming one of our mutable outputs.
+    q4_intake.selection_locations_preflight(
+        ctx.repo, os.environ if environment is None else environment)
+    binding = {"source_commit": ctx.git_sha, "repository": ctx.repository,
+               "run_key": ctx.run_key, "run_mode": "prod"}
+    errors: list[str] = []
+    record = None
+    try:
+        mode = q4_intake.selected_mode(ctx.repo, ctx.git_sha)
+        if mode == q4_intake.REFERENCE_MODE:
+            check, diagnostics, warnings = run_recipe(ctx, Q4_AGGREGATE_REFERENCE_RECIPE, refs)
+            for relative in q4_intake.SOURCE_PATHS:
+                path = canonical_file(ctx.repo, relative, "Q4 source", errors)
+                if path is not None:
+                    existing = refs.get(relative)
+                    add_ref(refs, ctx.repo, path,
+                            existing["kind"] if existing else "q4_intake_source",
+                            existing["schema_version"] if existing else None, errors)
+            q4_io.require(not errors, "q4_source_mismatch")
+            check["evidence_paths"] = sorted(refs)
+            return [check], diagnostics, warnings
+        record = q4_intake.consume(ctx.repo, binding, environment=environment)
+    except Exception as error:
+        record = q4_intake.empty_result(binding)
+        record["diagnostics"] = [error.code if isinstance(error, q4_io.Q4Error)
+                                 else "q4_intake_rejected"]
+
+    try:
+        output = safe_output(ctx.repo, Path(q4_intake.PUBLIC_RESULT), errors)
+        q4_io.require(output is not None and not errors, "q4_public_record_rejected")
+        if output.exists() or output.is_symlink():
+            # Validate the existing fixed destination before replacing only our
+            # own diagnostic record. No selected input is ever overwritten.
+            q4_io.read_file(output, q4_intake.LIMITS["public_result_bytes"])
+            output.unlink()
+        output.parent.mkdir(parents=True, exist_ok=True)
+        q4_io.write_new(output, q4_io.encode(record))
+        add_ref(refs, ctx.repo, output, "q4_intake_metadata", "q4_request_intake_v0", errors)
+        for relative in q4_intake.SOURCE_PATHS:
+            path = canonical_file(ctx.repo, relative, "Q4 source", errors)
+            if path is not None:
+                existing = refs.get(relative)
+                add_ref(refs, ctx.repo, path,
+                        existing["kind"] if existing else "q4_intake_source",
+                        existing["schema_version"] if existing else None, errors)
+    except Exception:
+        errors = ["q4_public_record_rejected"]
+
+    valid = record["input_valid"] is True and not errors
+    metric = record["metric_pass"] if valid else None
+    diagnostics = list(record["diagnostics"]) if not errors else ["q4_public_record_rejected"]
+    evidence = sorted(refs)
+    intake = {
+        "check_id": "pulse.required.q4_slo_ok.intake.v0", "kind": "contract",
+        "passed": valid, "exit_code": 0 if valid else 2,
+        "details": "Source-bound request selection, complete roster and independent reconstruction.",
+        "command": ["internal", "q4-request-intake-v0"], "evidence_paths": evidence,
+        "diagnostics": [] if valid else diagnostics,
+    }
+    metric_check = {
+        "check_id": "pulse.required.q4_slo_ok.metric.v0", "kind": "metric",
+        "passed": metric is True, "exit_code": (0 if metric is True else 1) if valid else None,
+        "details": "Nearest-rank request latency and exact mean cost under unchanged Q4 thresholds.",
+        "command": ["internal", "q4-request-reduction-and-checker-v0"], "evidence_paths": evidence,
+        "diagnostics": [] if metric is True else (["q4_metric_failed"] if valid else diagnostics),
+    }
+    applicability = {
+        "check_id": "pulse.required.q4_slo_ok.applicability.v0", "kind": "contract",
+        "passed": False, "exit_code": 1 if valid else None,
+        "details": "Request arithmetic does not authenticate execution or establish release applicability.",
+        "command": ["internal", "q4-request-applicability-v0"], "evidence_paths": evidence,
+        "diagnostics": ["q4_applicability_unestablished"] if valid else diagnostics,
+    }
+    return [intake, metric_check, applicability], diagnostics, []
+
+
 def identity(
     errors: list[str],
 ) -> tuple[
@@ -1824,12 +1912,22 @@ def build_result(
 ]:
     # Route each private intake context only to its own dedicated consumer.
     # Schema validators and generic recipes receive neither intake namespace.
-    q2_environment = {k: v for k, v in os.environ.items() if not k.startswith("PULSE_Q3_")}
-    q3_environment = {k: v for k, v in os.environ.items() if not k.startswith("PULSE_Q2_")}
+    q2_environment = {k: v for k, v in os.environ.items() if not k.startswith(("PULSE_Q3_", "PULSE_Q4_"))}
+    q3_environment = {k: v for k, v in os.environ.items() if not k.startswith(("PULSE_Q2_", "PULSE_Q4_"))}
+    q4_environment = {k: v for k, v in os.environ.items() if not k.startswith(("PULSE_Q2_", "PULSE_Q3_"))}
     for name in tuple(os.environ):
-        if name.startswith(("PULSE_Q2_", "PULSE_Q3_")):
+        if name.startswith(("PULSE_Q2_", "PULSE_Q3_", "PULSE_Q4_")):
             os.environ.pop(name, None)
     errors: list[str] = []
+    if any(name.startswith("PULSE_Q4_") for name in q4_environment):
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import q4_request_intake_v0 as q4_intake
+        try:
+            q4_intake.selection_locations_preflight(repo, q4_environment, output_path=output)
+            q4_intake.selection_locations_preflight(
+                repo, q4_environment, output_path=repo / WORK_ROOT / gate_id)
+        except Exception:
+            return None, ["q4_selection_location_rejected"], False
 
     if not GATE_ID_RE.fullmatch(gate_id):
         errors.append(
@@ -2121,6 +2219,8 @@ def build_result(
         checks, diagnostics, warnings = run_q2(ctx, refs, q2_environment)
     elif gate_id == "q3_fairness_ok":
         checks, diagnostics, warnings = run_q3(ctx, refs, q3_environment)
+    elif gate_id == "q4_slo_ok":
+        checks, diagnostics, warnings = run_q4(ctx, refs, q4_environment)
     elif gate_id in RECIPES:
         check, diagnostics, warnings = run_recipe(ctx, RECIPES[gate_id], refs)
         checks = [check]
@@ -2280,6 +2380,15 @@ def main(
 
         return 1
 
+    if any(name.startswith("PULSE_Q4_") for name in os.environ):
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import q4_request_intake_v0 as q4_intake
+        try:
+            q4_intake.selection_locations_preflight(repo, os.environ, output_path=output)
+        except Exception:
+            print("ERRORS (fail-closed):\n - q4_selection_location_rejected", file=sys.stderr)
+            return 2
+
     if output.exists() or output.is_symlink():
         if (
             output.is_dir()
@@ -2342,7 +2451,7 @@ def main(
             "see recorded diagnostics.",
             file=sys.stderr,
         )
-        if args.gate_id in ("q2_consistency_ok", "q3_fairness_ok") and not payload["checks"][0]["passed"]:
+        if args.gate_id in ("q2_consistency_ok", "q3_fairness_ok", "q4_slo_ok") and not payload["checks"][0]["passed"]:
             return 2
         return 1
 

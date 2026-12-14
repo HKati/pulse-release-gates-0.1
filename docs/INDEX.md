@@ -178,6 +178,20 @@ the next Q3 intake/admission increment is implemented below without new model
 calls. The handoff itself retains its twelve-gate source-bound inventory and
 does not freeze the operational suite. Original Step 5C/5D acceptance is retained.
 
+### Q4 request evidence — current implementation
+
+[Request calculation and independent admission contract](compute/PULSEMECH_Q4_REQUEST_EVIDENCE_v0.md) ·
+[Canonical Q4 specification](../metrics/specs/q4_slo_v0.yml) ·
+[Current readiness checkpoint](compute/PULSEMECH_COMPUTE_REFERENCE_READINESS_v0.md#20-q4-request-evidence-and-independent-admission)
+
+Reconstruct exact latency, cost and evidence-quality checks from the complete
+selected request carrier. Independently reopen that carrier during candidate
+admission. Missing request evidence cannot fall back to the historical aggregate
+fixture. The active partition is five recipes, three dedicated intakes and
+eleven unsupported requirements. Actual model acquisition, current-release
+applicability and original Step 5C/5D closure remain open. No model is downloaded
+or invoked by this implementation/reconstruction package.
+
 ### Q3 fixed archived-input integration — current implementation
 
 [Intake and independent admission contract](compute/PULSEMECH_Q3_RELEASE_INTAKE_CONTRACT_v0.md) ·
@@ -686,7 +700,7 @@ Read these documents in this order:
   work. Synthetic result examples are specification material, not observed
   language measurements; `authority_effect = none`.
 - [compute/PULSEMECH_COMPUTE_BINDING_AND_TRANSITION_EFFICIENCY_DESIGN_v0.md](compute/PULSEMECH_COMPUTE_BINDING_AND_TRANSITION_EFFICIENCY_DESIGN_v0.md) — **Current implementation and completed bounded proof.** Detailed compute contracts, completed Step 3G automation and regressions, exact historical Step 4A capture, bounded Step 4B preservation, accepted Step 5A runtime-bound construction and the completed Step 5B owner-dispatched six-process reference with exact preservation and source-bound replay; whole-runtime observation, complete Step 5 closure and later measurement remain separate.  
-- [compute/PULSEMECH_COMPUTE_REFERENCE_READINESS_v0.md](compute/PULSEMECH_COMPUTE_REFERENCE_READINESS_v0.md#19-q3-fixed-archive-integration-and-current-partition) — **Current Q3 fixed-archive integration and preserved implementation history.** Section 19 records the canonical migration, dedicated intake, independent refusal and six-recipe/two-intake/eleven-unsupported partition. The actual Q3 result remains VALID/FAIL with unestablished applicability. Earlier source-bound plans retain their historical counts and acceptance meanings; #2879 remains open.
+- [compute/PULSEMECH_COMPUTE_REFERENCE_READINESS_v0.md](compute/PULSEMECH_COMPUTE_REFERENCE_READINESS_v0.md#20-q4-request-evidence-and-independent-admission) — **Current Q4 request-evidence integration and preserved implementation history.** Section 20 records per-request reconstruction, independent admission and the five-recipe/three-intake/eleven-unsupported partition. Section 19 preserves the Q3 checkpoint; the [earlier tokenizer checkpoint](compute/PULSEMECH_COMPUTE_REFERENCE_READINESS_v0.md#13-recorded-q2-1-native-tokenizer-and-canonical-replay-checkpoint) and historical bytes retain their original scope. Actual Q4 measurement, current-release applicability and full Step 5C/5D remain open; #2879 remains open.
 - [compute/PULSEMECH_Q2_RELEASE_HOST_TOKENIZER_CONTRACT_v0.md](compute/PULSEMECH_Q2_RELEASE_HOST_TOKENIZER_CONTRACT_v0.md) — **Implementation contract with recorded bounded Q2-1 reference.** Closed tokenizer-only source/input/projection/result contracts, four isolated occurrences, preserved historical 49/50 FAIL, separate canonical replay and the reviewed owner-run procedure. The recorded checkpoint preserves earlier rejected runs; full model/worker/release-host verification and authority remain separate.
 - [compute/PULSEMECH_Q2_RELEASE_HOST_WORKER_CONTRACT_v0.md](compute/PULSEMECH_Q2_RELEASE_HOST_WORKER_CONTRACT_v0.md) — **Strict v0 implementation contract.** Combined Q2-2/Q2-3 fixed-capsule worker, explicit owner execution/retention consent, independent checks and fail-closed custody. The later acquisition used the explicit v1 extension, not strict historical-platform equality;
   see [section 16](compute/PULSEMECH_COMPUTE_REFERENCE_READINESS_v0.md#16-recorded-q2-2q2-3-native-worker-and-offline-verification-checkpoint). Q2-4 acceptance remains separate.

@@ -21,6 +21,23 @@ This changelog records **semantic** changes that can affect release gating outco
 
 ## Unreleased
 
+- Q4 required-evidence admission correction (`q4_request_*_v0`):
+  - Changed: require an explicitly selected per-request carrier and independent
+    arithmetic reconstruction in the current `q4_slo_ok` route. Separate input,
+    metric and release-applicability conditions. Missing or invalid request
+    inputs cannot select the old aggregate fixture.
+  - Why: aggregate threshold evaluation alone does not establish which recorded
+    requests produced the supplied p95 and mean.
+  - Impact: canonical `q4_slo_v0` 0.1.0 thresholds, metric definitions, policy
+    membership and all nineteen required gates are unchanged. This corrects
+    admission of insufficient evidence. The active partition becomes five
+    recipes, three dedicated intakes and eleven unsupported requirements.
+    Raw arithmetic PASS remains release-ineligible until applicability is
+    established by a separately supported acquisition/application relation.
+  - Migration: preserve historical aggregate files and the explicitly selected
+    six-gate mechanical TEST profile. Current production selects request mode;
+    it has no aggregate fallback. No new model execution or workflow dispatch.
+
 - `metrics/specs/q3_fairness_v1.yml` / `q3_fairness` (spec 0.2.0):
   - Changed: make the accepted Q3 reference profile's typed-group, eligibility,
     union-coverage and Wilson-gap rules explicit in the canonical specification;

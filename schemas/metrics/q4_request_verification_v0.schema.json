@@ -1,0 +1,193 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hkati.github.io/pulse-release-gates-0.1/schemas/metrics/q4_request_verification_v0.schema.json",
+  "title": "Q4 independent report verification receipt v0",
+  "description": "MATCH verifies the selected report calculation, including a valid metric FAIL. It does not authenticate execution or grant release applicability.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "verification_result",
+    "report_sha256",
+    "independently_expected_report_sha256",
+    "metric_pass",
+    "release_applicability",
+    "production_gate_eligible",
+    "authority_effect"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "q4_request_verification_v0"
+    },
+    "verification_result": {
+      "const": "MATCH"
+    },
+    "report_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "independently_expected_report_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "metric_pass": {
+      "type": "boolean"
+    },
+    "release_applicability": {
+      "const": "UNESTABLISHED"
+    },
+    "production_gate_eligible": {
+      "const": false
+    },
+    "authority_effect": {
+      "const": "none"
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]*$(?![\\s\\S])"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096,
+      "pattern": "\\S"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+    },
+    "sha1": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$(?![\\s\\S])"
+    },
+    "counter": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2147483647
+    },
+    "timestamp": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9223372036854775807
+    },
+    "decimal": {
+      "type": "string",
+      "maxLength": 31,
+      "pattern": "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,18})?$(?![\\s\\S])"
+    },
+    "ratio": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "numerator",
+        "denominator"
+      ],
+      "properties": {
+        "numerator": {
+          "type": "string",
+          "maxLength": 80,
+          "pattern": "^(0|[1-9][0-9]*)$(?![\\s\\S])"
+        },
+        "denominator": {
+          "type": "string",
+          "maxLength": 80,
+          "pattern": "^[1-9][0-9]*$(?![\\s\\S])"
+        }
+      }
+    },
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sha256",
+        "size_bytes"
+      ],
+      "properties": {
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "size_bytes": {
+          "$ref": "#/$defs/counter"
+        }
+      }
+    },
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "application_id",
+        "model_id",
+        "model_revision",
+        "source_sha256",
+        "runtime_sha256"
+      ],
+      "properties": {
+        "application_id": {
+          "$ref": "#/$defs/id"
+        },
+        "model_id": {
+          "$ref": "#/$defs/id"
+        },
+        "model_revision": {
+          "$ref": "#/$defs/sha1"
+        },
+        "source_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "runtime_sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "boundary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "boundary_id",
+        "description",
+        "timestamp_unit"
+      ],
+      "properties": {
+        "boundary_id": {
+          "$ref": "#/$defs/id"
+        },
+        "description": {
+          "$ref": "#/$defs/text"
+        },
+        "timestamp_unit": {
+          "const": "integer_ms"
+        }
+      }
+    },
+    "pricing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pricing_table_id",
+        "currency",
+        "input_usd_per_million_tokens",
+        "output_usd_per_million_tokens",
+        "cost_basis"
+      ],
+      "properties": {
+        "pricing_table_id": {
+          "$ref": "#/$defs/id"
+        },
+        "currency": {
+          "const": "USD"
+        },
+        "input_usd_per_million_tokens": {
+          "$ref": "#/$defs/decimal"
+        },
+        "output_usd_per_million_tokens": {
+          "$ref": "#/$defs/decimal"
+        },
+        "cost_basis": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    }
+  }
+}

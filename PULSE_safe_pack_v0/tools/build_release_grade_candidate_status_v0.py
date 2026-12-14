@@ -616,14 +616,17 @@ def _verify_result(
     errors: list[str],
     q2_environment: dict[str, str] | None = None,
     q3_environment: dict[str, str] | None = None,
+    q4_environment: dict[str, str] | None = None,
 ) -> list[str]:
     # Direct per-result callers also keep credentials out of schema checks.
     if q2_environment is None:
-        q2_environment = {k: v for k, v in os.environ.items() if not k.startswith("PULSE_Q3_")}
+        q2_environment = {k: v for k, v in os.environ.items() if not k.startswith(("PULSE_Q3_", "PULSE_Q4_"))}
     if q3_environment is None:
-        q3_environment = {k: v for k, v in os.environ.items() if not k.startswith("PULSE_Q2_")}
+        q3_environment = {k: v for k, v in os.environ.items() if not k.startswith(("PULSE_Q2_", "PULSE_Q4_"))}
+    if q4_environment is None:
+        q4_environment = {k: v for k, v in os.environ.items() if not k.startswith(("PULSE_Q2_", "PULSE_Q3_"))}
     for name in tuple(os.environ):
-        if name.startswith(("PULSE_Q2_", "PULSE_Q3_")):
+        if name.startswith(("PULSE_Q2_", "PULSE_Q3_", "PULSE_Q4_")):
             os.environ.pop(name, None)
     result = _load_json(
         result_path,
@@ -860,6 +863,21 @@ def _verify_result(
             code = exc.code if q3_io is not None and isinstance(exc, q3_io.IntakeError) else "q3_admission_rejected"
             errors.append("q3_fairness_ok: " + code)
 
+    if gate == "q4_slo_ok" and not errors:
+        # Reopen the original selected requests and reconstruct through the
+        # independent checker. A forged producer PASS cannot supply applicability.
+        try:
+            sys.path.insert(0, str(Path(__file__).resolve().parent))
+            import q4_request_intake_v0 as q4_admission
+            mode = q4_admission.selected_mode(repo, run_identity.get("git_sha"))
+            if mode != q4_admission.REFERENCE_MODE and q4_admission.PUBLIC_RESULT not in input_refs:
+                raise q4_admission.io.Q4Error("q4_admission_rejected")
+            q4_admission.admit(repo, repo / q4_admission.PUBLIC_RESULT,
+                               run_identity, subject, environment=q4_environment)
+        except Exception as exc:
+            code = getattr(exc, "code", "q4_admission_rejected")
+            errors.append("q4_slo_ok: " + code)
+
     warnings = result.get("warnings")
 
     if not isinstance(warnings, list):
@@ -928,10 +946,11 @@ def build_candidate_status(
     builder_path: Path,
 ) -> tuple[dict[str, Any] | None, list[str]]:
     # Route each private intake context only to its own independent admission.
-    q2_environment = {k: v for k, v in os.environ.items() if not k.startswith("PULSE_Q3_")}
-    q3_environment = {k: v for k, v in os.environ.items() if not k.startswith("PULSE_Q2_")}
+    q2_environment = {k: v for k, v in os.environ.items() if not k.startswith(("PULSE_Q3_", "PULSE_Q4_"))}
+    q3_environment = {k: v for k, v in os.environ.items() if not k.startswith(("PULSE_Q2_", "PULSE_Q4_"))}
+    q4_environment = {k: v for k, v in os.environ.items() if not k.startswith(("PULSE_Q2_", "PULSE_Q3_"))}
     for name in tuple(os.environ):
-        if name.startswith(("PULSE_Q2_", "PULSE_Q3_")):
+        if name.startswith(("PULSE_Q2_", "PULSE_Q3_", "PULSE_Q4_")):
             os.environ.pop(name, None)
     errors: list[str] = []
     repo = repo.resolve()
@@ -1435,6 +1454,7 @@ def build_candidate_status(
                 errors=local,
                 q2_environment=q2_environment if gate == "q2_consistency_ok" else {},
                 q3_environment=q3_environment if gate == "q3_fairness_ok" else {},
+                q4_environment=q4_environment if gate == "q4_slo_ok" else {},
             )
 
             result_warnings.extend(
@@ -1683,6 +1703,15 @@ def main(
             )
 
         return 1
+
+    if any(name.startswith("PULSE_Q4_") for name in os.environ):
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import q4_request_intake_v0 as q4_intake
+        try:
+            q4_intake.selection_locations_preflight(repo, os.environ, output_path=output)
+        except Exception:
+            print("ERRORS (fail-closed):\n - q4_selection_location_rejected", file=sys.stderr)
+            return 2
 
     if output.exists() or output.is_symlink():
         if (

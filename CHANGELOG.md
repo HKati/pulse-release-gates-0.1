@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Add [Q4 request evidence, independent reconstruction and admission](docs/compute/PULSEMECH_Q4_REQUEST_EVIDENCE_v0.md).
+  Derive canonical latency, exact cost, eligibility and missing-data checks from
+  a complete selected request roster. Require separate raw-input reconstruction
+  during candidate admission, retain unestablished release applicability, and
+  reject missing request evidence without aggregate-fixture fallback. Preserve
+  the explicitly scoped historical Q4 aggregate path and original Q2/Q3 bytes.
+  No model execution or completed Step 5C/5D reference is supplied.
+
 - Preserve the [four extraparadoxon relational research continuations](docs/PULSEMECH_EXTRAPARADOX_RESEARCH_CONTINUATIONS_OVERVIEW_v0.md).
   Add an overview and four complete notes covering forward joint constraints,
   unknown-gap participation, unoriented betweenness, shared compatibility and

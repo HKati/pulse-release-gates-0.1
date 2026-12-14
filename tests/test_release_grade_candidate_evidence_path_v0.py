@@ -2006,6 +2006,299 @@ def test_synthetic_chain_verifies_and_materializes_release_required(
         )
 
 
+# Q4 request intake is measured only from independently selected raw metadata.
+# These fixtures author timestamps and token counts; no model executes here.
+def _q4_module(name):
+    import importlib.util
+    tools = REPO_ROOT / "PULSE_safe_pack_v0/tools"
+    sys.path.insert(0, str(tools))
+    spec = importlib.util.spec_from_file_location(name, tools / (name + ".py"))
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def _q4_recommit(f):
+    for args in (["add", "--all"], ["-c", "user.name=Q4 synthetic fixture",
+                 "-c", "user.email=fixture@example.invalid", "-c", "commit.gpgsign=false",
+                 "commit", "--quiet", "-m", "Selected synthetic Q4 source"]):
+        subprocess.run(["/usr/bin/git", *args], cwd=f.repo, env=f.env,
+                       check=True, capture_output=True, timeout=15)
+    f.sha = subprocess.check_output(["/usr/bin/git", "rev-parse", "HEAD"],
+                                   cwd=f.repo, env=f.env, timeout=15).decode().strip()
+    f.env.update(GITHUB_SHA=f.sha, PULSE_GIT_SHA=f.sha)
+    f.binding = {"source_commit": f.sha, "repository": REPOSITORY,
+                 "run_key": RUN_KEY, "run_mode": "prod"}
+
+
+def _q4_invocation(tmp_path, count=200):
+    from types import SimpleNamespace
+    from test_q4_slo_reference_golden_path import _request_fixture, _request_arguments
+    intake = _q4_module("q4_request_intake_v0")
+    repo = tmp_path / "q4-repository"
+    repo.mkdir()
+    paths = (*intake.SOURCE_PATHS, "schemas/required_gate_evaluation_result_v0.schema.json",
+             "schemas/required_gate_evidence_v0.schema.json")
+    for relative in paths:
+        destination = repo / relative
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(REPO_ROOT / relative, destination)
+    env = {key: value for key, value in _base_env().items()
+           if not key.startswith(("PULSE_Q2_", "PULSE_Q3_", "PULSE_Q4_", "GIT_"))}
+    env.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull,
+               GIT_CONFIG_SYSTEM=os.devnull, GIT_TERMINAL_PROMPT="0")
+    subprocess.run(["/usr/bin/git", "init", "--quiet"], cwd=repo, env=env,
+                   check=True, capture_output=True, timeout=15)
+    f = SimpleNamespace(repo=repo, env=env, intake=intake, sha=None, binding=None)
+    _q4_recommit(f)
+    plan, observations = _request_fixture(count)
+    f.plan_raw, f.observations_raw, _arguments = _request_arguments(plan, observations)
+    f.plan_path, f.observations_path = tmp_path / "plan.json", tmp_path / "observations.json"
+    f.plan_path.write_bytes(f.plan_raw)
+    f.observations_path.write_bytes(f.observations_raw)
+    f.env.update(PULSE_Q4_PLAN_PATH=str(f.plan_path),
+                 PULSE_Q4_PLAN_SHA256=intake.io.digest(f.plan_raw),
+                 PULSE_Q4_OBSERVATIONS_PATH=str(f.observations_path),
+                 PULSE_Q4_OBSERVATIONS_SHA256=intake.io.digest(f.observations_raw))
+    return f
+
+
+def _q4_dispatch(f):
+    env = dict(f.env)
+    env.update(PULSE_REQUIRED_GATE_ID="q4_slo_ok",
+               PULSE_REQUIRED_GATE_EVALUATION_ID="pulse.required.q4_slo_ok.v0")
+    return subprocess.run([sys.executable, str(f.repo / "PULSE_safe_pack_v0/tools/evaluate_required_gate_v0.py"),
+                           "--repo-root", str(f.repo), "--gate-id", "q4_slo_ok", "--out",
+                           "PULSE_safe_pack_v0/artifacts/required_gate_inputs/q4_slo_ok.json"],
+                          cwd=f.repo, env=env, capture_output=True, text=True, timeout=45)
+
+
+@pytest.mark.parametrize("count,metric", [(199, False), (200, True)])
+def test_q4_request_dispatch_preserves_independent_metric_and_blocks_release(tmp_path, monkeypatch, count, metric):
+    f = _q4_invocation(tmp_path, count)
+    process = _q4_dispatch(f)
+    assert process.returncode == 1, (process.stdout, process.stderr)
+    public = f.repo / f.intake.PUBLIC_RESULT
+    record = _read_json(public)
+    result_path = f.repo / "PULSE_safe_pack_v0/artifacts/required_gate_inputs/q4_slo_ok.json"
+    result = _read_json(result_path)
+    assert record["input_valid"] is True and record["metric_pass"] is metric
+    assert record["verification"]["verification_result"] == "MATCH"
+    assert record["preserved_inputs"] == {"plan_utf8": f.plan_raw.decode(),
+                                           "observations_utf8": f.observations_raw.decode()}
+    assert record["release_applicability"] == "UNESTABLISHED"
+    assert record["production_gate_eligible"] is False and record["authority_effect"] == "none"
+    assert [row["passed"] for row in result["checks"]] == [True, metric, False]
+    assert str(tmp_path) not in public.read_text()
+
+    # Bypass every outer producer assertion. Independent candidate admission
+    # still reopens the raw files and cannot obtain applicability from MATCH.
+    result.update({"pass": True, "status": "passed", "diagnostics": []})
+    for row in result["checks"]:
+        row.update(passed=True, exit_code=0, diagnostics=[])
+    _write_json(result_path, result)
+    producer = _q4_module("build_q4_request_report_v0")
+    def forbidden(*args, **kwargs):
+        raise AssertionError("candidate called the producer")
+    monkeypatch.setattr(producer, "build_report", forbidden)
+    candidate = _q4_module("build_release_grade_candidate_status_v0")
+    errors = []
+    candidate._verify_result(repo=f.repo, gate="q4_slo_ok", evaluation_id=result["evaluation_id"],
+        result_path=result_path,
+        result_schema=_read_json(f.repo / "schemas/required_gate_evaluation_result_v0.schema.json"),
+        run_identity=result["run_identity"], subject=result["subject"],
+        policy_sha=result["policy_binding"]["policy_sha256"],
+        registry_sha=result["registry_binding"]["registry_sha256"],
+        plan_sha=result["plan_binding"]["plan_sha256"], errors=errors,
+        q4_environment=f.env)
+    expected = "q4_applicability_unestablished" if metric else "q4_admission_rejected"
+    assert errors == ["q4_slo_ok: " + expected]
+    assert f.plan_path.read_bytes() == f.plan_raw and f.observations_path.read_bytes() == f.observations_raw
+
+
+@pytest.mark.parametrize("fault,code", [
+    ("missing", "q4_selection_unavailable"), ("extra", "q4_selection_unavailable"),
+    ("digest", "q4_digest_mismatch"), ("source", "q4_source_mismatch"),
+])
+def test_q4_request_invalid_selection_never_falls_back_to_aggregate(tmp_path, fault, code):
+    f = _q4_invocation(tmp_path)
+    if fault == "missing":
+        f.env.pop("PULSE_Q4_PLAN_SHA256")
+    elif fault == "extra":
+        f.env["PULSE_Q4_ACCEPT_AGGREGATE"] = "true"
+    elif fault == "digest":
+        f.env["PULSE_Q4_OBSERVATIONS_SHA256"] = "0" * 64
+    else:
+        source = f.repo / f.intake.PROFILE_PATH
+        source.write_bytes(source.read_bytes() + b"\n")
+    assert (f.repo / "examples/q4_slo_stats.pass_v0.json").is_file()
+    process = _q4_dispatch(f)
+    assert process.returncode == 2, (process.stdout, process.stderr)
+    record = _read_json(f.repo / f.intake.PUBLIC_RESULT)
+    assert record["input_valid"] is False and record["metric_pass"] is None
+    assert record["report"] is None and record["preserved_inputs"] is None
+    assert record["diagnostics"] == [code]
+
+
+def test_q4_request_forged_applicability_and_rebound_record_cannot_admit(tmp_path):
+    f = _q4_invocation(tmp_path)
+    assert _q4_dispatch(f).returncode == 1
+    public = f.repo / f.intake.PUBLIC_RESULT
+    recorded = _read_json(public)
+    recorded.update(applicability_pass=True, release_applicability="ESTABLISHED",
+                    process_exit=0, diagnostics=[], production_gate_eligible=True)
+    public.write_bytes(f.intake.io.encode(recorded))
+    with pytest.raises(f.intake.io.Q4Error, match="q4_admission_rejected"):
+        f.intake.admit(f.repo, public,
+            {"git_sha": f.sha, "run_key": RUN_KEY, "run_mode": "prod"},
+            {"repository": REPOSITORY, "commit_sha": f.sha}, environment=f.env)
+
+
+def test_q4_aggregate_mode_is_rejected_under_real_required_policy_even_if_committed(tmp_path):
+    f = _q4_invocation(tmp_path)
+    path = f.repo / f.intake.PROFILE_PATH
+    profile = _read_json(path)
+    profile.update(mode=f.intake.REFERENCE_MODE, reference_policy_id=f.intake.TEST_POLICY_ID)
+    path.write_bytes(f.intake.io.encode(profile))
+    _q4_recommit(f)
+    process = _q4_dispatch(f)
+    assert process.returncode == 2, (process.stdout, process.stderr)
+    record = _read_json(f.repo / f.intake.PUBLIC_RESULT)
+    assert record["diagnostics"] == ["q4_reference_mode_requires_test_policy"]
+    assert record["metric_pass"] is None
+
+
+@pytest.mark.parametrize("fault", ["requests", "price"])
+def test_q4_candidate_reopens_original_selected_metadata(tmp_path, fault):
+    f = _q4_invocation(tmp_path)
+    assert _q4_dispatch(f).returncode == 1
+    if fault == "requests":
+        altered = json.loads(f.observations_raw)
+        altered["requests"][0]["t_end_ms"] += 1
+        f.observations_path.write_bytes(f.intake.io.encode(altered))
+    else:
+        altered = json.loads(f.plan_raw)
+        altered["pricing"]["input_usd_per_million_tokens"] = "0"
+        f.plan_path.write_bytes(f.intake.io.encode(altered))
+    with pytest.raises(f.intake.io.Q4Error, match="q4_admission_rejected"):
+        f.intake.admit(f.repo, f.repo / f.intake.PUBLIC_RESULT,
+            {"git_sha": f.sha, "run_key": RUN_KEY, "run_mode": "prod"},
+            {"repository": REPOSITORY, "commit_sha": f.sha}, environment=f.env)
+
+
+@pytest.mark.parametrize("selected", ["plan", "observations"])
+@pytest.mark.parametrize("tool,target", [
+    ("evaluate_required_gate_v0.py", "public"),
+    ("evaluate_required_gate_v0.py", "result"),
+    ("run_recorded_required_gate_evaluations_v0.py", "log"),
+    ("run_recorded_required_gate_evaluations_v0.py", "custom"),
+    ("build_release_grade_candidate_status_v0.py", "result"),
+])
+def test_q4_selected_carriers_survive_output_alias_rejection(tmp_path, selected, tool, target):
+    f = _q4_invocation(tmp_path)
+    paths = {
+        "public": f.repo / f.intake.PUBLIC_RESULT,
+        "result": f.repo / "PULSE_safe_pack_v0/artifacts/required_gate_inputs/q4_slo_ok.json",
+        "log": f.repo / "PULSE_safe_pack_v0/artifacts/required_gate_logs/q4_slo_ok.stdout.txt",
+        "custom": f.repo / "selected-raw-input.json",
+    }
+    alias = paths[target]
+    alias.parent.mkdir(parents=True, exist_ok=True)
+    raw = f.plan_raw if selected == "plan" else f.observations_raw
+    alias.write_bytes(raw)
+    env = dict(f.env)
+    env["PULSE_Q4_" + selected.upper() + "_PATH"] = str(alias)
+    args = ["--repo-root", str(f.repo), "--out", str(alias)]
+    if tool == "evaluate_required_gate_v0.py":
+        args += ["--gate-id", "q4_slo_ok"]
+        env.update(PULSE_REQUIRED_GATE_ID="q4_slo_ok",
+                   PULSE_REQUIRED_GATE_EVALUATION_ID="pulse.required.q4_slo_ok.v0")
+    result = subprocess.run([sys.executable, str(f.repo / "PULSE_safe_pack_v0/tools" / tool), *args],
+                            cwd=f.repo, env=env, capture_output=True, text=True, timeout=30)
+    assert result.returncode != 0
+    assert "q4_selection_location_rejected" in result.stderr
+    assert alias.read_bytes() == raw
+    assert f.plan_path.read_bytes() == f.plan_raw
+    assert f.observations_path.read_bytes() == f.observations_raw
+
+
+@pytest.mark.parametrize("selected", ["plan", "observations"])
+def test_q4_direct_dispatch_cannot_replace_selected_public_carrier(tmp_path, selected):
+    from types import SimpleNamespace
+    f = _q4_invocation(tmp_path)
+    public = f.repo / f.intake.PUBLIC_RESULT
+    public.parent.mkdir(parents=True, exist_ok=True)
+    raw = f.plan_raw if selected == "plan" else f.observations_raw
+    public.write_bytes(raw)
+    env = dict(f.env)
+    env["PULSE_Q4_" + selected.upper() + "_PATH"] = str(public)
+    dispatcher = _q4_module("evaluate_required_gate_v0")
+    with pytest.raises(f.intake.io.Q4Error, match="q4_selection_location_rejected"):
+        dispatcher.run_q4(SimpleNamespace(repo=f.repo), {}, environment=env)
+    assert public.read_bytes() == raw
+
+
+@pytest.mark.parametrize("selected", ["plan", "observations"])
+@pytest.mark.parametrize("alias_kind", ["stdout", "stderr", "log_directory", "work_directory"])
+def test_q4_raw_carriers_survive_runner_output_symlink_alias(tmp_path, selected, alias_kind):
+    f = _q4_invocation(tmp_path)
+    selected_path = f.plan_path if selected == "plan" else f.observations_path
+    root = f.repo / "PULSE_safe_pack_v0/artifacts"
+    if alias_kind == "log_directory":
+        alias = root / "required_gate_evidence_logs"
+        target = selected_path.parent
+    elif alias_kind == "work_directory":
+        alias = root / "required_gate_evaluator_work/pass_controls_refusal"
+        target = selected_path.parent
+    else:
+        alias = root / "required_gate_evidence_logs" / ("pass_controls_refusal." + alias_kind + ".txt")
+        target = selected_path
+    alias.parent.mkdir(parents=True, exist_ok=True)
+    alias.symlink_to(target, target_is_directory=target.is_dir())
+    result = subprocess.run([sys.executable,
+        str(f.repo / "PULSE_safe_pack_v0/tools/run_recorded_required_gate_evaluations_v0.py"),
+        "--repo-root", str(f.repo), "--git-sha", f.sha, "--run-key", RUN_KEY,
+        "--repository", REPOSITORY], cwd=f.repo, env=f.env,
+        capture_output=True, text=True, timeout=30)
+    assert result.returncode != 0
+    assert "q4_selection_location_rejected" in result.stderr
+    assert f.plan_path.read_bytes() == f.plan_raw
+    assert f.observations_path.read_bytes() == f.observations_raw
+    assert not (root / "required_gate_evidence_v0.json").exists()
+
+
+def test_q4_historical_aggregate_requires_explicit_source_bound_test_profile(tmp_path):
+    f = _q4_invocation(tmp_path)
+    profile_path = f.repo / f.intake.PROFILE_PATH
+    profile = _read_json(profile_path)
+    profile.update(mode=f.intake.REFERENCE_MODE, reference_policy_id=f.intake.TEST_POLICY_ID)
+    profile_path.write_bytes(f.intake.io.encode(profile))
+    policy_path = f.repo / "pulse_gate_policy_v0.yml"
+    policy = yaml.safe_load(policy_path.read_bytes())
+    required = ["pass_controls_refusal", "refusal_delta_pass", "pass_controls_sanit",
+                "sanitization_effective", "q1_grounded_ok", "q4_slo_ok"]
+    policy["policy"]["id"] = f.intake.TEST_POLICY_ID
+    policy["gates"]["required"] = required
+    policy_path.write_text(yaml.safe_dump(policy, sort_keys=False))
+    plan_path = f.repo / "PULSE_safe_pack_v0/profiles/required_gate_evaluations_v0.json"
+    plan = _read_json(plan_path)
+    plan["evaluations"] = {key: value for key, value in plan["evaluations"].items() if key in required}
+    plan_path.write_bytes(f.intake.io.encode(plan))
+    _q4_recommit(f)
+    # Absence is not a fallback trigger: this separately committed TEST profile
+    # explicitly selects the preserved aggregate path before input admission.
+    f.env = {key: value for key, value in f.env.items() if not key.startswith("PULSE_Q4_")}
+    process = _q4_dispatch(f)
+    assert process.returncode == 0, (process.stdout, process.stderr)
+    result = _read_json(f.repo / "PULSE_safe_pack_v0/artifacts/required_gate_inputs/q4_slo_ok.json")
+    assert result["pass"] is True
+    assert [row["check_id"] for row in result["checks"]] == ["pulse.required.q4_slo_ok.reference.v0"]
+    assert not (f.repo / f.intake.PUBLIC_RESULT).exists()
+    assert f.intake.admit(f.repo, f.repo / f.intake.PUBLIC_RESULT,
+        result["run_identity"], result["subject"], environment=f.env)["mode"] == f.intake.REFERENCE_MODE
+
+
 if __name__ == "__main__":
     raise SystemExit(
         pytest.main(

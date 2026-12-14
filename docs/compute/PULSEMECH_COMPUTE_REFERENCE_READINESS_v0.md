@@ -20,6 +20,12 @@
 > and eleven unsupported gates. The retained Q3 result is VALID/FAIL with
 > release applicability UNESTABLISHED. Earlier source-bound checkpoints and
 > their cardinalities retain their historical meanings.
+>
+> Current request-evidence implementation: [section 20](#20-q4-request-evidence-and-independent-admission)
+> records the Q4 per-request reducer, separate checker and required input mode.
+> The active partition is five recipes, three dedicated intakes and eleven
+> unsupported gates. Arithmetic reconstruction supplies no new model measurement
+> or established release applicability. Section 19 remains the Q3 checkpoint.
 
 ## Current hosted Q2 integration status
 
@@ -2854,3 +2860,50 @@ The retained Q2 and Q3 negatives are completed measurements, not invitations to
 relabel, top up or repeat until PASS. Original Q1–Q5 milestones remain distinct
 from Step 6 resource work and Step 7 promotion. Full #2879 acceptance still needs
 the originally selected complete applicable reference and its evidence.
+
+
+## 20. Q4 request evidence and independent admission
+
+This implementation continues from source
+`20d1f8871e57260f592d66ba503c5c8874d697cf`. It closes the missing arithmetic link
+between selected per-request records and the existing Q4 aggregate budget
+conditions. The [Q4 request-evidence contract](PULSEMECH_Q4_REQUEST_EVIDENCE_v0.md)
+defines the closed plan/observation/report formats, exact cost representation,
+complete-roster accounting, separate checker and candidate readmission.
+
+The current required-gate path selects request evidence explicitly. Missing
+selectors, changed input/source bytes and invalid carriers fail without the old
+aggregate-fixture fallback. The former aggregate Q4 files remain unchanged and
+are used only by the explicitly selected historical mechanical TEST profile.
+The canonical Q4 thresholds remain 200 eligible requests, p95 at most 1500 ms,
+mean at most 0.005 USD and missing-field exclusions at most 2%.
+
+The active partition is **five generic recipes + three dedicated intakes
+(Q2/Q3/Q4) + eleven unsupported requirements = nineteen required gates**.
+Section 19's six-recipe/two-intake partition describes its original Q3 checkpoint
+and is not rewritten. The four release-required obligations are unchanged.
+
+A valid Q4 request report can carry either metric PASS or metric FAIL. The
+independent checker can return MATCH for both. Every report from this version
+retains `release_applicability=UNESTABLISHED`,
+`production_gate_eligible=false` and `authority_effect=none`. Candidate admission
+reopens the selected raw inputs; altered outer flags and rehashed producer
+reports cannot establish release applicability.
+
+The regression carrier is synthetic. No new model acquisition or inference,
+measured Qwen latency/cost, operational full-suite freeze or successful original
+reference is supplied. The prepared 98-call policy protocol remains below the
+Q4 minimum; the complete actual workload, host/runtime and cost attribution
+must be selected before acquisition. A finite recorded FAIL is retained, not
+repaired by retrospective extra requests or relabeling historical Q2/Q3 data.
+
+The original Step 5C I/E and Step 5D R/C milestone remains open under #2879.
+The coordinated current source inventories have 110 current roles, 118 local-R2
+roles and 123 public-R2 roles; the historical 60-role source set is unchanged.
+New Q4 implementation/schema/profile dependencies and the current dispatcher,
+candidate and recorded-runner pins are selected on both reconstruction sides.
+
+Step 6 resource work and Step 7 promotion remain separate. Existing test
+manifests retain their 190 script targets and 43 targeted pytest paths; Q4 and
+integration regressions extend already registered files. No workflow is added
+or dispatched by this change.

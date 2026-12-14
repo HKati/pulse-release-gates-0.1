@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Lock complete required-gate availability and fail-closed classification.
 
-All 19 canonical requirements retain their plan entries. The six existing
-recipes, two dedicated archived intakes and 11 explicit unsupported entries form
+All 19 canonical requirements retain their plan entries. The five existing
+recipes, three dedicated intakes and 11 explicit unsupported entries form
 a complete, disjoint partition. Intake availability does not establish release
 applicability or make a retained metric FAIL pass.
 A recipe backed only by recorded PASS assertions is not an admissible evaluator.
@@ -183,17 +183,19 @@ def test_every_required_gate_has_explicit_disjoint_classification() -> None:
     assert len(required) == 19
     assert set(recipes) == {
         "pass_controls_refusal", "refusal_delta_pass", "pass_controls_sanit",
-        "sanitization_effective", "q1_grounded_ok", "q4_slo_ok",
+        "sanitization_effective", "q1_grounded_ok",
     }
     assert set(unsupported_reasons) == UNSUPPORTED_GATE_IDS
     assert not (set(recipes) & set(unsupported_reasons))
-    dedicated = {"q2_consistency_ok", "q3_fairness_ok"}
+    dedicated = {"q2_consistency_ok", "q3_fairness_ok", "q4_slo_ok"}
     assert not (dedicated & (set(recipes) | set(unsupported_reasons)))
     assert set(recipes) | set(unsupported_reasons) | dedicated == required, (
         "every policy requirement needs exactly one availability disposition"
     )
     assert callable(module.run_q2) and "q2_consistency_ok" not in recipes
     assert callable(module.run_q3) and "q3_fairness_ok" not in recipes
+    assert callable(module.run_q4) and "q4_slo_ok" not in recipes
+    assert module.Q4_AGGREGATE_REFERENCE_RECIPE.builder.endswith("build_q4_slo_reference_summary.py")
     assert module.SPEC_BY_GATE["q3_fairness_ok"] == "metrics/specs/q3_fairness_v1.yml"
     for gate, reason in unsupported_reasons.items():
         assert isinstance(reason, str) and gate in reason
@@ -214,7 +216,7 @@ def test_required_gate_recipes_are_checked_in_and_non_symlinked() -> None:
     recipes = getattr(module, "RECIPES", {})
 
     for gate_id in required:
-        if gate_id in module.UNSUPPORTED_REASONS or gate_id in {"q2_consistency_ok", "q3_fairness_ok"}:
+        if gate_id in module.UNSUPPORTED_REASONS or gate_id in {"q2_consistency_ok", "q3_fairness_ok", "q4_slo_ok"}:
             assert gate_id not in recipes
             continue
         recipe = recipes.get(gate_id)

@@ -1,0 +1,13 @@
+{
+  "authority_effect": "none",
+  "limits": {
+    "observations_bytes": 8388608,
+    "plan_bytes": 8388608,
+    "public_result_bytes": 16777216
+  },
+  "mode": "requests_required_v0",
+  "production_gate_eligible": false,
+  "reference_policy_id": null,
+  "release_applicability": "UNESTABLISHED",
+  "schema_version": "q4_request_intake_profile_v0"
+}
