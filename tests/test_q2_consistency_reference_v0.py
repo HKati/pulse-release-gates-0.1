@@ -567,11 +567,12 @@ def test_production_gate_literal_pass_remains_required_with_dedicated_intake():
         'q2_candidate_admission_unchanged',
     )
     found = candidate.UNSUPPORTED_REQUIRED_GATES
-    assert 'q2_consistency_ok' not in found and len(found)==12
-    assert 'q2_consistency_ok' not in dispatcher.UNSUPPORTED_REASONS
-    assert callable(dispatcher.run_q2)
-    assert 'q2_consistency_ok' not in dispatcher.RECIPES
-    assert len(dispatcher.UNSUPPORTED_REASONS)==12 and len(dispatcher.RECIPES)==6
+    dedicated = {'q2_consistency_ok', 'q3_fairness_ok'}
+    assert found.isdisjoint(dedicated) and len(found) == 11
+    assert set(dispatcher.UNSUPPORTED_REASONS) == found
+    assert callable(dispatcher.run_q2) and callable(dispatcher.run_q3)
+    assert dedicated.isdisjoint(dispatcher.RECIPES)
+    assert len(dispatcher.RECIPES) == 6
 
 
 def test_schemas_are_local_and_entrypoint_is_registered():

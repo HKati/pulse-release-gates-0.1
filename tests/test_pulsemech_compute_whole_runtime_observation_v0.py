@@ -18374,11 +18374,11 @@ _R2C17_UNSUPPORTED_REQUIRED = frozenset({
     'pass_controls_comm', 'psf_commutativity_ok', 'psf_comm_shift_resilient',
     'sanit_shift_resilient', 'psf_action_monotonicity_ok', 'psf_idempotence_ok',
     'psf_path_independence_ok', 'psf_pii_monotonicity_ok',
-    'q3_fairness_ok',
 })
-# With absent private Q2 inputs, thirteen gates are false. Q2 has its own
-# invalid-input result and must not be relabelled as an unsupported recipe.
-_R2C17_FALSE_REQUIRED = _R2C17_UNSUPPORTED_REQUIRED | {'q2_consistency_ok'}
+_R2C17_DEDICATED_INTAKES = frozenset({'q2_consistency_ok', 'q3_fairness_ok'})
+# Absent Q2 inputs and the local Q3 consumer context leave thirteen gates
+# false. Both intakes have invalid-input results, not unsupported recipes.
+_R2C17_FALSE_REQUIRED = _R2C17_UNSUPPORTED_REQUIRED | _R2C17_DEDICATED_INTAKES
 _R2C17_FIXTURE_POLICY_ID = 'pulse-step5c-supported-terminal-fixture-v0'
 _R2C17_POLICY_PATH = 'pulse_gate_policy_v0.yml'
 _R2C17_PLAN_PATH = 'PULSE_safe_pack_v0/profiles/required_gate_evaluations_v0.json'
@@ -18711,7 +18711,7 @@ def test_r2c17_supported_fixture_never_relabels_repository_policy(r2c2_sources, 
     assert r2c17_native_inputs.f.carrier.plan.source.tree != r2c2_sources.tree
 
 
-def test_r2c17_repository_policy_rejects_twelve_unsupported_and_invalid_q2(
+def test_r2c17_repository_policy_rejects_eleven_unsupported_and_invalid_intakes(
         r2c14_recorded_full_inputs, tmp_path):
     f = r2c14_recorded_full_inputs
     assert f.carrier.plan.source.files[_R2C17_POLICY_PATH][1] == (ROOT / _R2C17_POLICY_PATH).read_bytes()
@@ -18746,9 +18746,27 @@ def test_r2c17_repository_policy_rejects_twelve_unsupported_and_invalid_q2(
             assert q2['process_exit'] == 2 and q2['cleanup'] == 'not_created'
             assert q2['checks']['subject'] is False
             assert q2['current_inference_count'] == 0 and q2['production_gate_eligible'] is False
-    assert len(_R2C17_UNSUPPORTED_REQUIRED) == 12
+        elif gate == 'q3_fairness_ok':
+            assert [check['check_id'] for check in result['checks']] == [
+                'pulse.required.q3_fairness_ok.intake.v0',
+                'pulse.required.q3_fairness_ok.metric.v0',
+                'pulse.required.q3_fairness_ok.applicability.v0']
+            assert [check['passed'] for check in result['checks']] == [False, False, False]
+            assert [check['exit_code'] for check in result['checks']] == [2, None, None]
+            q3 = json.loads((stage.root / stage.artifacts /
+                'required_gate_inputs/q3_intake_result_v0.json').read_bytes())
+            assert q3['input_valid'] is False and q3['metric_pass'] is None
+            assert q3['applicability_pass'] is False
+            assert q3['diagnostics'] == result['diagnostics'] == ['q3_context_rejected']
+            assert q3['process_exit'] == 2 and q3['cleanup'] == 'verified_removed'
+            assert q3['current_model_inference_count'] == 0
+            assert q3['production_gate_eligible'] is False and q3['authority_effect'] == 'none'
+    assert len(_R2C17_UNSUPPORTED_REQUIRED) == 11
+    assert len(_R2C17_DEDICATED_INTAKES) == 2
     assert len(_R2C17_FALSE_REQUIRED) == 13
-    assert 'q2_consistency_ok' not in _R2C17_UNSUPPORTED_REQUIRED
+    assert not _R2C17_DEDICATED_INTAKES & _R2C17_UNSUPPORTED_REQUIRED
+    for gate in _R2C17_DEDICATED_INTAKES:
+        assert f"required gate {gate!r}: substantive" not in stage.commands[-1]['stderr']
     assert set(f.oracle['required']) - set(_R2C17_SUPPORTED_REQUIRED) == _R2C17_FALSE_REQUIRED
 
 

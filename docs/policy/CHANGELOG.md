@@ -21,6 +21,23 @@ This changelog records **semantic** changes that can affect release gating outco
 
 ## Unreleased
 
+- `metrics/specs/q3_fairness_v1.yml` / `q3_fairness` (spec 0.2.0):
+  - Changed: make the accepted Q3 reference profile's typed-group, eligibility,
+    union-coverage and Wilson-gap rules explicit in the canonical specification;
+    select it in the dedicated fixed-archive intake and independent admission.
+  - Why: integrate the preserved Q3 computation with required-gate evaluation
+    while checking input validity, metric outcome and release applicability
+    separately.
+  - Impact: numerical thresholds and required/release-required gate membership
+    are unchanged. Q3 leaves the unsupported-recipe set, leaving eleven
+    unsupported gates alongside the Q2 and Q3 intakes and six generic recipes.
+    The selected archive remains input-valid with a metric FAIL and unestablished
+    release applicability; independent reconstruction does not grant release
+    authority or complete the original Step 5C/5D proof.
+  - Migration: current Q3 intake uses spec 0.2.0. Preserve
+    `metrics/specs/q3_fairness_v0.yml` (0.1.1), the original reference tools,
+    profile, inputs, labels and reports for byte-bound historical replay.
+
 - #2879 pre-acquisition enforcement correction (following merged #2880):
   - Reject inconsistent strict-release configurations before release flags are
     published; retain evidence materialization, release-status validation,
