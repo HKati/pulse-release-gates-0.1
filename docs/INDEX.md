@@ -398,6 +398,18 @@ snapshot.
   observations. Includes proofs, counterexamples, Workshop applicability limits,
   complete verification programs and deterministic results with content hashes.
   Physical-time correspondence remains open; `authority_effect = none`.
+- Extraparadoxon research continuations — relations, participation and order:
+  [Research continuations overview](PULSEMECH_EXTRAPARADOX_RESEARCH_CONTINUATIONS_OVERVIEW_v0.md)
+  **Reader / audit surface; supporting mathematical research checkpoint.**
+  Preserves [forward relational consequences](PULSEMECH_EXTRAPARADOX_FORWARD_RELATIONAL_CONSEQUENCES_v0.md),
+  [unknown-gap participation](PULSEMECH_EXTRAPARADOX_UNKNOWN_GAP_PARTICIPATION_v0.md),
+  [unoriented betweenness](PULSEMECH_EXTRAPARADOX_UNORIENTED_BETWEENNESS_v0.md),
+  and [shared relations and observation order](PULSEMECH_EXTRAPARADOX_SHARED_RELATIONS_AND_OBSERVATION_ORDER_v0.md).
+  Each note embeds its complete checker and deterministic output. Distinguishes
+  necessary operation patterns from conditional ordering of identified
+  occurrences; physical time and production of shared occurrence records remain
+  open. No full-domain rerun or complete Workshop comparison is claimed;
+  `authority_effect = none`.
 - Field comparison binding and missing observation support:
   [PULSEMECH_FIELD_COMPARISON_BINDING_v0.md](PULSEMECH_FIELD_COMPARISON_BINDING_v0.md)
   **Reader / audit surface with an executable synthetic companion.** Adds a
