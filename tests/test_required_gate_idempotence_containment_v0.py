@@ -33158,3 +33158,142 @@ def test_containment_entry_native_capability_consistently_invalid_ambient_observ
     assert not report["development_checks_complete"]
     assert not report["control"]["selected_capability_iterations_complete"]
     assert report["first_failure"]["code"] == "containment_entry_native_cap_drop_entry_capabilities"
+
+
+# Q3 adds exactly two current targeted registrations. Preserve the entire
+# reviewed module above, including the original live-manifest readers, as source
+# history. The four explicit definitions below replace only those readers for
+# current CI. Their historical assertions use a separately verified projection;
+# that 41-entry projection is never accepted as the current 43-entry manifest.
+_CONTAINMENT_Q3_PRIOR_TEST_BYTES = 1815468
+_CONTAINMENT_Q3_PRIOR_TEST_SHA256 = "c7802e34adab549ff96f120b89a8d1d67d2a2f7b39d6a0c53ef2517b6514771e"
+_CONTAINMENT_Q3_TARGETED_ADDITIONS = (
+    b"tests/test_q3_release_intake_v0.py\n",
+    b"tests/test_q3_required_gate_integration_v0.py\n",
+)
+
+
+def _containment_q3_verified_manifest_projection(tools_raw, targeted_raw):
+    assert bound(tools_raw) == {
+        "size_bytes": 10531,
+        "sha256": "4ca6ae37463948b0f825b09f6ccb45b19eb5b6e825315e6550e45fdfb3d9b3e2",
+    }
+    assert bound(targeted_raw) == {
+        "size_bytes": 2125,
+        "sha256": "88a7c157b7ecdd0bb73561ead8c08b122402cbaa7d07eb3eafcd8e5e97cfb38a",
+    }
+    lines = targeted_raw.splitlines(keepends=True)
+    for addition in _CONTAINMENT_Q3_TARGETED_ADDITIONS:
+        assert lines.count(addition) == 1
+    historical_targeted = b"".join(
+        line for line in lines if line not in _CONTAINMENT_Q3_TARGETED_ADDITIONS)
+    assert bound(historical_targeted) == {
+        "size_bytes": 2044,
+        "sha256": "f3d032e96e751cc0b5dfa8657c52c2be8dfea3f56709bf986ca2e69b60ea4cc7",
+    }
+    return {"ci/tools-tests.list": tools_raw, "ci/pytest-tests.list": historical_targeted}
+
+
+def _containment_q3_current_and_historical_manifests():
+    raw = (ROOT / SELF).read_bytes()
+    assert len(raw) > _CONTAINMENT_Q3_PRIOR_TEST_BYTES
+    assert digest(raw[:_CONTAINMENT_Q3_PRIOR_TEST_BYTES]) == _CONTAINMENT_Q3_PRIOR_TEST_SHA256
+    current = {name: (ROOT / name).read_bytes()
+               for name in ("ci/tools-tests.list", "ci/pytest-tests.list")}
+    historical = _containment_q3_verified_manifest_projection(
+        current["ci/tools-tests.list"], current["ci/pytest-tests.list"])
+    return current, historical
+
+
+def test_containment_module_is_registered_once_without_targeted_duplication():
+    current, _historical = _containment_q3_current_and_historical_manifests()
+    def entries(name):
+        return [value for line in current["ci/" + name].decode("utf-8").splitlines()
+                if (value := line.split("#", 1)[0].strip())]
+    tools, targeted = entries("tools-tests.list"), entries("pytest-tests.list")
+    assert len(tools) == len(set(tools)) == 190 and tools.count(SELF) == 1
+    assert len(targeted) == len(set(targeted)) == 43 and SELF not in targeted
+    for addition in _CONTAINMENT_Q3_TARGETED_ADDITIONS:
+        name = addition.decode("ascii").rstrip("\n")
+        assert targeted.count(name) == 1 and name not in tools
+
+
+def test_loader_binary_binding_preserves_historical_sources_prior_proposal_and_ci(loader_binary_binding_case):
+    _current, historical = _containment_q3_current_and_historical_manifests()
+    case = loader_binary_binding_case
+    assert len(case.historical_sources) == 81
+    assert SELF not in case.historical_sources
+    for path, descriptor in case.historical_sources.items():
+        assert bound((ROOT / path).read_bytes()) == descriptor, path
+    originals = {
+        ENTRY_RESOLUTION_TOOL_REL: (44623, "a26b59f804b8000219b85b99dda08869099b3ca82a9093923ac01bf0b00d19b7"),
+        "schemas/required_gate_idempotence_loader_resolution_plan_v0.schema.json":
+            (27856, "f3d7dfa891d69528632f4145ef1677782e238ce73ff66ce301b56159762b5b01"),
+        ENTRY_RESOLUTION_PLAN_REL: (33641, "ff33f96d0095f949763125d67da1159112b067b86c2fe3b5f1302f55cb193d7d"),
+        "ci/tools-tests.list": (10531, "4ca6ae37463948b0f825b09f6ccb45b19eb5b6e825315e6550e45fdfb3d9b3e2"),
+        "ci/pytest-tests.list": (2044, "f3d032e96e751cc0b5dfa8657c52c2be8dfea3f56709bf986ca2e69b60ea4cc7"),
+    }
+    for path, (size, expected) in originals.items():
+        raw = historical[path] if path in historical else (ROOT / path).read_bytes()
+        assert bound(raw) == {"size_bytes": size, "sha256": expected}, path
+    for path, count in (("ci/tools-tests.list", 190), ("ci/pytest-tests.list", 41)):
+        entries = [line.strip() for line in historical[path].decode("utf-8").splitlines()
+                   if line.strip() and not line.strip().startswith("#")]
+        assert len(entries) == len(set(entries)) == count
+    assert digest((ROOT / SELF).read_bytes()[:591424]) == "8cdd3705916b206b0bb3e85fc7b4f39e5208e980e89d89d0a2fbaa6cc9ea2378"
+
+
+def test_containment_guard_attempt_preserves_the_entire_reviewed_prefix_and_registered_manifests():
+    _current, historical = _containment_q3_current_and_historical_manifests()
+    assert digest((ROOT / SELF).read_bytes()[:CONTAINMENT_GUARD_ATTEMPT_PREFIX_BYTES]) == CONTAINMENT_GUARD_ATTEMPT_PREFIX_SHA256
+    expected = {"ci/tools-tests.list": "4ca6ae37463948b0f825b09f6ccb45b19eb5b6e825315e6550e45fdfb3d9b3e2",
+                "ci/pytest-tests.list": "f3d032e96e751cc0b5dfa8657c52c2be8dfea3f56709bf986ca2e69b60ea4cc7"}
+    for path, sha in expected.items():
+        assert digest(historical[path]) == sha
+
+
+def test_containment_entry_core_original_test_prefix_and_registration_remain_unchanged():
+    _current, historical = _containment_q3_current_and_historical_manifests()
+    raw = (ROOT / "tests/test_required_gate_idempotence_containment_v0.py").read_bytes()
+    assert _cec_sha(raw[:1585500]) == "3fdfe37cf736c1976f5c96fff7895c618712c065e5cf3130d53e911374b52efb"
+    for name, size, expected in (
+        ("ci/tools-tests.list", 10531, "4ca6ae37463948b0f825b09f6ccb45b19eb5b6e825315e6550e45fdfb3d9b3e2"),
+        ("ci/pytest-tests.list", 2044, "f3d032e96e751cc0b5dfa8657c52c2be8dfea3f56709bf986ca2e69b60ea4cc7"),
+    ):
+        original = historical[name]
+        assert len(original) == size and _cec_sha(original) == expected
+
+
+@pytest.mark.parametrize("fault", [
+    "historical_only", "missing_q3", "missing_prior", "extra_target", "duplicate_q3", "reordered_q3",
+])
+def test_containment_q3_current_manifest_rejects_unreviewed_registration(fault):
+    current, historical = _containment_q3_current_and_historical_manifests()
+    original = current["ci/pytest-tests.list"]
+    lines = original.splitlines(keepends=True)
+    first, second = _CONTAINMENT_Q3_TARGETED_ADDITIONS
+    if fault == "historical_only":
+        changed = historical["ci/pytest-tests.list"]
+    elif fault == "missing_q3":
+        lines.remove(first)
+        changed = b"".join(lines)
+    elif fault == "missing_prior":
+        prior = next(line for line in lines
+                     if line.startswith(b"tests/") and line not in _CONTAINMENT_Q3_TARGETED_ADDITIONS)
+        lines.remove(prior)
+        changed = b"".join(lines)
+    elif fault == "extra_target":
+        changed = original + b"tests/test_unreviewed_extra_v0.py\n"
+    elif fault == "duplicate_q3":
+        changed = original + first
+    else:
+        a, b = lines.index(first), lines.index(second)
+        lines[a], lines[b] = lines[b], lines[a]
+        changed = b"".join(lines)
+        # Reordering the new targets preserves the historical projection, but
+        # still must not satisfy the exact current-manifest binding.
+        assert b"".join(line for line in lines
+                        if line not in _CONTAINMENT_Q3_TARGETED_ADDITIONS) == historical["ci/pytest-tests.list"]
+    assert changed != original
+    with pytest.raises(AssertionError):
+        _containment_q3_verified_manifest_projection(current["ci/tools-tests.list"], changed)

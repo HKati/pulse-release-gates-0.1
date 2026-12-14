@@ -1,12 +1,5 @@
 # Step 5C reference readiness and first Q2 reduction unit
 
-> Current implementation: [section 19](#19-q3-fixed-archive-integration-and-current-partition)
-> records the versioned Q3 contract, fixed archived-input replay and independent
-> candidate refusal. The current partition is six recipes, two dedicated intakes
-> and eleven unsupported gates. The retained Q3 result is VALID/FAIL with
-> release applicability UNESTABLISHED. Earlier source-bound checkpoints and
-> their cardinalities retain their historical meanings.
->
 > Latest bounded checkpoint: [section 17](#17-recorded-q2-4-field-comparison-checkpoint)
 > records the completed field comparison of `37600313529/1` and `39057898256/1`.
 > [Section 16](#16-recorded-q2-2q2-3-native-worker-and-offline-verification-checkpoint)
@@ -20,8 +13,15 @@
 > admission-rejection verification preserved by #3016. It selects no new
 > execution and changes no gate. Earlier sections retain their original
 > checkpoint meanings; their pending statements are not new run instructions.
+>
+> Current implementation: [section 19](#19-q3-fixed-archive-integration-and-current-partition)
+> records the versioned Q3 contract, fixed archived-input replay and independent
+> candidate refusal. The current partition is six recipes, two dedicated intakes
+> and eleven unsupported gates. The retained Q3 result is VALID/FAIL with
+> release applicability UNESTABLISHED. Earlier source-bound checkpoints and
+> their cardinalities retain their historical meanings.
 
-## Historical hosted Q2 integration checkpoint
+## Current hosted Q2 integration status
 
 The coordinated implementation continues from main
 `288bb9a45764d2a30f72fdf4c417e9dd5b3087c5`, tree
