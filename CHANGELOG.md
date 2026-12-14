@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Preserve the [four extraparadoxon relational research continuations](docs/PULSEMECH_EXTRAPARADOX_RESEARCH_CONTINUATIONS_OVERVIEW_v0.md).
+  Add an overview and four complete notes covering forward joint constraints,
+  unknown-gap participation, unoriented betweenness, shared compatibility and
+  conditional occurrence order. Embed their checkers, deterministic results and
+  hashes. Preserve the original operation rule and reversals; physical-time
+  correspondence, shared-record production and full Workshop applicability
+  remain open. The earlier full-domain enumeration is not rerun.
+
 - Integrate the [fixed archived Q3 intake and independent admission](docs/compute/PULSEMECH_Q3_RELEASE_INTAKE_CONTRACT_v0.md).
   Select canonical Q3 specification 0.2.0 while preserving the original v0
   resources, input, labels and report. Reconstruct the retained VALID/FAIL and
