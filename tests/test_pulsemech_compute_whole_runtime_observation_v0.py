@@ -1462,9 +1462,9 @@ def test_inference_extent_cannot_be_repaired_by_names_or_equal_bytes(source_fixt
     with pytest.raises(VERIFIER.VerificationError): inference_projection(source_fixture, mutate=change)
 
 
-# Current example carrier: 96 bound source files and five fixed metadata records.
+# Current example carrier: 110 bound source files and five fixed metadata records.
 # Retain a fixed expected extent independently of the generated plan/ZIP.
-CURRENT_PREPARED_MEMBER_COUNT = 101
+CURRENT_PREPARED_MEMBER_COUNT = 115
 
 
 def prepared_fixture_members(source_fixture):
@@ -13539,7 +13539,7 @@ def test_r2c2_prepared_context_round_trip_runs_real_independent_checker(r2c2_car
     with patch.object(VERIFIER.subprocess, 'run', side_effect=record):
         plan, members = VERIFIER._read_local_r2_prepared(f.raw, f.context, **f.pins)
     assert canonical(plan) == f.plan.raw
-    assert len(members) == 110
+    assert len(members) == 124
     assert len(calls) == 1 and calls[0][1] == 0 and calls[0][0][1:3] == ['-I', '-B']
     assert json.loads(f.context)['local_boundary']['R2_activated'] is False
     assert 'reference_run_id' not in json.loads(f.context)
@@ -16627,7 +16627,7 @@ def test_r2c10_rehashed_prepared_carrier_rechecks_dependency_content(r2c2_carrie
 def test_r2c10_prepared_dependencies_round_trip_with_explicit_q2_source_closure(r2c2_carrier, source_fixture):
     f = r2c2_carrier
     plan, members = VERIFIER._read_local_r2_prepared(f.raw, f.context, **f.pins)
-    assert len(plan['source_inventory']) == 118 and len(members) == 110
+    assert len(plan['source_inventory']) == 118 and len(members) == 124
     legacy = source_fixture.plan
     legacy_paths = {row['path'] for row in legacy['source_inventory']}
     assert len(legacy['source_inventory']) == len(legacy_paths) == 110
@@ -19713,7 +19713,7 @@ def _build_r2_public_handoff(r2c17_native_inputs,tmp_path_factory):
 
 def test_r2_public_actual_plan_acquisition_capture_prepare(r2_public_handoff):
     f=r2_public_handoff;plan=f.source.plan
-    assert len(plan['source_inventory'])== 109
+    assert len(plan['source_inventory'])== 123
     assert len(plan['state_templates'])==62
     assert plan['evidence_profile_binding']==f.capture.manifest['evidence_profile_binding']
     assert f.capture.manifest['record_status']=='example'
@@ -19723,7 +19723,7 @@ def test_r2_public_actual_plan_acquisition_capture_prepare(r2_public_handoff):
     assert context['expected_plan_sha256']==f.source.plan_digest
     with zipfile.ZipFile(f.prepared) as z:
         assert json.loads(z.read('source-inventory.json'))['evidence_profile_binding']==plan['evidence_profile_binding']
-        assert len([name for name in z.namelist() if name.startswith('sources/')])== 109
+        assert len([name for name in z.namelist() if name.startswith('sources/')])== 123
 
 
 @pytest.fixture(scope='module')
@@ -19773,7 +19773,7 @@ def test_r2_public_plan_binds_exact_obligations_without_changing_mapping(r2_publ
     assert actual==expected
     assert p.plan['evidence_profile_binding']['role_obligations']==R2_CONTRACT_ROLES
     assert p.plan['evidence_profile_binding']==p.diagnostic['evidence_profile_binding']
-    assert len(p.plan['source_inventory'])== 109
+    assert len(p.plan['source_inventory'])== 123
     assert all(row['revision']==p.f.sha and 'revision_kind' not in row for row in p.plan['source_inventory'])
 
 
