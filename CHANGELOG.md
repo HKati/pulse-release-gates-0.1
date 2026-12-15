@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Preserve the [extraparadoxon relational-evidence and time synthesis](docs/PULSEMECH_EXTRAPARADOX_RELATIONAL_EVIDENCE_AND_TIME_SYNTHESIS_v0.md).
+  Consolidate order-sensitive contexts, equality-phase connections,
+  relation-effect coverage and acquisition from existing overlaps.
+  Retain the observation conditions, proofs, counterexamples and open
+  time/dimension correspondence. Embed five standalone checkers, complete
+  deterministic results and hashes; fresh local reproduction matches
+  all five recorded outputs byte for byte.
+
 - Add [Q4 request evidence, independent reconstruction and admission](docs/compute/PULSEMECH_Q4_REQUEST_EVIDENCE_v0.md).
   Derive canonical latency, exact cost, eligibility and missing-data checks from
   a complete selected request roster. Require separate raw-input reconstruction
