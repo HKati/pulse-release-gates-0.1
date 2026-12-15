@@ -711,13 +711,16 @@ os.execv(REAL_PYTHON, [REAL_PYTHON, *sys.argv[1:]])
         assert (root / 'pulse_gate_policy_v0.yml').read_bytes() == (ROOT / 'pulse_gate_policy_v0.yml').read_bytes()
         plan_path = 'PULSE_safe_pack_v0/profiles/required_gate_evaluations_v0.json'
         assert (root / plan_path).read_bytes() == (ROOT / plan_path).read_bytes()
-        supported = {'q1_grounded_ok', 'q4_slo_ok', 'refusal_delta_pass',
+        q4_profile_path = 'PULSE_safe_pack_v0/profiles/q4_request_intake_v0.json'
+        assert (root / q4_profile_path).read_bytes() == (ROOT / q4_profile_path).read_bytes()
+        assert json.loads((root / q4_profile_path).read_bytes())['mode'] == 'requests_required_v0'
+        supported = {'q1_grounded_ok', 'refusal_delta_pass',
                      'pass_controls_refusal', 'pass_controls_sanit', 'sanitization_effective'}
         assert len(evidence['gates']) == 19 and set(evidence['gates']) == set(policy['gates']['required'])
         assert {key for key, row in evidence['gates'].items() if row['value'] is True} == supported
         rejected = set(evidence['gates']) - supported
-        assert len(rejected) == 13
-        dedicated_intakes = {'q2_consistency_ok', 'q3_fairness_ok'}
+        assert len(rejected) == 14
+        dedicated_intakes = {'q2_consistency_ok', 'q3_fairness_ok', 'q4_slo_ok'}
         unsupported = rejected - dedicated_intakes
         assert len(unsupported) == 11
         for gate in rejected:
@@ -752,6 +755,26 @@ os.execv(REAL_PYTHON, [REAL_PYTHON, *sys.argv[1:]])
                     'pulse.required.q3_fairness_ok.applicability.v0']
                 assert [check['passed'] for check in gate_result['checks']] == [False, False, False]
                 assert [check['exit_code'] for check in gate_result['checks']] == [2, None, None]
+            elif gate == 'q4_slo_ok':
+                # This capture has no selected Q4 request evidence. The
+                # production intake must refuse without aggregate fallback.
+                assert not any(key.startswith('PULSE_Q4_') for key in env)
+                metadata = json.loads((root / 'PULSE_safe_pack_v0/artifacts/required_gate_inputs/q4_request_intake_v0.json').read_bytes())
+                assert metadata['schema_version'] == 'q4_request_intake_v0'
+                assert metadata['input_valid'] is False and metadata['metric_pass'] is None
+                assert metadata['applicability_pass'] is False
+                assert metadata['process_exit'] == 2
+                assert metadata['diagnostics'] == gate_result['diagnostics'] == ['q4_selection_unavailable']
+                assert metadata['preserved_inputs'] is None
+                assert metadata['report'] is None and metadata['verification'] is None
+                assert metadata['release_applicability'] == 'UNESTABLISHED'
+                assert metadata['production_gate_eligible'] is False and metadata['authority_effect'] == 'none'
+                assert [check['check_id'] for check in gate_result['checks']] == [
+                    'pulse.required.q4_slo_ok.intake.v0',
+                    'pulse.required.q4_slo_ok.metric.v0',
+                    'pulse.required.q4_slo_ok.applicability.v0']
+                assert [check['passed'] for check in gate_result['checks']] == [False, False, False]
+                assert [check['exit_code'] for check in gate_result['checks']] == [2, None, None]
             else:
                 assert any('substantive' in item for item in gate_result['diagnostics']), (gate, gate_result)
         # A separately invoked candidate builder must reject even when an
@@ -759,7 +782,7 @@ os.execv(REAL_PYTHON, [REAL_PYTHON, *sys.argv[1:]])
         candidate = run('release-grade build non-stubbed prod candidate status', expected=1)
         assert all(repr(gate) in candidate.stderr for gate in unsupported)
         # The eleven unsupported gates stop full-policy admission before
-        # per-result checks. Both dedicated intakes have invalid-input records
+        # per-result checks. All three dedicated intakes have invalid-input records
         # above and must not be relabelled as unsupported by this rejection.
         for gate in dedicated_intakes:
             assert f"required gate {gate!r}: substantive" not in candidate.stderr
