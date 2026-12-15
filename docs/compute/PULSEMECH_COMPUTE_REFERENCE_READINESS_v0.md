@@ -31,6 +31,11 @@
 > records ten finite predicates and their separate reconstruction. Actual
 > execution and release applicability remain unestablished; the active required
 > partition and original Step 5C/5D acceptance conditions remain unchanged.
+>
+> Current connected acquisition implementation: [section 22](#22-finite-joint-acquisition-and-q4-projection)
+> records the finite worker/controller, separate token replay and independent
+> family/Q4 projection. Validation is synthetic; an actual selected acquisition
+> and applicable release admission remain outstanding.
 
 ## Current hosted Q2 integration status
 
@@ -2953,3 +2958,42 @@ The 98-call policy catalog alone cannot satisfy Q4's minimum 200 eligible
 completions. Existing idempotence duties and historical Q2/Q3 negatives remain
 intact. Original Step 5C I/E and Step 5D R/C acceptance remain open under #2879;
 Step 6 resource work and Step 7 promotion remain separate.
+
+
+## 22. Finite joint acquisition and Q4 projection
+
+This connected implementation continues from merged #3108 at
+`ac085d22f0b38ff8f7ae64367082c571e5002d0b`. The
+[acquisition contract](PULSEMECH_FINITE_FAMILY_ACQUISITION_v0.md) adds an actual
+worker/controller for the existing SmolLM2 CPU proposal, independent token
+replay, and separately implemented projections into the existing family and
+Q4 carriers. The source proposal is preserved and is not silently adopted.
+
+One explicit prelaunch binds source, supplied local runtime, exact model files,
+prices, timing boundary and the complete ordered workload. The joint selection
+contains zero to eight warmups, the original 98 family occurrences and enough
+explicit additional fixed-catalog invocations for 200 to 400 post-warmup calls.
+The original family limit remains unchanged; the broader acquisition has its
+own finite limits. The 16 sanitizer applications remain outside the Q4 sample.
+
+Actual predecessor responses determine the 24 dependent inputs. Completed
+semantic negatives remain preserved and can supply Q4 timing samples. Timeout,
+missing invocation, inconsistent clocks or cleanup failure cannot be converted
+into a complete metric carrier. The controller retains raw frames and complete
+or incomplete observations, including a workspace copy if final publication
+fails. The independent tokenizer checker never calls generation. The separate
+projection checker does not import the producer and reopens original evidence.
+
+Software validation uses synthetic model/tokenizer/service doubles and
+throwaway source fixtures. No actual model call, native-host qualification or
+release applicability is established by those tests. Runtime inventories bind
+selected bytes; they do not certify upstream package origin. Legacy reports
+retain their existing authority boundaries and the new token receipt remains
+separate from family arithmetic.
+
+No active policy, gate profile, threshold, historical evidence or workflow is
+changed. The partition remains five generic recipes, three dedicated intakes
+and eleven unsupported requirements. The existing Tools entry runs the related
+acquisition tests while both 190/43 manifests retain their entries. Original
+Step 5C/5D successful-reference acceptance remains open; resource Step 6 and
+promotion Step 7 remain separate.

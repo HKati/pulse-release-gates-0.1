@@ -1430,4 +1430,14 @@ def test_family_python_api_requires_an_external_observation_anchor(tmp_path, mis
 
 
 if __name__ == '__main__':
-    raise SystemExit(pytest.main([__file__]))
+    # Keep the existing registered Tools smoke entry and run its connected
+    # acquisition unit with the preserved contract/reconstruction regressions.
+    acquisition_tests = (
+        'test_required_gate_family_acquisition_io_v0.py',
+        'test_required_gate_family_controller_v0.py',
+        'test_required_gate_family_worker_v0.py',
+        'test_required_gate_family_projection_v0.py',
+        'test_required_gate_family_acquisition_review_v0.py',
+    )
+    raise SystemExit(pytest.main([__file__, *(
+        str(Path(__file__).with_name(name)) for name in acquisition_tests)]))
