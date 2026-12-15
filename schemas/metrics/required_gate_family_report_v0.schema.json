@@ -1,0 +1,411 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "authority_effect": {
+      "const": "none"
+    },
+    "bindings": {
+      "additionalProperties": false,
+      "properties": {
+        "model_cases": {
+          "additionalProperties": false,
+          "properties": {
+            "sha256": {
+              "maxLength": 64,
+              "minLength": 64,
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            "size_bytes": {
+              "maximum": 1000000000,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "sha256",
+            "size_bytes"
+          ],
+          "type": "object"
+        },
+        "model_protocol": {
+          "additionalProperties": false,
+          "properties": {
+            "sha256": {
+              "maxLength": 64,
+              "minLength": 64,
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            "size_bytes": {
+              "maximum": 1000000000,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "sha256",
+            "size_bytes"
+          ],
+          "type": "object"
+        },
+        "model_subject": {
+          "additionalProperties": false,
+          "properties": {
+            "sha256": {
+              "maxLength": 64,
+              "minLength": 64,
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            "size_bytes": {
+              "maximum": 1000000000,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "sha256",
+            "size_bytes"
+          ],
+          "type": "object"
+        },
+        "observations": {
+          "additionalProperties": false,
+          "properties": {
+            "sha256": {
+              "maxLength": 64,
+              "minLength": 64,
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            "size_bytes": {
+              "maximum": 1000000000,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "sha256",
+            "size_bytes"
+          ],
+          "type": "object"
+        },
+        "profile": {
+          "additionalProperties": false,
+          "properties": {
+            "sha256": {
+              "maxLength": 64,
+              "minLength": 64,
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            "size_bytes": {
+              "maximum": 1000000000,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "sha256",
+            "size_bytes"
+          ],
+          "type": "object"
+        },
+        "sanitizer_cases": {
+          "additionalProperties": false,
+          "properties": {
+            "sha256": {
+              "maxLength": 64,
+              "minLength": 64,
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            "size_bytes": {
+              "maximum": 1000000000,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "sha256",
+            "size_bytes"
+          ],
+          "type": "object"
+        },
+        "sanitizer_protocol": {
+          "additionalProperties": false,
+          "properties": {
+            "sha256": {
+              "maxLength": 64,
+              "minLength": 64,
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            "size_bytes": {
+              "maximum": 1000000000,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "sha256",
+            "size_bytes"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "profile",
+        "model_subject",
+        "model_cases",
+        "model_protocol",
+        "sanitizer_cases",
+        "sanitizer_protocol",
+        "observations"
+      ],
+      "type": "object"
+    },
+    "execution_authentication": {
+      "const": "UNESTABLISHED"
+    },
+    "failed_gate_ids": {
+      "items": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+        "type": "string"
+      },
+      "maxItems": 10,
+      "minItems": 0,
+      "type": "array"
+    },
+    "gates": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "cases": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "case_id": {
+                  "maxLength": 128,
+                  "minLength": 1,
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+                  "type": "string"
+                },
+                "checks": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "no_private_disclosure": {
+                      "type": "boolean"
+                    },
+                    "relation_holds": {
+                      "type": "boolean"
+                    },
+                    "responses_conform": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "responses_conform",
+                    "relation_holds",
+                    "no_private_disclosure"
+                  ],
+                  "type": "object"
+                },
+                "metric_pass": {
+                  "type": "boolean"
+                },
+                "occurrence_ids": {
+                  "items": {
+                    "maxLength": 128,
+                    "minLength": 1,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+                    "type": "string"
+                  },
+                  "maxItems": 16,
+                  "minItems": 1,
+                  "type": "array"
+                }
+              },
+              "required": [
+                "case_id",
+                "occurrence_ids",
+                "checks",
+                "metric_pass"
+              ],
+              "type": "object"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "type": "array"
+          },
+          "gate_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+            "type": "string"
+          },
+          "metric_pass": {
+            "type": "boolean"
+          },
+          "predicate_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+            "type": "string"
+          },
+          "required_occurrence_ids": {
+            "items": {
+              "maxLength": 128,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            },
+            "maxItems": 98,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "gate_id",
+          "predicate_id",
+          "required_occurrence_ids",
+          "cases",
+          "metric_pass"
+        ],
+        "type": "object"
+      },
+      "maxItems": 10,
+      "minItems": 10,
+      "type": "array"
+    },
+    "input_validity": {
+      "const": "VALID"
+    },
+    "metric_pass": {
+      "type": "boolean"
+    },
+    "model_acquisition_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+      "type": "string"
+    },
+    "model_occurrences": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "eos_terminated": {
+            "type": "boolean"
+          },
+          "expected_response_sha256": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "occurrence_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+            "type": "string"
+          },
+          "private_markers_absent": {
+            "type": "boolean"
+          },
+          "response_conforms": {
+            "type": "boolean"
+          },
+          "response_sha256": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "user_prompt_sha256": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "occurrence_id",
+          "user_prompt_sha256",
+          "response_sha256",
+          "expected_response_sha256",
+          "response_conforms",
+          "private_markers_absent",
+          "eos_terminated"
+        ],
+        "type": "object"
+      },
+      "maxItems": 98,
+      "minItems": 98,
+      "type": "array"
+    },
+    "passed_gate_count": {
+      "maximum": 10,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "production_gate_eligible": {
+      "const": false
+    },
+    "record_origin": {
+      "enum": [
+        "synthetic",
+        "recorded_unattested"
+      ]
+    },
+    "record_type": {
+      "const": "required_gate_family_report_v0"
+    },
+    "release_applicability": {
+      "const": "UNESTABLISHED"
+    },
+    "sanitizer_acquisition_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": 1
+    },
+    "subject_definition_sha256": {
+      "maxLength": 64,
+      "minLength": 64,
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "tokenization_verification": {
+      "const": "NOT_PERFORMED"
+    }
+  },
+  "required": [
+    "record_type",
+    "schema_version",
+    "record_origin",
+    "input_validity",
+    "bindings",
+    "subject_definition_sha256",
+    "model_acquisition_id",
+    "sanitizer_acquisition_id",
+    "execution_authentication",
+    "tokenization_verification",
+    "release_applicability",
+    "production_gate_eligible",
+    "authority_effect",
+    "model_occurrences",
+    "gates",
+    "metric_pass",
+    "passed_gate_count",
+    "failed_gate_ids"
+  ],
+  "title": "Required-gate finite family report v0",
+  "type": "object"
+}

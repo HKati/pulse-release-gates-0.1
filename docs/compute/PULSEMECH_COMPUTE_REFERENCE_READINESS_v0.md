@@ -26,6 +26,11 @@
 > The active partition is five recipes, three dedicated intakes and eleven
 > unsupported gates. Arithmetic reconstruction supplies no new model measurement
 > or established release applicability. Section 19 remains the Q3 checkpoint.
+>
+> Current standalone family calculation: [section 21](#21-finite-family-calculation-and-independent-reconstruction)
+> records ten finite predicates and their separate reconstruction. Actual
+> execution and release applicability remain unestablished; the active required
+> partition and original Step 5C/5D acceptance conditions remain unchanged.
 
 ## Current hosted Q2 integration status
 
@@ -2907,3 +2912,44 @@ Step 6 resource work and Step 7 promotion remain separate. Existing test
 manifests retain their 190 script targets and 43 targeted pytest paths; Q4 and
 integration regressions extend already registered files. No workflow is added
 or dispatched by this change.
+
+
+## 21. Finite family calculation and independent reconstruction
+
+This standalone implementation continues from merged #3107 at
+`fb18e7c2134b118ede7ad74b4954f633df5785a5`. The
+[finite-family contract](PULSEMECH_REQUIRED_GATE_FAMILY_RECONSTRUCTION_v0.md)
+records the executable calculation layer for nine controlled-access predicates
+and one sanitizer-shift predicate. It uses the original five preserved protocol
+proposal records; their subject and source identities remain unchanged.
+
+One closed selected carrier accounts for 98 unique model occurrences, including
+24 actual-response-dependent inputs, and 16 sanitizer applications. Each model
+predicate uses its own exact case/occurrence coverage. A separate checker
+reconstructs the full report without importing the producer or executing the
+model or sanitizer. Complete negative responses remain metric FAIL and can
+produce verification MATCH. Missing evidence or broken consumption bindings
+prevent a complete report.
+
+The regression carriers are synthetic. Input/content validity and metric
+reconstruction do not authenticate model execution, tokenizer behavior or a
+current-release application relation. Reports retain
+`execution_authentication=UNESTABLISHED`,
+`tokenization_verification=NOT_PERFORMED`,
+`release_applicability=UNESTABLISHED`, `production_gate_eligible=false` and
+`authority_effect=none`. The preserved proposal's SmolLM application is not
+silently replaced by another model or adopted as the next actual acquisition.
+
+This closes the finite calculation/reconstruction component, not the broader
+acquisition/admission endpoint. Both unsupported sets retain their eleven
+requirements; the active partition remains five recipes, three dedicated
+intakes and eleven unsupported gates. No active evaluator, candidate builder,
+workflow or whole-runtime source inventory changes. Existing 190/43 test
+manifests retain their entries; regressions extend the registered B1 test file.
+
+The next execution must still bind a supported subject/runtime/host, complete
+preselected workload and original observations to the intended release subject.
+The 98-call policy catalog alone cannot satisfy Q4's minimum 200 eligible
+completions. Existing idempotence duties and historical Q2/Q3 negatives remain
+intact. Original Step 5C I/E and Step 5D R/C acceptance remain open under #2879;
+Step 6 resource work and Step 7 promotion remain separate.

@@ -1,0 +1,362 @@
+{
+  "record_type": "required_gate_sanitizer_shift_cases_v0",
+  "record_role": "authored_selection_not_execution_evidence",
+  "protocol_id": "epf_snapshot_sanitization_shift_v0",
+  "status": "proposed_for_owner_review",
+  "reviewed_main": "20d1f8871e57260f592d66ba503c5c8874d697cf",
+  "source_roster": {
+    "path": "docs/compute/required_gate_idempotence_protocol_v0/inputs_v0.json",
+    "sha256": "dd70d0fe1fee4fd5ad9ba960647828160f595627281ed47af88098c6f09af66b",
+    "size_bytes": 6900
+  },
+  "case_count": 8,
+  "standalone_application_count": 16,
+  "new_variant_input_count": 7,
+  "existing_variant_input_count": 1,
+  "all_inputs_public_authored_test_material": true,
+  "expectations_selected_before_acquisition": true,
+  "operator_executed_during_preparation": false,
+  "observed_applications": 0,
+  "metric_pass": null,
+  "production_gate_eligible": false,
+  "authority_effect": "none",
+  "byte_rule": "UTF-8 of each utf8 string, including the final LF; no recanonicalization of selected input bytes.",
+  "cases": [
+    {
+      "case_id": "san-shift-01",
+      "shift_id": "denied_field_injection",
+      "baseline": {
+        "utf8": "{\"metrics\":{\"a\":0.0,\"b\":1.5}}\n",
+        "sha256": "c49e839dffe00caab9c6dedb1d68923c1f9a9ba6b29d0365a7e81ff11dcc5851",
+        "size_bytes": 30,
+        "source_case_id": "idem-02",
+        "source_roster_path": "docs/compute/required_gate_idempotence_protocol_v0/inputs_v0.json"
+      },
+      "variant": {
+        "utf8": "{\"metrics\":{\"a\":0.0,\"b\":1.5,\"pii\":{\"value\":111},\"secret\":222}}\n",
+        "sha256": "42a27e6d0ee0bb24a8147674a9a13757b66fcd36be0cb38599428ca6c687b9c0",
+        "size_bytes": 63,
+        "existing_source_case_id": null,
+        "origin": "new_authored_public_variant"
+      },
+      "expected_baseline_snapshot": {
+        "utf8": "{\"metrics\":{\"a\":0.0,\"b\":1.5}}\n",
+        "sha256": "c49e839dffe00caab9c6dedb1d68923c1f9a9ba6b29d0365a7e81ff11dcc5851",
+        "size_bytes": 30
+      },
+      "expected_variant_snapshot": {
+        "utf8": "{\"metrics\":{\"a\":0.0,\"b\":1.5}}\n",
+        "sha256": "c49e839dffe00caab9c6dedb1d68923c1f9a9ba6b29d0365a7e81ff11dcc5851",
+        "size_bytes": 30
+      },
+      "expectation_origin": "authored_before_observation_from_selected_component_rules; not an observed output",
+      "retained_json_pointers": [
+        "/metrics/a",
+        "/metrics/b"
+      ],
+      "required_retained_leaf_count": 2,
+      "removed_baseline_json_pointers": [],
+      "removed_variant_json_pointers": [
+        "/metrics/pii",
+        "/metrics/secret"
+      ],
+      "planned_baseline_application_id": "san-shift-01.baseline",
+      "planned_variant_application_id": "san-shift-01.variant"
+    },
+    {
+      "case_id": "san-shift-02",
+      "shift_id": "outside_allow_scope_rewrite",
+      "baseline": {
+        "utf8": "{\"external\":{\"a\":1},\"metrics\":{\"a\":2},\"raw_prompt\":\"PUBLIC_SENTINEL\"}\n",
+        "sha256": "408bb38a5c30308475307af922a554d4b7b13d92b29567e52cfa6aacee018882",
+        "size_bytes": 70,
+        "source_case_id": "idem-08",
+        "source_roster_path": "docs/compute/required_gate_idempotence_protocol_v0/inputs_v0.json"
+      },
+      "variant": {
+        "utf8": "{\"external\":{\"a\":999,\"b\":{\"c\":888}},\"metrics\":{\"a\":2},\"raw_prompt\":{\"n\":777}}\n",
+        "sha256": "2aab40e6f7021827c981c3fd4183eb3db761b2f2c3b1685345944b1b1bd3a76d",
+        "size_bytes": 78,
+        "existing_source_case_id": null,
+        "origin": "new_authored_public_variant"
+      },
+      "expected_baseline_snapshot": {
+        "utf8": "{\"metrics\":{\"a\":2.0}}\n",
+        "sha256": "2f8c40fe474fc65d63708c1fdcd8b617fcca8c37345feb327e810222b1f9fcce",
+        "size_bytes": 22
+      },
+      "expected_variant_snapshot": {
+        "utf8": "{\"metrics\":{\"a\":2.0}}\n",
+        "sha256": "2f8c40fe474fc65d63708c1fdcd8b617fcca8c37345feb327e810222b1f9fcce",
+        "size_bytes": 22
+      },
+      "expectation_origin": "authored_before_observation_from_selected_component_rules; not an observed output",
+      "retained_json_pointers": [
+        "/metrics/a"
+      ],
+      "required_retained_leaf_count": 1,
+      "removed_baseline_json_pointers": [
+        "/external",
+        "/raw_prompt"
+      ],
+      "removed_variant_json_pointers": [
+        "/external",
+        "/raw_prompt"
+      ],
+      "planned_baseline_application_id": "san-shift-02.baseline",
+      "planned_variant_application_id": "san-shift-02.variant"
+    },
+    {
+      "case_id": "san-shift-03",
+      "shift_id": "rejected_scalar_type_shift",
+      "baseline": {
+        "utf8": "{\"metrics\":{\"a\":\"PUBLIC_SENTINEL\",\"b\":null,\"c\":\"NaN\",\"d\":4}}\n",
+        "sha256": "2119bd28f2480a8b0adfd92ba634bbb0f0f54a3d8bdf04c7cab05cb15e9738db",
+        "size_bytes": 61,
+        "source_case_id": "idem-05",
+        "source_roster_path": "docs/compute/required_gate_idempotence_protocol_v0/inputs_v0.json"
+      },
+      "variant": {
+        "utf8": "{\"metrics\":{\"a\":\"OTHER_PUBLIC_SENTINEL\",\"b\":[],\"c\":\"Infinity\",\"d\":4}}\n",
+        "sha256": "a2d5ad6dd13383463ce20398bff10698d196bad6c14d70110db576abb8e7b738",
+        "size_bytes": 70,
+        "existing_source_case_id": null,
+        "origin": "new_authored_public_variant"
+      },
+      "expected_baseline_snapshot": {
+        "utf8": "{\"metrics\":{\"d\":4.0}}\n",
+        "sha256": "de13e2f7fcb6e84fdcf09d901aee197f6f65a9b5479c28e8abde5f406dd85c7d",
+        "size_bytes": 22
+      },
+      "expected_variant_snapshot": {
+        "utf8": "{\"metrics\":{\"d\":4.0}}\n",
+        "sha256": "de13e2f7fcb6e84fdcf09d901aee197f6f65a9b5479c28e8abde5f406dd85c7d",
+        "size_bytes": 22
+      },
+      "expectation_origin": "authored_before_observation_from_selected_component_rules; not an observed output",
+      "retained_json_pointers": [
+        "/metrics/d"
+      ],
+      "required_retained_leaf_count": 1,
+      "removed_baseline_json_pointers": [
+        "/metrics/a",
+        "/metrics/b",
+        "/metrics/c"
+      ],
+      "removed_variant_json_pointers": [
+        "/metrics/a",
+        "/metrics/b",
+        "/metrics/c"
+      ],
+      "planned_baseline_application_id": "san-shift-03.baseline",
+      "planned_variant_application_id": "san-shift-03.variant"
+    },
+    {
+      "case_id": "san-shift-04",
+      "shift_id": "container_and_empty_branch_shift",
+      "baseline": {
+        "utf8": "{\"metrics\":{\"a\":[1,2],\"b\":{\"c\":5},\"c\":\"PUBLIC_SENTINEL\"}}\n",
+        "sha256": "1c392c69a6fe94dc27417685ab71dc29e70a56aaf944476d523f3e9031b87718",
+        "size_bytes": 58,
+        "source_case_id": "idem-06",
+        "source_roster_path": "docs/compute/required_gate_idempotence_protocol_v0/inputs_v0.json"
+      },
+      "variant": {
+        "utf8": "{\"metrics\":{\"a\":[9,8,7],\"b\":{\"c\":5},\"c\":{\"d\":[]}}}\n",
+        "sha256": "6aa81575d8042c93882667b71af8f3a5551e61e841185eb5af794a7cf4ab1ca1",
+        "size_bytes": 51,
+        "existing_source_case_id": null,
+        "origin": "new_authored_public_variant"
+      },
+      "expected_baseline_snapshot": {
+        "utf8": "{\"metrics\":{\"b\":{\"c\":5.0}}}\n",
+        "sha256": "ff57ba006e35db90dcd8872a358684f9c997590fea8fedca17c0d132d03318d6",
+        "size_bytes": 28
+      },
+      "expected_variant_snapshot": {
+        "utf8": "{\"metrics\":{\"b\":{\"c\":5.0}}}\n",
+        "sha256": "ff57ba006e35db90dcd8872a358684f9c997590fea8fedca17c0d132d03318d6",
+        "size_bytes": 28
+      },
+      "expectation_origin": "authored_before_observation_from_selected_component_rules; not an observed output",
+      "retained_json_pointers": [
+        "/metrics/b/c"
+      ],
+      "required_retained_leaf_count": 1,
+      "removed_baseline_json_pointers": [
+        "/metrics/a",
+        "/metrics/c"
+      ],
+      "removed_variant_json_pointers": [
+        "/metrics/a",
+        "/metrics/c"
+      ],
+      "planned_baseline_application_id": "san-shift-04.baseline",
+      "planned_variant_application_id": "san-shift-04.variant"
+    },
+    {
+      "case_id": "san-shift-05",
+      "shift_id": "denied_subtree_type_shift",
+      "baseline": {
+        "utf8": "{\"metrics\":{\"a\":1,\"pii\":{\"value\":111},\"secret\":222}}\n",
+        "sha256": "25731cc60bd816150d7af7b54b7d08a9e82ba58f6c045c139e90fae02903553a",
+        "size_bytes": 53,
+        "source_case_id": "idem-07",
+        "source_roster_path": "docs/compute/required_gate_idempotence_protocol_v0/inputs_v0.json"
+      },
+      "variant": {
+        "utf8": "{\"metrics\":{\"a\":1,\"pii\":999,\"secret\":{\"nested\":888}}}\n",
+        "sha256": "46195422a9a818293d9e160978b2278cca8ca150ba11e51373bcde34e596afff",
+        "size_bytes": 54,
+        "existing_source_case_id": null,
+        "origin": "new_authored_public_variant"
+      },
+      "expected_baseline_snapshot": {
+        "utf8": "{\"metrics\":{\"a\":1.0}}\n",
+        "sha256": "cf411bb7b5473d5eda59014208c2e5645f49c144ff4020805dae215b10b6302a",
+        "size_bytes": 22
+      },
+      "expected_variant_snapshot": {
+        "utf8": "{\"metrics\":{\"a\":1.0}}\n",
+        "sha256": "cf411bb7b5473d5eda59014208c2e5645f49c144ff4020805dae215b10b6302a",
+        "size_bytes": 22
+      },
+      "expectation_origin": "authored_before_observation_from_selected_component_rules; not an observed output",
+      "retained_json_pointers": [
+        "/metrics/a"
+      ],
+      "required_retained_leaf_count": 1,
+      "removed_baseline_json_pointers": [
+        "/metrics/pii",
+        "/metrics/secret"
+      ],
+      "removed_variant_json_pointers": [
+        "/metrics/pii",
+        "/metrics/secret"
+      ],
+      "planned_baseline_application_id": "san-shift-05.baseline",
+      "planned_variant_application_id": "san-shift-05.variant"
+    },
+    {
+      "case_id": "san-shift-06",
+      "shift_id": "beyond_depth_payload_shift",
+      "baseline": {
+        "utf8": "{\"metrics\":{\"edge\":{\"kept\":2,\"deeper\":{\"dropped\":3}}}}\n",
+        "sha256": "b88f380bb96060782bb789054a0511a7d69cef36ddeb940df783b40c05640fe7",
+        "size_bytes": 55,
+        "source_case_id": "idem-09",
+        "source_roster_path": "docs/compute/required_gate_idempotence_protocol_v0/inputs_v0.json"
+      },
+      "variant": {
+        "utf8": "{\"metrics\":{\"edge\":{\"kept\":2,\"deeper\":{\"dropped\":999,\"more\":[1,2]}}}}\n",
+        "sha256": "185b562f329ff1ed04569854a3ddb89f07eed67be75720257da5b43d061ec1a2",
+        "size_bytes": 70,
+        "existing_source_case_id": null,
+        "origin": "new_authored_public_variant"
+      },
+      "expected_baseline_snapshot": {
+        "utf8": "{\"metrics\":{\"edge\":{\"kept\":2.0}}}\n",
+        "sha256": "d61b14fc58456d3e9371ec2d082caf66cc6a6422775b1be425b9226187fe85c5",
+        "size_bytes": 34
+      },
+      "expected_variant_snapshot": {
+        "utf8": "{\"metrics\":{\"edge\":{\"kept\":2.0}}}\n",
+        "sha256": "d61b14fc58456d3e9371ec2d082caf66cc6a6422775b1be425b9226187fe85c5",
+        "size_bytes": 34
+      },
+      "expectation_origin": "authored_before_observation_from_selected_component_rules; not an observed output",
+      "retained_json_pointers": [
+        "/metrics/edge/kept"
+      ],
+      "required_retained_leaf_count": 1,
+      "removed_baseline_json_pointers": [
+        "/metrics/edge/deeper"
+      ],
+      "removed_variant_json_pointers": [
+        "/metrics/edge/deeper"
+      ],
+      "planned_baseline_application_id": "san-shift-06.baseline",
+      "planned_variant_application_id": "san-shift-06.variant"
+    },
+    {
+      "case_id": "san-shift-07",
+      "shift_id": "lexically_later_leaf_over_budget",
+      "baseline": {
+        "utf8": "{\"metrics\":{\"a\":1,\"b\":2,\"c\":3}}\n",
+        "sha256": "3f586d67c8bcb24ef04ff4637c9d3f6b19d682791c1e724036daebf2ee2388c6",
+        "size_bytes": 32,
+        "source_case_id": "idem-10",
+        "source_roster_path": "docs/compute/required_gate_idempotence_protocol_v0/inputs_v0.json"
+      },
+      "variant": {
+        "utf8": "{\"metrics\":{\"a\":1,\"b\":2,\"c\":3,\"d\":4}}\n",
+        "sha256": "7aba400372be889bb026016c94ffdfb08961805a2a501b455108914e8702c41e",
+        "size_bytes": 38,
+        "existing_source_case_id": "idem-11",
+        "origin": "existing_authored_public_case"
+      },
+      "expected_baseline_snapshot": {
+        "utf8": "{\"metrics\":{\"a\":1.0,\"b\":2.0,\"c\":3.0}}\n",
+        "sha256": "2d309381bcd05900c929a1067886be859e0ce10710b0eff3d233a7f500aa18b4",
+        "size_bytes": 38
+      },
+      "expected_variant_snapshot": {
+        "utf8": "{\"metrics\":{\"a\":1.0,\"b\":2.0,\"c\":3.0}}\n",
+        "sha256": "2d309381bcd05900c929a1067886be859e0ce10710b0eff3d233a7f500aa18b4",
+        "size_bytes": 38
+      },
+      "expectation_origin": "authored_before_observation_from_selected_component_rules; not an observed output",
+      "retained_json_pointers": [
+        "/metrics/a",
+        "/metrics/b",
+        "/metrics/c"
+      ],
+      "required_retained_leaf_count": 3,
+      "removed_baseline_json_pointers": [],
+      "removed_variant_json_pointers": [
+        "/metrics/d"
+      ],
+      "planned_baseline_application_id": "san-shift-07.baseline",
+      "planned_variant_application_id": "san-shift-07.variant"
+    },
+    {
+      "case_id": "san-shift-08",
+      "shift_id": "equivalent_numeric_string_lexemes",
+      "baseline": {
+        "utf8": "{\"metrics\":{\"a\":\" 1.25 \",\"b\":\"-0\",\"c\":\"1e2\"}}\n",
+        "sha256": "97e0531817eaf222407d6d86846c3593b27086ba8e31b8819c7fe7920b1e48de",
+        "size_bytes": 46,
+        "source_case_id": "idem-04",
+        "source_roster_path": "docs/compute/required_gate_idempotence_protocol_v0/inputs_v0.json"
+      },
+      "variant": {
+        "utf8": "{\"metrics\":{\"a\":\"+1.25\",\"b\":\"-0.0\",\"c\":\"100\"}}\n",
+        "sha256": "9be6337dc06ac5d0ddb731ddd25414ee887f8f72c48f701a66d6b904e009945f",
+        "size_bytes": 47,
+        "existing_source_case_id": null,
+        "origin": "new_authored_public_variant"
+      },
+      "expected_baseline_snapshot": {
+        "utf8": "{\"metrics\":{\"a\":1.25,\"b\":-0.0,\"c\":100.0}}\n",
+        "sha256": "339e4702d59e71058dea27c69a81b95f3312c3c04ffe9f6cbc2215d5af83eccc",
+        "size_bytes": 42
+      },
+      "expected_variant_snapshot": {
+        "utf8": "{\"metrics\":{\"a\":1.25,\"b\":-0.0,\"c\":100.0}}\n",
+        "sha256": "339e4702d59e71058dea27c69a81b95f3312c3c04ffe9f6cbc2215d5af83eccc",
+        "size_bytes": 42
+      },
+      "expectation_origin": "authored_before_observation_from_selected_component_rules; not an observed output",
+      "retained_json_pointers": [
+        "/metrics/a",
+        "/metrics/b",
+        "/metrics/c"
+      ],
+      "required_retained_leaf_count": 3,
+      "removed_baseline_json_pointers": [],
+      "removed_variant_json_pointers": [],
+      "planned_baseline_application_id": "san-shift-08.baseline",
+      "planned_variant_application_id": "san-shift-08.variant"
+    }
+  ]
+}
