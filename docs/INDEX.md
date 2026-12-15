@@ -191,6 +191,18 @@ regressions establish the implementation boundary; actual execution and release
 applicability remain unestablished. Both unsupported lists and the current
 five-recipe/three-intake/eleven-unsupported partition remain unchanged.
 
+### Finite family acquisition and Q4 projection — current implementation
+
+[Executable acquisition and independent projection contract](compute/PULSEMECH_FINITE_FAMILY_ACQUISITION_v0.md) ·
+[Current readiness checkpoint](compute/PULSEMECH_COMPUTE_REFERENCE_READINESS_v0.md#22-finite-joint-acquisition-and-q4-projection)
+
+Bind one explicit finite workload, run the supported offline CPU subject and
+sanitizer through a bounded controller, independently replay tokenization and
+project original observations into the existing family/Q4 consumers. Preserve
+incomplete runs and separate semantic negatives from timing eligibility. Tests
+use synthetic doubles; native acquisition, subject adoption and current-release
+applicability remain unestablished. Original Step 5C/5D acceptance is unchanged.
+
 ### Q4 request evidence — current implementation
 
 [Request calculation and independent admission contract](compute/PULSEMECH_Q4_REQUEST_EVIDENCE_v0.md) ·
