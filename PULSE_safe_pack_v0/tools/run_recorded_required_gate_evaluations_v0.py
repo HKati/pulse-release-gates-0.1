@@ -885,19 +885,30 @@ def run(
     repository: str,
     release_candidate: str | None,
     timeout: int,
+    result_output: Path | None = None,
 ) -> tuple[
     dict[str, Any] | None,
     list[str],
     bool,
 ]:
     # Keep private intake context out of parent schema checks and other gates.
-    q2_environment = {k: v for k, v in os.environ.items() if not k.startswith("PULSE_Q3_")}
-    q3_environment = {k: v for k, v in os.environ.items() if not k.startswith("PULSE_Q2_")}
+    q2_environment = {k: v for k, v in os.environ.items() if not k.startswith(("PULSE_Q3_", "PULSE_Q4_"))}
+    q3_environment = {k: v for k, v in os.environ.items() if not k.startswith(("PULSE_Q2_", "PULSE_Q4_"))}
+    q4_environment = {k: v for k, v in os.environ.items() if not k.startswith(("PULSE_Q2_", "PULSE_Q3_"))}
     for name in tuple(os.environ):
-        if name.startswith(("PULSE_Q2_", "PULSE_Q3_")):
+        if name.startswith(("PULSE_Q2_", "PULSE_Q3_", "PULSE_Q4_")):
             os.environ.pop(name, None)
     errors: list[str] = []
     repo = repo.resolve()
+
+    if any(name.startswith("PULSE_Q4_") for name in q4_environment):
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import q4_request_intake_v0 as q4_intake
+        try:
+            q4_intake.selection_locations_preflight(
+                repo, q4_environment, output_path=result_output)
+        except Exception:
+            return None, ["q4_selection_location_rejected"], False
 
     if not repo.is_dir():
         return (
@@ -1065,6 +1076,22 @@ def run(
         repo / LOG_ROOT
     ).resolve()
 
+    if any(name.startswith("PULSE_Q4_") for name in q4_environment):
+        # Check all statically selected destinations before the first cleanup.
+        # A log-file or work-directory symlink must not point at raw carriers.
+        destinations = [input_root, log_root]
+        for gate in required:
+            destinations.extend((log_root / f"{gate}.stdout.txt",
+                                 log_root / f"{gate}.stderr.txt",
+                                 repo / "PULSE_safe_pack_v0/artifacts/required_gate_evaluator_work" / gate))
+            destinations.extend(repo / item["path"] for item in entries[gate]["evidence_artifacts"])
+        try:
+            for destination in destinations:
+                q4_intake.selection_locations_preflight(
+                    repo, q4_environment, output_path=destination)
+        except Exception:
+            return None, ["q4_selection_location_rejected"], False
+
     input_root.mkdir(
         parents=True,
         exist_ok=True,
@@ -1185,9 +1212,11 @@ def run(
                 env = dict(q2_environment)
             elif gate == "q3_fairness_ok":
                 env = dict(q3_environment)
+            elif gate == "q4_slo_ok":
+                env = dict(q4_environment)
             else:
                 env = {k: v for k, v in os.environ.items()
-                       if not k.startswith(("PULSE_Q2_", "PULSE_Q3_"))}
+                       if not k.startswith(("PULSE_Q2_", "PULSE_Q3_", "PULSE_Q4_"))}
             env.update(
                 {
                     "PULSE_REQUIRED_GATE_ID": gate,
@@ -1628,6 +1657,7 @@ def main(
             or None
         ),
         timeout=args.timeout_seconds,
+        result_output=out,
     )
 
     if payload is None:
