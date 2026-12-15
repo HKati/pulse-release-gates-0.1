@@ -178,6 +178,19 @@ the next Q3 intake/admission increment is implemented below without new model
 calls. The handoff itself retains its twelve-gate source-bound inventory and
 does not freeze the operational suite. Original Step 5C/5D acceptance is retained.
 
+### Finite required-gate family reconstruction — current implementation
+
+[Calculation and independent reconstruction](compute/PULSEMECH_REQUIRED_GATE_FAMILY_RECONSTRUCTION_v0.md) ·
+[Selected reconstruction profile](../PULSE_safe_pack_v0/profiles/required_gate_family_reconstruction_v0.json)
+
+Calculate nine declared controlled-access predicates and the sanitizer-shift
+predicate from one complete selected carrier. Separately reconstruct all cases,
+actual predecessor consumption, exact responses and snapshot retention/removal.
+The original proposal bytes and subject identity remain preserved. Synthetic
+regressions establish the implementation boundary; actual execution and release
+applicability remain unestablished. Both unsupported lists and the current
+five-recipe/three-intake/eleven-unsupported partition remain unchanged.
+
 ### Q4 request evidence — current implementation
 
 [Request calculation and independent admission contract](compute/PULSEMECH_Q4_REQUEST_EVIDENCE_v0.md) ·

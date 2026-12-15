@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "authority_effect": {
+      "const": "none"
+    },
+    "execution_authentication": {
+      "const": "UNESTABLISHED"
+    },
+    "failed_gate_ids": {
+      "items": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+        "type": "string"
+      },
+      "maxItems": 10,
+      "minItems": 0,
+      "type": "array"
+    },
+    "metric_pass": {
+      "type": "boolean"
+    },
+    "observations": {
+      "additionalProperties": false,
+      "properties": {
+        "sha256": {
+          "maxLength": 64,
+          "minLength": 64,
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "size_bytes": {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "sha256",
+        "size_bytes"
+      ],
+      "type": "object"
+    },
+    "passed_gate_count": {
+      "maximum": 10,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "production_gate_eligible": {
+      "const": false
+    },
+    "record_type": {
+      "const": "required_gate_family_verification_v0"
+    },
+    "release_applicability": {
+      "const": "UNESTABLISHED"
+    },
+    "report": {
+      "additionalProperties": false,
+      "properties": {
+        "sha256": {
+          "maxLength": 64,
+          "minLength": 64,
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "size_bytes": {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "sha256",
+        "size_bytes"
+      ],
+      "type": "object"
+    },
+    "schema_version": {
+      "const": 1
+    },
+    "tokenization_verification": {
+      "const": "NOT_PERFORMED"
+    },
+    "verification_result": {
+      "const": "MATCH"
+    }
+  },
+  "required": [
+    "record_type",
+    "schema_version",
+    "verification_result",
+    "report",
+    "observations",
+    "metric_pass",
+    "passed_gate_count",
+    "failed_gate_ids",
+    "execution_authentication",
+    "tokenization_verification",
+    "release_applicability",
+    "production_gate_eligible",
+    "authority_effect"
+  ],
+  "title": "Required-gate finite family verification v0",
+  "type": "object"
+}

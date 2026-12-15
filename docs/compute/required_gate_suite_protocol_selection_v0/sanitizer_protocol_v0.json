@@ -1,0 +1,210 @@
+{
+  "record_type": "required_gate_sanitizer_shift_protocol_proposal_v0",
+  "record_role": "component_protocol_proposal_not_execution_evidence",
+  "protocol_id": "epf_snapshot_sanitization_shift_v0",
+  "status": "proposed_for_owner_review",
+  "reviewed_main": "20d1f8871e57260f592d66ba503c5c8874d697cf",
+  "candidate_gate_id": "sanit_shift_resilient",
+  "claim_scope": "finite_numeric_logging_snapshot_retention_and_removal_under_eight_predeclared_input_shifts",
+  "subject_inheritance": {
+    "existing_protocol_id": "epf_snapshot_idempotence_v0",
+    "existing_protocol": {
+      "path": "docs/compute/required_gate_idempotence_protocol_v0/protocol_proposal_v0.json",
+      "sha256": "6df92cb2f5fb139606fe8ace66b9ee2bb2dd6b8db82e41c97ab8094425cdc225",
+      "size_bytes": 49965
+    },
+    "same_operator_source_bytes": true,
+    "same_configuration": true,
+    "same_snapshot_projection": true,
+    "changed_property": "Predeclared per-input retention/removal plus paired shift invariance, rather than first-output-to-second-input idempotence.",
+    "existing_idempotence_cases_or_obligations_modified": false
+  },
+  "operator": {
+    "module": "PULSE_safe_pack_v0.epf.epf_hazard_adapter",
+    "callable": "sanitize_snapshot_for_log",
+    "source_path": "PULSE_safe_pack_v0/epf/epf_hazard_adapter.py",
+    "state_projection": "return[0]",
+    "definition": "F(x) = sanitize_snapshot_for_log(x, **configuration)[0]",
+    "configuration": {
+      "max_depth": 2,
+      "max_items": 3,
+      "allowed_prefixes": [
+        "metrics"
+      ],
+      "deny_keys": [
+        "metrics.pii",
+        "metrics.secret"
+      ]
+    },
+    "metadata_preserved": "Preserve each original return[1] as diagnostics.",
+    "metadata_in_metric_or_pair_equality": false,
+    "broader_logging_forecast_calibration_or_field_spec_calls_permitted": false
+  },
+  "source_inventory": [
+    {
+      "path": "PULSE_safe_pack_v0/epf/epf_hazard_adapter.py",
+      "sha256": "6f2caf66eae5df0020aba49562f775127cf6094e25252171b34df150e46152d1",
+      "size_bytes": 26944,
+      "role": "selected_operator_module",
+      "original_source_selection_commit": "97ab500bb9936c27632e1f40ab891d2442476786",
+      "matches_original_selected_bytes": true
+    },
+    {
+      "path": "PULSE_safe_pack_v0/epf/epf_hazard_forecast.py",
+      "sha256": "19044d935ff8806f7f86bf7b41b6da02c0ab4d75d509b6388645091f228bfead",
+      "size_bytes": 13909,
+      "role": "repository_import_dependency",
+      "original_source_selection_commit": "97ab500bb9936c27632e1f40ab891d2442476786",
+      "matches_original_selected_bytes": true
+    },
+    {
+      "path": "PULSE_safe_pack_v0/epf/epf_hazard_features.py",
+      "sha256": "404570e7a9cbf0fb20959a31de404b18c33e3c5f2fa70b2b908ea28678d639f8",
+      "size_bytes": 14739,
+      "role": "repository_import_dependency",
+      "original_source_selection_commit": "97ab500bb9936c27632e1f40ab891d2442476786",
+      "matches_original_selected_bytes": true
+    },
+    {
+      "path": "PULSE_safe_pack_v0/epf/epf_hazard_field_spec.py",
+      "sha256": "aaf3c2fb6965f8941f0a60a1c01a3c3149183103f5aac51973797bd9d4421a80",
+      "size_bytes": 6003,
+      "role": "repository_import_dependency",
+      "original_source_selection_commit": "97ab500bb9936c27632e1f40ab891d2442476786",
+      "matches_original_selected_bytes": true
+    }
+  ],
+  "source_inventory_scope": "Selected operator module and its three existing repository imports. These hashes do not establish an executed host, full interpreter/import closure, acquisition qualification, or release applicability.",
+  "cases_file": {
+    "path": "docs/compute/required_gate_suite_protocol_selection_v0/sanitizer_cases_v0.json",
+    "sha256": "f308858881ef4cd154aa6a62a899c243c7c522611a65c562419a21f0324e4370",
+    "size_bytes": 14874
+  },
+  "input_contract": {
+    "top_level": "object",
+    "encoding": "UTF-8",
+    "suffix": "LF",
+    "duplicate_keys_permitted": false,
+    "nonfinite_json_numbers_permitted": false,
+    "numeric_overflow_permitted": false,
+    "keys": "ASCII without literal dots for this exact roster",
+    "strings_NaN_and_Infinity": "String data only; no nonfinite JSON number is selected.",
+    "selection": "Exactly the eight baseline and eight variant byte strings from the cases file; no runtime-generated variant, resampling, top-up, or case omission."
+  },
+  "snapshot_codec": {
+    "selected_interpreter": "CPython 3.11.16",
+    "sort_keys": true,
+    "separators": [
+      ",",
+      ":"
+    ],
+    "ensure_ascii": true,
+    "allow_nan": false,
+    "suffix": "\n",
+    "encoding": "UTF-8",
+    "comparison": "Exact complete snapshot bytes, including -0.0 and float representation; digest equality or Python numeric equality is insufficient."
+  },
+  "finite_endpoint": {
+    "pair_count": 8,
+    "standalone_application_count": 16,
+    "expected_snapshot_record_count": 16,
+    "expected_metadata_record_count": 16,
+    "baseline_case_ids": [
+      "idem-02",
+      "idem-08",
+      "idem-05",
+      "idem-06",
+      "idem-07",
+      "idem-09",
+      "idem-10",
+      "idem-04"
+    ],
+    "each_expected_snapshot_is_nonempty": true,
+    "total_retained_leaf_occurrences_in_expected_snapshots": 26,
+    "complete_roster_required": true,
+    "post_observation_case_selection_permitted": false
+  },
+  "independent_predicate": {
+    "checker_executes_operator": false,
+    "preselected_oracle": "Read the literal manually authored expected_baseline_snapshot and expected_variant_snapshot bytes from the separately selected cases file. These are expectations, not observed results.",
+    "acquisition_admission": "Before property calculation, establish exact selected source/configuration/input bytes, all declared application/occurrence identities, bounded original snapshot and metadata carriers, and the selected acquisition route evidence. Rehashing a changed expectation does not authorize a new oracle.",
+    "per_application": [
+      "Require the observed snapshot to equal that application's complete predeclared expected snapshot bytes.",
+      "Require every retained JSON pointer to hold the exact selected canonical numeric value.",
+      "Require every declared removed pointer or subtree to be absent.",
+      "Require the exact nonzero retained numeric-leaf count; reject extra leaves or branches via complete-byte comparison."
+    ],
+    "per_pair": "Both application predicates hold and the actual baseline and variant snapshot bytes are exactly equal.",
+    "suite": "All eight distinct declared pairs satisfy the predicate; all sixteen declared application records are accounted for.",
+    "retention_necessity": "A constant-empty implementation fails every selected case because all eight expectations are nonempty.",
+    "removal_scope": "The pii and secret names are exact configured policy paths with invented public values. This does not classify natural-language PII or prove model privacy or safety."
+  },
+  "result_semantics": {
+    "malformed_or_unbound_input": "INVALID_INPUT_OR_EVIDENCE; do not invoke the operator on malformed or unselected input; metric_pass remains null.",
+    "missing_duplicated_or_crossed_application": "INVALID_INPUT_OR_EVIDENCE; no complete suite verdict.",
+    "complete_bound_observation_with_expected_output_mismatch": "VALID_NEGATIVE_PROPERTY_RESULT; metric_pass=false, preserve every failing application and pair.",
+    "complete_bound_observation_with_all_predicates_true": "VALID_POSITIVE_COMPONENT_RESULT; metric_pass=true only for this exact finite component profile.",
+    "forged_summary_or_changed_output_binding": "Reject the submitted report/evidence; a claimed PASS cannot replace independent comparison.",
+    "current_preparation_result": "No operator invocation or observation occurred; metric_pass=null."
+  },
+  "planned_negative_controls": [
+    "Replace all observed snapshots with {} while claiming PASS: the nonempty-retention predicate must fail.",
+    "Insert a configured denied leaf or a removed subtree into one output: the exact expected-output/removal predicate must fail.",
+    "Change one retained numeric value or replace -0.0 with 0.0: exact byte/value preservation must fail.",
+    "Omit, duplicate or substitute a case/application, or supply another source/configuration/input binding: acquisition admission must reject.",
+    "Alter expectation bytes and rehash them locally: mismatch with the separately selected case-file identity must reject.",
+    "Submit a PASS summary over a valid negative observation: the independent report checker must reject the false summary."
+  ],
+  "optional_joint_acquisition": {
+    "planned_only": true,
+    "existing_idempotence_applications": 24,
+    "reusable_existing_first_applications": 9,
+    "new_variant_applications": 7,
+    "joint_unique_application_count": 31,
+    "baseline_reuse": {
+      "san-shift-01.baseline": "idem-02.first",
+      "san-shift-02.baseline": "idem-08.first",
+      "san-shift-03.baseline": "idem-05.first",
+      "san-shift-04.baseline": "idem-06.first",
+      "san-shift-05.baseline": "idem-07.first",
+      "san-shift-06.baseline": "idem-09.first",
+      "san-shift-07.baseline": "idem-10.first",
+      "san-shift-08.baseline": "idem-04.first"
+    },
+    "variant_reuse": {
+      "san-shift-07.variant": "idem-11.first"
+    },
+    "new_variant_ids": [
+      "san-shift-01.variant",
+      "san-shift-02.variant",
+      "san-shift-03.variant",
+      "san-shift-04.variant",
+      "san-shift-05.variant",
+      "san-shift-06.variant",
+      "san-shift-08.variant"
+    ],
+    "reuse_condition": "Reuse only the same actual authorized occurrence when subject, source, configuration, selected input bytes, acquisition context and occurrence identity agree; never label a repeat execution as that occurrence.",
+    "original_idempotence_obligations": "Keep all twelve actual first/second pairs and exact first-output-to-second-input relations unchanged.",
+    "original_24_application_adapter_claimed_31_ready": false,
+    "new_acquisition_profile_required": "The 31-application arithmetic is a prospective shared plan. It does not extend an existing 24-call request, authorize execution, or establish that a current adapter accepts 31 calls."
+  },
+  "gate_applicability": {
+    "established": false,
+    "component_protocol_covers_entire_production_gate": false,
+    "reason": "The selected subject is the existing EPF numeric logging-snapshot projection. A release subject/protocol bridge remains separately required.",
+    "unsupported_gate_classification_removed": false
+  },
+  "boundaries": {
+    "authored_cases_are_observations": false,
+    "new_model_inference_calls": 0,
+    "observed_operator_applications": 0,
+    "execution_authorized": false,
+    "execution_ready": false,
+    "runtime_qualification_claimed": false,
+    "release_applicability_established": false,
+    "metric_pass": null,
+    "production_gate_eligible": false,
+    "authority_effect": "none",
+    "gate_activation": false
+  }
+}

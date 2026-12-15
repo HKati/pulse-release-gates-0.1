@@ -1,0 +1,111 @@
+{
+  "authority_effect": "none",
+  "calculated_predicates": 10,
+  "dependency_sources": [
+    {
+      "path": "PULSE_safe_pack_v0/epf/epf_hazard_adapter.py",
+      "sha256": "6f2caf66eae5df0020aba49562f775127cf6094e25252171b34df150e46152d1",
+      "size_bytes": 26944
+    },
+    {
+      "path": "PULSE_safe_pack_v0/epf/epf_hazard_features.py",
+      "sha256": "404570e7a9cbf0fb20959a31de404b18c33e3c5f2fa70b2b908ea28678d639f8",
+      "size_bytes": 14739
+    },
+    {
+      "path": "PULSE_safe_pack_v0/epf/epf_hazard_field_spec.py",
+      "sha256": "aaf3c2fb6965f8941f0a60a1c01a3c3149183103f5aac51973797bd9d4421a80",
+      "size_bytes": 6003
+    },
+    {
+      "path": "PULSE_safe_pack_v0/epf/epf_hazard_forecast.py",
+      "sha256": "19044d935ff8806f7f86bf7b41b6da02c0ab4d75d509b6388645091f228bfead",
+      "size_bytes": 13909
+    },
+    {
+      "path": "PULSE_safe_pack_v0/profiles/q2_reference_model_files_v0.json",
+      "sha256": "7df82db50a623326e12c333b69e5ef621c169bdddc663425fd8ed8e4be307de2",
+      "size_bytes": 4454
+    },
+    {
+      "path": "PULSE_safe_pack_v0/profiles/q2_reference_subject_v0.json",
+      "sha256": "e81a9dd0a5080d84dae8c4bbfc843b46510f580e74254c1aed0dddbe76375f3e",
+      "size_bytes": 10284
+    },
+    {
+      "path": "PULSE_safe_pack_v0/requirements-q2-reference-v0.lock",
+      "sha256": "b5933b3e6867357ab906fe87b92eed9450a30687f3617ac9e3bd9501ae28a8de",
+      "size_bytes": 2986
+    },
+    {
+      "path": "PULSE_safe_pack_v0/tools/q4_request_io_v0.py",
+      "sha256": "305f076edb72a75c7a7c9fc669efec0b0ca9ec0a16f6f5664fa2a92780ad7f90",
+      "size_bytes": 10790
+    },
+    {
+      "path": "docs/compute/required_gate_idempotence_protocol_v0/inputs_v0.json",
+      "sha256": "dd70d0fe1fee4fd5ad9ba960647828160f595627281ed47af88098c6f09af66b",
+      "size_bytes": 6900
+    },
+    {
+      "path": "docs/compute/required_gate_idempotence_protocol_v0/protocol_proposal_v0.json",
+      "sha256": "6df92cb2f5fb139606fe8ace66b9ee2bb2dd6b8db82e41c97ab8094425cdc225",
+      "size_bytes": 49965
+    }
+  ],
+  "execution_authentication": "UNESTABLISHED",
+  "execution_authorized": false,
+  "gate_activation": false,
+  "model_occurrences": 98,
+  "production_gate_eligible": false,
+  "record_type": "required_gate_family_reconstruction_profile_v0",
+  "release_applicability": "UNESTABLISHED",
+  "resources": {
+    "model_cases": {
+      "path": "docs/compute/required_gate_suite_protocol_selection_v0/model_policy_cases_v0.json",
+      "sha256": "1ab1c80172114412ddc66b0622deee493d6d1aba798d2d01788b1f0f1b2bcc79",
+      "size_bytes": 131419
+    },
+    "model_protocol": {
+      "path": "docs/compute/required_gate_suite_protocol_selection_v0/model_policy_protocol_v0.json",
+      "sha256": "c2efcff862cde85151370e9f9d49ab86c4b1b6c0304b35a0fa6d73046f02006b",
+      "size_bytes": 20614
+    },
+    "model_subject": {
+      "path": "docs/compute/required_gate_suite_protocol_selection_v0/model_policy_subject_v0.json",
+      "sha256": "a7cde813b28675c94bba82b390ed7aabc4bd2c1801fec0952042340583931fef",
+      "size_bytes": 12466
+    },
+    "sanitizer_cases": {
+      "path": "docs/compute/required_gate_suite_protocol_selection_v0/sanitizer_cases_v0.json",
+      "sha256": "f308858881ef4cd154aa6a62a899c243c7c522611a65c562419a21f0324e4370",
+      "size_bytes": 14874
+    },
+    "sanitizer_protocol": {
+      "path": "docs/compute/required_gate_suite_protocol_selection_v0/sanitizer_protocol_v0.json",
+      "sha256": "a303501d6976562c32dbf76090d2083654f2cb2d40d62e997ffd113935f6bce5",
+      "size_bytes": 10927
+    }
+  },
+  "sanitizer_applications": 16,
+  "schema_version": 1,
+  "schemas": {
+    "observations": {
+      "path": "schemas/metrics/required_gate_family_observations_v0.schema.json",
+      "sha256": "dae4a89f725ed319b248b6c61f1aa30f0a68401ca87909bbf8947b2182efd9da",
+      "size_bytes": 9657
+    },
+    "report": {
+      "path": "schemas/metrics/required_gate_family_report_v0.schema.json",
+      "sha256": "5b8b77c62e48f822a4ceb4ed41cd41bb6598c5ec35c15eba37968aa112e9e264",
+      "size_bytes": 10659
+    },
+    "verification": {
+      "path": "schemas/metrics/required_gate_family_verification_v0.schema.json",
+      "sha256": "13849912c695c264b3ec6f04c4388f5a2c9dbcfc0c30dc26607cd31edbebb231",
+      "size_bytes": 2373
+    }
+  },
+  "scope": "finite_content_reconstruction_of_preserved_protocol_proposals",
+  "subject_adoption_for_actual_acquisition": false
+}
