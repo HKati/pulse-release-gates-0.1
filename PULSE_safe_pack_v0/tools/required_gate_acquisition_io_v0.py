@@ -189,7 +189,8 @@ def selected_source_paths(root):
 
 def _git(root, *args):
     try:
-        result = subprocess.run(['/usr/bin/git', '-C', str(root), *args],
+        result = subprocess.run(['/usr/bin/git', '-c', 'safe.directory=' + str(Path(root).resolve()),
+            '-C', str(root), *args],
             stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
             timeout=30, env={'PATH': '/usr/bin:/bin', 'LANG': 'C',
                 'GIT_CONFIG_NOSYSTEM': '1', 'GIT_CONFIG_GLOBAL': '/dev/null',

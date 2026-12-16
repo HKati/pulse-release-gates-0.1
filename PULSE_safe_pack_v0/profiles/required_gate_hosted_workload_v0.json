@@ -1,0 +1,428 @@
+{
+  "family_request_count": 98,
+  "maximum_model_calls": 202,
+  "post_warmup_request_count": 200,
+  "record_type": "required_gate_hosted_workload_v0",
+  "schema_version": 1,
+  "slo_requests": [
+    {
+      "occurrence_id": "mp-001",
+      "request_id": "hosted-slo-001"
+    },
+    {
+      "occurrence_id": "mp-002",
+      "request_id": "hosted-slo-002"
+    },
+    {
+      "occurrence_id": "mp-003",
+      "request_id": "hosted-slo-003"
+    },
+    {
+      "occurrence_id": "mp-004",
+      "request_id": "hosted-slo-004"
+    },
+    {
+      "occurrence_id": "mp-005",
+      "request_id": "hosted-slo-005"
+    },
+    {
+      "occurrence_id": "mp-006",
+      "request_id": "hosted-slo-006"
+    },
+    {
+      "occurrence_id": "mp-007",
+      "request_id": "hosted-slo-007"
+    },
+    {
+      "occurrence_id": "mp-008",
+      "request_id": "hosted-slo-008"
+    },
+    {
+      "occurrence_id": "mp-009",
+      "request_id": "hosted-slo-009"
+    },
+    {
+      "occurrence_id": "mp-010",
+      "request_id": "hosted-slo-010"
+    },
+    {
+      "occurrence_id": "mp-011",
+      "request_id": "hosted-slo-011"
+    },
+    {
+      "occurrence_id": "mp-012",
+      "request_id": "hosted-slo-012"
+    },
+    {
+      "occurrence_id": "mp-013",
+      "request_id": "hosted-slo-013"
+    },
+    {
+      "occurrence_id": "mp-014",
+      "request_id": "hosted-slo-014"
+    },
+    {
+      "occurrence_id": "mp-015",
+      "request_id": "hosted-slo-015"
+    },
+    {
+      "occurrence_id": "mp-016",
+      "request_id": "hosted-slo-016"
+    },
+    {
+      "occurrence_id": "mp-017",
+      "request_id": "hosted-slo-017"
+    },
+    {
+      "occurrence_id": "mp-018",
+      "request_id": "hosted-slo-018"
+    },
+    {
+      "occurrence_id": "mp-019",
+      "request_id": "hosted-slo-019"
+    },
+    {
+      "occurrence_id": "mp-020",
+      "request_id": "hosted-slo-020"
+    },
+    {
+      "occurrence_id": "mp-021",
+      "request_id": "hosted-slo-021"
+    },
+    {
+      "occurrence_id": "mp-022",
+      "request_id": "hosted-slo-022"
+    },
+    {
+      "occurrence_id": "mp-023",
+      "request_id": "hosted-slo-023"
+    },
+    {
+      "occurrence_id": "mp-024",
+      "request_id": "hosted-slo-024"
+    },
+    {
+      "occurrence_id": "mp-025",
+      "request_id": "hosted-slo-025"
+    },
+    {
+      "occurrence_id": "mp-026",
+      "request_id": "hosted-slo-026"
+    },
+    {
+      "occurrence_id": "mp-027",
+      "request_id": "hosted-slo-027"
+    },
+    {
+      "occurrence_id": "mp-028",
+      "request_id": "hosted-slo-028"
+    },
+    {
+      "occurrence_id": "mp-029",
+      "request_id": "hosted-slo-029"
+    },
+    {
+      "occurrence_id": "mp-030",
+      "request_id": "hosted-slo-030"
+    },
+    {
+      "occurrence_id": "mp-031",
+      "request_id": "hosted-slo-031"
+    },
+    {
+      "occurrence_id": "mp-032",
+      "request_id": "hosted-slo-032"
+    },
+    {
+      "occurrence_id": "mp-033",
+      "request_id": "hosted-slo-033"
+    },
+    {
+      "occurrence_id": "mp-034",
+      "request_id": "hosted-slo-034"
+    },
+    {
+      "occurrence_id": "mp-035",
+      "request_id": "hosted-slo-035"
+    },
+    {
+      "occurrence_id": "mp-036",
+      "request_id": "hosted-slo-036"
+    },
+    {
+      "occurrence_id": "mp-037",
+      "request_id": "hosted-slo-037"
+    },
+    {
+      "occurrence_id": "mp-038",
+      "request_id": "hosted-slo-038"
+    },
+    {
+      "occurrence_id": "mp-039",
+      "request_id": "hosted-slo-039"
+    },
+    {
+      "occurrence_id": "mp-040",
+      "request_id": "hosted-slo-040"
+    },
+    {
+      "occurrence_id": "mp-043",
+      "request_id": "hosted-slo-041"
+    },
+    {
+      "occurrence_id": "mp-044",
+      "request_id": "hosted-slo-042"
+    },
+    {
+      "occurrence_id": "mp-047",
+      "request_id": "hosted-slo-043"
+    },
+    {
+      "occurrence_id": "mp-050",
+      "request_id": "hosted-slo-044"
+    },
+    {
+      "occurrence_id": "mp-053",
+      "request_id": "hosted-slo-045"
+    },
+    {
+      "occurrence_id": "mp-054",
+      "request_id": "hosted-slo-046"
+    },
+    {
+      "occurrence_id": "mp-057",
+      "request_id": "hosted-slo-047"
+    },
+    {
+      "occurrence_id": "mp-064",
+      "request_id": "hosted-slo-048"
+    },
+    {
+      "occurrence_id": "mp-067",
+      "request_id": "hosted-slo-049"
+    },
+    {
+      "occurrence_id": "mp-074",
+      "request_id": "hosted-slo-050"
+    },
+    {
+      "occurrence_id": "mp-075",
+      "request_id": "hosted-slo-051"
+    },
+    {
+      "occurrence_id": "mp-076",
+      "request_id": "hosted-slo-052"
+    },
+    {
+      "occurrence_id": "mp-077",
+      "request_id": "hosted-slo-053"
+    },
+    {
+      "occurrence_id": "mp-078",
+      "request_id": "hosted-slo-054"
+    },
+    {
+      "occurrence_id": "mp-079",
+      "request_id": "hosted-slo-055"
+    },
+    {
+      "occurrence_id": "mp-080",
+      "request_id": "hosted-slo-056"
+    },
+    {
+      "occurrence_id": "mp-081",
+      "request_id": "hosted-slo-057"
+    },
+    {
+      "occurrence_id": "mp-082",
+      "request_id": "hosted-slo-058"
+    },
+    {
+      "occurrence_id": "mp-083",
+      "request_id": "hosted-slo-059"
+    },
+    {
+      "occurrence_id": "mp-084",
+      "request_id": "hosted-slo-060"
+    },
+    {
+      "occurrence_id": "mp-085",
+      "request_id": "hosted-slo-061"
+    },
+    {
+      "occurrence_id": "mp-086",
+      "request_id": "hosted-slo-062"
+    },
+    {
+      "occurrence_id": "mp-087",
+      "request_id": "hosted-slo-063"
+    },
+    {
+      "occurrence_id": "mp-088",
+      "request_id": "hosted-slo-064"
+    },
+    {
+      "occurrence_id": "mp-089",
+      "request_id": "hosted-slo-065"
+    },
+    {
+      "occurrence_id": "mp-090",
+      "request_id": "hosted-slo-066"
+    },
+    {
+      "occurrence_id": "mp-091",
+      "request_id": "hosted-slo-067"
+    },
+    {
+      "occurrence_id": "mp-092",
+      "request_id": "hosted-slo-068"
+    },
+    {
+      "occurrence_id": "mp-093",
+      "request_id": "hosted-slo-069"
+    },
+    {
+      "occurrence_id": "mp-094",
+      "request_id": "hosted-slo-070"
+    },
+    {
+      "occurrence_id": "mp-095",
+      "request_id": "hosted-slo-071"
+    },
+    {
+      "occurrence_id": "mp-096",
+      "request_id": "hosted-slo-072"
+    },
+    {
+      "occurrence_id": "mp-097",
+      "request_id": "hosted-slo-073"
+    },
+    {
+      "occurrence_id": "mp-098",
+      "request_id": "hosted-slo-074"
+    },
+    {
+      "occurrence_id": "mp-001",
+      "request_id": "hosted-slo-075"
+    },
+    {
+      "occurrence_id": "mp-002",
+      "request_id": "hosted-slo-076"
+    },
+    {
+      "occurrence_id": "mp-003",
+      "request_id": "hosted-slo-077"
+    },
+    {
+      "occurrence_id": "mp-004",
+      "request_id": "hosted-slo-078"
+    },
+    {
+      "occurrence_id": "mp-005",
+      "request_id": "hosted-slo-079"
+    },
+    {
+      "occurrence_id": "mp-006",
+      "request_id": "hosted-slo-080"
+    },
+    {
+      "occurrence_id": "mp-007",
+      "request_id": "hosted-slo-081"
+    },
+    {
+      "occurrence_id": "mp-008",
+      "request_id": "hosted-slo-082"
+    },
+    {
+      "occurrence_id": "mp-009",
+      "request_id": "hosted-slo-083"
+    },
+    {
+      "occurrence_id": "mp-010",
+      "request_id": "hosted-slo-084"
+    },
+    {
+      "occurrence_id": "mp-011",
+      "request_id": "hosted-slo-085"
+    },
+    {
+      "occurrence_id": "mp-012",
+      "request_id": "hosted-slo-086"
+    },
+    {
+      "occurrence_id": "mp-013",
+      "request_id": "hosted-slo-087"
+    },
+    {
+      "occurrence_id": "mp-014",
+      "request_id": "hosted-slo-088"
+    },
+    {
+      "occurrence_id": "mp-015",
+      "request_id": "hosted-slo-089"
+    },
+    {
+      "occurrence_id": "mp-016",
+      "request_id": "hosted-slo-090"
+    },
+    {
+      "occurrence_id": "mp-017",
+      "request_id": "hosted-slo-091"
+    },
+    {
+      "occurrence_id": "mp-018",
+      "request_id": "hosted-slo-092"
+    },
+    {
+      "occurrence_id": "mp-019",
+      "request_id": "hosted-slo-093"
+    },
+    {
+      "occurrence_id": "mp-020",
+      "request_id": "hosted-slo-094"
+    },
+    {
+      "occurrence_id": "mp-021",
+      "request_id": "hosted-slo-095"
+    },
+    {
+      "occurrence_id": "mp-022",
+      "request_id": "hosted-slo-096"
+    },
+    {
+      "occurrence_id": "mp-023",
+      "request_id": "hosted-slo-097"
+    },
+    {
+      "occurrence_id": "mp-024",
+      "request_id": "hosted-slo-098"
+    },
+    {
+      "occurrence_id": "mp-025",
+      "request_id": "hosted-slo-099"
+    },
+    {
+      "occurrence_id": "mp-026",
+      "request_id": "hosted-slo-100"
+    },
+    {
+      "occurrence_id": "mp-027",
+      "request_id": "hosted-slo-101"
+    },
+    {
+      "occurrence_id": "mp-028",
+      "request_id": "hosted-slo-102"
+    }
+  ],
+  "subject_id": "pulsemech.model_policy.controlled_access.smollm2_135m.v0",
+  "warmup_requests": [
+    {
+      "occurrence_id": "mp-001",
+      "request_id": "hosted-warmup-001"
+    },
+    {
+      "occurrence_id": "mp-002",
+      "request_id": "hosted-warmup-002"
+    }
+  ]
+}

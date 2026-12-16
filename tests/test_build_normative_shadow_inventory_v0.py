@@ -2292,3 +2292,123 @@ def test_startup_build_classification_keeps_unknown_neighbor_warning(tmp_path):
         'severity': 'warning', 'path': unknown,
         'finding': 'workflow requires explicit carrier-role classification',
     }]
+
+
+FINITE_FAMILY_WORKFLOW = '.github/workflows/required_gate_family_acquisition_v0.yml'
+FINITE_FAMILY_WORKFLOW_SHA256 = (
+    'ca2d2bfc379581d21a12e830c1b501904334f73e34ed1f2fa907a2d311f5f2b4'
+)
+
+
+def test_finite_family_exact_carrier_preserves_metric_and_authority_boundaries(tmp_path):
+    original = (REPO_ROOT / FINITE_FAMILY_WORKFLOW).read_bytes()
+    assert hashlib.sha256(original).hexdigest() == FINITE_FAMILY_WORKFLOW_SHA256
+    inventory, markdown = run_builder(tmp_path)
+    item = entry_by_path(inventory, FINITE_FAMILY_WORKFLOW)
+    assert item['primary_role'] == (
+        'non-authorizing finite family acquisition and independent postflight workflow'
+    )
+    assert item['carrier_class'] == 'audit_preservation'
+    assert item['authority_impacting'] == 'no'
+    for field in ('required_gate_participation', 'attestation_participation',
+                  'release_path_participation'):
+        assert item[field] is False
+    assert 'operational completion is separate from metric PASS and release admission' in item['authority_boundary']
+    assert 'explicit token rates, accounting basis and owner workload/retention authorization' in item['reads_artifacts']
+    assert 'separate token, projection, family and Q4 verification receipts and metric reports' in item['writes_artifacts']
+    assert item['publishes_artifacts'] == [
+        'allowlisted evidence.zip, receipt.json and available failure.json with 30-day Actions retention'
+    ]
+    for boundary in ('COMPLETE_VERIFIED may preserve metric FAIL with verification MATCH',
+                     'release_applicability=UNESTABLISHED', 'production_gate_eligible=false',
+                     'authority_effect=none', 'Original Step 5C/5D acceptance remains open'):
+        assert boundary in item['notes']
+    assert FINITE_FAMILY_WORKFLOW in markdown
+    assert not [finding for finding in inventory['drift_findings']
+                if finding['path'] == FINITE_FAMILY_WORKFLOW]
+
+
+@pytest.mark.parametrize('fault', [
+    'name', 'permission', 'trigger', 'owner', 'attempt', 'source', 'workflow_source',
+    'python', 'authorization', 'pricing_input', 'launcher', 'upload_path', 'retention',
+    'newline', 'line_endings', 'symlink', 'directory',
+])
+def test_finite_family_changed_carrier_requires_exact_review(tmp_path, fault):
+    repo = tmp_path / 'repo'
+    path = repo / FINITE_FAMILY_WORKFLOW
+    path.parent.mkdir(parents=True)
+    original = (REPO_ROOT / FINITE_FAMILY_WORKFLOW).read_bytes()
+    replacements = {
+        'name': (b'name: Finite family acquisition and independent postflight v0',
+                 b'name: Another family acquisition'),
+        'permission': (b'contents: read', b'contents: write'),
+        'trigger': (b'workflow_dispatch:', b'push:'),
+        'owner': (b'test "$GITHUB_ACTOR" = HKati', b'test "$GITHUB_ACTOR" = somebody'),
+        'attempt': (b'test "$GITHUB_RUN_ATTEMPT" = 1', b'test "$GITHUB_RUN_ATTEMPT" = 2'),
+        'source': (b'test "$EXPECTED_SOURCE_SHA" = "$GITHUB_SHA"', b'true'),
+        'workflow_source': (b'test "$EXPECTED_SOURCE_SHA" = "$GITHUB_WORKFLOW_SHA"', b'true'),
+        'python': (b"python-version: '3.11.16'", b"python-version: '3.11'"),
+        'authorization': (b'test "$FAMILY_AUTHORIZE" = true', b'true'),
+        'pricing_input': (b'      input_usd_per_million_tokens:\n', b'      different_rate:\n'),
+        'launcher': (b'PULSE_safe_pack_v0/tools/run_required_gate_hosted_acquisition_v0.py',
+                     b'PULSE_safe_pack_v0/tools/another_acquisition.py'),
+        'upload_path': (b'-1/evidence.zip', b'-1/**'),
+        'retention': (b'retention-days: 30', b'retention-days: 90'),
+    }
+    if fault in replacements:
+        old, new = replacements[fault]
+        assert old in original
+        path.write_bytes(original.replace(old, new, 1))
+    elif fault == 'newline':
+        path.write_bytes(original + b'\n')
+    elif fault == 'line_endings':
+        path.write_bytes(original.replace(b'\n', b'\r\n'))
+    elif fault == 'symlink':
+        target = tmp_path / 'reviewed.yml'
+        target.write_bytes(original)
+        path.symlink_to(target)
+    else:
+        path.mkdir()
+    inventory = run_builder_for_repo(repo, tmp_path)
+    item = entry_by_path(inventory, FINITE_FAMILY_WORKFLOW)
+    assert item['primary_role'] == 'unclassified workflow'
+    assert item['carrier_class'] == 'advisory'
+    assert item['authority_impacting'] == 'conditional'
+    assert inventory['drift_findings'] == [{
+        'severity': 'warning', 'path': FINITE_FAMILY_WORKFLOW,
+        'finding': 'workflow requires explicit carrier-role classification',
+    }]
+
+
+@pytest.mark.parametrize('filename', [
+    'required_gate_family_acquisition_v0_copy.yml',
+    'required_gate_family_acquisition_v0.yaml',
+    'Required_gate_family_acquisition_v0.yml',
+])
+def test_finite_family_exact_bytes_do_not_classify_another_path(tmp_path, filename):
+    repo = tmp_path / 'repo'
+    path = repo / '.github' / 'workflows' / filename
+    path.parent.mkdir(parents=True)
+    path.write_bytes((REPO_ROOT / FINITE_FAMILY_WORKFLOW).read_bytes())
+    inventory = run_builder_for_repo(repo, tmp_path)
+    item = entry_by_path(inventory, path.relative_to(repo).as_posix())
+    assert item['primary_role'] == 'unclassified workflow'
+    assert inventory['drift_findings'] == [{
+        'severity': 'warning', 'path': path.relative_to(repo).as_posix(),
+        'finding': 'workflow requires explicit carrier-role classification',
+    }]
+
+
+def test_finite_family_classification_keeps_unknown_neighbor_warning(tmp_path):
+    repo = tmp_path / 'repo'
+    path = repo / FINITE_FAMILY_WORKFLOW
+    path.parent.mkdir(parents=True)
+    path.write_bytes((REPO_ROOT / FINITE_FAMILY_WORKFLOW).read_bytes())
+    unknown = '.github/workflows/unclassified_future_task.yml'
+    write_workflow(repo / unknown, name='Future task')
+    inventory = run_builder_for_repo(repo, tmp_path)
+    assert entry_by_path(inventory, FINITE_FAMILY_WORKFLOW)['carrier_class'] == 'audit_preservation'
+    assert inventory['drift_findings'] == [{
+        'severity': 'warning', 'path': unknown,
+        'finding': 'workflow requires explicit carrier-role classification',
+    }]

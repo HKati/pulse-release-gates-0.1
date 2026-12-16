@@ -1156,6 +1156,7 @@ def entry_build_hygiene_fixture(directory):
     workflows.mkdir(parents=True)
     (directory / "environment.yml").write_bytes((ROOT / "environment.yml").read_bytes())
     names = ("q2_reference_acquisition_v0.yml", "q3_reference_acquisition_v0.yml",
+             "required_gate_family_acquisition_v0.yml",
              "q3_reference_acquisition_v1.yml", "pulsemech_admission_rejection_verification_v0.yml",
              "pulse_ci.yml", "q2_release_capsule_publication_v0.yml",
              "q2_release_host_tokenizer_verification_v0.yml", "q2_release_host_worker_verification_v0.yml",
