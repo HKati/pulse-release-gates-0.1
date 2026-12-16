@@ -65,6 +65,7 @@ jobs:
               ".github/workflows/q2_reference_acquisition_v0.yml": "3.11.16",
           }
           scoped_patch_pins = {
+              ".github/workflows/required_gate_family_acquisition_v0.yml": {"acquire": "3.11.16"},
               ".github/workflows/q3_reference_acquisition_v0.yml": {"acquire": "3.11.16"},
               ".github/workflows/q3_reference_acquisition_v1.yml": {"acquire": "3.11.16"},
               ".github/workflows/pulsemech_admission_rejection_verification_v0.yml": {"verify": "3.11.16"},
