@@ -203,6 +203,19 @@ incomplete runs and separate semantic negatives from timing eligibility. Tests
 use synthetic doubles; native acquisition, subject adoption and current-release
 applicability remain unestablished. Original Step 5C/5D acceptance is unchanged.
 
+### Finite family hosted acquisition — owner-triggered route
+
+[Hosted acquisition and postflight contract](compute/PULSEMECH_FINITE_FAMILY_HOSTED_ACQUISITION_v0.md) ·
+[Manual workflow](../.github/workflows/required_gate_family_acquisition_v0.yml) ·
+[Selected finite workload](../PULSE_safe_pack_v0/profiles/required_gate_hosted_workload_v0.json)
+
+Restore the preserved CPU runtime, execute one explicitly authorized 202-call
+workload and run separate token, projection, family and Q4 checks. Preserve
+complete negative measurements and incomplete acquisitions in a bounded
+artifact. Explicit pricing and raw retention are selected at owner dispatch;
+implementation alone performs no acquisition. Original Step 5C/5D acceptance
+and the active required-gate partition remain unchanged.
+
 ### Q4 request evidence — current implementation
 
 [Request calculation and independent admission contract](compute/PULSEMECH_Q4_REQUEST_EVIDENCE_v0.md) ·

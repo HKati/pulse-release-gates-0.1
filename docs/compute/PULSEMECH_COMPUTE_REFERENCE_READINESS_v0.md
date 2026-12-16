@@ -2997,3 +2997,39 @@ and eleven unsupported requirements. The existing Tools entry runs the related
 acquisition tests while both 190/43 manifests retain their entries. Original
 Step 5C/5D successful-reference acceptance remains open; resource Step 6 and
 promotion Step 7 remain separate.
+
+
+## 23. Owner-triggered finite acquisition and complete postflight
+
+This execution route continues from merged #3109 at
+`2b0250837fbb45ae330743424c0871205b4306c3`. The
+[hosted acquisition contract](PULSEMECH_FINITE_FAMILY_HOSTED_ACQUISITION_v0.md)
+connects the existing tools in one manual owner workflow: immutable input
+restoration, offline installation and independent installation checking,
+prelaunch, one bounded capture, independent token replay, both projections and
+the existing family/Q4 reports and separate checkers.
+
+The source-selected roster contains two warmups, the original 98 family calls
+and 102 explicit additional invocations, giving 200 post-warmup requests and
+202 total model calls. The 16 sanitizer applications remain separate. The
+actual owner dispatch must supply token rates and their accounting basis and
+authorize this subject, workload and raw evidence retention. The original
+proposal bytes remain unchanged; merging the implementation dispatches nothing.
+
+The execution host is selected as an observed Ubuntu 24.04 GitHub CPU runner
+with CPython 3.11.16. Restoration reuses the original digest-bound model/wheel
+archive. All new code and data remain separate from the historical Q3 workload
+and its completed negative result. Metric FAIL is preserved and independently
+checked; an incomplete run is not converted into a complete Q4 carrier.
+
+The preserved artifact has an explicit bounded member list, original raw frames,
+source/runtime identities and verification receipts. A successful operational
+workflow means complete verification; individual metrics can still fail.
+Actual host execution and its result remain to be observed after owner dispatch.
+Offline regressions use synthetic service/tokenizer substitutes and perform no
+model acquisition. The existing 190/43 test manifests remain unchanged.
+
+No active policy, threshold, intake applicability or unsupported classification
+changes. The partition remains five recipes, three dedicated intakes and eleven
+unsupported requirements. Original successful-reference Step 5C/5D acceptance
+remains open; resource Step 6 and promotion Step 7 remain separate.

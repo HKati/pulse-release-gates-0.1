@@ -1,0 +1,129 @@
+name: Finite family acquisition and independent postflight v0
+
+# Owner dispatch selects one fixed workload and an explicit Q4 pricing basis.
+# This workflow records observations; it does not activate release gates.
+on:
+  workflow_dispatch:
+    inputs:
+      source_commit:
+        description: "Exact reviewed main commit (40 lowercase hexadecimal characters)"
+        required: true
+        type: string
+      input_usd_per_million_tokens:
+        description: "Selected input token rate in USD per million; decimal string"
+        required: true
+        type: string
+      output_usd_per_million_tokens:
+        description: "Selected output token rate in USD per million; decimal string"
+        required: true
+        type: string
+      pricing_table_id:
+        description: "Versioned identifier for the selected pricing table"
+        required: true
+        type: string
+      cost_basis:
+        description: "Exact accounting scope and source of these rates; not an inferred host bill"
+        required: true
+        type: string
+      authorize:
+        description: "Authorize this SmolLM2 CPU workload once (202 calls) and 30-day raw Actions retention"
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: finite-family-acquisition-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  acquire:
+    if: github.repository == 'HKati/pulse-release-gates-0.1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 165
+    env:
+      EXPECTED_SOURCE_SHA: ${{ inputs.source_commit }}
+      FAMILY_INPUT_RATE: ${{ inputs.input_usd_per_million_tokens }}
+      FAMILY_OUTPUT_RATE: ${{ inputs.output_usd_per_million_tokens }}
+      FAMILY_PRICING_TABLE_ID: ${{ inputs.pricing_table_id }}
+      FAMILY_COST_BASIS: ${{ inputs.cost_basis }}
+      FAMILY_AUTHORIZE: ${{ inputs.authorize }}
+    steps:
+      - name: Check owner and selected manual context
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_EVENT_NAME" = workflow_dispatch
+          test "$GITHUB_REF" = refs/heads/main
+          test "$GITHUB_ACTOR" = HKati
+          test "$GITHUB_TRIGGERING_ACTOR" = HKati
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$FAMILY_AUTHORIZE" = true
+          [[ "$EXPECTED_SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$EXPECTED_SOURCE_SHA" = "$GITHUB_SHA"
+          test "$EXPECTED_SOURCE_SHA" = "$GITHUB_WORKFLOW_SHA"
+
+      - name: Checkout exact reviewed source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Set up the selected CPython base
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.16'
+
+      - name: Restore, acquire once and independently verify
+        id: capture
+        shell: bash
+        run: |
+          set -euo pipefail
+          python_bin="$(python -c 'import os,sys; print(os.path.realpath(sys.executable))')"
+          sudo --preserve-env=GITHUB_REPOSITORY,GITHUB_EVENT_NAME,GITHUB_REF,GITHUB_ACTOR,GITHUB_TRIGGERING_ACTOR,GITHUB_RUN_ATTEMPT,GITHUB_SHA,GITHUB_WORKFLOW_SHA,GITHUB_WORKFLOW_REF,GITHUB_RUN_ID,GITHUB_JOB,RUNNER_OS,RUNNER_ARCH,ImageOS,ImageVersion,RUNNER_TEMP,FAMILY_INPUT_RATE,FAMILY_OUTPUT_RATE,FAMILY_PRICING_TABLE_ID,FAMILY_COST_BASIS,FAMILY_AUTHORIZE \
+            /usr/bin/timeout --signal=TERM --kill-after=180s 9300s \
+            "$python_bin" -I -B PULSE_safe_pack_v0/tools/run_required_gate_hosted_acquisition_v0.py \
+            --source-root "$GITHUB_WORKSPACE" --source-commit "$EXPECTED_SOURCE_SHA"
+
+      - name: Preserve the bounded result or failure evidence
+        if: always() && (steps.capture.outcome == 'success' || steps.capture.outcome == 'failure' || steps.capture.outcome == 'cancelled')
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: finite-family-acquisition-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/required-gate-family/${{ github.run_id }}-1/evidence.zip
+            ${{ runner.temp }}/required-gate-family/${{ github.run_id }}-1/receipt.json
+            ${{ runner.temp }}/required-gate-family/${{ github.run_id }}-1/failure.json
+          if-no-files-found: error
+          overwrite: false
+          compression-level: 0
+          retention-days: 30
+
+      - name: Summarize the observation boundary
+        if: always() && (steps.capture.outcome == 'success' || steps.capture.outcome == 'failure' || steps.capture.outcome == 'cancelled')
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -B - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json, os
+          from pathlib import Path
+          directory = Path(os.environ['RUNNER_TEMP']) / 'required-gate-family' / (os.environ['GITHUB_RUN_ID'] + '-1')
+          receipt = directory / 'receipt.json'
+          print('### Finite family acquisition and independent postflight')
+          print()
+          if receipt.is_file():
+              result = json.loads(receipt.read_bytes())
+              print('Observation status: `' + result['status'] + '`.')
+              print('Artifact SHA-256: `' + result['artifact']['sha256'] + '`.')
+              if result.get('failure_code'):
+                  print('Failure code: `' + result['failure_code'] + '`.')
+          else:
+              print('No completed publication receipt. Inspect the failed step and any preserved failure file.')
+          print()
+          print('A complete verified observation may contain metric FAIL. Read both metric reports and their separate MATCH receipts.')
+          print('Q4 cost uses the explicitly selected token rates and accounting basis; this is not a measured total host bill.')
+          print('Release applicability remains UNESTABLISHED. Original Step 5C/5D acceptance remains open.')
+          PY
