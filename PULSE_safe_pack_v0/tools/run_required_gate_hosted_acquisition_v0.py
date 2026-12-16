@@ -121,6 +121,53 @@ def save(path, raw):
         stream.write(raw)
 
 
+def handoff_capture(path, expected_sha256):
+    """Expose only the bound capture as read-only to the UID65534 verifier.
+
+    The controller's shared writer deliberately publishes private mode 0600.
+    The root supervisor owns this explicit handoff; the writer and verifier
+    retain their existing permissions and containment.
+    """
+    path = Path(path).absolute()
+    require('..' not in path.parts and re.fullmatch(r'[0-9a-f]{64}', expected_sha256),
+            'hosted_capture_handoff_binding')
+    flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+    parent = os.open('/', flags)
+    try:
+        for component in path.parts[1:-1]:
+            child = os.open(component, flags, dir_fd=parent)
+            os.close(parent)
+            parent = child
+        fd = os.open(path.name, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW
+                     | os.O_CLOEXEC, dir_fd=parent)
+        with os.fdopen(fd, 'rb') as stream:
+            before = os.fstat(stream.fileno())
+            require(stat.S_ISREG(before.st_mode) and before.st_nlink == 1
+                    and before.st_uid == os.geteuid()
+                    and stat.S_IMODE(before.st_mode) == 0o600
+                    and 0 <= before.st_size <= MAX_MEMBER,
+                    'hosted_capture_handoff_file')
+            identity = lambda info: (info.st_dev, info.st_ino, info.st_uid, info.st_gid,
+                                     info.st_size, info.st_mtime_ns, info.st_nlink)
+            stamp = lambda info: (identity(info), info.st_mode, info.st_ctime_ns)
+            raw = stream.read(MAX_MEMBER + 1)
+            current = os.stat(path.name, dir_fd=parent, follow_symlinks=False)
+            require(stamp(before) == stamp(os.fstat(stream.fileno())) == stamp(current)
+                    and len(raw) == before.st_size and digest(raw) == expected_sha256,
+                    'hosted_capture_handoff_binding')
+            os.fchmod(stream.fileno(), 0o444)
+            stream.seek(0)
+            after_raw = stream.read(MAX_MEMBER + 1)
+            after = os.fstat(stream.fileno())
+            current = os.stat(path.name, dir_fd=parent, follow_symlinks=False)
+            require(after_raw == raw and identity(before) == identity(after)
+                    and stamp(after) == stamp(current)
+                    and stat.S_IMODE(after.st_mode) == 0o444,
+                    'hosted_capture_handoff_changed')
+    finally:
+        os.close(parent)
+
+
 def git(root, *args):
     result = subprocess.run(['/usr/bin/git', '-c', 'safe.directory=' + str(Path(root).resolve()),
         '-C', str(root), *args],
@@ -523,6 +570,7 @@ def execute(root, commit, env):
         require(rc == 0, 'hosted_capture_incomplete')
         result['capture_sha256'] = digest(read(evidence / 'capture.json'))
         result['completed_phases'].append('complete_capture')
+        handoff_capture(evidence / 'capture.json', result['capture_sha256'])
         checked = postflight(source, work / 'capture', evidence, work, logs, time.monotonic() + 900)
         common.verify_source(work / 'capture/source', prelaunch['source'])
         common.verify_runtime(work / 'capture/runtime', prelaunch['runtime'])
