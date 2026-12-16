@@ -89,6 +89,46 @@ def classify_workflow(path: Path, *, repo_root: Path) -> dict[str, Any]:
     name_l = name.lower()
     identity_l = f"{rel_l}\n{file_l}\n{stem_l}\n{name_l}"
 
+    if rel == ".github/workflows/required_gate_family_acquisition_v0.yml":
+        expected_sha256 = "ca2d2bfc379581d21a12e830c1b501904334f73e34ed1f2fa907a2d311f5f2b4"
+        if (name != "Finite family acquisition and independent postflight v0"
+                or path.is_symlink() or not path.is_file()
+                or hashlib.sha256(path.read_bytes()).hexdigest() != expected_sha256):
+            return entry(
+                name=name, path=rel, surface_type="workflow",
+                primary_role="unclassified workflow", carrier_class="advisory",
+                authority_impacting="conditional",
+                authority_boundary="Changed finite family acquisition carrier requires exact source review",
+            )
+        return entry(
+            name=name, path=rel, surface_type="workflow",
+            primary_role="non-authorizing finite family acquisition and independent postflight workflow",
+            carrier_class="audit_preservation", authority_impacting="no",
+            authority_boundary=(
+                "Manual owner-authorized single-attempt acquisition and independent postflight for one "
+                "fixed workload; operational completion is separate from metric PASS and release admission. "
+                "No required-gate activation, attestation or release authority."
+            ),
+            reads_artifacts=[
+                "exact reviewed source/workflow commit, fixed workload and selected runtime input archive",
+                "explicit token rates, accounting basis and owner workload/retention authorization",
+            ],
+            writes_artifacts=[
+                "runtime restoration and installation evidence, bound prelaunch and original capture",
+                "separate token, projection, family and Q4 verification receipts and metric reports",
+                "cleanup observations and bounded incomplete or failure evidence",
+            ],
+            publishes_artifacts=[
+                "allowlisted evidence.zip, receipt.json and available failure.json with 30-day Actions retention",
+            ],
+            required_gate_participation=False, attestation_participation=False, release_path_participation=False,
+            notes=(
+                "COMPLETE_VERIFIED may preserve metric FAIL with verification MATCH. "
+                "release_applicability=UNESTABLISHED; production_gate_eligible=false; authority_effect=none. "
+                "Historical Q2/Q3 observations are retained. Original Step 5C/5D acceptance remains open."
+            ),
+        )
+
     if rel == ".github/workflows/q3_reference_acquisition_v0.yml":
         if (name != "Q3 native token preflight and capture v0"
                 or hashlib.sha256(text.encode("utf-8")).hexdigest() != "460a49a8e90a30aa51ae6d322993e76f2b40ad8c07efde3634dba5a0c5f018f4"):
