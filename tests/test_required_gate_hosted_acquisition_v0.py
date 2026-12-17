@@ -9,6 +9,8 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
+import stat
 import subprocess
 import sys
 from types import SimpleNamespace
@@ -315,6 +317,144 @@ def test_fifo_evidence_is_refused_without_waiting_for_a_writer(tmp_path):
     assert completed.returncode == 0
 
 
+def test_capture_handoff_preserves_bytes_and_private_writer_default(tmp_path):
+    writer = L.load('handoff_private_writer', ROOT / L.TOOLS / 'q4_request_io_v0.py')
+    capture = tmp_path / 'capture.json'
+    raw = b'{"record_origin":"synthetic","terminal":{"status":"complete"}}\n'
+    writer.write_new(capture, raw)
+    before = capture.stat()
+    assert stat.S_IMODE(before.st_mode) == 0o600
+
+    L.handoff_capture(capture, L.digest(raw))
+
+    after = capture.stat()
+    assert stat.S_IMODE(after.st_mode) == 0o444
+    assert (after.st_dev, after.st_ino, after.st_uid, after.st_gid, after.st_mtime_ns) == (
+        before.st_dev, before.st_ino, before.st_uid, before.st_gid, before.st_mtime_ns)
+    assert capture.read_bytes() == raw
+    another = tmp_path / 'unrelated.json'; writer.write_new(another, raw)
+    assert stat.S_IMODE(another.stat().st_mode) == 0o600
+
+
+@pytest.mark.parametrize('change', ['digest', 'symlink', 'parent-symlink', 'hardlink',
+                                  'owner', 'mode', 'oversize'])
+def test_capture_handoff_rejects_before_granting_read_access(tmp_path, monkeypatch, change):
+    writer = L.load('handoff_rejected_private_writer', ROOT / L.TOOLS / 'q4_request_io_v0.py')
+    directory = tmp_path / 'selected'; directory.mkdir()
+    capture = directory / 'capture.json'; raw = b'authored private capture\n'
+    writer.write_new(capture, raw)
+    target, expected = capture, L.digest(raw)
+    if change == 'digest':
+        expected = '0' * 64
+    elif change == 'symlink':
+        target = tmp_path / 'alias.json'; target.symlink_to(capture)
+    elif change == 'parent-symlink':
+        alias = tmp_path / 'alias'; alias.symlink_to(directory, target_is_directory=True)
+        target = alias / capture.name
+    elif change == 'hardlink':
+        target = tmp_path / 'alias.json'; os.link(capture, target)
+    elif change == 'owner':
+        owner = capture.stat().st_uid
+        monkeypatch.setattr(L.os, 'geteuid', lambda: owner + 1)
+    elif change == 'mode':
+        capture.chmod(0o644)
+    else:
+        monkeypatch.setattr(L, 'MAX_MEMBER', len(raw) - 1)
+    before = capture.stat()
+    changed_modes = []
+    real_chmod = os.fchmod
+
+    def chmod(fd, mode):
+        changed_modes.append(mode); real_chmod(fd, mode)
+
+    monkeypatch.setattr(L.os, 'fchmod', chmod)
+    with pytest.raises((L.HostedError, OSError)):
+        L.handoff_capture(target, expected)
+    assert changed_modes == []
+    assert capture.read_bytes() == raw and capture.stat().st_mode == before.st_mode
+
+
+def test_uid65534_reads_handed_capture_but_cannot_write_or_replace_it():
+    """Use actual DAC and the actual reader; no service, model or network is run."""
+    if sys.platform != 'linux' or not hasattr(os, 'fork'):
+        pytest.skip('The hosted reader identity requires Linux UID transitions.')
+    prefix = []
+    if os.geteuid() != 0:
+        sudo = shutil.which('sudo')
+        if sudo is None:
+            pytest.skip('Root or passwordless sudo is required for the UID65534 regression.')
+        permitted = subprocess.run([sudo, '-n', 'true'], stdin=subprocess.DEVNULL,
+                                   capture_output=True, timeout=5)
+        if permitted.returncode:
+            pytest.skip('Passwordless sudo is unavailable for the UID65534 regression.')
+        prefix = [sudo, '-n', '--']
+    program = r'''
+import json, os, runpy, stat, sys, tempfile
+from pathlib import Path
+launcher, writer, checker = (runpy.run_path(path) for path in sys.argv[1:])
+assert os.geteuid() == 0
+os.umask(0o077)
+raw = b'{"record_origin":"synthetic","private_capture":true}\n'
+
+def probe(path):
+    read_fd, write_fd = os.pipe()
+    pid = os.fork()
+    if pid == 0:
+        os.close(read_fd)
+        result = {}
+        try:
+            os.setgroups([]); os.setgid(65534); os.setuid(65534)
+            result.update(uid=os.geteuid(), gid=os.getegid())
+            try:
+                result['bytes'] = checker['_read'](path)[0].hex()
+            except PermissionError:
+                result['read_denied'] = True
+            try:
+                fd = os.open(path, os.O_WRONLY | os.O_NOFOLLOW); os.close(fd)
+                result['write_denied'] = False
+            except PermissionError:
+                result['write_denied'] = True
+            with tempfile.TemporaryDirectory(prefix='pulse-handoff-child-', dir='/tmp') as name:
+                replacement = Path(name) / 'replacement'
+                replacement.write_bytes(b'authored replacement')
+                try:
+                    os.replace(replacement, path); result['replace_denied'] = False
+                except PermissionError:
+                    result['replace_denied'] = True
+        except BaseException as exc:
+            result['error'] = repr(exc)
+        os.write(write_fd, json.dumps(result).encode()); os.close(write_fd)
+        os._exit(0)
+    os.close(write_fd)
+    with os.fdopen(read_fd, 'rb') as stream:
+        result = json.loads(stream.read())
+    assert os.waitpid(pid, 0)[1] == 0
+    assert 'error' not in result, result
+    return result
+
+with tempfile.TemporaryDirectory(prefix='pulse-handoff-root-', dir='/tmp') as name:
+    directory = Path(name); directory.chmod(0o755)
+    capture = directory / 'capture.json'; writer['write_new'](capture, raw)
+    assert capture.stat().st_uid == 0 and stat.S_IMODE(capture.stat().st_mode) == 0o600
+    before = probe(capture)
+    assert before == {'uid':65534, 'gid':65534, 'read_denied':True,
+                      'write_denied':True, 'replace_denied':True}, before
+    launcher['handoff_capture'](capture, launcher['digest'](raw))
+    after = probe(capture)
+    assert after == {'uid':65534, 'gid':65534, 'bytes':raw.hex(),
+                     'write_denied':True, 'replace_denied':True}, after
+    assert capture.read_bytes() == raw and capture.stat().st_uid == 0
+    assert stat.S_IMODE(capture.stat().st_mode) == 0o444
+    print('UID65534 read-only capture handoff verified')
+'''
+    result = subprocess.run([*prefix, sys.executable, '-I', '-B', '-c', program,
+        str(LAUNCHER), str(ROOT / L.TOOLS / 'q4_request_io_v0.py'),
+        str(ROOT / L.POSTFLIGHT)], stdin=subprocess.DEVNULL,
+        capture_output=True, timeout=20)
+    assert result.returncode == 0, (result.stdout + result.stderr).decode(errors='replace')
+    assert result.stdout == b'UID65534 read-only capture handoff verified\n'
+
+
 def _put(path, raw=b'authored test data\n'):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(raw)
@@ -615,6 +755,84 @@ def test_orchestration_preserves_incomplete_capture_without_projection(tmp_path,
             assert archive.read('capture.json') == incomplete
             assert archive.read('capture/stdout/model-000001.bin') == raw_prefix
             assert not any(name.startswith('postflight/') for name in archive.namelist())
+            assert json.loads(archive.read('MANIFEST.json'))['complete_observation'] is False
+    finally:
+        for path in sorted(tmp_path.rglob('*'), key=lambda p: len(p.parts)):
+            if not path.is_symlink():
+                path.chmod(0o755 if path.is_dir() else 0o644)
+
+
+@pytest.mark.parametrize('failure', ['handoff', 'postflight'])
+def test_completed_capture_is_handed_off_before_postflight_and_failure_stays_incomplete(
+        tmp_path, monkeypatch, failure):
+    """The real supervisor preserves the capture when either later boundary fails."""
+    writer = L.load('handoff_orchestration_writer', ROOT / L.TOOLS / 'q4_request_io_v0.py')
+    real_handoff, owner = L.handoff_capture, os.geteuid()
+    workload, cases = selected_inputs()
+    root = tmp_path / 'selected'; root.mkdir()
+    workload_raw = L.encode(workload); _put(root / L.WORKLOAD, workload_raw)
+    rows = [{'path': L.WORKLOAD, 'size_bytes': len(workload_raw),
+             'sha256': L.digest(workload_raw), 'executable': False}]
+    varlib, runner_temp = tmp_path / 'varlib', tmp_path / 'runner-temp'
+    varlib.mkdir(); runner_temp.mkdir()
+    env = dispatch_env(); env['RUNNER_TEMP'] = str(runner_temp)
+    monkeypatch.setattr(L, 'Path', lambda value: varlib if str(value) == '/var/lib' else Path(value))
+    monkeypatch.setattr(L.os, 'geteuid', lambda: 0)
+    monkeypatch.setattr(L, 'sys', SimpleNamespace(version_info=(3, 11, 16),
+        flags=SimpleNamespace(isolated=1), dont_write_bytecode=True,
+        executable=sys.executable, stderr=sys.stderr))
+    monkeypatch.setattr(L, 'source_closure', lambda *args: rows)
+    restore = SimpleNamespace(EVIDENCE_FILES=(), LOG_FILES=(), restore_runtime=lambda **kwargs:
+        {'runtime_root': tmp_path / 'synthetic-runtime', 'bundle': tmp_path / 'synthetic-model'})
+    post = SimpleNamespace(OUTPUT_FILES=())
+    monkeypatch.setattr(L, 'load', lambda name, path: restore if name == 'hosted_frozen_restore' else post)
+    common = SimpleNamespace(load_resources=lambda root: {'resources': {'model_cases': cases}}, encode=L.encode)
+    preparer = SimpleNamespace(prepare=lambda *args, **kwargs:
+        {'record_type': 'synthetic_prelaunch', 'request': args[0]})
+    raw = L.encode({'record_origin': 'synthetic', 'terminal': {'status': 'complete'}})
+    events = []
+
+    def controller(arguments):
+        events.append('capture')
+        out = Path(arguments[arguments.index('--out') + 1])
+        workspace = Path(arguments[arguments.index('--workspace') + 1]); workspace.mkdir()
+        writer.write_new(out, raw); writer.write_new(workspace / 'capture.json', raw)
+        return 0
+
+    def handoff(path, expected):
+        assert events == ['capture'] and expected == L.digest(raw)
+        assert stat.S_IMODE(path.stat().st_mode) == 0o600
+        events.append('handoff')
+        # The synthetic fixture belongs to the test process, not native root.
+        with monkeypatch.context() as local:
+            local.setattr(L.os, 'geteuid', lambda: owner + (failure == 'handoff'))
+            real_handoff(path, expected)
+
+    def postflight(_source, _capture, evidence, *_args):
+        assert events == ['capture', 'handoff']
+        assert (evidence / 'capture.json').read_bytes() == raw
+        assert stat.S_IMODE((evidence / 'capture.json').stat().st_mode) == 0o444
+        events.append('postflight')
+        raise L.HostedError('synthetic_postflight_failure')
+
+    monkeypatch.setattr(L, 'frozen_imports', lambda source:
+        (common, preparer, SimpleNamespace(qualify_host=lambda: None, main=controller)))
+    monkeypatch.setattr(L, 'handoff_capture', handoff)
+    monkeypatch.setattr(L, 'postflight', postflight)
+    try:
+        assert L.execute(root, COMMIT, env) == 2
+        assert events == (['capture', 'handoff'] if failure == 'handoff'
+                          else ['capture', 'handoff', 'postflight'])
+        destination = runner_temp / 'required-gate-family/123456789-1'
+        receipt = json.loads((destination / 'receipt.json').read_bytes())
+        assert receipt['status'] == 'INCOMPLETE' and receipt['metric_results'] is None
+        assert receipt['capture_sha256'] == L.digest(raw)
+        assert receipt['completed_phases'][-1] == 'complete_capture'
+        assert receipt['failure_code'] == ('hosted_capture_handoff_file' if failure == 'handoff'
+                                           else 'synthetic_postflight_failure')
+        assert receipt['production_gate_eligible'] is False
+        with zipfile.ZipFile(destination / 'evidence.zip') as archive:
+            assert archive.read('capture.json') == archive.read('capture/workspace-capture.json') == raw
             assert json.loads(archive.read('MANIFEST.json'))['complete_observation'] is False
     finally:
         for path in sorted(tmp_path.rglob('*'), key=lambda p: len(p.parts)):
