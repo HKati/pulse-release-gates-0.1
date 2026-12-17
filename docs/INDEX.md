@@ -475,6 +475,37 @@ snapshot.
   occurrences; physical time and production of shared occurrence records remain
   open. No full-domain rerun or complete Workshop comparison is claimed;
   `authority_effect = none`.
+- Extraparadoxon relational evidence and time — consolidated synthesis:
+  [Relational evidence and time synthesis](PULSEMECH_EXTRAPARADOX_RELATIONAL_EVIDENCE_AND_TIME_SYNTHESIS_v0.md)
+  **Reader / audit surface; non-normative mathematical research checkpoint.**
+  Consolidates observation contracts, relational phase connections, selected
+  overlap acquisition and exact evidence limits, with proofs and embedded
+  verification. Physical time and record generation remain open;
+  `authority_effect = none`.
+- Complete relational traces and residual history ambiguity:
+  [Complete trace history fibre](PULSEMECH_EXTRAPARADOX_COMPLETE_TRACE_HISTORY_FIBRE_v0.md)
+  **Reader / audit surface; non-normative mathematical research checkpoint.**
+  Proves the exact `CA(DD|EE)^mDB` family under complete atomic joint observations:
+  `2^m` histories with identified operation count, critical count and phase.
+  Retains the acquisition contract, residual order ambiguity and executable
+  verification; `authority_effect = none`.
+- Endpoint parity and actual occurrence identity:
+  [Endpoint parity and occurrence identity](PULSEMECH_EXTRAPARADOX_ENDPOINT_PARITY_AND_OCCURRENCE_IDENTITY_v0.md)
+  **Reader / audit surface; non-normative mathematical research checkpoint.**
+  Classifies endpoint-determined fixed-increment additive consequences in the
+  original ten-state component. Proves the complementary parity pair at every
+  full endpoint pair and the limit of fixed-radius local occurrence descriptors.
+  Includes independent executable verification; physical time and actual record
+  generation remain open; `authority_effect = none`.
+- Endpoint participation and order-sensitive targets:
+  [Endpoint participation and order-sensitive targets](PULSEMECH_EXTRAPARADOX_ENDPOINT_PARTICIPATION_AND_ORDER_v0.md)
+  **Reader / audit surface; non-normative mathematical research continuation.**
+  Determines exact selected-operation count spectra and sharp nonnegative
+  weighted minima from full endpoint relations. Extends the fixed-label target
+  classification to arbitrary groups and derives commutation as a necessary
+  condition for endpoint determination. Includes proofs and two standalone
+  checkers with deterministic results. Actual selection, record generation and
+  physical time remain open; `authority_effect = none`.
 - Field comparison binding and missing observation support:
   [PULSEMECH_FIELD_COMPARISON_BINDING_v0.md](PULSEMECH_FIELD_COMPARISON_BINDING_v0.md)
   **Reader / audit surface with an executable synthetic companion.** Adds a

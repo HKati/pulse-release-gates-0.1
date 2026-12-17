@@ -6,6 +6,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Add [endpoint participation and order-sensitive targets](docs/PULSEMECH_EXTRAPARADOX_ENDPOINT_PARTICIPATION_AND_ORDER_v0.md)
+  in the original reversible ten-state component. Prove the exact selected-count
+  spectrum, sharp nonnegative weighted minima and the endpoint classification
+  of fixed-label ordered products in arbitrary groups. Embed two standalone
+  verification programs, deterministic results and content hashes. Preserve
+  the actual-run evidence contract and the open selection, acquisition and
+  physical-correspondence questions.
+
+- Complete the deferred documentation entries for the research checkpoint
+  introduced by [#3114](https://github.com/HKati/pulse-release-gates-0.1/pull/3114):
+  [complete-trace history fibre](docs/PULSEMECH_EXTRAPARADOX_COMPLETE_TRACE_HISTORY_FIBRE_v0.md)
+  and [endpoint parity and actual occurrence identity](docs/PULSEMECH_EXTRAPARADOX_ENDPOINT_PARITY_AND_OCCURRENCE_IDENTITY_v0.md).
+  Record their proofs, observation contracts and four embedded verification
+  programs. Add the missing index references for these two notes and the
+  already merged [relational evidence and time synthesis](docs/PULSEMECH_EXTRAPARADOX_RELATIONAL_EVIDENCE_AND_TIME_SYNTHESIS_v0.md).
+
 - Preserve the [completed finite family acquisition and measured Q4 result](preservation/finite_family_run_50055100353_1_v0/README.md)
   from run `50055100353/1`, including the exact original Actions artifact,
   complete raw evidence, separate hosted checks and local reconstruction.
