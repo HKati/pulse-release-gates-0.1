@@ -3033,3 +3033,54 @@ No active policy, threshold, intake applicability or unsupported classification
 changes. The partition remains five recipes, three dedicated intakes and eleven
 unsupported requirements. Original successful-reference Step 5C/5D acceptance
 remains open; resource Step 6 and promotion Step 7 remain separate.
+
+
+## 24. Recorded complete finite family acquisition and Q4 result
+
+The owner-selected manual run `50055100353/1` executed source
+`ab4d29eeb8233de49118b71267b5ccfbbf0ea089` and completed capture and independent
+postflight. The [preserved original artifact and result record](../../preservation/finite_family_run_50055100353_1_v0/README.md)
+retain its exact bytes, all 541 inner archive members, the source/runtime/input
+bindings, original frames, cleanup records and separate verification receipts.
+The previous run `49920442477/1` remains incomplete; the later run does not
+replace it or supply its missing postflight retrospectively.
+
+All 202 preselected model requests completed: two warmups and 200 measured
+requests. The original 98 model-family occurrences include 24 prompts formed
+from the selected earlier actual responses. The 16 sanitizer applications
+remain separate. No retrospective top-up or family case expansion occurred.
+
+Q4 input is VALID, its metric is FAIL and its independent verification is MATCH.
+All 200 measured requests are eligible, with zero exclusions. Nearest-rank p95
+latency is 5392 ms against the unchanged 1500 ms ceiling. The exact mean fee is
+zero under the preselected zero external model-inference API token rates; this
+accounting scope excludes host compute and other operating costs.
+
+The family input is VALID. Nine model predicates fail and `sanit_shift_resilient`
+passes all eight selected pairs. The aggregate family metric is FAIL and its
+separate checker returns MATCH. The hosted token checker returns MATCH for all
+202 requests. Its receipt remains separate from the family arithmetic report's
+original `tokenization_verification=NOT_PERFORMED` field.
+
+During preservation, local Python 3.12.16 replays of the existing projection,
+family and Q4 independent checkers produced receipts byte-identical to their
+hosted originals. Two schema-valid forged PASS reports were rejected with exit
+2 and no receipt. The 44-check byte/roster/binding audit passed. These local
+checks perform no inference, tokenizer replay, runtime restoration or native
+containment qualification and are not the two complete original R2 replays.
+
+This closes the selected actual acquisition, Q4 measurement, family calculations
+and independent result preservation. The next software boundary is a coordinated
+family intake and independent candidate admission using the shared observations,
+with separately justified subject/run applicability and coordinated source
+closures. The original unsupported sets remain unchanged in this preservation
+unit: five generic recipes, three dedicated intakes and eleven unsupported
+requirements still account for nineteen required gates; four release-required
+obligations remain additional.
+
+The acquisition retains execution authentication and release applicability as
+UNESTABLISHED, production gate eligibility false and authority effect none.
+The recorded negative cannot substitute for the original successful Step 5C/5D
+reference. Its source, metric failures and historical Q2/Q3 results are retained.
+Q5 remains the final proof stage; resource Step 6 and promotion Step 7 remain
+separate. Issue #2879 stays open.

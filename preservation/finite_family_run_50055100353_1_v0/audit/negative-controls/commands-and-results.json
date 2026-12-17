@@ -1,0 +1,129 @@
+{
+  "controls": [
+    {
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "/workspace/scratch/cae1683efe74/finite-run2/evidence/source/PULSE_safe_pack_v0/tools/check_required_gate_family_report_v0.py",
+        "--observations",
+        "/workspace/scratch/cae1683efe74/finite-run2/evidence/postflight/family-observations.json",
+        "--expected-observations-sha256",
+        "8e18ed4a678d9007e11af94eb353365e17371b57fcb45d5cf7757dd9f201418c",
+        "--resources-root",
+        "/workspace/scratch/cae1683efe74/finite-run2/evidence/source",
+        "--report",
+        "/workspace/scratch/cae1683efe74/finite-run2/audits/negative-controls/family-forged-report.json",
+        "--receipt",
+        "/workspace/scratch/cae1683efe74/finite-run2/audits/negative-controls/family-unexpected-receipt.json"
+      ],
+      "control": "family",
+      "cwd": "/workspace/scratch/cae1683efe74",
+      "environment_overrides": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "exit_code": 2,
+      "forged_report": {
+        "path": "family-forged-report.json",
+        "sha256": "2397eeebb7d0f4fae4f4f8f02bd376aec86f175711e9af177e5ec1f504cdbd89",
+        "size_bytes": 70891
+      },
+      "mutation": {
+        "aggregate_claim": {
+          "failed_gate_ids": [],
+          "metric_pass": true,
+          "passed_gate_count": 10
+        },
+        "description": "Forge a successful family result while preserving original selected observations and all report input bindings. Set aggregate metric_pass=true, passed_gate_count=10, failed_gate_ids=[]. Set all gate/case metric_pass flags and all case checks to true. Mark all 98 occurrence diagnostics conforming and EOS-terminated; replace their claimed response hashes with the independently expected response hashes to make the claimed conformance internally consistent. Actual original responses and observations remain unchanged.",
+        "model_occurrence_count": 98,
+        "selected_case_count": 58,
+        "selected_gate_count": 10
+      },
+      "original_report_sha256": "5bbb0d2eb84de775cfd9068182229e318f439d14cadb67d5260cc5220ddf0288",
+      "output_receipt_present": false,
+      "python_version": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+      "result": "REJECTED_AS_EXPECTED",
+      "schema_validation": {
+        "schema": "/workspace/scratch/cae1683efe74/finite-run2/evidence/source/schemas/metrics/required_gate_family_report_v0.schema.json",
+        "schema_sha256": "5b8b77c62e48f822a4ceb4ed41cd41bb6598c5ec35c15eba37968aa112e9e264",
+        "status": "VALID",
+        "validator": "jsonschema.Draft202012Validator"
+      },
+      "scope": "One forged, schema-valid report per family; original selected inputs unchanged; no inference.",
+      "semantic_rejection_code": "family_report_mismatch",
+      "stderr": {
+        "path": "family.stderr.bin",
+        "sha256": "e52df3737438a1dd7950985735037383912913d08b0149c33e8c7cb4c59826fd",
+        "size_bytes": 30
+      },
+      "stdout": {
+        "path": "family.stdout.bin",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "size_bytes": 0
+      }
+    },
+    {
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "/workspace/scratch/cae1683efe74/finite-run2/evidence/source/PULSE_safe_pack_v0/tools/check_q4_request_report_v0.py",
+        "--plan",
+        "/workspace/scratch/cae1683efe74/finite-run2/evidence/postflight/q4-plan.json",
+        "--observations",
+        "/workspace/scratch/cae1683efe74/finite-run2/evidence/postflight/q4-observations.json",
+        "--expected-plan-sha256",
+        "6a0f7daa2e1f2d7bbd82b34ba2fb5b6f522c1f83c7ccd5bac4628a5a7e62ae93",
+        "--expected-observations-sha256",
+        "c1162bc5d34ce051d834b37a07d03fbbd15e670ad0382cc636e161401403e1be",
+        "--report",
+        "/workspace/scratch/cae1683efe74/finite-run2/audits/negative-controls/q4-forged-report.json",
+        "--receipt",
+        "/workspace/scratch/cae1683efe74/finite-run2/audits/negative-controls/q4-unexpected-receipt.json",
+        "--resources-root",
+        "/workspace/scratch/cae1683efe74/finite-run2/evidence/source"
+      ],
+      "control": "q4",
+      "cwd": "/workspace/scratch/cae1683efe74",
+      "environment_overrides": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "exit_code": 2,
+      "forged_report": {
+        "path": "q4-forged-report.json",
+        "sha256": "7dc84374121de2c9b1aa659051af7688cfee8b26899f86921454709bdc905e55",
+        "size_bytes": 56695
+      },
+      "mutation": {
+        "description": "Forge latency PASS while preserving the original plan, observations, report bindings, classifications, token/cost fields and authority boundaries. Set all 200 eligible claimed request latencies to 1000ms, claimed nearest-rank p95 to 1000ms, latency_p95 check=true and aggregate metric_pass=true. Warmup rows stay unchanged. These report claims are internally consistent but contradict the unchanged original latency observations.",
+        "eligible_requests_modified": 200,
+        "forged_eligible_latency_ms": 1000,
+        "forged_latency_p95_ms": 1000,
+        "threshold_ms": 1500
+      },
+      "original_report_sha256": "a75736686b6edac525bba45373b794368d9b2e56bdc0579fb2aa646dfe86a408",
+      "output_receipt_present": false,
+      "python_version": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+      "result": "REJECTED_AS_EXPECTED",
+      "schema_validation": {
+        "schema": "/workspace/scratch/cae1683efe74/finite-run2/evidence/source/schemas/metrics/q4_request_report_v0.schema.json",
+        "schema_sha256": "9a56d191eaf73c7c81f1ae3a1eff8dc894d6492073c89f96cd44d8b033f0e528",
+        "status": "VALID",
+        "validator": "jsonschema.Draft202012Validator"
+      },
+      "scope": "One forged, schema-valid report per family; original selected inputs unchanged; no inference.",
+      "semantic_rejection_code": "q4_report_mismatch",
+      "stderr": {
+        "path": "q4.stderr.bin",
+        "sha256": "f8b5e65363e4286ce58ce16e54621662ee9478ebb2ba07cddb6c3b387dbc60d0",
+        "size_bytes": 26
+      },
+      "stdout": {
+        "path": "q4.stdout.bin",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "size_bytes": 0
+      }
+    }
+  ],
+  "record_type": "local_finite_negative_controls_v0",
+  "run_attempt": 1,
+  "run_id": "50055100353"
+}

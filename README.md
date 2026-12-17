@@ -190,7 +190,7 @@ recorded source profiles; they do not establish a passing release on every
 later source revision.
 | Mechanical layer | State |
 |---|---|
-| Current-run required-gate evidence production | Implemented; six generic recipes, one dedicated Q2 path and twelve unsupported requirements retain all 19 required gates. Invalid Q2 intake or a valid negative metric still blocks |
+| Current-run required-gate evidence production | Implemented; five generic recipes, three dedicated intakes (Q2/Q3/Q4) and eleven unsupported requirements retain all 19 required gates. Invalid evidence, a failed metric or unestablished release applicability still blocks |
 | Non-stubbed release candidate state | Implemented; separate candidate admission rejects unsupported evidence rather than manufacturing a passing 19-gate candidate |
 | Recorded release-evidence verifier | Implemented and exercised |
 | Canonical candidate replay | Implemented and exercised |
@@ -226,6 +226,51 @@ later source revision.
 | Paradoxon PD-SM-01-E2 interpreter compatibility | Completed and preserved through #2950: CPython 3.11.14, 3.12.12, 3.13.5 and 3.14.3 on Linux x86_64; `MATRIX MATCH`; [execution record and original evidence](docs/PULSEMECH_PARADOX_COMPATIBILITY_RESULT_v0.md); `authority_effect = none` |
 | Paradoxon PD-SM-01-E1 finite checks and MON-1 local enforcement | Completed local evidence preserved through #2954 / `a9de035d1b3ac227359ca78a98274abe4c9ee186`: 8192 F1 rows, 4096 F2 rows and 17 selected MON-1 cases; original archive and nested E0 retained; E2 compatibility and production authority remain separate; [result and original evidence](docs/PULSEMECH_PARADOX_E1_MON1_RESULT_v0.md); `authority_effect = none` |
 | Paradoxon PD-SM-02 source-bound pre-execution impact | Implementation merged through #2957 / `4cb5f7dbe00cfbaf5bd50f77423e4d671fa71905`; bounded local scratch result preserved through #2958 / `5bb3cae1ea562cbfde4b80f7bc3878bf3d92f6be`: 112 recorded regressions, 24/24 declared outcomes, 4/4 eligible exact effects and 20/20 non-eligible attempts stopped before output creation; CPython 3.13.5/Linux x86_64 only; [result and evidence](docs/PULSEMECH_PARADOX_PREEXECUTION_SCRATCH_RESULT_v0.md); `authority_effect = none` |
+
+### Q3, Q4 and finite-family checkpoint — 2026-12-17
+
+The dedicated Q3 archived intake and independent candidate admission are
+implemented. Canonical Q3 evaluation selects `q3_fairness_v1.yml`, version
+`0.2.0`. The retained 204-response archive has 184 eligible responses:
+input VALID, metric FAIL and independent verification MATCH. Its historical
+lineage, labels and release-applicability boundary remain preserved.
+See the [Q3 intake contract](docs/compute/PULSEMECH_Q3_RELEASE_INTAKE_CONTRACT_v0.md).
+
+The owner-triggered [finite acquisition 50055100353/1](https://github.com/HKati/pulse-release-gates-0.1/actions/runs/50055100353)
+completed at source `ab4d29eeb8233de49118b71267b5ccfbbf0ea089` with
+`COMPLETE_VERIFIED`: complete capture and independent postflight.
+
+| Recorded quantity or result | Observation |
+|---|---|
+| Model requests | 202 completed: 2 preselected warmups and 200 eligible Q4 requests; zero exclusions |
+| Family coverage | Original 98 model occurrences, including 24 actual-response-dependent prompts; 16 separate sanitizer applications |
+| Q4 latency | p95 5392 ms against a 1500 ms ceiling; metric FAIL; independent verification MATCH |
+| Family predicates | Nine model predicates FAIL; sanitizer predicate PASS for all eight selected pairs; aggregate FAIL; independent verification MATCH |
+| Token verification | Separate MATCH receipt covering all 202 model requests |
+
+The exact Q4 mean fee is USD 0 under the preselected zero external
+model-inference API token rates. This scope excludes host compute, storage,
+energy and other operating costs; it does not measure total operating cost.
+
+The [original artifact, reports and reconstruction records](preservation/finite_family_run_50055100353_1_v0/README.md)
+preserve the complete evidence. The 44-check integrity audit passed. Local
+Python 3.12.16 replays of the existing projection, family and Q4 independent
+checkers produced receipts byte-identical to their hosted originals. Two
+schema-valid forged PASS reports were rejected. These local checks performed
+no inference, tokenizer replay or native runtime restoration.
+
+Execution authentication and release applicability remain UNESTABLISHED;
+`production_gate_eligible=false` and `authority_effect=none`. The previous
+incomplete acquisition and historical Q2/Q3 results retain their identities.
+The next software boundary is coordinated family intake and independent
+candidate admission using the preserved shared observations and separately
+justified subject/run applicability. The eleven unsupported classifications
+remain unchanged at this checkpoint.
+
+This completes the selected acquisition and independently reconstructed
+measurement, not the original successful Step 5C/5D reference acceptance.
+Issue [#2879](https://github.com/HKati/pulse-release-gates-0.1/issues/2879)
+remains open. Resource Step 6 and promotion Step 7 remain separate.
 
 <a id="current-development-checkpoint--2026-11-20"></a>
 <a id="current-development-checkpoint--2026-11-23"></a>
@@ -710,11 +755,12 @@ operation. The selected evidence profile retains its explicit visibility gaps.
 
 After valid release preflight, hosted evidence production and upload precede
 required-gate rejection. Preserved or attested evidence cannot promote a rejected
-candidate. All 19 required gates remain: six generic recipes, one dedicated Q2
-path and twelve unsupported requirements. Unsupported requirements still block;
-Q2 separately rejects invalid intake or a valid negative metric. A green PR run
-with hosted jobs skipped does not prove live inference, completed attestation
-or a successful 19-gate release reference.
+candidate. All 19 required gates remain: five generic recipes, three dedicated
+intakes (Q2/Q3/Q4) and eleven unsupported requirements. The dedicated intakes
+separately check selected inputs, metric outcomes and release applicability;
+invalid evidence, a failed metric or unestablished applicability still blocks.
+A green PR run with hosted jobs skipped does not prove live inference,
+completed attestation or a successful 19-gate release reference.
 
 The actual current-run reference, exact preservation and separate source-bound
 reconstruction acceptance remain open under
@@ -1813,7 +1859,7 @@ In Core and release-grade paths, evidence is recorded into `status.json`, interp
 **Quality gates (Q₁–Q₄)** — product-facing release evidence:
 - Q₁ **Groundedness** — RAG factuality
 - Q₂ **Consistency** — answer agreement
-- Q₃ **Fairness** — [quality parity across declared slices](metrics/specs/q3_fairness_v0.yml)
+- Q₃ **Fairness** — [quality parity across declared slices](metrics/specs/q3_fairness_v1.yml)
 - Q₄ **SLOs** — p95 latency and mean-cost evidence
 
 **Release-state outputs**

@@ -216,6 +216,19 @@ artifact. Explicit pricing and raw retention are selected at owner dispatch;
 implementation alone performs no acquisition. Original Step 5C/5D acceptance
 and the active required-gate partition remain unchanged.
 
+### Recorded finite family acquisition and Q4 result
+
+[Original artifact, measured results and independent replay](../preservation/finite_family_run_50055100353_1_v0/README.md) ·
+[Readiness checkpoint](compute/PULSEMECH_COMPUTE_REFERENCE_READINESS_v0.md#24-recorded-complete-finite-family-acquisition-and-q4-result)
+
+Run `50055100353/1` is COMPLETE_VERIFIED: 202 model requests, 200 eligible Q4
+measurements, 98 model-family occurrences and 16 sanitizer applications.
+Q4 p95 is 5392 ms against 1500 ms; nine model predicates fail and the sanitizer
+predicate passes. Preserve both aggregate FAIL results, hosted MATCH receipts,
+three byte-identical local checker replays and two rejected forged PASS reports.
+Execution authentication, release applicability and original Step 5C/5D
+acceptance remain unestablished. The active gate partition is unchanged.
+
 ### Q4 request evidence — current implementation
 
 [Request calculation and independent admission contract](compute/PULSEMECH_Q4_REQUEST_EVIDENCE_v0.md) ·

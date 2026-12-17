@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Preserve the [completed finite family acquisition and measured Q4 result](preservation/finite_family_run_50055100353_1_v0/README.md)
+  from run `50055100353/1`, including the exact original Actions artifact,
+  complete raw evidence, separate hosted checks and local reconstruction.
+  Retain Q4 FAIL at 5392 ms p95, nine model-predicate failures and the selected
+  sanitizer PASS. Record three byte-identical checker receipts and two rejected
+  schema-valid forged PASS reports. Keep release applicability unestablished,
+  all required gates and the original Step 5C/5D acceptance boundary intact.
+
 - Preserve the [extraparadoxon relational-evidence and time synthesis](docs/PULSEMECH_EXTRAPARADOX_RELATIONAL_EVIDENCE_AND_TIME_SYNTHESIS_v0.md).
   Consolidate order-sensitive contexts, equality-phase connections,
   relation-effect coverage and acquisition from existing overlaps.

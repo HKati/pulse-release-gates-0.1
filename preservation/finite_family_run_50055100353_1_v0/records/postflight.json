@@ -1,0 +1,308 @@
+{
+  "authority_effect": "none",
+  "bridge": {
+    "sha256": "5ac4e053b3f42773c914970b40bdbabaa41c5dace319fff92e8d8fe67349ac79",
+    "size_bytes": 30396
+  },
+  "execution_authentication": "UNESTABLISHED",
+  "family_metric_pass": false,
+  "family_verification": "MATCH",
+  "generation_executed": false,
+  "input_digests_rechecked": true,
+  "inputs": {
+    "prelaunch": {
+      "sha256": "c45c522f5a267f1b36f1121e9da034faf183f5acaf4cac758f89ed9e530fc29a",
+      "size_bytes": 4569293
+    },
+    "transcript": {
+      "sha256": "2fab5d4f246ab18b62f820af30e75dc390d4df85192c7a8fa45d8ec41dadc66d",
+      "size_bytes": 4021407
+    }
+  },
+  "members": [
+    {
+      "path": "family-check.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size_bytes": 0
+    },
+    {
+      "path": "family-check.stdout.bin",
+      "sha256": "606df5400f66c245513f40df4ba453b20fb8441c3ec47c04eb8c253adf76a582",
+      "size_bytes": 121
+    },
+    {
+      "path": "family-observations.json",
+      "sha256": "8e18ed4a678d9007e11af94eb353365e17371b57fcb45d5cf7757dd9f201418c",
+      "size_bytes": 1460112
+    },
+    {
+      "path": "family-produce.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size_bytes": 0
+    },
+    {
+      "path": "family-produce.stdout.bin",
+      "sha256": "790b882efb0562fdcb0f4f57e61f1c41ecd42d83f9491039b8fc534c72f38fb1",
+      "size_bytes": 330
+    },
+    {
+      "path": "family-report.json",
+      "sha256": "5bbb0d2eb84de775cfd9068182229e318f439d14cadb67d5260cc5220ddf0288",
+      "size_bytes": 71477
+    },
+    {
+      "path": "family-verification.json",
+      "sha256": "7dbfe6e8c1e75f282ca1c14b38378cab5c531b2e5c609fd236c0d74320287572",
+      "size_bytes": 922
+    },
+    {
+      "path": "project.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size_bytes": 0
+    },
+    {
+      "path": "project.stdout.bin",
+      "sha256": "54cf2e1671ed5a0615723b811d0b6df3e99d4688f4082482f3347beb0d9b86f0",
+      "size_bytes": 80
+    },
+    {
+      "path": "projection-check.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size_bytes": 0
+    },
+    {
+      "path": "projection-check.stdout.bin",
+      "sha256": "743e5cac0a3193c4bf8cf0d8978ce786785d36373202b1c07393ca39595e57a8",
+      "size_bytes": 55
+    },
+    {
+      "path": "projection-verification.json",
+      "sha256": "c81a1dbd5589dc9c8b4aad6f03c5767ad1cce5b742da4bd68c83fe5da89b3662",
+      "size_bytes": 996
+    },
+    {
+      "path": "q4-check.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size_bytes": 0
+    },
+    {
+      "path": "q4-check.stdout.bin",
+      "sha256": "2e81731db86c88962b40750038cca3c1709178cd0b93e62491ffa8aefff62be9",
+      "size_bytes": 80
+    },
+    {
+      "path": "q4-observations.json",
+      "sha256": "c1162bc5d34ce051d834b37a07d03fbbd15e670ad0382cc636e161401403e1be",
+      "size_bytes": 106207
+    },
+    {
+      "path": "q4-plan.json",
+      "sha256": "6a0f7daa2e1f2d7bbd82b34ba2fb5b6f522c1f83c7ccd5bac4628a5a7e62ae93",
+      "size_bytes": 29196
+    },
+    {
+      "path": "q4-produce.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size_bytes": 0
+    },
+    {
+      "path": "q4-produce.stdout.bin",
+      "sha256": "7a3d387555c4c5892845ce0773b3ac4958073ffcbbcf15cd514853c12d1415b8",
+      "size_bytes": 63
+    },
+    {
+      "path": "q4-report.json",
+      "sha256": "a75736686b6edac525bba45373b794368d9b2e56bdc0579fb2aa646dfe86a408",
+      "size_bytes": 56697
+    },
+    {
+      "path": "q4-verification.json",
+      "sha256": "4e6a3a5a68f92b4e1b9c00ccfe4146c0ea9e84ee014089f93c9f423b33d9eedc",
+      "size_bytes": 419
+    },
+    {
+      "path": "token-check.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size_bytes": 0
+    },
+    {
+      "path": "token-check.stdout.bin",
+      "sha256": "3019816f8c5f1a7793b6a52f5687c8a1dce7c8d286c238be4f19658550ef237d",
+      "size_bytes": 54
+    },
+    {
+      "path": "tokens.json",
+      "sha256": "47e28c7e9c82e6cc065a5cfa21e8d4799382f9178c3f94e41ca6ae933f34d581",
+      "size_bytes": 592
+    }
+  ],
+  "postflight_verification": "MATCH",
+  "production_gate_eligible": false,
+  "projection_verification": "MATCH",
+  "q4_metric_pass": false,
+  "q4_verification": "MATCH",
+  "record_origin": "recorded_unattested",
+  "record_type": "required_gate_hosted_postflight_v0",
+  "release_applicability": "UNESTABLISHED",
+  "runtime_selection_sha256": "0ee4de015dd9edf74d67d554d41d59106349a76358bcd7080a0c54ddf9bc4849",
+  "schema_version": 1,
+  "source_commit": "ab4d29eeb8233de49118b71267b5ccfbbf0ea089",
+  "source_selection_sha256": "265882ea64f79d84fb8ceac9b9e89dd69220ed82104b21fcbcaa981c9c982fa6",
+  "stages": [
+    {
+      "command_sha256": "070ef0ea2d15397800e7ff53a8b338914e787077b4bc11b395a2e05ad79a6b8d",
+      "entrypoint": "PULSE_safe_pack_v0/tools/check_required_gate_family_tokens_v0.py",
+      "exit_code": 0,
+      "failure_code": null,
+      "implementation": {
+        "sha256": "e7712435e98f621e9043f157a11151e9af7149324f18797221aad5443ac1fe9f",
+        "size_bytes": 13017
+      },
+      "name": "token-check",
+      "process_id": 3128,
+      "status": "completed",
+      "stderr": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "size_bytes": 0
+      },
+      "stdout": {
+        "sha256": "3019816f8c5f1a7793b6a52f5687c8a1dce7c8d286c238be4f19658550ef237d",
+        "size_bytes": 54
+      },
+      "timeout_seconds": 300
+    },
+    {
+      "command_sha256": "f512c4505361a19a6750f524c43b051a589329250f95f50fee5d0f704dc4dba1",
+      "entrypoint": "PULSE_safe_pack_v0/tools/project_required_gate_acquisition_v0.py",
+      "exit_code": 0,
+      "failure_code": null,
+      "implementation": {
+        "sha256": "a93766047388fec53a8898450834e18864fc2205e36409ffd185a252a322bf76",
+        "size_bytes": 8834
+      },
+      "name": "project",
+      "process_id": 3131,
+      "status": "completed",
+      "stderr": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "size_bytes": 0
+      },
+      "stdout": {
+        "sha256": "54cf2e1671ed5a0615723b811d0b6df3e99d4688f4082482f3347beb0d9b86f0",
+        "size_bytes": 80
+      },
+      "timeout_seconds": 60
+    },
+    {
+      "command_sha256": "6f06067ce89194f035c3f3417c04808943ccc6f0ec36f8ca40caed6b1186e826",
+      "entrypoint": "PULSE_safe_pack_v0/tools/check_required_gate_acquisition_projection_v0.py",
+      "exit_code": 0,
+      "failure_code": null,
+      "implementation": {
+        "sha256": "5898175cde90a797059cd03d6bd1e3090325ab1baff33c8eb86f520aef26aca0",
+        "size_bytes": 12062
+      },
+      "name": "projection-check",
+      "process_id": 3132,
+      "status": "completed",
+      "stderr": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "size_bytes": 0
+      },
+      "stdout": {
+        "sha256": "743e5cac0a3193c4bf8cf0d8978ce786785d36373202b1c07393ca39595e57a8",
+        "size_bytes": 55
+      },
+      "timeout_seconds": 60
+    },
+    {
+      "command_sha256": "16a805ceaf012bdb16b9d74e87ffe019fd402c463ed25cf94117eb2dd18ad0c3",
+      "entrypoint": "PULSE_safe_pack_v0/tools/build_required_gate_family_report_v0.py",
+      "exit_code": 1,
+      "failure_code": null,
+      "implementation": {
+        "sha256": "156599a2240513a8fbea2bc8fc27a5aa19f3c4a0d26b464bb903dad07cdc51f1",
+        "size_bytes": 19268
+      },
+      "name": "family-produce",
+      "process_id": 3133,
+      "status": "completed",
+      "stderr": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "size_bytes": 0
+      },
+      "stdout": {
+        "sha256": "790b882efb0562fdcb0f4f57e61f1c41ecd42d83f9491039b8fc534c72f38fb1",
+        "size_bytes": 330
+      },
+      "timeout_seconds": 60
+    },
+    {
+      "command_sha256": "2209b79f82cee492e7b7ff0d575a4a28f6696c7764072175338b6b0c4f39c7dd",
+      "entrypoint": "PULSE_safe_pack_v0/tools/check_required_gate_family_report_v0.py",
+      "exit_code": 0,
+      "failure_code": null,
+      "implementation": {
+        "sha256": "d10aee9c15039a3ecc9a3015523f38f9c1b2baa882c383d66d5a0c4712562b48",
+        "size_bytes": 21832
+      },
+      "name": "family-check",
+      "process_id": 3134,
+      "status": "completed",
+      "stderr": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "size_bytes": 0
+      },
+      "stdout": {
+        "sha256": "606df5400f66c245513f40df4ba453b20fb8441c3ec47c04eb8c253adf76a582",
+        "size_bytes": 121
+      },
+      "timeout_seconds": 60
+    },
+    {
+      "command_sha256": "8227837191668e29c4fb9afecabae01ad08e7ab88c6e8804f7214add05d171de",
+      "entrypoint": "PULSE_safe_pack_v0/tools/build_q4_request_report_v0.py",
+      "exit_code": 1,
+      "failure_code": null,
+      "implementation": {
+        "sha256": "4f6770e6eea81f1626096ce903c515843e7a661c0ca5162ca801aaf77a0ed4d1",
+        "size_bytes": 6921
+      },
+      "name": "q4-produce",
+      "process_id": 3135,
+      "status": "completed",
+      "stderr": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "size_bytes": 0
+      },
+      "stdout": {
+        "sha256": "7a3d387555c4c5892845ce0773b3ac4958073ffcbbcf15cd514853c12d1415b8",
+        "size_bytes": 63
+      },
+      "timeout_seconds": 60
+    },
+    {
+      "command_sha256": "dd7de6223c80a446fb69dff70a2e4af322cbc4f95f437e11aff77e777f864614",
+      "entrypoint": "PULSE_safe_pack_v0/tools/check_q4_request_report_v0.py",
+      "exit_code": 0,
+      "failure_code": null,
+      "implementation": {
+        "sha256": "1abdd7713a1526a202b3304e3eeb1b3baea0d548c25b14f978493c259a93384c",
+        "size_bytes": 9586
+      },
+      "name": "q4-check",
+      "process_id": 3136,
+      "status": "completed",
+      "stderr": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "size_bytes": 0
+      },
+      "stdout": {
+        "sha256": "2e81731db86c88962b40750038cca3c1709178cd0b93e62491ffa8aefff62be9",
+        "size_bytes": 80
+      },
+      "timeout_seconds": 60
+    }
+  ],
+  "tokenization_verification": "MATCH"
+}
