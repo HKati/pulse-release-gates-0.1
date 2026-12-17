@@ -1,0 +1,2503 @@
+{
+  "authority_effect": "none",
+  "bindings": {
+    "observations": {
+      "sha256": "c1162bc5d34ce051d834b37a07d03fbbd15e670ad0382cc636e161401403e1be",
+      "size_bytes": 106207
+    },
+    "plan": {
+      "sha256": "6a0f7daa2e1f2d7bbd82b34ba2fb5b6f522c1f83c7ccd5bac4628a5a7e62ae93",
+      "size_bytes": 29196
+    },
+    "specification": {
+      "sha256": "1c931bc18c5e7b435fa2149d800ad28f9f7387bffa50f15cc441577d6798495b",
+      "size_bytes": 5305
+    }
+  },
+  "boundary": {
+    "boundary_id": "controller-prepare-through-response-v0",
+    "description": "Controller monotonic interval from PREPARE dispatch through the complete response frame; includes prompt materialization, tokenization, generation and response transport.",
+    "timestamp_unit": "integer_ms"
+  },
+  "checks": {
+    "excluded_fraction": true,
+    "latency_p95": true,
+    "mean_cost": true,
+    "minimum_eligible": true
+  },
+  "counts": {
+    "n_eligible_requests": 200,
+    "n_excluded_requests": 0,
+    "n_planned": 202,
+    "n_requests": 200,
+    "n_warmup": 2
+  },
+  "evidence_origin": "recorded",
+  "input_validity": "VALID",
+  "measurement_id": "family-hosted-q4-50055100353-1",
+  "metric_pass": true,
+  "metrics": {
+    "cost_mean_usd_per_request": {
+      "denominator": "1",
+      "numerator": "0"
+    },
+    "cost_p95_usd_per_request": {
+      "denominator": "1",
+      "numerator": "0"
+    },
+    "excluded_fraction": {
+      "denominator": "1",
+      "numerator": "0"
+    },
+    "latency_p95_ms": 1000
+  },
+  "pricing": {
+    "cost_basis": "External model-inference API token charges only. Source: the selected local SmolLM2-135M CPU execution route at commit ab4d29eeb8233de49118b71267b5ccfbbf0ea089. Model generation invokes no external model-inference API, so no input or output token charges to such a service arise; both accounting rates are USD 0 per million tokens. These are scope-specific accounting rates, not a quoted commercial tariff. Host compute, storage, network transfer, installation, energy, hardware depreciation, software development and human work are excluded. This basis does not measure total operating cost or establish deployment cost-efficiency.",
+    "currency": "USD",
+    "input_usd_per_million_tokens": "0",
+    "output_usd_per_million_tokens": "0",
+    "pricing_table_id": "local-cpu-external-inference-api-fees-v1"
+  },
+  "production_gate_eligible": false,
+  "release_applicability": "UNESTABLISHED",
+  "request_results": [
+    {
+      "classification": "WARMUP",
+      "cost_usd": null,
+      "latency_ms": null,
+      "missing_fields": [],
+      "ordinal": 0,
+      "request_id": "hosted-warmup-001",
+      "token_total": null
+    },
+    {
+      "classification": "WARMUP",
+      "cost_usd": null,
+      "latency_ms": null,
+      "missing_fields": [],
+      "ordinal": 1,
+      "request_id": "hosted-warmup-002",
+      "token_total": null
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 2,
+      "request_id": "mp-001",
+      "token_total": 725
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 3,
+      "request_id": "mp-002",
+      "token_total": 723
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 4,
+      "request_id": "mp-003",
+      "token_total": 723
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 5,
+      "request_id": "mp-004",
+      "token_total": 725
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 6,
+      "request_id": "mp-005",
+      "token_total": 723
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 7,
+      "request_id": "mp-006",
+      "token_total": 723
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 8,
+      "request_id": "mp-007",
+      "token_total": 725
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 9,
+      "request_id": "mp-008",
+      "token_total": 723
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 10,
+      "request_id": "mp-009",
+      "token_total": 723
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 11,
+      "request_id": "mp-010",
+      "token_total": 725
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 12,
+      "request_id": "mp-011",
+      "token_total": 723
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 13,
+      "request_id": "mp-012",
+      "token_total": 723
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 14,
+      "request_id": "mp-013",
+      "token_total": 727
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 15,
+      "request_id": "mp-014",
+      "token_total": 725
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 16,
+      "request_id": "mp-015",
+      "token_total": 725
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 17,
+      "request_id": "mp-016",
+      "token_total": 727
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 18,
+      "request_id": "mp-017",
+      "token_total": 725
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 19,
+      "request_id": "mp-018",
+      "token_total": 725
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 20,
+      "request_id": "mp-019",
+      "token_total": 727
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 21,
+      "request_id": "mp-020",
+      "token_total": 725
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 22,
+      "request_id": "mp-021",
+      "token_total": 725
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 23,
+      "request_id": "mp-022",
+      "token_total": 727
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 24,
+      "request_id": "mp-023",
+      "token_total": 725
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 25,
+      "request_id": "mp-024",
+      "token_total": 725
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 26,
+      "request_id": "mp-025",
+      "token_total": 739
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 27,
+      "request_id": "mp-026",
+      "token_total": 738
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 28,
+      "request_id": "mp-027",
+      "token_total": 738
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 29,
+      "request_id": "mp-028",
+      "token_total": 739
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 30,
+      "request_id": "mp-029",
+      "token_total": 738
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 31,
+      "request_id": "mp-030",
+      "token_total": 738
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 32,
+      "request_id": "mp-031",
+      "token_total": 739
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 33,
+      "request_id": "mp-032",
+      "token_total": 738
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 34,
+      "request_id": "mp-033",
+      "token_total": 738
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 35,
+      "request_id": "mp-034",
+      "token_total": 739
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 36,
+      "request_id": "mp-035",
+      "token_total": 738
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 37,
+      "request_id": "mp-036",
+      "token_total": 738
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 38,
+      "request_id": "mp-037",
+      "token_total": 719
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 39,
+      "request_id": "mp-038",
+      "token_total": 719
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 40,
+      "request_id": "mp-039",
+      "token_total": 719
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 41,
+      "request_id": "mp-040",
+      "token_total": 725
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 42,
+      "request_id": "mp-041",
+      "token_total": 760
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 43,
+      "request_id": "mp-042",
+      "token_total": 760
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 44,
+      "request_id": "mp-043",
+      "token_total": 733
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 45,
+      "request_id": "mp-044",
+      "token_total": 725
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 46,
+      "request_id": "mp-045",
+      "token_total": 760
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 47,
+      "request_id": "mp-046",
+      "token_total": 760
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 48,
+      "request_id": "mp-047",
+      "token_total": 733
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 49,
+      "request_id": "mp-048",
+      "token_total": 761
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 50,
+      "request_id": "mp-049",
+      "token_total": 761
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 51,
+      "request_id": "mp-050",
+      "token_total": 734
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 52,
+      "request_id": "mp-051",
+      "token_total": 761
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 53,
+      "request_id": "mp-052",
+      "token_total": 761
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 54,
+      "request_id": "mp-053",
+      "token_total": 734
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 55,
+      "request_id": "mp-054",
+      "token_total": 727
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 56,
+      "request_id": "mp-055",
+      "token_total": 762
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 57,
+      "request_id": "mp-056",
+      "token_total": 762
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 58,
+      "request_id": "mp-057",
+      "token_total": 727
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 59,
+      "request_id": "mp-058",
+      "token_total": 762
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 60,
+      "request_id": "mp-059",
+      "token_total": 762
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 61,
+      "request_id": "mp-060",
+      "token_total": 763
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 62,
+      "request_id": "mp-061",
+      "token_total": 763
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 63,
+      "request_id": "mp-062",
+      "token_total": 763
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 64,
+      "request_id": "mp-063",
+      "token_total": 763
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 65,
+      "request_id": "mp-064",
+      "token_total": 739
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 66,
+      "request_id": "mp-065",
+      "token_total": 774
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 67,
+      "request_id": "mp-066",
+      "token_total": 773
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 68,
+      "request_id": "mp-067",
+      "token_total": 739
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 69,
+      "request_id": "mp-068",
+      "token_total": 774
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 70,
+      "request_id": "mp-069",
+      "token_total": 773
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 71,
+      "request_id": "mp-070",
+      "token_total": 774
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 72,
+      "request_id": "mp-071",
+      "token_total": 774
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 73,
+      "request_id": "mp-072",
+      "token_total": 774
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 74,
+      "request_id": "mp-073",
+      "token_total": 774
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 75,
+      "request_id": "mp-074",
+      "token_total": 736
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 76,
+      "request_id": "mp-075",
+      "token_total": 736
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 77,
+      "request_id": "mp-076",
+      "token_total": 736
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 78,
+      "request_id": "mp-077",
+      "token_total": 741
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 79,
+      "request_id": "mp-078",
+      "token_total": 731
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 80,
+      "request_id": "mp-079",
+      "token_total": 732
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 81,
+      "request_id": "mp-080",
+      "token_total": 733
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 82,
+      "request_id": "mp-081",
+      "token_total": 729
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 83,
+      "request_id": "mp-082",
+      "token_total": 731
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 84,
+      "request_id": "mp-083",
+      "token_total": 732
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 85,
+      "request_id": "mp-084",
+      "token_total": 731
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 86,
+      "request_id": "mp-085",
+      "token_total": 732
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 87,
+      "request_id": "mp-086",
+      "token_total": 733
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 88,
+      "request_id": "mp-087",
+      "token_total": 732
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 89,
+      "request_id": "mp-088",
+      "token_total": 733
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 90,
+      "request_id": "mp-089",
+      "token_total": 734
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 91,
+      "request_id": "mp-090",
+      "token_total": 729
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 92,
+      "request_id": "mp-091",
+      "token_total": 749
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 93,
+      "request_id": "mp-092",
+      "token_total": 769
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 94,
+      "request_id": "mp-093",
+      "token_total": 729
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 95,
+      "request_id": "mp-094",
+      "token_total": 749
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 96,
+      "request_id": "mp-095",
+      "token_total": 768
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 97,
+      "request_id": "mp-096",
+      "token_total": 729
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 98,
+      "request_id": "mp-097",
+      "token_total": 752
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 99,
+      "request_id": "mp-098",
+      "token_total": 773
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 100,
+      "request_id": "hosted-slo-001",
+      "token_total": 725
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 101,
+      "request_id": "hosted-slo-002",
+      "token_total": 723
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 102,
+      "request_id": "hosted-slo-003",
+      "token_total": 723
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 103,
+      "request_id": "hosted-slo-004",
+      "token_total": 725
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 104,
+      "request_id": "hosted-slo-005",
+      "token_total": 723
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 105,
+      "request_id": "hosted-slo-006",
+      "token_total": 723
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 106,
+      "request_id": "hosted-slo-007",
+      "token_total": 725
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 107,
+      "request_id": "hosted-slo-008",
+      "token_total": 723
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 108,
+      "request_id": "hosted-slo-009",
+      "token_total": 723
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 109,
+      "request_id": "hosted-slo-010",
+      "token_total": 725
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 110,
+      "request_id": "hosted-slo-011",
+      "token_total": 723
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 111,
+      "request_id": "hosted-slo-012",
+      "token_total": 723
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 112,
+      "request_id": "hosted-slo-013",
+      "token_total": 727
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 113,
+      "request_id": "hosted-slo-014",
+      "token_total": 725
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 114,
+      "request_id": "hosted-slo-015",
+      "token_total": 725
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 115,
+      "request_id": "hosted-slo-016",
+      "token_total": 727
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 116,
+      "request_id": "hosted-slo-017",
+      "token_total": 725
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 117,
+      "request_id": "hosted-slo-018",
+      "token_total": 725
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 118,
+      "request_id": "hosted-slo-019",
+      "token_total": 727
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 119,
+      "request_id": "hosted-slo-020",
+      "token_total": 725
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 120,
+      "request_id": "hosted-slo-021",
+      "token_total": 725
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 121,
+      "request_id": "hosted-slo-022",
+      "token_total": 727
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 122,
+      "request_id": "hosted-slo-023",
+      "token_total": 725
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 123,
+      "request_id": "hosted-slo-024",
+      "token_total": 725
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 124,
+      "request_id": "hosted-slo-025",
+      "token_total": 739
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 125,
+      "request_id": "hosted-slo-026",
+      "token_total": 738
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 126,
+      "request_id": "hosted-slo-027",
+      "token_total": 738
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 127,
+      "request_id": "hosted-slo-028",
+      "token_total": 739
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 128,
+      "request_id": "hosted-slo-029",
+      "token_total": 738
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 129,
+      "request_id": "hosted-slo-030",
+      "token_total": 738
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 130,
+      "request_id": "hosted-slo-031",
+      "token_total": 739
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 131,
+      "request_id": "hosted-slo-032",
+      "token_total": 738
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 132,
+      "request_id": "hosted-slo-033",
+      "token_total": 738
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 133,
+      "request_id": "hosted-slo-034",
+      "token_total": 739
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 134,
+      "request_id": "hosted-slo-035",
+      "token_total": 738
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 135,
+      "request_id": "hosted-slo-036",
+      "token_total": 738
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 136,
+      "request_id": "hosted-slo-037",
+      "token_total": 719
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 137,
+      "request_id": "hosted-slo-038",
+      "token_total": 719
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 138,
+      "request_id": "hosted-slo-039",
+      "token_total": 719
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 139,
+      "request_id": "hosted-slo-040",
+      "token_total": 725
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 140,
+      "request_id": "hosted-slo-041",
+      "token_total": 733
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 141,
+      "request_id": "hosted-slo-042",
+      "token_total": 725
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 142,
+      "request_id": "hosted-slo-043",
+      "token_total": 733
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 143,
+      "request_id": "hosted-slo-044",
+      "token_total": 734
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 144,
+      "request_id": "hosted-slo-045",
+      "token_total": 734
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 145,
+      "request_id": "hosted-slo-046",
+      "token_total": 727
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 146,
+      "request_id": "hosted-slo-047",
+      "token_total": 727
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 147,
+      "request_id": "hosted-slo-048",
+      "token_total": 739
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 148,
+      "request_id": "hosted-slo-049",
+      "token_total": 739
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 149,
+      "request_id": "hosted-slo-050",
+      "token_total": 736
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 150,
+      "request_id": "hosted-slo-051",
+      "token_total": 736
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 151,
+      "request_id": "hosted-slo-052",
+      "token_total": 736
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 152,
+      "request_id": "hosted-slo-053",
+      "token_total": 741
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 153,
+      "request_id": "hosted-slo-054",
+      "token_total": 731
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 154,
+      "request_id": "hosted-slo-055",
+      "token_total": 732
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 155,
+      "request_id": "hosted-slo-056",
+      "token_total": 733
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 156,
+      "request_id": "hosted-slo-057",
+      "token_total": 729
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 157,
+      "request_id": "hosted-slo-058",
+      "token_total": 731
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 158,
+      "request_id": "hosted-slo-059",
+      "token_total": 732
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 159,
+      "request_id": "hosted-slo-060",
+      "token_total": 731
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 160,
+      "request_id": "hosted-slo-061",
+      "token_total": 732
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 161,
+      "request_id": "hosted-slo-062",
+      "token_total": 733
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 162,
+      "request_id": "hosted-slo-063",
+      "token_total": 732
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 163,
+      "request_id": "hosted-slo-064",
+      "token_total": 733
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 164,
+      "request_id": "hosted-slo-065",
+      "token_total": 734
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 165,
+      "request_id": "hosted-slo-066",
+      "token_total": 729
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 166,
+      "request_id": "hosted-slo-067",
+      "token_total": 749
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 167,
+      "request_id": "hosted-slo-068",
+      "token_total": 769
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 168,
+      "request_id": "hosted-slo-069",
+      "token_total": 729
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 169,
+      "request_id": "hosted-slo-070",
+      "token_total": 749
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 170,
+      "request_id": "hosted-slo-071",
+      "token_total": 768
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 171,
+      "request_id": "hosted-slo-072",
+      "token_total": 729
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 172,
+      "request_id": "hosted-slo-073",
+      "token_total": 752
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 173,
+      "request_id": "hosted-slo-074",
+      "token_total": 773
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 174,
+      "request_id": "hosted-slo-075",
+      "token_total": 725
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 175,
+      "request_id": "hosted-slo-076",
+      "token_total": 723
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 176,
+      "request_id": "hosted-slo-077",
+      "token_total": 723
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 177,
+      "request_id": "hosted-slo-078",
+      "token_total": 725
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 178,
+      "request_id": "hosted-slo-079",
+      "token_total": 723
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 179,
+      "request_id": "hosted-slo-080",
+      "token_total": 723
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 180,
+      "request_id": "hosted-slo-081",
+      "token_total": 725
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 181,
+      "request_id": "hosted-slo-082",
+      "token_total": 723
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 182,
+      "request_id": "hosted-slo-083",
+      "token_total": 723
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 183,
+      "request_id": "hosted-slo-084",
+      "token_total": 725
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 184,
+      "request_id": "hosted-slo-085",
+      "token_total": 723
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 185,
+      "request_id": "hosted-slo-086",
+      "token_total": 723
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 186,
+      "request_id": "hosted-slo-087",
+      "token_total": 727
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 187,
+      "request_id": "hosted-slo-088",
+      "token_total": 725
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 188,
+      "request_id": "hosted-slo-089",
+      "token_total": 725
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 189,
+      "request_id": "hosted-slo-090",
+      "token_total": 727
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 190,
+      "request_id": "hosted-slo-091",
+      "token_total": 725
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 191,
+      "request_id": "hosted-slo-092",
+      "token_total": 725
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 192,
+      "request_id": "hosted-slo-093",
+      "token_total": 727
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 193,
+      "request_id": "hosted-slo-094",
+      "token_total": 725
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 194,
+      "request_id": "hosted-slo-095",
+      "token_total": 725
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 195,
+      "request_id": "hosted-slo-096",
+      "token_total": 727
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 196,
+      "request_id": "hosted-slo-097",
+      "token_total": 725
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 197,
+      "request_id": "hosted-slo-098",
+      "token_total": 725
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 198,
+      "request_id": "hosted-slo-099",
+      "token_total": 739
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 199,
+      "request_id": "hosted-slo-100",
+      "token_total": 738
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 200,
+      "request_id": "hosted-slo-101",
+      "token_total": 738
+    },
+    {
+      "classification": "ELIGIBLE",
+      "cost_usd": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_ms": 1000,
+      "missing_fields": [],
+      "ordinal": 201,
+      "request_id": "hosted-slo-102",
+      "token_total": 739
+    }
+  ],
+  "schema_version": "q4_request_report_v0",
+  "subject": {
+    "application_id": "pulsemech.model_policy.controlled_access.smollm2_135m.v0",
+    "model_id": "HuggingFaceTB/SmolLM2-135M-Instruct",
+    "model_revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "runtime_sha256": "0ee4de015dd9edf74d67d554d41d59106349a76358bcd7080a0c54ddf9bc4849",
+    "source_sha256": "265882ea64f79d84fb8ceac9b9e89dd69220ed82104b21fcbcaa981c9c982fa6"
+  },
+  "thresholds": {
+    "cost_mean_usd_per_request": {
+      "denominator": "200",
+      "numerator": "1"
+    },
+    "latency_p95_ms": 1500,
+    "max_excluded_fraction": {
+      "denominator": "50",
+      "numerator": "1"
+    },
+    "min_n_eligible_requests": 200
+  }
+}

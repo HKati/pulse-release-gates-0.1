@@ -1,0 +1,155 @@
+{
+  "record_type": "local_recorded_reconstruction_audit_v0",
+  "run_id": "50055100353",
+  "run_attempt": 1,
+  "replays": [
+    {
+      "checker": "q4",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "/workspace/scratch/cae1683efe74/finite-run2/evidence/source/PULSE_safe_pack_v0/tools/check_q4_request_report_v0.py",
+        "--plan",
+        "/workspace/scratch/cae1683efe74/finite-run2/evidence/postflight/q4-plan.json",
+        "--observations",
+        "/workspace/scratch/cae1683efe74/finite-run2/evidence/postflight/q4-observations.json",
+        "--expected-plan-sha256",
+        "6a0f7daa2e1f2d7bbd82b34ba2fb5b6f522c1f83c7ccd5bac4628a5a7e62ae93",
+        "--expected-observations-sha256",
+        "c1162bc5d34ce051d834b37a07d03fbbd15e670ad0382cc636e161401403e1be",
+        "--report",
+        "/workspace/scratch/cae1683efe74/finite-run2/evidence/postflight/q4-report.json",
+        "--receipt",
+        "/workspace/scratch/cae1683efe74/finite-run2/audits/replay-records/q4-verification.json",
+        "--resources-root",
+        "/workspace/scratch/cae1683efe74/finite-run2/evidence/source"
+      ],
+      "cwd": "/workspace/scratch/cae1683efe74",
+      "python_version": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+      "environment_overrides": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "exit_code": 0,
+      "stdout": {
+        "path": "q4.stdout.bin",
+        "size_bytes": 80,
+        "sha256": "2e81731db86c88962b40750038cca3c1709178cd0b93e62491ffa8aefff62be9"
+      },
+      "stderr": {
+        "path": "q4.stderr.bin",
+        "size_bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "receipt": {
+        "path": "q4-verification.json",
+        "sha256": "4e6a3a5a68f92b4e1b9c00ccfe4146c0ea9e84ee014089f93c9f423b33d9eedc"
+      },
+      "original_receipt": "/workspace/scratch/cae1683efe74/finite-run2/evidence/postflight/q4-verification.json",
+      "receipt_byte_identical_to_hosted": true,
+      "scope": "Recorded-byte reconstruction only. No native containment, model inference, runtime restore or tokenizer replay."
+    },
+    {
+      "checker": "family",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "/workspace/scratch/cae1683efe74/finite-run2/evidence/source/PULSE_safe_pack_v0/tools/check_required_gate_family_report_v0.py",
+        "--observations",
+        "/workspace/scratch/cae1683efe74/finite-run2/evidence/postflight/family-observations.json",
+        "--expected-observations-sha256",
+        "8e18ed4a678d9007e11af94eb353365e17371b57fcb45d5cf7757dd9f201418c",
+        "--resources-root",
+        "/workspace/scratch/cae1683efe74/finite-run2/evidence/source",
+        "--report",
+        "/workspace/scratch/cae1683efe74/finite-run2/evidence/postflight/family-report.json",
+        "--receipt",
+        "/workspace/scratch/cae1683efe74/finite-run2/audits/replay-records/family-verification.json"
+      ],
+      "cwd": "/workspace/scratch/cae1683efe74",
+      "python_version": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+      "environment_overrides": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "exit_code": 0,
+      "stdout": {
+        "path": "family.stdout.bin",
+        "size_bytes": 121,
+        "sha256": "606df5400f66c245513f40df4ba453b20fb8441c3ec47c04eb8c253adf76a582"
+      },
+      "stderr": {
+        "path": "family.stderr.bin",
+        "size_bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "receipt": {
+        "path": "family-verification.json",
+        "sha256": "7dbfe6e8c1e75f282ca1c14b38378cab5c531b2e5c609fd236c0d74320287572"
+      },
+      "original_receipt": "/workspace/scratch/cae1683efe74/finite-run2/evidence/postflight/family-verification.json",
+      "receipt_byte_identical_to_hosted": true,
+      "scope": "Recorded-byte reconstruction only. No native containment, model inference, runtime restore or tokenizer replay."
+    },
+    {
+      "checker": "projection",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "/workspace/scratch/cae1683efe74/finite-run2/evidence/source/PULSE_safe_pack_v0/tools/check_required_gate_acquisition_projection_v0.py",
+        "--source-root",
+        "/workspace/scratch/cae1683efe74/finite-run2/evidence/source",
+        "--prelaunch",
+        "/workspace/scratch/cae1683efe74/finite-run2/evidence/prelaunch.json",
+        "--expected-prelaunch-sha256",
+        "c45c522f5a267f1b36f1121e9da034faf183f5acaf4cac758f89ed9e530fc29a",
+        "--transcript",
+        "/workspace/scratch/cae1683efe74/finite-run2/evidence/capture.json",
+        "--expected-transcript-sha256",
+        "2fab5d4f246ab18b62f820af30e75dc390d4df85192c7a8fa45d8ec41dadc66d",
+        "--family",
+        "/workspace/scratch/cae1683efe74/finite-run2/evidence/postflight/family-observations.json",
+        "--expected-family-sha256",
+        "8e18ed4a678d9007e11af94eb353365e17371b57fcb45d5cf7757dd9f201418c",
+        "--q4-plan",
+        "/workspace/scratch/cae1683efe74/finite-run2/evidence/postflight/q4-plan.json",
+        "--expected-q4-plan-sha256",
+        "6a0f7daa2e1f2d7bbd82b34ba2fb5b6f522c1f83c7ccd5bac4628a5a7e62ae93",
+        "--q4-observations",
+        "/workspace/scratch/cae1683efe74/finite-run2/evidence/postflight/q4-observations.json",
+        "--expected-q4-observations-sha256",
+        "c1162bc5d34ce051d834b37a07d03fbbd15e670ad0382cc636e161401403e1be",
+        "--out",
+        "/workspace/scratch/cae1683efe74/finite-run2/audits/replay-records/projection-verification.json"
+      ],
+      "cwd": "/workspace/scratch/cae1683efe74",
+      "python_version": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+      "environment_overrides": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "exit_code": 0,
+      "stdout": {
+        "path": "projection.stdout.bin",
+        "size_bytes": 55,
+        "sha256": "743e5cac0a3193c4bf8cf0d8978ce786785d36373202b1c07393ca39595e57a8"
+      },
+      "stderr": {
+        "path": "projection.stderr.bin",
+        "size_bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "receipt": {
+        "path": "projection-verification.json",
+        "sha256": "c81a1dbd5589dc9c8b4aad6f03c5767ad1cce5b742da4bd68c83fe5da89b3662"
+      },
+      "original_receipt": "/workspace/scratch/cae1683efe74/finite-run2/evidence/postflight/projection-verification.json",
+      "receipt_byte_identical_to_hosted": true,
+      "scope": "Recorded-byte reconstruction only. No native containment, model inference, runtime restore or tokenizer replay."
+    }
+  ],
+  "generated_pycache_cleanup": [
+    "source/PULSE_safe_pack_v0/tools/__pycache__/required_gate_family_io_v0.cpython-312.pyc",
+    "source/PULSE_safe_pack_v0/tools/__pycache__/required_gate_acquisition_io_v0.cpython-312.pyc",
+    "source/PULSE_safe_pack_v0/tools/__pycache__/q4_request_io_v0.cpython-312.pyc",
+    "source/PULSE_safe_pack_v0/tools/__pycache__/q3_native_runtime_v1.cpython-312.pyc",
+    "source/PULSE_safe_pack_v0/tools/__pycache__/q3_native_capture_contract_v1.cpython-312.pyc"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "authority_effect": "none",
+  "independently_expected_report_sha256": "a75736686b6edac525bba45373b794368d9b2e56bdc0579fb2aa646dfe86a408",
+  "metric_pass": false,
+  "production_gate_eligible": false,
+  "release_applicability": "UNESTABLISHED",
+  "report_sha256": "a75736686b6edac525bba45373b794368d9b2e56bdc0579fb2aa646dfe86a408",
+  "schema_version": "q4_request_verification_v0",
+  "verification_result": "MATCH"
+}

@@ -1,0 +1,27 @@
+{
+  "authority_effect": "none",
+  "checked_family_occurrences": 98,
+  "checked_model_requests": 202,
+  "checked_sanitizer_applications": 16,
+  "execution_authentication": "UNESTABLISHED",
+  "prelaunch_sha256": "c45c522f5a267f1b36f1121e9da034faf183f5acaf4cac758f89ed9e530fc29a",
+  "projection_verification": "MATCH",
+  "projections": {
+    "family_observations": {
+      "sha256": "8e18ed4a678d9007e11af94eb353365e17371b57fcb45d5cf7757dd9f201418c",
+      "size_bytes": 1460112
+    },
+    "q4_observations": {
+      "sha256": "c1162bc5d34ce051d834b37a07d03fbbd15e670ad0382cc636e161401403e1be",
+      "size_bytes": 106207
+    },
+    "q4_plan": {
+      "sha256": "6a0f7daa2e1f2d7bbd82b34ba2fb5b6f522c1f83c7ccd5bac4628a5a7e62ae93",
+      "size_bytes": 29196
+    }
+  },
+  "record_type": "required_gate_acquisition_projection_verification_v0",
+  "release_applicability": "UNESTABLISHED",
+  "schema_version": 1,
+  "transcript_sha256": "2fab5d4f246ab18b62f820af30e75dc390d4df85192c7a8fa45d8ec41dadc66d"
+}

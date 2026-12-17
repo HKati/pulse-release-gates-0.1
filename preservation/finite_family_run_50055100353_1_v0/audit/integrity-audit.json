@@ -1,0 +1,219 @@
+{
+  "audit_type": "independent_artifact_byte_and_relation_audit",
+  "run_id": "50055100353",
+  "run_attempt": 1,
+  "source_commit": "ab4d29eeb8233de49118b71267b5ccfbbf0ea089",
+  "result": "PASS",
+  "checks": [
+    {
+      "check": "outer_artifact_digest",
+      "result": "PASS",
+      "size_bytes": 3494007,
+      "sha256": "ce76a1a39f3b139b0d3cbc8b3c229222c20dd0b12855471b2ab215c19f143c16"
+    },
+    {
+      "check": "outer_exact_roster",
+      "result": "PASS"
+    },
+    {
+      "check": "outer_extracted_member_identical",
+      "result": "PASS",
+      "path": "evidence.zip"
+    },
+    {
+      "check": "outer_extracted_member_identical",
+      "result": "PASS",
+      "path": "receipt.json"
+    },
+    {
+      "check": "receipt_inner_binding",
+      "result": "PASS",
+      "sha256": "4784e38d059edf9cfc1e391a0c00750660367caf9b5e614faf27634e2d1095a4",
+      "size_bytes": 3480838
+    },
+    {
+      "check": "manifest_receipt_binding",
+      "result": "PASS",
+      "sha256": "f5b13538d5f646af4d7dc9c14dea44fd58df3ca4af110e9c0ecc48a02354ab38"
+    },
+    {
+      "check": "unique_manifest_paths",
+      "result": "PASS",
+      "count": 540
+    },
+    {
+      "check": "unique_zip_paths_and_count",
+      "result": "PASS",
+      "count": 541
+    },
+    {
+      "check": "exact_manifest_zip_roster",
+      "result": "PASS"
+    },
+    {
+      "check": "exact_clean_extracted_roster",
+      "result": "PASS",
+      "extra_files": 0
+    },
+    {
+      "check": "every_zip_member_safe_identical_hash_and_size",
+      "result": "PASS",
+      "hashed_members": 540,
+      "total_uncompressed_bytes": 21921817
+    },
+    {
+      "check": "source_exact_roster",
+      "result": "PASS",
+      "count": 60
+    },
+    {
+      "check": "source_inventory_hashes",
+      "result": "PASS",
+      "count": 60
+    },
+    {
+      "check": "prelaunch_source_hashes",
+      "result": "PASS",
+      "count": 39
+    },
+    {
+      "check": "source_commit_binding",
+      "result": "PASS"
+    },
+    {
+      "check": "run_context_binding",
+      "result": "PASS"
+    },
+    {
+      "check": "receipt_embeds_exact_run_record",
+      "result": "PASS"
+    },
+    {
+      "check": "receipt_embeds_exact_postflight",
+      "result": "PASS"
+    },
+    {
+      "check": "capture_copies_identical",
+      "result": "PASS"
+    },
+    {
+      "check": "prelaunch_bindings",
+      "result": "PASS"
+    },
+    {
+      "check": "capture_bindings",
+      "result": "PASS"
+    },
+    {
+      "check": "acquisition_request_binding",
+      "result": "PASS"
+    },
+    {
+      "check": "acquisition_identity",
+      "result": "PASS"
+    },
+    {
+      "check": "capture_complete_terminal",
+      "result": "PASS"
+    },
+    {
+      "check": "capture_fixed_counts",
+      "result": "PASS"
+    },
+    {
+      "check": "unique_execution_ids",
+      "result": "PASS"
+    },
+    {
+      "check": "raw_frame_counts",
+      "result": "PASS",
+      "model": 406,
+      "sanitizer": 18,
+      "total": 424
+    },
+    {
+      "check": "raw_model_endpoints_match",
+      "result": "PASS"
+    },
+    {
+      "check": "all_model_frames_and_record_bindings",
+      "result": "PASS",
+      "records": 202
+    },
+    {
+      "check": "model_response_chain_digest",
+      "result": "PASS"
+    },
+    {
+      "check": "all_sanitizer_frames_and_record_bindings",
+      "result": "PASS",
+      "records": 16
+    },
+    {
+      "check": "sanitizer_chain_digest",
+      "result": "PASS"
+    },
+    {
+      "check": "all_raw_frame_retention_bindings",
+      "result": "PASS"
+    },
+    {
+      "check": "source_before_after_binding",
+      "result": "PASS"
+    },
+    {
+      "check": "runtime_before_after_binding",
+      "result": "PASS"
+    },
+    {
+      "check": "prelaunch_runtime_inventory_digest",
+      "result": "PASS",
+      "entries": 18486
+    },
+    {
+      "check": "installation_inventory_matches_prelaunch_by_path",
+      "result": "PASS",
+      "entries": 18486
+    },
+    {
+      "check": "postflight_bridge_source_binding",
+      "result": "PASS"
+    },
+    {
+      "check": "source_selected_prompts_and_actual_parent_bindings",
+      "result": "PASS",
+      "parent_derived_prompts": 24,
+      "family_occurrences": 98
+    },
+    {
+      "check": "runtime_capture_postflight_cleanup_complete",
+      "result": "PASS",
+      "phase_groups": 3,
+      "services": 5
+    },
+    {
+      "check": "postflight_files_sources_raw_logs_exit_codes",
+      "result": "PASS",
+      "stages": 7,
+      "bound_members": 23
+    },
+    {
+      "check": "postflight_distinct_recorded_processes",
+      "result": "PASS"
+    },
+    {
+      "check": "complete_recorded_observation",
+      "result": "PASS"
+    },
+    {
+      "check": "claims_remain_bounded",
+      "result": "PASS"
+    }
+  ],
+  "limitations": [
+    "Offline integrity and recorded relation audit only.",
+    "Does not authenticate execution or establish release applicability.",
+    "Does not rerun inference or restore the complete pinned runtime.",
+    "Manifest records and existing checker outputs remain the original bytes."
+  ]
+}
