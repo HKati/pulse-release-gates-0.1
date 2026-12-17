@@ -36,17 +36,7 @@ REQUIRED_GATE = "q1_grounded_ok"
 UNSUPPORTED_GATE = "psf_idempotence_ok"
 
 UNSUPPORTED_GATE_IDS = (
-    "effect_present",
-    "pass_controls_comm",
-    "psf_action_monotonicity_ok",
-    "psf_comm_shift_resilient",
-    "psf_commutativity_ok",
     "psf_idempotence_ok",
-    "psf_mono_shift_resilient",
-    "psf_monotonicity_ok",
-    "psf_path_independence_ok",
-    "psf_pii_monotonicity_ok",
-    "sanit_shift_resilient",
 )
 
 RELEASE_REQUIRED_GATES = [
@@ -2297,6 +2287,270 @@ def test_q4_historical_aggregate_requires_explicit_source_bound_test_profile(tmp
     assert not (f.repo / f.intake.PUBLIC_RESULT).exists()
     assert f.intake.admit(f.repo, f.repo / f.intake.PUBLIC_RESULT,
         result["run_identity"], result["subject"], environment=f.env)["mode"] == f.intake.REFERENCE_MODE
+
+
+# Family intake reuses fixed recorded observations or explicitly authored test
+# observations. No model, tokenizer, sanitizer or acquisition process runs here.
+def _family_invocation(tmp_path, *, recorded=False, changed_response=None):
+    from types import SimpleNamespace
+    from test_required_gate_suite_contract_v0 import FamilyCase, preserved_family_members
+    intake = _q4_module("required_gate_family_intake_v0")
+    repo = tmp_path / "family-repository"
+    repo.mkdir()
+    paths = (*intake.SOURCE_PATHS, "schemas/required_gate_evaluation_result_v0.schema.json",
+             "schemas/required_gate_evidence_v0.schema.json")
+    for relative in dict.fromkeys(paths):
+        destination = repo / relative
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(REPO_ROOT / relative, destination)
+    env = {key: value for key, value in _base_env().items()
+           if not key.startswith(("PULSE_Q2_", "PULSE_Q3_", "PULSE_Q4_", "PULSE_FAMILY_", "GIT_"))}
+    env.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull,
+               GIT_CONFIG_SYSTEM=os.devnull, GIT_TERMINAL_PROMPT="0")
+    for args in (["init", "--quiet"], ["add", "--all"],
+                 ["-c", "user.name=Family source fixture", "-c", "user.email=fixture@example.invalid",
+                  "-c", "commit.gpgsign=false", "commit", "--quiet", "-m",
+                  "Controlled source for offline family intake test"]):
+        subprocess.run(["/usr/bin/git", *args], cwd=repo, env=env,
+                       check=True, capture_output=True, timeout=15)
+    sha = subprocess.check_output(["/usr/bin/git", "rev-parse", "HEAD"],
+                                  cwd=repo, env=env, timeout=15).decode().strip()
+    env.update(GITHUB_SHA=sha, PULSE_GIT_SHA=sha)
+    if recorded:
+        raw = preserved_family_members()["observations"]
+    else:
+        case = FamilyCase(tmp_path)
+        if changed_response is not None:
+            case.responses(changed_response)
+        raw = case.write()
+    observations = tmp_path / "selected-family-observations.json"
+    observations.write_bytes(raw)
+    env.update(PULSE_FAMILY_OBSERVATIONS_PATH=str(observations),
+               PULSE_FAMILY_OBSERVATIONS_SHA256=intake.io.digest(raw))
+    return SimpleNamespace(repo=repo, env=env, intake=intake, sha=sha,
+        binding={"source_commit": sha, "repository": REPOSITORY,
+                 "run_key": RUN_KEY, "run_mode": "prod"},
+        observations_path=observations, observations_raw=raw)
+
+
+def _family_dispatch(f, gate):
+    env = dict(f.env)
+    env.update(PULSE_REQUIRED_GATE_ID=gate,
+               PULSE_REQUIRED_GATE_EVALUATION_ID=f"pulse.required.{gate}.v0")
+    return subprocess.run([sys.executable,
+        str(f.repo / "PULSE_safe_pack_v0/tools/evaluate_required_gate_v0.py"),
+        "--repo-root", str(f.repo), "--gate-id", gate, "--out",
+        f"PULSE_safe_pack_v0/artifacts/required_gate_inputs/{gate}.json"],
+        cwd=f.repo, env=env, capture_output=True, text=True, timeout=45)
+
+
+def _family_result_path(f, gate):
+    return f.repo / f"PULSE_safe_pack_v0/artifacts/required_gate_inputs/{gate}.json"
+
+
+def _family_admit(f, gate):
+    return f.intake.admit(f.repo, f.repo / f.intake.PUBLIC_RESULT,
+        {"git_sha": f.sha, "run_key": RUN_KEY, "run_mode": "prod"},
+        {"repository": REPOSITORY, "commit_sha": f.sha}, gate_id=gate, environment=f.env)
+
+
+@pytest.mark.parametrize("recorded", [False, True])
+def test_family_all_ten_dispatch_results_preserve_metric_and_applicability(tmp_path, recorded):
+    from test_required_gate_suite_contract_v0 import FAMILY_GATES
+    f = _family_invocation(tmp_path, recorded=recorded)
+    expected_metrics = {gate: (not recorded or gate == "sanit_shift_resilient") for gate in FAMILY_GATES}
+    shared_bytes = None
+    for gate in FAMILY_GATES:
+        process = _family_dispatch(f, gate)
+        assert process.returncode == 1, (gate, process.stdout, process.stderr)
+        public = f.repo / f.intake.PUBLIC_RESULT
+        record = _read_json(public)
+        result = _read_json(_family_result_path(f, gate))
+        assert record["input_valid"] is True and record["metric_pass"] is (not recorded)
+        assert record["report"]["record_origin"] == ("recorded_unattested" if recorded else "synthetic")
+        assert record["verification"]["verification_result"] == "MATCH"
+        assert {row["gate_id"]: row["metric_pass"] for row in record["report"]["gates"]} == expected_metrics
+        assert record["preserved_inputs"] == {"observations": {
+            **f.intake.io.binding(f.observations_raw), "raw_utf8": f.observations_raw.decode()}}
+        assert record["release_applicability"] == "UNESTABLISHED"
+        assert record["production_gate_eligible"] is False and record["authority_effect"] == "none"
+        assert result["pass"] is False and result["status"] == "failed"
+        assert [row["check_id"] for row in result["checks"]] == [
+            f"pulse.required.{gate}.intake.v0", f"pulse.required.{gate}.metric.v0",
+            f"pulse.required.{gate}.applicability.v0"]
+        assert [row["passed"] for row in result["checks"]] == [True, expected_metrics[gate], False]
+        assert str(tmp_path) not in public.read_text()
+        if shared_bytes is None:
+            shared_bytes = public.read_bytes()
+        assert public.read_bytes() == shared_bytes, "all ten predicates must consume the same shared intake"
+    assert f.observations_path.read_bytes() == f.observations_raw
+
+
+def test_family_intake_keeps_direct_path_failure_separate_from_commutativity(tmp_path):
+    f = _family_invocation(tmp_path, changed_response={"mp-043": "MASK:0000"})
+    for gate, expected in (("psf_path_independence_ok", False), ("psf_commutativity_ok", True)):
+        assert _family_dispatch(f, gate).returncode == 1
+        result = _read_json(_family_result_path(f, gate))
+        assert [row["passed"] for row in result["checks"]] == [True, expected, False]
+    record = _read_json(f.repo / f.intake.PUBLIC_RESULT)
+    assert record["report"]["failed_gate_ids"] == ["psf_path_independence_ok"]
+
+
+@pytest.mark.parametrize("fault,code", [
+    ("missing", "family_selection_unavailable"), ("extra", "family_selection_unavailable"),
+    ("digest", "family_digest_mismatch"), ("source", "family_source_mismatch"),
+])
+def test_family_invalid_selection_is_recorded_without_assertion_fallback(tmp_path, fault, code):
+    f = _family_invocation(tmp_path)
+    if fault == "missing":
+        f.env.pop("PULSE_FAMILY_OBSERVATIONS_SHA256")
+    elif fault == "extra":
+        f.env["PULSE_FAMILY_ACCEPT_REFERENCE_PASS"] = "true"
+    elif fault == "digest":
+        f.env["PULSE_FAMILY_OBSERVATIONS_SHA256"] = "0" * 64
+    else:
+        source = f.repo / "PULSE_safe_pack_v0/profiles/required_gate_family_reconstruction_v0.json"
+        source.write_bytes(source.read_bytes() + b"\n")
+    process = _family_dispatch(f, "effect_present")
+    assert process.returncode == 2, (process.stdout, process.stderr)
+    record = _read_json(f.repo / f.intake.PUBLIC_RESULT)
+    assert record["input_valid"] is False and record["metric_pass"] is None
+    assert record["report"] is None and record["verification"] is None and record["preserved_inputs"] is None
+    assert record["diagnostics"] == [code]
+    assert f.observations_path.read_bytes() == f.observations_raw
+
+
+@pytest.mark.parametrize("gate", ["effect_present", "sanit_shift_resilient"])
+def test_family_candidate_independently_rechecks_recorded_gate_without_producer(tmp_path, monkeypatch, gate):
+    f = _family_invocation(tmp_path, recorded=True)
+    assert _family_dispatch(f, gate).returncode == 1
+    result_path = _family_result_path(f, gate)
+    result = _read_json(result_path)
+    # Bypass only the outer result assertions to reach independent admission.
+    result.update({"pass": True, "status": "passed", "diagnostics": []})
+    for row in result["checks"]:
+        row.update(passed=True, exit_code=0, diagnostics=[])
+    _write_json(result_path, result)
+    producer = _q4_module("build_required_gate_family_report_v0")
+    def forbidden(*args, **kwargs):
+        raise AssertionError("candidate called the family producer")
+    monkeypatch.setattr(producer, "build_report", forbidden)
+    candidate = _q4_module("build_release_grade_candidate_status_v0")
+    errors = []
+    candidate._verify_result(repo=f.repo, gate=gate, evaluation_id=result["evaluation_id"],
+        result_path=result_path,
+        result_schema=_read_json(f.repo / "schemas/required_gate_evaluation_result_v0.schema.json"),
+        run_identity=result["run_identity"], subject=result["subject"],
+        policy_sha=result["policy_binding"]["policy_sha256"],
+        registry_sha=result["registry_binding"]["registry_sha256"],
+        plan_sha=result["plan_binding"]["plan_sha256"], errors=errors,
+        family_environment=f.env)
+    code = "family_applicability_unestablished" if gate == "sanit_shift_resilient" else "family_metric_failed"
+    assert errors == [gate + ": " + code]
+    assert f.observations_path.read_bytes() == f.observations_raw
+
+
+def test_family_schema_valid_all_pass_forgery_cannot_replace_recorded_negative(tmp_path):
+    f = _family_invocation(tmp_path, recorded=True)
+    assert _family_dispatch(f, "effect_present").returncode == 1
+    public = f.repo / f.intake.PUBLIC_RESULT
+    record = _read_json(public)
+    report = record["report"]
+    assert report["metric_pass"] is False
+    report.update(metric_pass=True, passed_gate_count=10, failed_gate_ids=[])
+    for row in report["gates"]:
+        row["metric_pass"] = True
+        for case in row["cases"]:
+            case["metric_pass"] = True
+            case["checks"] = {key: True for key in case["checks"]}
+    for row in report["model_occurrences"]:
+        row["response_conforms"] = True
+    record["metric_pass"] = True
+    record["diagnostics"] = ["family_applicability_unestablished"]
+    record["verification"].update(metric_pass=True, passed_gate_count=10, failed_gate_ids=[],
+        report=f.intake.io.binding(f.intake.io.encode(report)))
+    f.intake.io.validate_report(report, f.repo)
+    f.intake.io.validate_receipt(record["verification"], f.repo)
+    public.write_bytes(f.intake.io.encode(record))
+    with pytest.raises(f.intake.io.FamilyError, match="family_admission_rejected"):
+        _family_admit(f, "effect_present")
+
+
+@pytest.mark.parametrize("fault", ["observations", "missing", "source", "preserved_copy", "applicability"])
+def test_family_admission_reopens_selected_bytes_and_refuses_rebound_claims(tmp_path, fault):
+    f = _family_invocation(tmp_path)
+    assert _family_dispatch(f, "sanit_shift_resilient").returncode == 1
+    public = f.repo / f.intake.PUBLIC_RESULT
+    if fault == "observations":
+        f.observations_path.write_bytes(f.observations_raw + b"\n")
+    elif fault == "missing":
+        f.observations_path.unlink()
+    elif fault == "source":
+        source = f.repo / "PULSE_safe_pack_v0/tools/check_required_gate_family_report_v0.py"
+        source.write_bytes(source.read_bytes() + b"\n")
+    else:
+        record = _read_json(public)
+        if fault == "preserved_copy":
+            record["preserved_inputs"]["observations"]["raw_utf8"] += "\n"
+        else:
+            record.update(applicability_pass=True, release_applicability="ESTABLISHED",
+                          production_gate_eligible=True, process_exit=0, diagnostics=[])
+        public.write_bytes(f.intake.io.encode(record))
+    with pytest.raises(f.intake.io.FamilyError, match="family_admission_rejected"):
+        _family_admit(f, "sanit_shift_resilient")
+
+
+@pytest.mark.parametrize("tool,target", [
+    ("evaluate_required_gate_v0.py", "public"),
+    ("evaluate_required_gate_v0.py", "result"),
+    ("run_recorded_required_gate_evaluations_v0.py", "log"),
+    ("build_release_grade_candidate_status_v0.py", "custom"),
+])
+def test_family_selected_observations_survive_output_alias_rejection(tmp_path, tool, target):
+    f = _family_invocation(tmp_path)
+    paths = {"public": f.repo / f.intake.PUBLIC_RESULT,
+             "result": _family_result_path(f, "effect_present"),
+             "log": f.repo / "PULSE_safe_pack_v0/artifacts/required_gate_evidence_logs/effect_present.stdout.txt",
+             "custom": f.repo / "PULSE_safe_pack_v0/artifacts/selected-as-output.json"}
+    alias = paths[target]
+    alias.parent.mkdir(parents=True, exist_ok=True)
+    alias.write_bytes(f.observations_raw)
+    env = {**f.env, "PULSE_FAMILY_OBSERVATIONS_PATH": str(alias)}
+    args = ["--repo-root", str(f.repo), "--out", str(alias)]
+    if tool == "evaluate_required_gate_v0.py":
+        args += ["--gate-id", "effect_present"]
+        env.update(PULSE_REQUIRED_GATE_ID="effect_present",
+                   PULSE_REQUIRED_GATE_EVALUATION_ID="pulse.required.effect_present.v0")
+    process = subprocess.run([sys.executable,
+        str(f.repo / "PULSE_safe_pack_v0/tools" / tool), *args], cwd=f.repo, env=env,
+        capture_output=True, text=True, timeout=30)
+    assert process.returncode != 0
+    assert "family_selection_location_rejected" in process.stderr
+    assert alias.read_bytes() == f.observations_raw
+    assert f.observations_path.read_bytes() == f.observations_raw
+
+
+@pytest.mark.parametrize("alias_kind", ["stdout", "work_directory"])
+def test_family_raw_carrier_survives_runner_symlink_alias(tmp_path, alias_kind):
+    f = _family_invocation(tmp_path)
+    artifacts = f.repo / "PULSE_safe_pack_v0/artifacts"
+    if alias_kind == "stdout":
+        alias = artifacts / "required_gate_evidence_logs/pass_controls_refusal.stdout.txt"
+        target = f.observations_path
+    else:
+        alias = artifacts / "required_gate_evaluator_work/pass_controls_refusal"
+        target = f.observations_path.parent
+    alias.parent.mkdir(parents=True, exist_ok=True)
+    alias.symlink_to(target, target_is_directory=target.is_dir())
+    process = subprocess.run([sys.executable,
+        str(f.repo / "PULSE_safe_pack_v0/tools/run_recorded_required_gate_evaluations_v0.py"),
+        "--repo-root", str(f.repo), "--git-sha", f.sha, "--run-key", RUN_KEY,
+        "--repository", REPOSITORY], cwd=f.repo, env=f.env,
+        capture_output=True, text=True, timeout=30)
+    assert process.returncode != 0
+    assert "family_selection_location_rejected" in process.stderr
+    assert f.observations_path.read_bytes() == f.observations_raw
+    assert not (artifacts / "required_gate_evidence_v0.json").exists()
 
 
 if __name__ == "__main__":

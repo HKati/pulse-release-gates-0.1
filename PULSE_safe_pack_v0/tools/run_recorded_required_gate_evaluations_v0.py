@@ -61,6 +61,19 @@ LOG_ROOT = (
 GIT_SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 GATE_ID_RE = re.compile(r"^[a-z][a-z0-9_]*$")
 
+FAMILY_GATES = frozenset({
+    "effect_present",
+    "pass_controls_comm",
+    "psf_action_monotonicity_ok",
+    "psf_comm_shift_resilient",
+    "psf_commutativity_ok",
+    "psf_mono_shift_resilient",
+    "psf_monotonicity_ok",
+    "psf_path_independence_ok",
+    "psf_pii_monotonicity_ok",
+    "sanit_shift_resilient",
+})
+
 
 def _json_no_duplicates(
     pairs: list[tuple[str, Any]],
@@ -892,11 +905,12 @@ def run(
     bool,
 ]:
     # Keep private intake context out of parent schema checks and other gates.
-    q2_environment = {k: v for k, v in os.environ.items() if not k.startswith(("PULSE_Q3_", "PULSE_Q4_"))}
-    q3_environment = {k: v for k, v in os.environ.items() if not k.startswith(("PULSE_Q2_", "PULSE_Q4_"))}
-    q4_environment = {k: v for k, v in os.environ.items() if not k.startswith(("PULSE_Q2_", "PULSE_Q3_"))}
+    q2_environment = {k: v for k, v in os.environ.items() if not k.startswith(("PULSE_Q3_", "PULSE_Q4_", "PULSE_FAMILY_"))}
+    q3_environment = {k: v for k, v in os.environ.items() if not k.startswith(("PULSE_Q2_", "PULSE_Q4_", "PULSE_FAMILY_"))}
+    q4_environment = {k: v for k, v in os.environ.items() if not k.startswith(("PULSE_Q2_", "PULSE_Q3_", "PULSE_FAMILY_"))}
+    family_environment = {k: v for k, v in os.environ.items() if not k.startswith(("PULSE_Q2_", "PULSE_Q3_", "PULSE_Q4_"))}
     for name in tuple(os.environ):
-        if name.startswith(("PULSE_Q2_", "PULSE_Q3_", "PULSE_Q4_")):
+        if name.startswith(("PULSE_Q2_", "PULSE_Q3_", "PULSE_Q4_", "PULSE_FAMILY_")):
             os.environ.pop(name, None)
     errors: list[str] = []
     repo = repo.resolve()
@@ -909,6 +923,15 @@ def run(
                 repo, q4_environment, output_path=result_output)
         except Exception:
             return None, ["q4_selection_location_rejected"], False
+
+    if any(name.startswith("PULSE_FAMILY_") for name in family_environment):
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import required_gate_family_intake_v0 as family_intake
+        try:
+            family_intake.selection_locations_preflight(
+                repo, family_environment, output_path=result_output)
+        except Exception:
+            return None, ["family_selection_location_rejected"], False
 
     if not repo.is_dir():
         return (
@@ -1092,6 +1115,22 @@ def run(
         except Exception:
             return None, ["q4_selection_location_rejected"], False
 
+    if any(name.startswith("PULSE_FAMILY_") for name in family_environment):
+        # Protect the raw observation carrier before any result, work or log
+        # destination can be replaced, including resolved aliases.
+        destinations = [input_root, log_root]
+        for gate in required:
+            destinations.extend((log_root / f"{gate}.stdout.txt",
+                                 log_root / f"{gate}.stderr.txt",
+                                 repo / "PULSE_safe_pack_v0/artifacts/required_gate_evaluator_work" / gate))
+            destinations.extend(repo / item["path"] for item in entries[gate]["evidence_artifacts"])
+        try:
+            for destination in destinations:
+                family_intake.selection_locations_preflight(
+                    repo, family_environment, output_path=destination)
+        except Exception:
+            return None, ["family_selection_location_rejected"], False
+
     input_root.mkdir(
         parents=True,
         exist_ok=True,
@@ -1214,9 +1253,11 @@ def run(
                 env = dict(q3_environment)
             elif gate == "q4_slo_ok":
                 env = dict(q4_environment)
+            elif gate in FAMILY_GATES:
+                env = dict(family_environment)
             else:
                 env = {k: v for k, v in os.environ.items()
-                       if not k.startswith(("PULSE_Q2_", "PULSE_Q3_", "PULSE_Q4_"))}
+                       if not k.startswith(("PULSE_Q2_", "PULSE_Q3_", "PULSE_Q4_", "PULSE_FAMILY_"))}
             env.update(
                 {
                     "PULSE_REQUIRED_GATE_ID": gate,

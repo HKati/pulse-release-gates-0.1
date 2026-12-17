@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Integrate [finite family intake and independent candidate admission](docs/compute/PULSEMECH_REQUIRED_GATE_FAMILY_INTAKE_v0.md).
+  Reuse one explicitly selected original carrier for ten existing predicates,
+  preserve their separate metrics and independently reconstruct candidate
+  evidence without the producer. Keep nine recorded model failures, the
+  sanitizer metric success and unestablished release applicability. Coordinate
+  dispatcher, runner, candidate validation, current source closures and existing
+  regressions. All nineteen gates remain required; native idempotence alone
+  retains its unsupported classification. Perform no new acquisition and retain
+  the original Step 5C/5D acceptance obligations.
+
 - Add [endpoint participation and order-sensitive targets](docs/PULSEMECH_EXTRAPARADOX_ENDPOINT_PARTICIPATION_AND_ORDER_v0.md)
   in the original reversible ten-state component. Prove the exact selected-count
   spectrum, sharp nonnegative weighted minima and the endpoint classification

@@ -3084,3 +3084,45 @@ The recorded negative cannot substitute for the original successful Step 5C/5D
 reference. Its source, metric failures and historical Q2/Q3 results are retained.
 Q5 remains the final proof stage; resource Step 6 and promotion Step 7 remain
 separate. Issue #2879 stays open.
+
+
+## 25. Shared finite family intake and independent candidate admission
+
+The [family intake contract](PULSEMECH_REQUIRED_GATE_FAMILY_INTAKE_v0.md)
+connects the ten existing finite predicates to the required-gate evaluator and
+candidate builder. One explicitly selected original observations carrier supplies
+the complete 98 model occurrences and 16 sanitizer applications. Each predicate
+retains separate input, metric and release-applicability checks. No new model
+or sanitizer execution occurs.
+
+Candidate admission reopens the original selected bytes, verifies the current
+source closure and reconstructs the complete report through the independent
+checker without calling the producer. Canonical full-record comparison rejects
+altered reports, changed input/source bytes and forged applicability claims.
+The current evaluator identity does not replace the historical acquisition
+identity. Selected inputs are protected before runner/evaluator/candidate cleanup.
+
+The active partition is **five generic recipes + three individual Q2/Q3/Q4
+intakes + ten predicates through one shared family intake + one unsupported
+native idempotence requirement = nineteen required gates**. Both unsupported
+classifications now contain only `psf_idempotence_ok`. The policy, thresholds,
+evaluation-plan roster and four additional release-required duties remain intact.
+
+The preserved run `50055100353/1` independently reconstructs to its original
+family report: nine model-predicate FAILs, sanitizer PASS and aggregate FAIL.
+The sanitizer's metric is not replaced by the aggregate result. Its unestablished
+release applicability still blocks admission. Historical Q2/Q3 outcomes, the Q4
+FAIL at 5392 ms p95 and the earlier incomplete acquisition remain unchanged.
+Recorded-unattested and synthetic carriers remain non-authoritative.
+
+The current/local-R2/public-R2 source rosters are 131/139/144; current prepared
+carriers contain 136/145 members. Both plan implementations and their source pins
+move together. The historical 60-role profile remains exact. Regressions extend
+existing registered files; the 190/43 test manifests remain unchanged.
+
+This closes the shared calculation-to-intake software connection. It does not
+turn the preserved negatives into a successful release reference or establish
+the outstanding subject/run application relation. Original Step 5C I/E and
+Step 5D R/C acceptance remain open under #2879. Q5 remains the last proof stage;
+resource Step 6 and promotion Step 7 remain separate. Earlier sections and their
+source-bound counts retain their original checkpoint meanings.

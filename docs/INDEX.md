@@ -180,6 +180,10 @@ does not freeze the operational suite. Original Step 5C/5D acceptance is retaine
 
 ### Finite required-gate family reconstruction — current implementation
 
+This entry records the original standalone checkpoint. The later
+[shared intake](#finite-family-intake-and-independent-candidate-admission)
+connects its existing calculation to the required-gate path.
+
 [Calculation and independent reconstruction](compute/PULSEMECH_REQUIRED_GATE_FAMILY_RECONSTRUCTION_v0.md) ·
 [Selected reconstruction profile](../PULSE_safe_pack_v0/profiles/required_gate_family_reconstruction_v0.json)
 
@@ -227,9 +231,30 @@ Q4 p95 is 5392 ms against 1500 ms; nine model predicates fail and the sanitizer
 predicate passes. Preserve both aggregate FAIL results, hosted MATCH receipts,
 three byte-identical local checker replays and two rejected forged PASS reports.
 Execution authentication, release applicability and original Step 5C/5D
-acceptance remain unestablished. The active gate partition is unchanged.
+acceptance remain unestablished. This preservation checkpoint leaves the active
+gate partition unchanged; the later intake connection is recorded below.
+
+### Finite family intake and independent candidate admission
+
+[Intake and admission contract](compute/PULSEMECH_REQUIRED_GATE_FAMILY_INTAKE_v0.md) ·
+[Selected intake profile](../PULSE_safe_pack_v0/profiles/required_gate_family_intake_v0.json) ·
+[Current readiness checkpoint](compute/PULSEMECH_COMPUTE_REFERENCE_READINESS_v0.md#25-shared-finite-family-intake-and-independent-candidate-admission)
+
+Use one explicitly selected original observations carrier for ten separate
+required predicates. Independently reconstruct candidate evidence without the
+producer, preserve original raw bytes and keep each predicate's metric separate
+from release applicability. The recorded nine model FAILs and sanitizer PASS
+remain unchanged. The current partition is five generic recipes, three individual
+Q2/Q3/Q4 intakes, ten gates through one shared family intake and one unsupported
+native idempotence requirement. All nineteen gates remain required. No new
+acquisition, established release applicability or full Step 5C/5D acceptance is
+claimed; resource Step 6 and promotion Step 7 remain separate.
 
 ### Q4 request evidence — current implementation
+
+See also the later [shared family intake](#finite-family-intake-and-independent-candidate-admission)
+for the current required-gate partition. The Q4 checkpoint below retains its
+original implementation scope.
 
 [Request calculation and independent admission contract](compute/PULSEMECH_Q4_REQUEST_EVIDENCE_v0.md) ·
 [Canonical Q4 specification](../metrics/specs/q4_slo_v0.yml) ·
@@ -782,7 +807,7 @@ Read these documents in this order:
   work. Synthetic result examples are specification material, not observed
   language measurements; `authority_effect = none`.
 - [compute/PULSEMECH_COMPUTE_BINDING_AND_TRANSITION_EFFICIENCY_DESIGN_v0.md](compute/PULSEMECH_COMPUTE_BINDING_AND_TRANSITION_EFFICIENCY_DESIGN_v0.md) — **Current implementation and completed bounded proof.** Detailed compute contracts, completed Step 3G automation and regressions, exact historical Step 4A capture, bounded Step 4B preservation, accepted Step 5A runtime-bound construction and the completed Step 5B owner-dispatched six-process reference with exact preservation and source-bound replay; whole-runtime observation, complete Step 5 closure and later measurement remain separate.  
-- [compute/PULSEMECH_COMPUTE_REFERENCE_READINESS_v0.md](compute/PULSEMECH_COMPUTE_REFERENCE_READINESS_v0.md#20-q4-request-evidence-and-independent-admission) — **Current Q4 request-evidence integration and preserved implementation history.** Section 20 records per-request reconstruction, independent admission and the five-recipe/three-intake/eleven-unsupported partition. Section 19 preserves the Q3 checkpoint; the [earlier tokenizer checkpoint](compute/PULSEMECH_COMPUTE_REFERENCE_READINESS_v0.md#13-recorded-q2-1-native-tokenizer-and-canonical-replay-checkpoint) and historical bytes retain their original scope. Actual Q4 measurement, current-release applicability and full Step 5C/5D remain open; #2879 remains open.
+- [compute/PULSEMECH_COMPUTE_REFERENCE_READINESS_v0.md](compute/PULSEMECH_COMPUTE_REFERENCE_READINESS_v0.md#25-shared-finite-family-intake-and-independent-candidate-admission) — **Current shared family intake and preserved implementation history.** Section 25 records independent candidate reconstruction and the five-recipe/three-individual-intake/ten-family-gate/one-unsupported partition. Section 24 preserves the actual Q4 and family negative; sections 19–20 retain the Q3/Q4 integration checkpoints. The [earlier tokenizer checkpoint](compute/PULSEMECH_COMPUTE_REFERENCE_READINESS_v0.md#13-recorded-q2-1-native-tokenizer-and-canonical-replay-checkpoint) and historical bytes retain their original scope. Current-release applicability and full Step 5C/5D remain open; #2879 remains open.
 - [compute/PULSEMECH_Q2_RELEASE_HOST_TOKENIZER_CONTRACT_v0.md](compute/PULSEMECH_Q2_RELEASE_HOST_TOKENIZER_CONTRACT_v0.md) — **Implementation contract with recorded bounded Q2-1 reference.** Closed tokenizer-only source/input/projection/result contracts, four isolated occurrences, preserved historical 49/50 FAIL, separate canonical replay and the reviewed owner-run procedure. The recorded checkpoint preserves earlier rejected runs; full model/worker/release-host verification and authority remain separate.
 - [compute/PULSEMECH_Q2_RELEASE_HOST_WORKER_CONTRACT_v0.md](compute/PULSEMECH_Q2_RELEASE_HOST_WORKER_CONTRACT_v0.md) — **Strict v0 implementation contract.** Combined Q2-2/Q2-3 fixed-capsule worker, explicit owner execution/retention consent, independent checks and fail-closed custody. The later acquisition used the explicit v1 extension, not strict historical-platform equality;
   see [section 16](compute/PULSEMECH_COMPUTE_REFERENCE_READINESS_v0.md#16-recorded-q2-2q2-3-native-worker-and-offline-verification-checkpoint). Q2-4 acceptance remains separate.

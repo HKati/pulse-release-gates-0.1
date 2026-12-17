@@ -721,8 +721,13 @@ os.execv(REAL_PYTHON, [REAL_PYTHON, *sys.argv[1:]])
         rejected = set(evidence['gates']) - supported
         assert len(rejected) == 14
         dedicated_intakes = {'q2_consistency_ok', 'q3_fairness_ok', 'q4_slo_ok'}
-        unsupported = rejected - dedicated_intakes
-        assert len(unsupported) == 11
+        family_intakes = {'effect_present', 'pass_controls_comm', 'psf_monotonicity_ok',
+                          'psf_action_monotonicity_ok', 'psf_pii_monotonicity_ok',
+                          'psf_commutativity_ok', 'psf_path_independence_ok',
+                          'psf_mono_shift_resilient', 'psf_comm_shift_resilient',
+                          'sanit_shift_resilient'}
+        unsupported = rejected - dedicated_intakes - family_intakes
+        assert unsupported == {'psf_idempotence_ok'}
         for gate in rejected:
             row = evidence['gates'][gate]
             assert row['value'] is False and row['status'] == 'failed'
@@ -775,16 +780,34 @@ os.execv(REAL_PYTHON, [REAL_PYTHON, *sys.argv[1:]])
                     'pulse.required.q4_slo_ok.applicability.v0']
                 assert [check['passed'] for check in gate_result['checks']] == [False, False, False]
                 assert [check['exit_code'] for check in gate_result['checks']] == [2, None, None]
+            elif gate in family_intakes:
+                # The shared family intake requires an explicit observation
+                # selection; recorded PASS assertions are never a fallback.
+                assert not any(key.startswith('PULSE_FAMILY_') for key in env)
+                metadata = json.loads((root / 'PULSE_safe_pack_v0/artifacts/required_gate_inputs/required_gate_family_intake_v0.json').read_bytes())
+                assert metadata['input_valid'] is False and metadata['metric_pass'] is None
+                assert metadata['applicability_pass'] is False and metadata['process_exit'] == 2
+                assert metadata['diagnostics'] == gate_result['diagnostics'] == ['family_selection_unavailable']
+                assert metadata['preserved_inputs'] is None and metadata['report'] is None
+                assert metadata['verification'] is None
+                assert metadata['release_applicability'] == 'UNESTABLISHED'
+                assert metadata['production_gate_eligible'] is False and metadata['authority_effect'] == 'none'
+                assert [check['check_id'] for check in gate_result['checks']] == [
+                    f'pulse.required.{gate}.intake.v0',
+                    f'pulse.required.{gate}.metric.v0',
+                    f'pulse.required.{gate}.applicability.v0']
+                assert [check['passed'] for check in gate_result['checks']] == [False, False, False]
+                assert [check['exit_code'] for check in gate_result['checks']] == [2, None, None]
             else:
                 assert any('substantive' in item for item in gate_result['diagnostics']), (gate, gate_result)
         # A separately invoked candidate builder must reject even when an
         # orchestration error tried to continue beyond the recorded nonzero.
         candidate = run('release-grade build non-stubbed prod candidate status', expected=1)
         assert all(repr(gate) in candidate.stderr for gate in unsupported)
-        # The eleven unsupported gates stop full-policy admission before
-        # per-result checks. All three dedicated intakes have invalid-input records
-        # above and must not be relabelled as unsupported by this rejection.
-        for gate in dedicated_intakes:
+        # Idempotence alone remains unsupported and stops full-policy admission
+        # before per-result checks. Every other dedicated intake has an invalid
+        # input record above and must not be relabelled as unsupported.
+        for gate in dedicated_intakes | family_intakes:
             assert f"required gate {gate!r}: substantive" not in candidate.stderr
         assert not (pack / 'artifacts/status.json').exists()
         assert not (pack / 'artifacts/status_baseline.json').exists()
