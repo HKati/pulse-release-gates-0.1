@@ -20118,7 +20118,12 @@ def test_family_intake_dependency_closure_is_explicit_and_keeps_archive_separate
     assert set(module._FAMILY_INTAKE_SOURCE_PINS) == expected
     assert module._CURRENT_SOURCE_ROLES == (
         module.SOURCE_ROLES + module._Q2_ARCHIVED_INTAKE_SOURCE_ROLES +
-        module._Q3_ARCHIVED_INTAKE_SOURCE_ROLES + module._Q4_REQUEST_SOURCE_ROLES + rows)
+        module._Q3_ARCHIVED_INTAKE_SOURCE_ROLES + module._Q4_REQUEST_SOURCE_ROLES + rows + (
+            ('family_archived_input_profile',
+             'PULSE_safe_pack_v0/profiles/required_gate_family_archived_inputs_v0.json'),
+            ('family_archived_input_wrapper',
+             'PULSE_safe_pack_v0/tools/run_archived_required_gate_inputs_v0.py'),
+        ))
     assert len(module.SOURCE_ROLES) == 60
     for roster in (module._CURRENT_SOURCE_ROLES, module._LOCAL_R2_SOURCE_ROLES,
                    module.PUBLIC_R2_SOURCE_ROLES):
