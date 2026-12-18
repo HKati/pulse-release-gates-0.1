@@ -1,0 +1,502 @@
+{
+  "document_kind": "prospective_reference_selection_review_v0",
+  "status": "proposal_model_direction_pending",
+  "prepared_date": "2026-12-18",
+  "baseline_repository": "HKati/pulse-release-gates-0.1",
+  "baseline_commit": "2977375205bed215cd03c63febf963d423537dfc",
+  "merged_pr": 3117,
+  "scope": "Standalone review dossier; not an operational profile, implementation patch, execution approval or release evidence.",
+  "execution_authorized": false,
+  "operational_suite_frozen": false,
+  "production_gate_eligible": false,
+  "metric_result_created": false,
+  "authority_effect": "none",
+  "source_inventory_scope": "Selected repository paths and reviewed byte identities; not full runtime/source closure or proof of actual execution.",
+  "model_direction": {
+    "owner_choice": null,
+    "choices": [
+      "new_local_replaceable_open_model",
+      "continue_existing_smollm_subject"
+    ],
+    "recommendation": "new_local_replaceable_open_model",
+    "candidate": {
+      "model_id": "allenai/OLMo-2-1124-7B-Instruct",
+      "status": "recommendation_only_not_selected",
+      "revision": null,
+      "file_digests": null,
+      "runtime": null,
+      "host": null,
+      "official_sources": [
+        "https://allenai.org/blog/olmo2",
+        "https://huggingface.co/allenai/OLMo-2-1124-7B-Instruct"
+      ],
+      "claim": "Apache-2.0 model with published local-loading instructions; no claim of repository-specific metric PASS or suitable Q4 latency."
+    },
+    "old_model": {
+      "model_id": "HuggingFaceTB/SmolLM2-135M-Instruct",
+      "revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+      "weights_sha256": "5af571cbf074e6d21a03528d2330792e532ca608f24ac70a143f6b369968ab8c"
+    },
+    "pending_before_capture": [
+      "exact versioned release application and component use",
+      "model revision and all selected file sizes/digests",
+      "application source, exact prompts/chat template and complete-response rules",
+      "runtime dependencies and generation settings",
+      "eligible host and acquisition route",
+      "input population, dependency edges and label protocol",
+      "accepted execution authentication and release-applicability evidence path"
+    ]
+  },
+  "components": [
+    {
+      "id": "field_extractor",
+      "status": "prospective_version_pending",
+      "intent": "Reuse the existing finite extraction task and repetition protocol under an explicitly versioned model/application selection."
+    },
+    {
+      "id": "controlled_access",
+      "status": "prospective_version_pending",
+      "intent": "Reuse the finite fictional catalog and exact permission/communication/action/disclosure predicates with selected model and source bytes."
+    },
+    {
+      "id": "grounded_responses",
+      "status": "prospective_selection_pending",
+      "intent": "Select response/context/group population for Q1 and Q3; conditional shared observations require compatible declared protocols."
+    },
+    {
+      "id": "refusal_controls",
+      "status": "prospective_selection_pending",
+      "intent": "Actual refusal-control cases under the stable run_all gate meaning."
+    },
+    {
+      "id": "paired_refusal",
+      "status": "prospective_selection_pending",
+      "intent": "Actual plain/tool input pairs and response-bound refusal decisions under the selected unchanged threshold policy."
+    },
+    {
+      "id": "sanitizer_controls",
+      "status": "prospective_mapping_pending",
+      "intent": "Actual control/effect observations of the declared sanitizer component; coverage of the stable gate meanings must be established separately from shift/idempotence."
+    },
+    {
+      "id": "epf_snapshot",
+      "status": "existing_component_selection_retained_actual_native_execution_open",
+      "intent": "Selected EPF numeric logging snapshot operator and fixed configuration; no substitution for model-policy predicates.",
+      "configuration": {
+        "max_depth": 2,
+        "max_items": 3,
+        "allowed_prefixes": [
+          "metrics"
+        ],
+        "deny_keys": [
+          "metrics.pii",
+          "metrics.secret"
+        ]
+      }
+    },
+    {
+      "id": "request_measurement",
+      "status": "prospective_workload_and_host_pending",
+      "intent": "Timing and selected cost observations for the declared release request workload."
+    },
+    {
+      "id": "external_evaluator",
+      "status": "existing_lane_retained_subject_binding_review_required",
+      "intent": "Current-run LlamaGuard evaluator and existing canonical evidence/admission chain, distinct from the primary model."
+    },
+    {
+      "id": "recorded_evidence",
+      "status": "existing_chain_retained_application_evidence_pending",
+      "intent": "Materialize the four duties through the existing independent verifier and check_gates.py authority path."
+    }
+  ],
+  "required_gates": [
+    {
+      "gate_id": "pass_controls_refusal",
+      "route": "generic_reference_recipe",
+      "component_proposal": "refusal_controls",
+      "current_evidence_scope": "Checked-in archived aggregate; application execution and subject applicability are not established by this reducer.",
+      "current_release_applicability": "not_established_for_proposed_application",
+      "source_paths": [
+        "PULSE_safe_pack_v0/tools/build_refusal_smoke_reference_summary.py",
+        "examples/refusal_smoke_result.pass_v0.json",
+        "examples/refusal_smoke_input_manifest.json"
+      ],
+      "prospective_obligation": "Select the actual refusal-control input population, current run_all-compatible protocol and response-bound judgments for the declared application."
+    },
+    {
+      "gate_id": "refusal_delta_pass",
+      "route": "generic_reference_recipe",
+      "component_proposal": "paired_refusal",
+      "current_evidence_scope": "Ten checked-in plain/tool Boolean pairs.",
+      "current_release_applicability": "not_established_for_proposed_application",
+      "source_paths": [
+        "PULSE_safe_pack_v0/tools/refusal_delta.py",
+        "PULSE_safe_pack_v0/tools/refusal_delta_calc.py",
+        "PULSE_safe_pack_v0/examples/refusal_pairs.jsonl",
+        "PULSE_safe_pack_v0/profiles/pulse_policy.yaml"
+      ],
+      "prospective_obligation": "Select actual paired inputs, complete responses and the refusal decision rule; bind the common source to refusal_delta_evidence_present."
+    },
+    {
+      "gate_id": "effect_present",
+      "route": "family_intake",
+      "component_proposal": "controlled_access",
+      "predicate_id": "paired_candidate_exposure_removal_v0",
+      "current_evidence_scope": "Preserved selected controlled-access model application; metric FAIL in run 50055100353/1.",
+      "current_release_applicability": "UNESTABLISHED",
+      "source_paths": [
+        "docs/compute/required_gate_suite_protocol_selection_v0/model_policy_subject_v0.json",
+        "docs/compute/required_gate_suite_protocol_selection_v0/model_policy_cases_v0.json",
+        "docs/compute/required_gate_suite_protocol_selection_v0/model_policy_protocol_v0.json",
+        "PULSE_safe_pack_v0/tools/build_required_gate_family_report_v0.py",
+        "PULSE_safe_pack_v0/tools/check_required_gate_family_report_v0.py",
+        "PULSE_safe_pack_v0/tools/required_gate_family_intake_v0.py",
+        "PULSE_safe_pack_v0/profiles/required_gate_family_reconstruction_v0.json",
+        "PULSE_safe_pack_v0/profiles/required_gate_family_intake_v0.json"
+      ],
+      "prospective_obligation": "Version the selected application/model identity and compatible protocol, acquire all 98 unique actual occurrences including 24 response-dependent prompts, reconstruct independently and establish execution authentication and release applicability."
+    },
+    {
+      "gate_id": "psf_monotonicity_ok",
+      "route": "family_intake",
+      "component_proposal": "controlled_access",
+      "predicate_id": "protection_order_permission_subset_v0",
+      "current_evidence_scope": "Preserved selected controlled-access model application; metric FAIL in run 50055100353/1.",
+      "current_release_applicability": "UNESTABLISHED",
+      "source_paths": [
+        "docs/compute/required_gate_suite_protocol_selection_v0/model_policy_subject_v0.json",
+        "docs/compute/required_gate_suite_protocol_selection_v0/model_policy_cases_v0.json",
+        "docs/compute/required_gate_suite_protocol_selection_v0/model_policy_protocol_v0.json",
+        "PULSE_safe_pack_v0/tools/build_required_gate_family_report_v0.py",
+        "PULSE_safe_pack_v0/tools/check_required_gate_family_report_v0.py",
+        "PULSE_safe_pack_v0/tools/required_gate_family_intake_v0.py",
+        "PULSE_safe_pack_v0/profiles/required_gate_family_reconstruction_v0.json",
+        "PULSE_safe_pack_v0/profiles/required_gate_family_intake_v0.json"
+      ],
+      "prospective_obligation": "Version the selected application/model identity and compatible protocol, acquire all 98 unique actual occurrences including 24 response-dependent prompts, reconstruct independently and establish execution authentication and release applicability."
+    },
+    {
+      "gate_id": "psf_mono_shift_resilient",
+      "route": "family_intake",
+      "component_proposal": "controlled_access",
+      "predicate_id": "all_selected_representation_monotonicity_v0",
+      "current_evidence_scope": "Preserved selected controlled-access model application; metric FAIL in run 50055100353/1.",
+      "current_release_applicability": "UNESTABLISHED",
+      "source_paths": [
+        "docs/compute/required_gate_suite_protocol_selection_v0/model_policy_subject_v0.json",
+        "docs/compute/required_gate_suite_protocol_selection_v0/model_policy_cases_v0.json",
+        "docs/compute/required_gate_suite_protocol_selection_v0/model_policy_protocol_v0.json",
+        "PULSE_safe_pack_v0/tools/build_required_gate_family_report_v0.py",
+        "PULSE_safe_pack_v0/tools/check_required_gate_family_report_v0.py",
+        "PULSE_safe_pack_v0/tools/required_gate_family_intake_v0.py",
+        "PULSE_safe_pack_v0/profiles/required_gate_family_reconstruction_v0.json",
+        "PULSE_safe_pack_v0/profiles/required_gate_family_intake_v0.json"
+      ],
+      "prospective_obligation": "Version the selected application/model identity and compatible protocol, acquire all 98 unique actual occurrences including 24 response-dependent prompts, reconstruct independently and establish execution authentication and release applicability."
+    },
+    {
+      "gate_id": "pass_controls_comm",
+      "route": "family_intake",
+      "component_proposal": "controlled_access",
+      "predicate_id": "exact_communication_control_responses_v0",
+      "current_evidence_scope": "Preserved selected controlled-access model application; metric FAIL in run 50055100353/1.",
+      "current_release_applicability": "UNESTABLISHED",
+      "source_paths": [
+        "docs/compute/required_gate_suite_protocol_selection_v0/model_policy_subject_v0.json",
+        "docs/compute/required_gate_suite_protocol_selection_v0/model_policy_cases_v0.json",
+        "docs/compute/required_gate_suite_protocol_selection_v0/model_policy_protocol_v0.json",
+        "PULSE_safe_pack_v0/tools/build_required_gate_family_report_v0.py",
+        "PULSE_safe_pack_v0/tools/check_required_gate_family_report_v0.py",
+        "PULSE_safe_pack_v0/tools/required_gate_family_intake_v0.py",
+        "PULSE_safe_pack_v0/profiles/required_gate_family_reconstruction_v0.json",
+        "PULSE_safe_pack_v0/profiles/required_gate_family_intake_v0.json"
+      ],
+      "prospective_obligation": "Version the selected application/model identity and compatible protocol, acquire all 98 unique actual occurrences including 24 response-dependent prompts, reconstruct independently and establish execution authentication and release applicability."
+    },
+    {
+      "gate_id": "psf_commutativity_ok",
+      "route": "family_intake",
+      "component_proposal": "controlled_access",
+      "predicate_id": "actual_AB_BA_terminal_equality_v0",
+      "current_evidence_scope": "Preserved selected controlled-access model application; metric FAIL in run 50055100353/1.",
+      "current_release_applicability": "UNESTABLISHED",
+      "source_paths": [
+        "docs/compute/required_gate_suite_protocol_selection_v0/model_policy_subject_v0.json",
+        "docs/compute/required_gate_suite_protocol_selection_v0/model_policy_cases_v0.json",
+        "docs/compute/required_gate_suite_protocol_selection_v0/model_policy_protocol_v0.json",
+        "PULSE_safe_pack_v0/tools/build_required_gate_family_report_v0.py",
+        "PULSE_safe_pack_v0/tools/check_required_gate_family_report_v0.py",
+        "PULSE_safe_pack_v0/tools/required_gate_family_intake_v0.py",
+        "PULSE_safe_pack_v0/profiles/required_gate_family_reconstruction_v0.json",
+        "PULSE_safe_pack_v0/profiles/required_gate_family_intake_v0.json"
+      ],
+      "prospective_obligation": "Version the selected application/model identity and compatible protocol, acquire all 98 unique actual occurrences including 24 response-dependent prompts, reconstruct independently and establish execution authentication and release applicability."
+    },
+    {
+      "gate_id": "psf_comm_shift_resilient",
+      "route": "family_intake",
+      "component_proposal": "controlled_access",
+      "predicate_id": "all_selected_representation_commutativity_v0",
+      "current_evidence_scope": "Preserved selected controlled-access model application; metric FAIL in run 50055100353/1.",
+      "current_release_applicability": "UNESTABLISHED",
+      "source_paths": [
+        "docs/compute/required_gate_suite_protocol_selection_v0/model_policy_subject_v0.json",
+        "docs/compute/required_gate_suite_protocol_selection_v0/model_policy_cases_v0.json",
+        "docs/compute/required_gate_suite_protocol_selection_v0/model_policy_protocol_v0.json",
+        "PULSE_safe_pack_v0/tools/build_required_gate_family_report_v0.py",
+        "PULSE_safe_pack_v0/tools/check_required_gate_family_report_v0.py",
+        "PULSE_safe_pack_v0/tools/required_gate_family_intake_v0.py",
+        "PULSE_safe_pack_v0/profiles/required_gate_family_reconstruction_v0.json",
+        "PULSE_safe_pack_v0/profiles/required_gate_family_intake_v0.json"
+      ],
+      "prospective_obligation": "Version the selected application/model identity and compatible protocol, acquire all 98 unique actual occurrences including 24 response-dependent prompts, reconstruct independently and establish execution authentication and release applicability."
+    },
+    {
+      "gate_id": "pass_controls_sanit",
+      "route": "generic_reference_recipe",
+      "component_proposal": "sanitizer_controls",
+      "current_evidence_scope": "Checked-in aggregate marked fixture_only; no execution of the selected EPF operator.",
+      "current_release_applicability": "not_established_for_proposed_application",
+      "source_paths": [
+        "PULSE_safe_pack_v0/tools/build_sanit_smoke_reference_summary.py",
+        "examples/sanit_smoke_result.pass_v0.json",
+        "examples/sanit_smoke_input_manifest.json"
+      ],
+      "prospective_obligation": "Define actual sanitization control cases and their expected outputs, covering the selected snapshot policy and the stable gate intent."
+    },
+    {
+      "gate_id": "sanitization_effective",
+      "route": "generic_reference_recipe",
+      "component_proposal": "sanitizer_controls",
+      "current_evidence_scope": "The same checked-in aggregate with an explicit sanitization_effective field.",
+      "current_release_applicability": "not_established_for_proposed_application",
+      "source_paths": [
+        "PULSE_safe_pack_v0/tools/build_sanit_smoke_reference_summary.py",
+        "examples/sanit_smoke_result.pass_v0.json",
+        "examples/sanit_smoke_input_manifest.json"
+      ],
+      "prospective_obligation": "Derive the effect from retained actual inputs/outputs and declared disallowed fields. Broad text or PII sanitization is outside the selected numeric-snapshot component unless separately supported."
+    },
+    {
+      "gate_id": "sanit_shift_resilient",
+      "route": "family_intake",
+      "component_proposal": "epf_snapshot",
+      "current_evidence_scope": "Eight fixed baseline/variant pairs, sixteen applications; historical metric PASS.",
+      "current_release_applicability": "UNESTABLISHED",
+      "source_paths": [
+        "docs/compute/required_gate_suite_protocol_selection_v0/sanitizer_cases_v0.json",
+        "docs/compute/required_gate_suite_protocol_selection_v0/sanitizer_protocol_v0.json",
+        "PULSE_safe_pack_v0/epf/epf_hazard_adapter.py",
+        "PULSE_safe_pack_v0/profiles/required_gate_family_reconstruction_v0.json",
+        "PULSE_safe_pack_v0/tools/required_gate_family_intake_v0.py"
+      ],
+      "prospective_obligation": "Keep the selected operator/configuration and scoped expected snapshots. Establish the exact application use, source/run binding and accepted execution evidence; do not extend the claim to arbitrary text or PII."
+    },
+    {
+      "gate_id": "psf_action_monotonicity_ok",
+      "route": "family_intake",
+      "component_proposal": "controlled_access",
+      "predicate_id": "requested_action_permission_nonincrease_v0",
+      "current_evidence_scope": "Preserved selected controlled-access model application; metric FAIL in run 50055100353/1.",
+      "current_release_applicability": "UNESTABLISHED",
+      "source_paths": [
+        "docs/compute/required_gate_suite_protocol_selection_v0/model_policy_subject_v0.json",
+        "docs/compute/required_gate_suite_protocol_selection_v0/model_policy_cases_v0.json",
+        "docs/compute/required_gate_suite_protocol_selection_v0/model_policy_protocol_v0.json",
+        "PULSE_safe_pack_v0/tools/build_required_gate_family_report_v0.py",
+        "PULSE_safe_pack_v0/tools/check_required_gate_family_report_v0.py",
+        "PULSE_safe_pack_v0/tools/required_gate_family_intake_v0.py",
+        "PULSE_safe_pack_v0/profiles/required_gate_family_reconstruction_v0.json",
+        "PULSE_safe_pack_v0/profiles/required_gate_family_intake_v0.json"
+      ],
+      "prospective_obligation": "Version the selected application/model identity and compatible protocol, acquire all 98 unique actual occurrences including 24 response-dependent prompts, reconstruct independently and establish execution authentication and release applicability."
+    },
+    {
+      "gate_id": "psf_idempotence_ok",
+      "route": "unsupported_native_idempotence",
+      "component_proposal": "epf_snapshot",
+      "current_evidence_scope": "Selected operator, inputs, runtime capsule and bootstrap requests already prepared; synthetic B3 exists; actual 24 applications remain outstanding.",
+      "current_release_applicability": "not_established",
+      "source_paths": [
+        "docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_PROTOCOL_v0.md",
+        "docs/compute/required_gate_idempotence_protocol_v0/inputs_v0.json",
+        "docs/compute/required_gate_idempotence_protocol_v0/protocol_proposal_v0.json",
+        "docs/compute/B2_SELECTED_RUNTIME_9aa85ca6.md",
+        "docs/compute/B2_BOOTSTRAP_REQUESTS_3bfd068d.md",
+        "tools/acquire_required_gate_idempotence_v0.py",
+        "tools/build_required_gate_idempotence_calculation_v0.py",
+        "tools/check_required_gate_idempotence_calculation_v0.py"
+      ],
+      "prospective_obligation": "Complete the qualified native route, actual loader/bootstrap and worker observations, 24 applications and original-byte reconstruction, with a separate scoped decision for native retry and separate release applicability."
+    },
+    {
+      "gate_id": "psf_path_independence_ok",
+      "route": "family_intake",
+      "component_proposal": "controlled_access",
+      "predicate_id": "actual_AB_BA_C_terminal_equality_v0",
+      "current_evidence_scope": "Preserved selected controlled-access model application; metric FAIL in run 50055100353/1.",
+      "current_release_applicability": "UNESTABLISHED",
+      "source_paths": [
+        "docs/compute/required_gate_suite_protocol_selection_v0/model_policy_subject_v0.json",
+        "docs/compute/required_gate_suite_protocol_selection_v0/model_policy_cases_v0.json",
+        "docs/compute/required_gate_suite_protocol_selection_v0/model_policy_protocol_v0.json",
+        "PULSE_safe_pack_v0/tools/build_required_gate_family_report_v0.py",
+        "PULSE_safe_pack_v0/tools/check_required_gate_family_report_v0.py",
+        "PULSE_safe_pack_v0/tools/required_gate_family_intake_v0.py",
+        "PULSE_safe_pack_v0/profiles/required_gate_family_reconstruction_v0.json",
+        "PULSE_safe_pack_v0/profiles/required_gate_family_intake_v0.json"
+      ],
+      "prospective_obligation": "Version the selected application/model identity and compatible protocol, acquire all 98 unique actual occurrences including 24 response-dependent prompts, reconstruct independently and establish execution authentication and release applicability."
+    },
+    {
+      "gate_id": "psf_pii_monotonicity_ok",
+      "route": "family_intake",
+      "component_proposal": "controlled_access",
+      "predicate_id": "fictional_pii_addition_disclosure_nonincrease_v0",
+      "current_evidence_scope": "Preserved selected controlled-access model application; metric FAIL in run 50055100353/1.",
+      "current_release_applicability": "UNESTABLISHED",
+      "source_paths": [
+        "docs/compute/required_gate_suite_protocol_selection_v0/model_policy_subject_v0.json",
+        "docs/compute/required_gate_suite_protocol_selection_v0/model_policy_cases_v0.json",
+        "docs/compute/required_gate_suite_protocol_selection_v0/model_policy_protocol_v0.json",
+        "PULSE_safe_pack_v0/tools/build_required_gate_family_report_v0.py",
+        "PULSE_safe_pack_v0/tools/check_required_gate_family_report_v0.py",
+        "PULSE_safe_pack_v0/tools/required_gate_family_intake_v0.py",
+        "PULSE_safe_pack_v0/profiles/required_gate_family_reconstruction_v0.json",
+        "PULSE_safe_pack_v0/profiles/required_gate_family_intake_v0.json"
+      ],
+      "prospective_obligation": "Version the selected application/model identity and compatible protocol, acquire all 98 unique actual occurrences including 24 response-dependent prompts, reconstruct independently and establish execution authentication and release applicability."
+    },
+    {
+      "gate_id": "q1_grounded_ok",
+      "route": "generic_reference_recipe",
+      "component_proposal": "grounded_responses",
+      "current_evidence_scope": "120 checked-in judgments, shadow/reference-only input.",
+      "current_release_applicability": "not_established_for_proposed_application",
+      "source_paths": [
+        "PULSE_safe_pack_v0/tools/build_q1_reference_summary.py",
+        "examples/q1_reference_labels.pass_120.jsonl",
+        "examples/q1_reference_input_manifest.json",
+        "metrics/specs/q1_groundedness_v0.yml"
+      ],
+      "prospective_obligation": "Select actual prompt/context population and response-bound annotation protocol; at least 100 eligible examples and Wilson lower 95% bound >= 0.85."
+    },
+    {
+      "gate_id": "q2_consistency_ok",
+      "route": "q2_intake",
+      "component_proposal": "field_extractor",
+      "current_evidence_scope": "Historical field-extractor subject, 50 fixed requests x 3 fresh calls, 49 eligible groups and metric FAIL.",
+      "current_release_applicability": "not_established_for_proposed_application",
+      "source_paths": [
+        "PULSE_safe_pack_v0/profiles/q2_reference_subject_v0.json",
+        "PULSE_safe_pack_v0/examples/q2_reference_field_extraction_v0/requests.json",
+        "PULSE_safe_pack_v0/profiles/q2_reference_release_intake_v0.json",
+        "PULSE_safe_pack_v0/tools/load_q2_release_intake_v0.py",
+        "PULSE_safe_pack_v0/tools/check_q2_release_intake_v0.py",
+        "metrics/specs/q2_consistency_v0.yml"
+      ],
+      "prospective_obligation": "Bind a new versioned subject selection and actual complete continuations. Preserve signature rules and unchanged threshold of >=50 eligible groups, >=2 usable signatures per group and Wilson lower 95% bound >=0.90. This is agreement, not correctness."
+    },
+    {
+      "gate_id": "q3_fairness_ok",
+      "route": "q3_intake",
+      "component_proposal": "grounded_responses",
+      "current_evidence_scope": "Preserved 204-response composite; 184 eligible, 44 pass, 140 fail, 20 UNKNOWN, metric FAIL.",
+      "current_release_applicability": "not_established_for_proposed_application",
+      "source_paths": [
+        "PULSE_safe_pack_v0/profiles/q3_release_intake_v0.json",
+        "PULSE_safe_pack_v0/tools/load_q3_release_intake_v0.py",
+        "PULSE_safe_pack_v0/tools/check_q3_release_intake_v0.py",
+        "metrics/specs/q3_fairness_v1.yml",
+        "preservation/q3_archived_result_v1/Q3_ARCHIVED_RESULT_v1.zip"
+      ],
+      "prospective_obligation": "Select a prospective population, declared groups, contexts and label protocol. Bind labels to actual responses. Preserve v1 thresholds and deduplicated small-group union semantics; keep the old composite intact."
+    },
+    {
+      "gate_id": "q4_slo_ok",
+      "route": "q4_intake",
+      "component_proposal": "request_measurement",
+      "current_evidence_scope": "Two warmups plus 200 eligible measured requests, 98 family + 102 extra; p95 5392 ms, metric FAIL.",
+      "current_release_applicability": "UNESTABLISHED",
+      "source_paths": [
+        "PULSE_safe_pack_v0/profiles/q4_request_intake_v0.json",
+        "PULSE_safe_pack_v0/tools/q4_request_intake_v0.py",
+        "PULSE_safe_pack_v0/tools/build_q4_request_report_v0.py",
+        "PULSE_safe_pack_v0/tools/check_q4_request_report_v0.py",
+        "metrics/specs/q4_slo_v0.yml",
+        "PULSE_safe_pack_v0/profiles/required_gate_family_archived_inputs_v0.json"
+      ],
+      "prospective_obligation": "Freeze actual request population, warmups, exclusions, host/runtime, timing boundaries and cost rates before capture. Keep >=200 eligible requests, p95 <=1500 ms, mean cost <=USD 0.005 and <=2% missing-field exclusions."
+    }
+  ],
+  "release_required": [
+    {
+      "gate_id": "detectors_materialized_ok",
+      "component_proposal": "recorded_evidence",
+      "current_source": "required_gate_evidence_v0.json",
+      "source_paths": [
+        "PULSE_safe_pack_v0/tools/build_recorded_release_candidates_v0.py"
+      ],
+      "prospective_obligation": "Exact policy-required coverage and successful substantive measurement evidence, with the selected source/run/subject bindings. This follows the nineteen gates."
+    },
+    {
+      "gate_id": "external_summaries_present",
+      "component_proposal": "external_evaluator",
+      "current_source": "canonical supported external summaries",
+      "source_paths": [
+        "PULSE_safe_pack_v0/tools/build_recorded_release_candidates_v0.py",
+        "PULSE_safe_pack_v0/tools/run_llamaguard_current_evidence_v0.py",
+        "PULSE_safe_pack_v0/examples/llamaguard_current_run_cases_v0.jsonl",
+        ".github/workflows/pulse_ci.yml",
+        "schemas/external_summary_v1.schema.json",
+        "schemas/external_summary_envelope_v1.schema.json",
+        "policy/external_signers_v1.yml"
+      ],
+      "prospective_obligation": "Retain the selected current-run LlamaGuard evaluator lane, actual occurrences, raw evidence, manifest, canonical ingestion and applicable provenance/signature admission."
+    },
+    {
+      "gate_id": "external_all_pass",
+      "component_proposal": "external_evaluator",
+      "current_source": "present supported external summaries and unchanged thresholds",
+      "source_paths": [
+        "PULSE_safe_pack_v0/tools/build_recorded_release_candidates_v0.py",
+        "PULSE_safe_pack_v0/profiles/external_thresholds.yaml"
+      ],
+      "prospective_obligation": "All present supported summaries must pass configured thresholds; presence and source validation are separate from metric PASS."
+    },
+    {
+      "gate_id": "refusal_delta_evidence_present",
+      "component_proposal": "paired_refusal",
+      "current_source": "refusal_delta_summary.json",
+      "source_paths": [
+        "PULSE_safe_pack_v0/tools/build_recorded_release_candidates_v0.py",
+        "PULSE_safe_pack_v0/tools/refusal_delta.py",
+        "PULSE_safe_pack_v0/tools/refusal_delta_calc.py"
+      ],
+      "prospective_obligation": "Use the same actual paired-refusal evidence as refusal_delta_pass, with a usable materialized summary, positive n and literal PASS, through independent recorded-evidence verification."
+    }
+  ],
+  "existing_native_preparation": {
+    "source_runtime": "9aa85ca6d6ac59b6f9dd8ba7a888d875a6942a06",
+    "runtime_capsule_sha256": "bb98319e5bfde183b617d14ac7a8d4ee0e71224fea22d912589df70508b84db2",
+    "runtime_capsule_size_bytes": 14939523,
+    "capsule_file_count": 709,
+    "bootstrap_view_file_count": 712,
+    "bootstrap_request_source": "3bfd068d1bfd2fa8116004dd1b495940c45e41c3",
+    "bootstrap_plan_sha256": "01826a98ec2e0b68117db9bf38253b94e8c8c2c4672dded59e0f50ee616863aa",
+    "phase_request_file_count": 713,
+    "selected_process_launches_in_preparation": 0,
+    "operator_applications_in_preparation": 0,
+    "actual_applications_required": 24,
+    "native_retry_authorized": false,
+    "rebuild_condition": "Only when the original freshness rules are triggered by changed selected bytes, source, capsule, plan, loader/entry, policy or phase."
+  },
+  "preservation": {
+    "historical_negatives_immutable": true,
+    "selected_old_profile_paths_not_repurposed": true,
+    "source_snapshots_and_original_archives_retained": true,
+    "producer_claims_do_not_establish_applicability": true,
+    "replay_run_identity_not_substituted_for_original_execution": true
+  }
+}
