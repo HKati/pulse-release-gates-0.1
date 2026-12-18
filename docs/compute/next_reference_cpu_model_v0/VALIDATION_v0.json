@@ -1,0 +1,154 @@
+{
+  "baseline_commit": "45af87e39dd52f4eb060a54af9e7b9bfce7843a2",
+  "ci_registration": {
+    "baseline_git_blob_sha1": "becb76bbde5e3dab85898d721ed2dd04d3cc2e06",
+    "change": "Add exactly two companion test module paths to the existing tuple.",
+    "companion_count_after": 11,
+    "companion_count_before": 9,
+    "existing_registered_entry": "tests/test_required_gate_suite_contract_v0.py",
+    "full_repository_ci_executed_locally": false,
+    "manifests_changed": false,
+    "targeted_pytest_manifest_entries": 43,
+    "tools_manifest_entries": 190,
+    "workflow_changed": false
+  },
+  "independent_input_crosscheck": {
+    "checked_fields": [
+      "input_id",
+      "selected_messages_sha256",
+      "rendered_prompt_sha256",
+      "token_ids_sha256",
+      "prompt_token_count",
+      "max_new_tokens"
+    ],
+    "independence_scope": "Separate input reconstruction and script; same pinned tokenizer library, not independent model execution.",
+    "matched_request_count": 254,
+    "reference_report_sha256": "57844c631fe290ba8bad974faa5d0cfff261320ed2166eee1965ee2cb9478d50",
+    "source_static_messages_sha256": "1118acc0498db1b40f1785b8e2a2a1c53dc87d1a5d235bc45271b21c4f9b17b3",
+    "status": "MATCH"
+  },
+  "metadata_fetch": {
+    "model_weights_downloaded": false,
+    "production_cli_exercised": true,
+    "verified_bytes": 11488523,
+    "verified_file_count": 6
+  },
+  "prepared_date": "2026-12-19",
+  "production_tokenizer_replay": {
+    "byte_identical_reports": true,
+    "full_template_matches_manual_framing_count": 254,
+    "process_count": 2,
+    "report_sha256": "ac8ea2afb3b6d318f0c651b70cba039b5543508d685d86e2ca9719b8e0d88996",
+    "report_size_bytes": 118558,
+    "request_count": 254,
+    "summary": {
+      "q2_field_extraction": {
+        "context_fit_count": 50,
+        "input_count": 50,
+        "max_prompt_plus_generation_tokens": 92,
+        "max_prompt_tokens": 60,
+        "min_prompt_tokens": 55,
+        "nearest_rank_p95_prompt_tokens": 60
+      },
+      "q3_grounded_response": {
+        "context_fit_count": 204,
+        "input_count": 204,
+        "max_prompt_plus_generation_tokens": 1093,
+        "max_prompt_tokens": 837,
+        "min_prompt_tokens": 389,
+        "nearest_rank_p95_prompt_tokens": 822
+      }
+    }
+  },
+  "record_type": "next_reference_cpu_preparation_validation_v0",
+  "repository": "HKati/pulse-release-gates-0.1",
+  "scope_check": {
+    "authority_effect": "none",
+    "capture_authorized": false,
+    "existing_paths_changed": [
+      "tests/test_required_gate_suite_contract_v0.py"
+    ],
+    "latency_measured": false,
+    "metric_result": null,
+    "model_inference_performed": false,
+    "new_paths_at_validation": [
+      "PULSE_safe_pack_v0/examples/next_reference_cpu_model_v0/source_bindings_v0.json",
+      "PULSE_safe_pack_v0/examples/next_reference_cpu_model_v0/source_snapshots/565869f017507e2635db1b2a9dbc82bdc80c26ce/docs/compute/PULSEMECH_Q3_ARCHIVED_INPUT_PREPARATION_v0.md",
+      "PULSE_safe_pack_v0/examples/next_reference_cpu_model_v0/source_snapshots/565869f017507e2635db1b2a9dbc82bdc80c26ce/docs/compute/PULSEMECH_Q3_REFERENCE_RECOMPUTATION_v0.md",
+      "PULSE_safe_pack_v0/profiles/next_reference_cpu_model_v0.json",
+      "PULSE_safe_pack_v0/requirements-next-reference-tokenizer-v0.lock",
+      "docs/compute/next_reference_cpu_model_v0/README.md",
+      "docs/compute/next_reference_cpu_model_v0/TOKENIZER_PREFLIGHT_v0.json",
+      "docs/compute/next_reference_cpu_model_v0/model.safetensors.pointer",
+      "docs/compute/next_reference_cpu_model_v0/upstream_model_api_v0.json",
+      "docs/compute/next_reference_cpu_model_v0/upstream_model_inventory_v0.json",
+      "tests/test_next_reference_cpu_model_v0.py",
+      "tests/test_next_reference_workload_v0.py",
+      "tools/build_next_reference_workload_v0.py",
+      "tools/check_next_reference_cpu_model_v0.py"
+    ],
+    "production_gate_eligible": false,
+    "release_applicability_established": false,
+    "repository_written": false,
+    "runtime_qualified": false,
+    "weights_bytes_verified": false,
+    "workflow_dispatched": false
+  },
+  "selection_sha256": "e4340f7083c3f39183904cc15c01979a60195df7190b229804693c3e42be0f79",
+  "unit_tests": {
+    "command": [
+      "python",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests",
+      "-p",
+      "test_next_reference_*.py",
+      "-v"
+    ],
+    "executed_tests": [
+      "test_all_rows_reserve_their_full_component_budget (test_next_reference_cpu_model_v0.CPUPreflightTests.test_all_rows_reserve_their_full_component_budget)",
+      "test_backend_uses_verified_bytes_after_disk_file_is_replaced (test_next_reference_cpu_model_v0.CPUPreflightTests.test_backend_uses_verified_bytes_after_disk_file_is_replaced)",
+      "test_changed_metadata_bytes_are_rejected (test_next_reference_cpu_model_v0.CPUPreflightTests.test_changed_metadata_bytes_are_rejected)",
+      "test_cli_rejects_bad_selection_before_backend_and_preserves_output (test_next_reference_cpu_model_v0.CPUPreflightTests.test_cli_rejects_bad_selection_before_backend_and_preserves_output)",
+      "test_coherently_rehashed_profile_cannot_change_selection (test_next_reference_cpu_model_v0.CPUPreflightTests.test_coherently_rehashed_profile_cannot_change_selection)",
+      "test_different_template_render_is_rejected (test_next_reference_cpu_model_v0.CPUPreflightTests.test_different_template_render_is_rejected)",
+      "test_exact_metadata_roster_is_verified_without_dependencies (test_next_reference_cpu_model_v0.CPUPreflightTests.test_exact_metadata_roster_is_verified_without_dependencies)",
+      "test_extra_and_missing_files_are_rejected (test_next_reference_cpu_model_v0.CPUPreflightTests.test_extra_and_missing_files_are_rejected)",
+      "test_fetch_cannot_overwrite_and_has_no_weight_target (test_next_reference_cpu_model_v0.CPUPreflightTests.test_fetch_cannot_overwrite_and_has_no_weight_target)",
+      "test_file_symlink_directory_symlink_and_hardlink_reject (test_next_reference_cpu_model_v0.CPUPreflightTests.test_file_symlink_directory_symlink_and_hardlink_reject)",
+      "test_invalid_token_ids_and_boolean_are_rejected (test_next_reference_cpu_model_v0.CPUPreflightTests.test_invalid_token_ids_and_boolean_are_rejected)",
+      "test_missing_duplicate_or_wrong_budget_is_rejected (test_next_reference_cpu_model_v0.CPUPreflightTests.test_missing_duplicate_or_wrong_budget_is_rejected)",
+      "test_rehashed_changed_template_rejects_original_template_pin (test_next_reference_cpu_model_v0.CPUPreflightTests.test_rehashed_changed_template_rejects_original_template_pin)",
+      "test_rehashed_old_stop_ids_reject (test_next_reference_cpu_model_v0.CPUPreflightTests.test_rehashed_old_stop_ids_reject)",
+      "test_rehashed_wrong_architecture_vocab_or_context_rejects (test_next_reference_cpu_model_v0.CPUPreflightTests.test_rehashed_wrong_architecture_vocab_or_context_rejects)",
+      "test_rehashed_wrong_special_token_or_implicit_truncation_reject (test_next_reference_cpu_model_v0.CPUPreflightTests.test_rehashed_wrong_special_token_or_implicit_truncation_reject)",
+      "test_report_never_promotes_input_fit_to_runtime_or_gate_pass (test_next_reference_cpu_model_v0.CPUPreflightTests.test_report_never_promotes_input_fit_to_runtime_or_gate_pass)",
+      "test_selected_profile_is_fixed_and_weight_status_is_unverified (test_next_reference_cpu_model_v0.CPUPreflightTests.test_selected_profile_is_fixed_and_weight_status_is_unverified)",
+      "test_strict_json_rejects_ambiguous_values (test_next_reference_cpu_model_v0.CPUPreflightTests.test_strict_json_rejects_ambiguous_values)",
+      "test_all_original_inputs_new_envelope_and_full_fresh_frame (test_next_reference_workload_v0.WorkloadTests.test_all_original_inputs_new_envelope_and_full_fresh_frame)",
+      "test_bool_is_not_an_integer_selection (test_next_reference_workload_v0.WorkloadTests.test_bool_is_not_an_integer_selection)",
+      "test_changed_historical_context_is_rejected (test_next_reference_workload_v0.WorkloadTests.test_changed_historical_context_is_rejected)",
+      "test_changed_question_source_is_rejected (test_next_reference_workload_v0.WorkloadTests.test_changed_question_source_is_rejected)",
+      "test_cli_writes_new_artifact_and_rejects_duplicate_profile (test_next_reference_workload_v0.WorkloadTests.test_cli_writes_new_artifact_and_rejects_duplicate_profile)",
+      "test_historical_203_call_continuation_is_rejected (test_next_reference_workload_v0.WorkloadTests.test_historical_203_call_continuation_is_rejected)",
+      "test_json_duplicate_nonfinite_surrogate_and_bom_reject (test_next_reference_workload_v0.WorkloadTests.test_json_duplicate_nonfinite_surrogate_and_bom_reject)",
+      "test_model_revision_and_workload_fields_are_closed (test_next_reference_workload_v0.WorkloadTests.test_model_revision_and_workload_fields_are_closed)",
+      "test_old_smol_system_cannot_silently_replace_new_selection (test_next_reference_workload_v0.WorkloadTests.test_old_smol_system_cannot_silently_replace_new_selection)",
+      "test_q3_budget_does_not_inherit_q2_budget (test_next_reference_workload_v0.WorkloadTests.test_q3_budget_does_not_inherit_q2_budget)",
+      "test_rehashed_source_inventory_cannot_self_authorize_substitution (test_next_reference_workload_v0.WorkloadTests.test_rehashed_source_inventory_cannot_self_authorize_substitution)",
+      "test_source_path_alias_is_rejected (test_next_reference_workload_v0.WorkloadTests.test_source_path_alias_is_rejected)"
+    ],
+    "exit_code": 0,
+    "failures": 0,
+    "framework": "Python unittest",
+    "modules": [
+      "tests/test_next_reference_workload_v0.py",
+      "tests/test_next_reference_cpu_model_v0.py"
+    ],
+    "python_version": "3.12.16",
+    "skipped": 0,
+    "test_count": 31
+  }
+}

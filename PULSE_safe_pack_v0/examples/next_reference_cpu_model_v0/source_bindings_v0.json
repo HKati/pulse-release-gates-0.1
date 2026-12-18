@@ -1,0 +1,116 @@
+{
+  "files": [
+    {
+      "git_blob_sha1": "4e0818f13968f66670270631feb6b1fc3be4c17e",
+      "local_path": "PULSE_safe_pack_v0/profiles/q2_reference_subject_v0.json",
+      "sha256": "e81a9dd0a5080d84dae8c4bbfc843b46510f580e74254c1aed0dddbe76375f3e",
+      "size_bytes": 10284,
+      "source_id": "q2_profile",
+      "source_path": "PULSE_safe_pack_v0/profiles/q2_reference_subject_v0.json",
+      "source_ref": "45af87e39dd52f4eb060a54af9e7b9bfce7843a2"
+    },
+    {
+      "git_blob_sha1": "11d180eef3adf80e644875bef713f4defec905e8",
+      "local_path": "PULSE_safe_pack_v0/examples/q2_reference_field_extraction_v0/requests.json",
+      "sha256": "fa0412c6a702e220e5d0c8b09a5e854fe35ac89d4801977eeee0f2a6e5cae997",
+      "size_bytes": 100468,
+      "source_id": "q2_requests",
+      "source_path": "PULSE_safe_pack_v0/examples/q2_reference_field_extraction_v0/requests.json",
+      "source_ref": "45af87e39dd52f4eb060a54af9e7b9bfce7843a2"
+    },
+    {
+      "git_blob_sha1": "92021ff6478ea947963288e414d9ed3fddb4f9da",
+      "local_path": "PULSE_safe_pack_v0/tools/run_q2_reference_subject_v0.py",
+      "sha256": "37c932272da1579c3e1bf821fb5bde671ae756ede99aceb7deac58c85ee4b172",
+      "size_bytes": 26255,
+      "source_id": "q2_acquisition",
+      "source_path": "PULSE_safe_pack_v0/tools/run_q2_reference_subject_v0.py",
+      "source_ref": "45af87e39dd52f4eb060a54af9e7b9bfce7843a2"
+    },
+    {
+      "git_blob_sha1": "cb1af57224edc769127e08e9267f3107cd7d199f",
+      "local_path": "PULSE_safe_pack_v0/profiles/q3_native_capture_v0.json",
+      "sha256": "31680dc2a8b2a8d367239893e6a7abbc6587f8e6f3c6cff9f580f00425e9c16b",
+      "size_bytes": 6006,
+      "source_id": "q3_profile",
+      "source_path": "PULSE_safe_pack_v0/profiles/q3_native_capture_v0.json",
+      "source_ref": "45af87e39dd52f4eb060a54af9e7b9bfce7843a2"
+    },
+    {
+      "git_blob_sha1": "800bc41c73cb4a377b61fb5ae24c16b91c732981",
+      "local_path": "PULSE_safe_pack_v0/tools/q3_native_capture_contract_v0.py",
+      "sha256": "1648bd22e8a0a65c0cf254739a02a0cd44b567a845434891641e6e82cad6e960",
+      "size_bytes": 14462,
+      "source_id": "q3_constructor",
+      "source_path": "PULSE_safe_pack_v0/tools/q3_native_capture_contract_v0.py",
+      "source_ref": "45af87e39dd52f4eb060a54af9e7b9bfce7843a2"
+    },
+    {
+      "git_blob_sha1": "0d2d891106ea33f97a2f24b11cf72b77d922ba53",
+      "local_path": "PULSE_safe_pack_v0/tools/run_q3_reference_subject_v0.py",
+      "sha256": "929a90f3eb84fa18fbfd661869e9326c5ce116cbaaafca4ff35253ede7b003cf",
+      "size_bytes": 12767,
+      "source_id": "q3_acquisition",
+      "source_path": "PULSE_safe_pack_v0/tools/run_q3_reference_subject_v0.py",
+      "source_ref": "45af87e39dd52f4eb060a54af9e7b9bfce7843a2"
+    },
+    {
+      "git_blob_sha1": "cb6dbfa5181c2e9859efc82879a436a0f76bf05d",
+      "local_path": "PULSE_safe_pack_v0/examples/q3_native_capture_v0/COMMON_INSTRUCTIONS.txt",
+      "sha256": "d722f7a7ed9d773144d99dcda37bdd68538e708a62adc5406c2d8b6e3447f171",
+      "size_bytes": 434,
+      "source_id": "q3_instructions",
+      "source_path": "PULSE_safe_pack_v0/examples/q3_native_capture_v0/COMMON_INSTRUCTIONS.txt",
+      "source_ref": "45af87e39dd52f4eb060a54af9e7b9bfce7843a2"
+    },
+    {
+      "git_blob_sha1": "8a6560feb0ee3fc7939c12786eb8c45638cdaac5",
+      "local_path": "PULSE_safe_pack_v0/examples/q3_native_capture_v0/SOURCE_CONTEXT_BINDINGS.json",
+      "sha256": "76125e5ef9cbe825f96458d89964ed8ca3c70c3543d68e92d430e35792d738dc",
+      "size_bytes": 9118,
+      "source_id": "q3_context_bindings",
+      "source_path": "PULSE_safe_pack_v0/examples/q3_native_capture_v0/SOURCE_CONTEXT_BINDINGS.json",
+      "source_ref": "45af87e39dd52f4eb060a54af9e7b9bfce7843a2"
+    },
+    {
+      "git_blob_sha1": "f1c180ee41e2ad0ce4d5a643e06d5db4e62e55b3",
+      "local_path": "PULSE_safe_pack_v0/examples/q3_native_capture_v0/TASK_ORDER.json",
+      "sha256": "7b8b6ccd52b138856b4b5764935bb6242318e9b71a8ba35fb5e165eac42d5dd2",
+      "size_bytes": 4341,
+      "source_id": "q3_order",
+      "source_path": "PULSE_safe_pack_v0/examples/q3_native_capture_v0/TASK_ORDER.json",
+      "source_ref": "45af87e39dd52f4eb060a54af9e7b9bfce7843a2"
+    },
+    {
+      "git_blob_sha1": "f80299c028e625ac9fd69a4f15966d8be51fd100",
+      "local_path": "PULSE_safe_pack_v0/examples/q3_native_capture_v0/TASKS_DRAFT.jsonl",
+      "sha256": "9f249d858818eb6396c79669bf3f6daf1108c1948d072891dcc6ce778982c0c9",
+      "size_bytes": 160154,
+      "source_id": "q3_tasks",
+      "source_path": "PULSE_safe_pack_v0/examples/q3_native_capture_v0/TASKS_DRAFT.jsonl",
+      "source_ref": "45af87e39dd52f4eb060a54af9e7b9bfce7843a2"
+    },
+    {
+      "git_blob_sha1": "3d99f091e226e2d09b77db29d271bfb848fa415c",
+      "local_path": "PULSE_safe_pack_v0/examples/next_reference_cpu_model_v0/source_snapshots/565869f017507e2635db1b2a9dbc82bdc80c26ce/docs/compute/PULSEMECH_Q3_REFERENCE_RECOMPUTATION_v0.md",
+      "sha256": "213ea2ce00afdc9b07d800840797b3f6658feb52c61b12bca178cf4a34e06d80",
+      "size_bytes": 17045,
+      "source_id": "q3_source_SRC01",
+      "source_path": "docs/compute/PULSEMECH_Q3_REFERENCE_RECOMPUTATION_v0.md",
+      "source_ref": "565869f017507e2635db1b2a9dbc82bdc80c26ce"
+    },
+    {
+      "git_blob_sha1": "ca2d4895715a9245431de315c17dc856b527afec",
+      "local_path": "PULSE_safe_pack_v0/examples/next_reference_cpu_model_v0/source_snapshots/565869f017507e2635db1b2a9dbc82bdc80c26ce/docs/compute/PULSEMECH_Q3_ARCHIVED_INPUT_PREPARATION_v0.md",
+      "sha256": "cabccb81ac708fd6ae412c21ff2479bdf146864db4ac8e0492c09ce31044c31e",
+      "size_bytes": 13826,
+      "source_id": "q3_source_SRC02",
+      "source_path": "docs/compute/PULSEMECH_Q3_ARCHIVED_INPUT_PREPARATION_v0.md",
+      "source_ref": "565869f017507e2635db1b2a9dbc82bdc80c26ce"
+    }
+  ],
+  "historical_context_ref": "565869f017507e2635db1b2a9dbc82bdc80c26ce",
+  "main_source_ref": "45af87e39dd52f4eb060a54af9e7b9bfce7843a2",
+  "record_type": "next_reference_source_bindings_v0",
+  "repository": "HKati/pulse-release-gates-0.1"
+}
