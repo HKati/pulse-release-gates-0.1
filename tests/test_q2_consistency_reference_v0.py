@@ -568,10 +568,17 @@ def test_production_gate_literal_pass_remains_required_with_dedicated_intake():
     )
     found = candidate.UNSUPPORTED_REQUIRED_GATES
     dedicated = {'q2_consistency_ok', 'q3_fairness_ok', 'q4_slo_ok'}
-    assert found.isdisjoint(dedicated) and len(found) == 11
+    family = {'effect_present', 'pass_controls_comm', 'psf_monotonicity_ok',
+              'psf_action_monotonicity_ok', 'psf_pii_monotonicity_ok',
+              'psf_commutativity_ok', 'psf_path_independence_ok',
+              'psf_mono_shift_resilient', 'psf_comm_shift_resilient',
+              'sanit_shift_resilient'}
+    assert found == {'psf_idempotence_ok'}
     assert set(dispatcher.UNSUPPORTED_REASONS) == found
     assert callable(dispatcher.run_q2) and callable(dispatcher.run_q3)
-    assert dedicated.isdisjoint(dispatcher.RECIPES)
+    assert callable(dispatcher.run_family)
+    assert set(dispatcher.FAMILY_GATES) == set(candidate.FAMILY_GATES) == family
+    assert (dedicated | family).isdisjoint(dispatcher.RECIPES)
     assert len(dispatcher.RECIPES) == 5
 
 

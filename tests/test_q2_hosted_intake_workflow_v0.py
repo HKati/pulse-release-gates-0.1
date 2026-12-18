@@ -141,14 +141,16 @@ def test_full_current_source_closure_and_all_candidate_pin_families_agree():
     from test_pulsemech_compute_whole_runtime_observation_v0 import BUILDER,PLAN_CHECKER,VERIFIER,CAPTURER
     import q3_intake_io_v0 as q3_io
     import q4_request_intake_v0 as q4_io
+    import required_gate_family_intake_v0 as family_io
     candidate=IO.PACK+'tools/build_release_grade_candidate_status_v0.py'
     for module in (BUILDER,PLAN_CHECKER):
-        assert len(module.SOURCE_ROLES)==60 and len(module._CURRENT_SOURCE_ROLES)==110
-        assert len(module._LOCAL_R2_SOURCE_ROLES)==118 and len(module.PUBLIC_R2_SOURCE_ROLES)==123
+        assert len(module.SOURCE_ROLES)==60 and len(module._CURRENT_SOURCE_ROLES)==131
+        assert len(module._LOCAL_R2_SOURCE_ROLES)==139 and len(module.PUBLIC_R2_SOURCE_ROLES)==144
         paths={p for _,p in module._CURRENT_SOURCE_ROLES}
         assert set(IO.SOURCE_PATHS)<=paths
         assert set(q3_io.SOURCE_PATHS)-{q3_io.ARCHIVE_PATH}<=paths
         assert set(q4_io.SOURCE_PATHS)<=paths
+        assert set(family_io.SOURCE_PATHS)<=paths
         assert q3_io.ARCHIVE_PATH not in paths
         assert q3_io.ARCHIVE_PATH not in {p for _,p in module.PUBLIC_R2_SOURCE_ROLES}
         assert module._Q3_EXTERNAL_METRIC_CARRIER_BINDINGS=={
@@ -163,6 +165,8 @@ def test_full_current_source_closure_and_all_candidate_pin_families_agree():
         for path,pin in module._Q3_SOURCE_PINS.items():
             assert pin==module._sha1_git_blob((ROOT/path).read_bytes())
         for path,pin in module._Q4_SOURCE_PINS.items():
+            assert pin==module._sha1_git_blob((ROOT/path).read_bytes())
+        for path,pin in module._FAMILY_INTAKE_SOURCE_PINS.items():
             assert pin==module._sha1_git_blob((ROOT/path).read_bytes())
         assert module.EXPECTED_SUBJECT_WORKFLOW_BLOB_SHA1==module._sha1_git_blob((ROOT/module.SUBJECT_WORKFLOW_PATH).read_bytes())
     assert dict(VERIFIER._D3_SOURCE_PINS)==CAPTURER._D3_SOURCE_PINS

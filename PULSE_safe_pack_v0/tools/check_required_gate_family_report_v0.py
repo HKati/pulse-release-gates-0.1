@@ -421,9 +421,10 @@ def reconstruct_report(ctx):
     return report
 
 
-def verify_report(ctx, report_path):
-    """Return MATCH only after complete independent reconstruction."""
-    raw = io.read_file(report_path, maximum=_REPORT_LIMIT)
+def verify_report_bytes(ctx, raw):
+    """Verify submitted report bytes by complete independent reconstruction."""
+    io.require(type(raw) is bytes and 0 < len(raw) <= _REPORT_LIMIT,
+               "family_report_rejected")
     submitted = io.strict_json(raw)
     io.validate_report(submitted, ctx["root"])
     reconstructed = reconstruct_report(ctx)
@@ -445,6 +446,11 @@ def verify_report(ctx, report_path):
     }
     io.validate_receipt(receipt, ctx["root"])
     return receipt
+
+
+def verify_report(ctx, report_path):
+    """Return MATCH only after complete independent reconstruction."""
+    return verify_report_bytes(ctx, io.read_file(report_path, maximum=_REPORT_LIMIT))
 
 
 def main(argv=None):

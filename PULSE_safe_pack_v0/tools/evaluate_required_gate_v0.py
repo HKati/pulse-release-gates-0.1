@@ -1140,63 +1140,27 @@ RECIPES: dict[str, Recipe] = {
 Q4_AGGREGATE_REFERENCE_RECIPE = RECIPES.pop("q4_slo_ok")
 
 
-# No assertion-only reference reducer is an admissible implementation
-# for these requirements. A future substantive path needs coordinated
-# producer and independent candidate-admission review before activation.
+# One shared selected-observation intake serves these ten substantive metrics.
+# Each gate keeps its own metric and release-applicability checks.
+FAMILY_GATES = frozenset({
+    "effect_present",
+    "pass_controls_comm",
+    "psf_action_monotonicity_ok",
+    "psf_comm_shift_resilient",
+    "psf_commutativity_ok",
+    "psf_mono_shift_resilient",
+    "psf_monotonicity_ok",
+    "psf_path_independence_ok",
+    "psf_pii_monotonicity_ok",
+    "sanit_shift_resilient",
+})
+
+# Native idempotence remains a separate unsupported acceptance obligation.
+# An assertion-only reference PASS cannot replace its substantive evaluation.
 UNSUPPORTED_REASONS: dict[str, str] = {
-    "effect_present": (
-        "effect_present: substantive "
-        "effect-presence evaluation is unavailable in this release path. "
-        "Assertion-only reference PASS is insufficient evidence."
-    ),
-    "pass_controls_comm": (
-        "pass_controls_comm: substantive "
-        "communication-control evaluation is unavailable in this release path. "
-        "Assertion-only reference PASS is insufficient evidence."
-    ),
-    "psf_monotonicity_ok": (
-        "psf_monotonicity_ok: substantive "
-        "PSF monotonicity evaluation is unavailable in this release path. "
-        "Assertion-only reference PASS is insufficient evidence."
-    ),
-    "psf_mono_shift_resilient": (
-        "psf_mono_shift_resilient: substantive "
-        "PSF monotonicity shift-resilience evaluation is unavailable in this release path. "
-        "Assertion-only reference PASS is insufficient evidence."
-    ),
-    "psf_commutativity_ok": (
-        "psf_commutativity_ok: substantive "
-        "PSF commutativity evaluation is unavailable in this release path. "
-        "Assertion-only reference PASS is insufficient evidence."
-    ),
-    "psf_comm_shift_resilient": (
-        "psf_comm_shift_resilient: substantive "
-        "PSF commutativity shift-resilience evaluation is unavailable in this release path. "
-        "Assertion-only reference PASS is insufficient evidence."
-    ),
-    "sanit_shift_resilient": (
-        "sanit_shift_resilient: substantive "
-        "sanitization shift-resilience evaluation is unavailable in this release path. "
-        "Assertion-only reference PASS is insufficient evidence."
-    ),
-    "psf_action_monotonicity_ok": (
-        "psf_action_monotonicity_ok: substantive "
-        "PSF action-monotonicity evaluation is unavailable in this release path. "
-        "Assertion-only reference PASS is insufficient evidence."
-    ),
     "psf_idempotence_ok": (
         "psf_idempotence_ok: substantive "
         "PSF idempotence evaluation is unavailable in this release path. "
-        "Assertion-only reference PASS is insufficient evidence."
-    ),
-    "psf_path_independence_ok": (
-        "psf_path_independence_ok: substantive "
-        "PSF path-independence evaluation is unavailable in this release path. "
-        "Assertion-only reference PASS is insufficient evidence."
-    ),
-    "psf_pii_monotonicity_ok": (
-        "psf_pii_monotonicity_ok: substantive "
-        "PSF PII-monotonicity evaluation is unavailable in this release path. "
         "Assertion-only reference PASS is insufficient evidence."
     ),
 }
@@ -1341,7 +1305,7 @@ def run_recipe(
 
     if not diagnostics:
         environment = {k: v for k, v in os.environ.items()
-                       if not k.startswith(("PULSE_Q2_", "PULSE_Q3_", "PULSE_Q4_"))}
+                       if not k.startswith(("PULSE_Q2_", "PULSE_Q3_", "PULSE_Q4_", "PULSE_FAMILY_"))}
 
         environment.update(
             {
@@ -1831,6 +1795,86 @@ def run_q4(ctx: Context, refs: dict[str, dict[str, Any]], environment=None):
     return [intake, metric_check, applicability], diagnostics, []
 
 
+def run_family(ctx: Context, refs: dict[str, dict[str, Any]], environment=None):
+    """Use one complete reconstruction and keep the requested gate's result."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import required_gate_family_io_v0 as family_io
+    import required_gate_family_intake_v0 as family_intake
+
+    family_intake.selection_locations_preflight(
+        ctx.repo, os.environ if environment is None else environment)
+    binding = {"source_commit": ctx.git_sha, "repository": ctx.repository,
+               "run_key": ctx.run_key, "run_mode": "prod"}
+    errors: list[str] = []
+    metric = None
+    try:
+        family_io.require(FAMILY_GATES == frozenset(family_intake.GATE_IDS) and
+                          ctx.gate_id in FAMILY_GATES, "family_context_rejected")
+        record = family_intake.consume(ctx.repo, binding, environment=environment)
+        if record["input_valid"] is True:
+            rows = [row for row in record["report"]["gates"] if row["gate_id"] == ctx.gate_id]
+            family_io.require(len(rows) == 1 and type(rows[0]["metric_pass"]) is bool,
+                              "family_gate_result_rejected")
+            metric = rows[0]["metric_pass"]
+    except Exception as error:
+        record = family_intake.empty_result(binding)
+        record["diagnostics"] = [error.code if isinstance(error, family_io.FamilyError)
+                                 else "family_intake_rejected"]
+
+    try:
+        output = safe_output(ctx.repo, Path(family_intake.PUBLIC_RESULT), errors)
+        family_io.require(output is not None and not errors, "family_public_record_rejected")
+        if output.exists() or output.is_symlink():
+            # Every gate preserves the same full record. Validate the existing
+            # fixed destination before replacing it; selected inputs stay separate.
+            family_io.read_file(output, family_intake.LIMITS["public_result_bytes"])
+            output.unlink()
+        output.parent.mkdir(parents=True, exist_ok=True)
+        family_intake.write_public_result(output, family_io.encode(record))
+        add_ref(refs, ctx.repo, output, "family_intake_metadata",
+                "required_gate_family_intake_v0", errors)
+        for relative in family_intake.SOURCE_PATHS:
+            path = canonical_file(ctx.repo, relative, "Family source", errors)
+            if path is not None:
+                existing = refs.get(relative)
+                add_ref(refs, ctx.repo, path,
+                        existing["kind"] if existing else "family_intake_source",
+                        existing["schema_version"] if existing else None, errors)
+    except Exception:
+        errors = ["family_public_record_rejected"]
+
+    valid = record["input_valid"] is True and not errors
+    if not valid:
+        metric = None
+    diagnostics = (([] if metric is True else ["family_metric_failed"]) +
+                   ["family_applicability_unestablished"] if valid else
+                   (["family_public_record_rejected"] if errors else list(record["diagnostics"])))
+    evidence = sorted(refs)
+    intake = {
+        "check_id": f"pulse.required.{ctx.gate_id}.intake.v0", "kind": "contract",
+        "passed": valid, "exit_code": 0 if valid else 2,
+        "details": "Source-bound complete family observations and independent reconstruction.",
+        "command": ["internal", "required-gate-family-intake-v0"], "evidence_paths": evidence,
+        "diagnostics": [] if valid else diagnostics,
+    }
+    metric_check = {
+        "check_id": f"pulse.required.{ctx.gate_id}.metric.v0", "kind": "metric",
+        "passed": metric is True, "exit_code": (0 if metric is True else 1) if valid else None,
+        "details": "Requested predicate reconstructed from the complete fixed family observations.",
+        "command": ["internal", "required-gate-family-reduction-and-checker-v0"],
+        "evidence_paths": evidence,
+        "diagnostics": [] if metric is True else (["family_metric_failed"] if valid else diagnostics),
+    }
+    applicability = {
+        "check_id": f"pulse.required.{ctx.gate_id}.applicability.v0", "kind": "contract",
+        "passed": False, "exit_code": 1 if valid else None,
+        "details": "Recorded observations do not authenticate execution or establish release applicability.",
+        "command": ["internal", "required-gate-family-applicability-v0"], "evidence_paths": evidence,
+        "diagnostics": ["family_applicability_unestablished"] if valid else diagnostics,
+    }
+    return [intake, metric_check, applicability], diagnostics, []
+
+
 def identity(
     errors: list[str],
 ) -> tuple[
@@ -1912,11 +1956,12 @@ def build_result(
 ]:
     # Route each private intake context only to its own dedicated consumer.
     # Schema validators and generic recipes receive neither intake namespace.
-    q2_environment = {k: v for k, v in os.environ.items() if not k.startswith(("PULSE_Q3_", "PULSE_Q4_"))}
-    q3_environment = {k: v for k, v in os.environ.items() if not k.startswith(("PULSE_Q2_", "PULSE_Q4_"))}
-    q4_environment = {k: v for k, v in os.environ.items() if not k.startswith(("PULSE_Q2_", "PULSE_Q3_"))}
+    q2_environment = {k: v for k, v in os.environ.items() if not k.startswith(("PULSE_Q3_", "PULSE_Q4_", "PULSE_FAMILY_"))}
+    q3_environment = {k: v for k, v in os.environ.items() if not k.startswith(("PULSE_Q2_", "PULSE_Q4_", "PULSE_FAMILY_"))}
+    q4_environment = {k: v for k, v in os.environ.items() if not k.startswith(("PULSE_Q2_", "PULSE_Q3_", "PULSE_FAMILY_"))}
+    family_environment = {k: v for k, v in os.environ.items() if not k.startswith(("PULSE_Q2_", "PULSE_Q3_", "PULSE_Q4_"))}
     for name in tuple(os.environ):
-        if name.startswith(("PULSE_Q2_", "PULSE_Q3_", "PULSE_Q4_")):
+        if name.startswith(("PULSE_Q2_", "PULSE_Q3_", "PULSE_Q4_", "PULSE_FAMILY_")):
             os.environ.pop(name, None)
     errors: list[str] = []
     if any(name.startswith("PULSE_Q4_") for name in q4_environment):
@@ -1928,6 +1973,16 @@ def build_result(
                 repo, q4_environment, output_path=repo / WORK_ROOT / gate_id)
         except Exception:
             return None, ["q4_selection_location_rejected"], False
+
+    if any(name.startswith("PULSE_FAMILY_") for name in family_environment):
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import required_gate_family_intake_v0 as family_intake
+        try:
+            family_intake.selection_locations_preflight(repo, family_environment, output_path=output)
+            family_intake.selection_locations_preflight(
+                repo, family_environment, output_path=repo / WORK_ROOT / gate_id)
+        except Exception:
+            return None, ["family_selection_location_rejected"], False
 
     if not GATE_ID_RE.fullmatch(gate_id):
         errors.append(
@@ -2221,6 +2276,8 @@ def build_result(
         checks, diagnostics, warnings = run_q3(ctx, refs, q3_environment)
     elif gate_id == "q4_slo_ok":
         checks, diagnostics, warnings = run_q4(ctx, refs, q4_environment)
+    elif gate_id in FAMILY_GATES:
+        checks, diagnostics, warnings = run_family(ctx, refs, family_environment)
     elif gate_id in RECIPES:
         check, diagnostics, warnings = run_recipe(ctx, RECIPES[gate_id], refs)
         checks = [check]
@@ -2389,6 +2446,15 @@ def main(
             print("ERRORS (fail-closed):\n - q4_selection_location_rejected", file=sys.stderr)
             return 2
 
+    if any(name.startswith("PULSE_FAMILY_") for name in os.environ):
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import required_gate_family_intake_v0 as family_intake
+        try:
+            family_intake.selection_locations_preflight(repo, os.environ, output_path=output)
+        except Exception:
+            print("ERRORS (fail-closed):\n - family_selection_location_rejected", file=sys.stderr)
+            return 2
+
     if output.exists() or output.is_symlink():
         if (
             output.is_dir()
@@ -2451,7 +2517,8 @@ def main(
             "see recorded diagnostics.",
             file=sys.stderr,
         )
-        if args.gate_id in ("q2_consistency_ok", "q3_fairness_ok", "q4_slo_ok") and not payload["checks"][0]["passed"]:
+        if (args.gate_id in ("q2_consistency_ok", "q3_fairness_ok", "q4_slo_ok") or
+                args.gate_id in FAMILY_GATES) and not payload["checks"][0]["passed"]:
             return 2
         return 1
 

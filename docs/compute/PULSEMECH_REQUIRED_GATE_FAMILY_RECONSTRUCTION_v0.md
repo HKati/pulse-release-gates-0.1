@@ -194,3 +194,19 @@ measurement, the original Step 5C I/E and Step 5D R/C acceptance, and the four
 release-required duties remain separately required. Step 6 resource work and
 Step 7 promotion retain their distinct scope. No `q5_*` metric or substitute
 BLOCK milestone is introduced; #2879 remains open.
+
+## 7. Later coordinated required-gate integration
+
+The [finite family intake and independent admission](PULSEMECH_REQUIRED_GATE_FAMILY_INTAKE_v0.md)
+connects this existing calculation to ten required-gate evaluations. It reuses
+the original observations, independently reconstructs candidate evidence and
+preserves per-gate metric outcomes. Its active partition is five generic recipes,
+three individual Q2/Q3/Q4 intakes, ten gates through one shared family intake and
+one unsupported native idempotence requirement. All nineteen gates remain required.
+
+Sections 1–6 describe the original standalone implementation boundary. Their
+recorded eleven-unsupported partition and pending-acquisition statements retain
+that historical scope. The later [actual acquisition and preserved negative](../../preservation/finite_family_run_50055100353_1_v0/README.md)
+and current intake do not rewrite the proposal, source observations or results.
+Execution authentication and release applicability remain unestablished; full
+original Step 5C/5D acceptance remains open.

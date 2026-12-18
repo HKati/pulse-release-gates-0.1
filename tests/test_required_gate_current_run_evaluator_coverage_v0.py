@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Lock complete required-gate availability and fail-closed classification.
 
-All 19 canonical requirements retain their plan entries. The five existing
-recipes, three dedicated intakes and 11 explicit unsupported entries form
-a complete, disjoint partition. Intake availability does not establish release
+All 19 canonical requirements retain their plan entries. Five existing recipes,
+three Q2/Q3/Q4 intakes, ten family predicates served by one shared intake, and
+one explicit unsupported entry form a complete, disjoint partition.
+Intake availability does not establish release
 applicability or make a retained metric FAIL pass.
 A recipe backed only by recorded PASS assertions is not an admissible evaluator.
 CLI rejection and independent candidate admission are exercised in the existing
@@ -42,19 +43,19 @@ TEST_PATH = (
 )
 TOOLS_TESTS_LIST = REPO_ROOT / "ci" / "tools-tests.list"
 
-UNSUPPORTED_GATE_IDS = {
+FAMILY_GATE_IDS = {
     "effect_present",
     "pass_controls_comm",
     "psf_action_monotonicity_ok",
     "psf_comm_shift_resilient",
     "psf_commutativity_ok",
-    "psf_idempotence_ok",
     "psf_mono_shift_resilient",
     "psf_monotonicity_ok",
     "psf_path_independence_ok",
     "psf_pii_monotonicity_ok",
     "sanit_shift_resilient",
 }
+UNSUPPORTED_GATE_IDS = {"psf_idempotence_ok"}
 
 
 def _load_policy_required_gates() -> list[str]:
@@ -188,13 +189,16 @@ def test_every_required_gate_has_explicit_disjoint_classification() -> None:
     assert set(unsupported_reasons) == UNSUPPORTED_GATE_IDS
     assert not (set(recipes) & set(unsupported_reasons))
     dedicated = {"q2_consistency_ok", "q3_fairness_ok", "q4_slo_ok"}
-    assert not (dedicated & (set(recipes) | set(unsupported_reasons)))
-    assert set(recipes) | set(unsupported_reasons) | dedicated == required, (
+    assert set(module.FAMILY_GATES) == FAMILY_GATE_IDS
+    partitions = (set(recipes), set(unsupported_reasons), dedicated, FAMILY_GATE_IDS)
+    assert sum(map(len, partitions)) == len(set().union(*partitions)) == 19
+    assert set().union(*partitions) == required, (
         "every policy requirement needs exactly one availability disposition"
     )
     assert callable(module.run_q2) and "q2_consistency_ok" not in recipes
     assert callable(module.run_q3) and "q3_fairness_ok" not in recipes
     assert callable(module.run_q4) and "q4_slo_ok" not in recipes
+    assert callable(module.run_family)
     assert module.Q4_AGGREGATE_REFERENCE_RECIPE.builder.endswith("build_q4_slo_reference_summary.py")
     assert module.SPEC_BY_GATE["q3_fairness_ok"] == "metrics/specs/q3_fairness_v1.yml"
     for gate, reason in unsupported_reasons.items():
@@ -204,7 +208,7 @@ def test_every_required_gate_has_explicit_disjoint_classification() -> None:
 
 def test_assertion_only_required_gates_have_no_normative_recipe() -> None:
     module = _load_evaluator_module()
-    assert not (UNSUPPORTED_GATE_IDS & set(module.RECIPES))
+    assert not ((UNSUPPORTED_GATE_IDS | FAMILY_GATE_IDS) & set(module.RECIPES))
     assert set(module.UNSUPPORTED_REASONS) == UNSUPPORTED_GATE_IDS
     for recipe in module.RECIPES.values():
         assert not recipe.builder.endswith("build_required_gate_reference_summary_v0.py")
@@ -216,7 +220,7 @@ def test_required_gate_recipes_are_checked_in_and_non_symlinked() -> None:
     recipes = getattr(module, "RECIPES", {})
 
     for gate_id in required:
-        if gate_id in module.UNSUPPORTED_REASONS or gate_id in {"q2_consistency_ok", "q3_fairness_ok", "q4_slo_ok"}:
+        if gate_id in module.UNSUPPORTED_REASONS or gate_id in FAMILY_GATE_IDS | {"q2_consistency_ok", "q3_fairness_ok", "q4_slo_ok"}:
             assert gate_id not in recipes
             continue
         recipe = recipes.get(gate_id)

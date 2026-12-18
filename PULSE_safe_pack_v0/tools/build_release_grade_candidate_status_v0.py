@@ -54,23 +54,24 @@ GIT_SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 GATE_ID_RE = re.compile(r"^[a-z][a-z0-9_]*$")
 
-# Independent admission boundary for the current source profile. Do not import
-# a producer verdict: even a self-consistent passing record cannot supply an
-# unavailable substantive evaluation. Review this set together with any future
-# evidence implementation; do not remove policy requirements to get a PASS.
-UNSUPPORTED_REQUIRED_GATES = frozenset({
+# Family admission independently reconstructs the complete selected observation
+# carrier before considering any one gate's metric or release applicability.
+FAMILY_GATES = frozenset({
     "effect_present",
     "pass_controls_comm",
     "psf_action_monotonicity_ok",
     "psf_comm_shift_resilient",
     "psf_commutativity_ok",
-    "psf_idempotence_ok",
     "psf_mono_shift_resilient",
     "psf_monotonicity_ok",
     "psf_path_independence_ok",
     "psf_pii_monotonicity_ok",
     "sanit_shift_resilient",
 })
+
+# Native idempotence remains unavailable in this release path. A producer
+# verdict cannot replace that separate substantive acceptance obligation.
+UNSUPPORTED_REQUIRED_GATES = frozenset({"psf_idempotence_ok"})
 
 
 class UniqueYamlLoader(yaml.SafeLoader):
@@ -617,16 +618,19 @@ def _verify_result(
     q2_environment: dict[str, str] | None = None,
     q3_environment: dict[str, str] | None = None,
     q4_environment: dict[str, str] | None = None,
+    family_environment: dict[str, str] | None = None,
 ) -> list[str]:
     # Direct per-result callers also keep credentials out of schema checks.
     if q2_environment is None:
-        q2_environment = {k: v for k, v in os.environ.items() if not k.startswith(("PULSE_Q3_", "PULSE_Q4_"))}
+        q2_environment = {k: v for k, v in os.environ.items() if not k.startswith(("PULSE_Q3_", "PULSE_Q4_", "PULSE_FAMILY_"))}
     if q3_environment is None:
-        q3_environment = {k: v for k, v in os.environ.items() if not k.startswith(("PULSE_Q2_", "PULSE_Q4_"))}
+        q3_environment = {k: v for k, v in os.environ.items() if not k.startswith(("PULSE_Q2_", "PULSE_Q4_", "PULSE_FAMILY_"))}
     if q4_environment is None:
-        q4_environment = {k: v for k, v in os.environ.items() if not k.startswith(("PULSE_Q2_", "PULSE_Q3_"))}
+        q4_environment = {k: v for k, v in os.environ.items() if not k.startswith(("PULSE_Q2_", "PULSE_Q3_", "PULSE_FAMILY_"))}
+    if family_environment is None:
+        family_environment = {k: v for k, v in os.environ.items() if not k.startswith(("PULSE_Q2_", "PULSE_Q3_", "PULSE_Q4_"))}
     for name in tuple(os.environ):
-        if name.startswith(("PULSE_Q2_", "PULSE_Q3_", "PULSE_Q4_")):
+        if name.startswith(("PULSE_Q2_", "PULSE_Q3_", "PULSE_Q4_", "PULSE_FAMILY_")):
             os.environ.pop(name, None)
     result = _load_json(
         result_path,
@@ -878,6 +882,22 @@ def _verify_result(
             code = getattr(exc, "code", "q4_admission_rejected")
             errors.append("q4_slo_ok: " + code)
 
+    if gate in FAMILY_GATES and not errors:
+        # Reopen the selected observations and reconstruct without invoking the
+        # producer. A passing predicate still requires release applicability.
+        try:
+            sys.path.insert(0, str(Path(__file__).resolve().parent))
+            import required_gate_family_intake_v0 as family_admission
+            if (FAMILY_GATES != frozenset(family_admission.GATE_IDS) or
+                    family_admission.PUBLIC_RESULT not in input_refs):
+                raise family_admission.io.FamilyError("family_admission_rejected")
+            family_admission.admit(repo, repo / family_admission.PUBLIC_RESULT,
+                                   run_identity, subject, gate_id=gate,
+                                   environment=family_environment)
+        except Exception as exc:
+            code = getattr(exc, "code", "family_admission_rejected")
+            errors.append(gate + ": " + code)
+
     warnings = result.get("warnings")
 
     if not isinstance(warnings, list):
@@ -946,11 +966,12 @@ def build_candidate_status(
     builder_path: Path,
 ) -> tuple[dict[str, Any] | None, list[str]]:
     # Route each private intake context only to its own independent admission.
-    q2_environment = {k: v for k, v in os.environ.items() if not k.startswith(("PULSE_Q3_", "PULSE_Q4_"))}
-    q3_environment = {k: v for k, v in os.environ.items() if not k.startswith(("PULSE_Q2_", "PULSE_Q4_"))}
-    q4_environment = {k: v for k, v in os.environ.items() if not k.startswith(("PULSE_Q2_", "PULSE_Q3_"))}
+    q2_environment = {k: v for k, v in os.environ.items() if not k.startswith(("PULSE_Q3_", "PULSE_Q4_", "PULSE_FAMILY_"))}
+    q3_environment = {k: v for k, v in os.environ.items() if not k.startswith(("PULSE_Q2_", "PULSE_Q4_", "PULSE_FAMILY_"))}
+    q4_environment = {k: v for k, v in os.environ.items() if not k.startswith(("PULSE_Q2_", "PULSE_Q3_", "PULSE_FAMILY_"))}
+    family_environment = {k: v for k, v in os.environ.items() if not k.startswith(("PULSE_Q2_", "PULSE_Q3_", "PULSE_Q4_"))}
     for name in tuple(os.environ):
-        if name.startswith(("PULSE_Q2_", "PULSE_Q3_", "PULSE_Q4_")):
+        if name.startswith(("PULSE_Q2_", "PULSE_Q3_", "PULSE_Q4_", "PULSE_FAMILY_")):
             os.environ.pop(name, None)
     errors: list[str] = []
     repo = repo.resolve()
@@ -1455,6 +1476,7 @@ def build_candidate_status(
                 q2_environment=q2_environment if gate == "q2_consistency_ok" else {},
                 q3_environment=q3_environment if gate == "q3_fairness_ok" else {},
                 q4_environment=q4_environment if gate == "q4_slo_ok" else {},
+                family_environment=family_environment if gate in FAMILY_GATES else {},
             )
 
             result_warnings.extend(
@@ -1711,6 +1733,15 @@ def main(
             q4_intake.selection_locations_preflight(repo, os.environ, output_path=output)
         except Exception:
             print("ERRORS (fail-closed):\n - q4_selection_location_rejected", file=sys.stderr)
+            return 2
+
+    if any(name.startswith("PULSE_FAMILY_") for name in os.environ):
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import required_gate_family_intake_v0 as family_intake
+        try:
+            family_intake.selection_locations_preflight(repo, os.environ, output_path=output)
+        except Exception:
+            print("ERRORS (fail-closed):\n - family_selection_location_rejected", file=sys.stderr)
             return 2
 
     if output.exists() or output.is_symlink():

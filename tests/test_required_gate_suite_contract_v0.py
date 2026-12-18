@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Offline structural suite-contract regressions with explicitly synthetic data.
+"""Offline suite-contract regressions and preserved family reconstruction.
 
 The two positive selections are frozen by independent constants below. Negative
 tests may deliberately re-pin a controlled selection to reach deeper structural
 guards; that is a test operation, never a production trust-discovery mechanism.
 No subject, operator, model, collector, analyzer or external service is executed.
+The family section uses explicitly synthetic positive controls and one fixed
+recorded negative acquisition, whose original bytes are independently pinned.
 """
 from __future__ import annotations
 
@@ -722,9 +724,9 @@ def test_suite_contract_test_is_registered_once_without_targeted_pytest_duplicat
     assert name not in entries(ROOT / 'ci/pytest-tests.list')
 
 
-# The following family calculation carriers are explicitly synthetic. Their
-# output strings and token IDs are authored by the test and never obtained by
-# running a model, tokenizer, sanitizer or acquisition component.
+# Positive family controls author synthetic output strings and token IDs.
+# The fixed recorded negative is read separately from its preservation archive.
+# Neither route runs a model, tokenizer, sanitizer or acquisition component.
 FAMILY_RESOURCES = ROOT / 'docs/compute/required_gate_suite_protocol_selection_v0'
 FAMILY_TOOLS = ROOT / 'PULSE_safe_pack_v0/tools'
 FAMILY_RESOURCE_NAMES = {
@@ -741,6 +743,25 @@ FAMILY_GATES = [
     'psf_mono_shift_resilient', 'psf_comm_shift_resilient',
     'sanit_shift_resilient',
 ]
+
+
+def preserved_family_members():
+    """Read the fixed negative acquisition; never obtain new model responses."""
+    import io
+    import zipfile
+    root = ROOT / 'preservation/finite_family_run_50055100353_1_v0'
+    outer_raw = (root / 'actions-artifact.zip').read_bytes()
+    assert digest(outer_raw) == 'ce76a1a39f3b139b0d3cbc8b3c229222c20dd0b12855471b2ab215c19f143c16'
+    with zipfile.ZipFile(io.BytesIO(outer_raw)) as outer:
+        evidence_raw = outer.read('evidence.zip')
+    assert digest(evidence_raw) == '4784e38d059edf9cfc1e391a0c00750660367caf9b5e614faf27634e2d1095a4'
+    with zipfile.ZipFile(io.BytesIO(evidence_raw)) as evidence:
+        members = {role: evidence.read('postflight/family-' + role + '.json')
+                   for role in ('observations', 'report', 'verification')}
+    assert digest(members['observations']) == '8e18ed4a678d9007e11af94eb353365e17371b57fcb45d5cf7757dd9f201418c'
+    for role in ('report', 'verification'):
+        assert members[role] == (root / 'records' / ('family-' + role + '.json')).read_bytes()
+    return members
 
 
 def family_modules():
@@ -934,6 +955,32 @@ def family_boundary(report):
 
 def family_gate(report, gate_id):
     return next(row for row in report['gates'] if row['gate_id'] == gate_id)
+
+
+def test_family_preserved_actual_negative_reconstructs_without_producer_or_model(tmp_path, monkeypatch):
+    io, producer, checker = family_modules()
+    members = preserved_family_members()
+    observations = tmp_path / 'recorded-observations.json'
+    observations.write_bytes(members['observations'])
+    context = io.load_context(observations,
+        expected_observations_sha256=digest(members['observations']), resources_root=ROOT)
+    def forbidden(*args, **kwargs):
+        raise AssertionError('recorded replay must not call the producer or model')
+    monkeypatch.setattr(producer, 'build_report', forbidden)
+    report = checker.reconstruct_report(context)
+    assert family_encode(report) == members['report']
+    assert report['record_origin'] == 'recorded_unattested'
+    assert report['input_validity'] == 'VALID' and report['metric_pass'] is False
+    assert report['passed_gate_count'] == 1 and report['failed_gate_ids'] == FAMILY_GATES[:-1]
+    assert {row['gate_id'] for row in report['gates'] if row['metric_pass']} == {'sanit_shift_resilient'}
+    family_boundary(report)
+    report_path = tmp_path / 'recorded-report.json'
+    report_path.write_bytes(members['report'])
+    receipt = checker.verify_report(context, report_path)
+    assert family_encode(receipt) == members['verification']
+    assert receipt['verification_result'] == 'MATCH' and receipt['metric_pass'] is False
+    family_boundary(receipt)
+    assert observations.read_bytes() == members['observations']
 
 
 def test_family_complete_synthetic_calculation_and_independent_reconstruction(tmp_path):
