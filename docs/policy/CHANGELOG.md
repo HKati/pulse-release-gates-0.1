@@ -21,6 +21,22 @@ This changelog records **semantic** changes that can affect release gating outco
 
 ## Unreleased
 
+- Archived family/Q4 hosted-input integration:
+  - Changed: the two existing required-gate workflow entrypoints explicitly use
+    a source-pinned profile to materialize the three original raw members from
+    preserved run `50055100353/1`. The child receives only the existing Q4 and
+    family path/digest selectors; conflicting ambient selectors are refused.
+  - Why: the installed Q4/family intake modules previously had no selected raw
+    input materialization in the main hosted release path.
+  - Impact: missing-selection diagnostics become actual independently checked
+    historical input/metric results for this selected archive. The nine model
+    FAILs, sanitizer PASS, Q4 FAIL and unestablished applicability remain blocking
+    under the unchanged nineteen-gate policy. Step names, conditions, topology,
+    four dispatch fields, thresholds and authority semantics are unchanged.
+  - Migration: both current source closures and affected workflow pins advance
+    together. Historical source fixtures and original artifacts remain exact.
+    No acquisition is dispatched, and no policy/specification version is bumped.
+
 - Q4 required-evidence admission correction (`q4_request_*_v0`):
   - Changed: require an explicitly selected per-request carrier and independent
     arithmetic reconstruction in the current `q4_slo_ok` route. Separate input,

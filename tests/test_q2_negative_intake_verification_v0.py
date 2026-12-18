@@ -151,7 +151,8 @@ def test_actual_required_gate_shell_preserves_failure(tmp_path, gate, verify, re
     commands = tmp_path / 'commands'; commands.mkdir()
     shim = commands / 'python'
     shim.write_text('#!/bin/sh\nprintf "call\\n" >> "$CALLS"\n'
-                    'case "$1" in *run_recorded_required_gate_evaluations_v0.py) exit "$GATE";; '
+                    'case "$1" in *run_archived_required_gate_inputs_v0.py) '
+                    '[ "$2" = "--consumer" ] && [ "$3" = "producer" ] || exit 89; exit "$GATE";; '
                     '*check_q2_release_intake_v0.py) exit "$VERIFY";; *) exit 88;; esac\n')
     shim.chmod(0o755)
     env = {'PATH': str(commands) + os.pathsep + os.defpath, 'CALLS': str(tmp_path / 'calls'),

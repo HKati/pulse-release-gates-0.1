@@ -190,7 +190,7 @@ recorded source profiles; they do not establish a passing release on every
 later source revision.
 | Mechanical layer | State |
 |---|---|
-| Current-run required-gate evidence production | Implemented; five generic recipes, three dedicated intakes (Q2/Q3/Q4) and eleven unsupported requirements retain all 19 required gates. Invalid evidence, a failed metric or unestablished release applicability still blocks |
+| Current-run required-gate evidence production | Implemented; five generic recipes, three individual Q2/Q3/Q4 intakes, ten predicates through one shared family intake and one unsupported native idempotence requirement retain all 19 required gates. The hosted path supplies the selected original family/Q4 inputs. Invalid evidence, a failed metric or unestablished release applicability still blocks |
 | Non-stubbed release candidate state | Implemented; separate candidate admission rejects unsupported evidence rather than manufacturing a passing 19-gate candidate |
 | Recorded release-evidence verifier | Implemented and exercised |
 | Canonical candidate replay | Implemented and exercised |
@@ -271,6 +271,40 @@ This completes the selected acquisition and independently reconstructed
 measurement, not the original successful Step 5C/5D reference acceptance.
 Issue [#2879](https://github.com/HKati/pulse-release-gates-0.1/issues/2879)
 remains open. Resource Step 6 and promotion Step 7 remain separate.
+
+### Current archived-input intake and hosted integration — 2026-12-18
+
+The [shared family intake](docs/compute/PULSEMECH_REQUIRED_GATE_FAMILY_INTAKE_v0.md)
+connects ten predicates to required-gate evaluation and independent candidate
+verification. The [hosted input connection](docs/compute/PULSEMECH_REQUIRED_GATE_FAMILY_HOSTED_INPUTS_v0.md)
+now supplies the original family observations and Q4 plan/observations from
+preserved run `50055100353/1` to the two existing workflow entrypoints.
+
+Each invocation verifies the fixed outer/inner archive and three selected
+member identities, creates its own private input files and scopes the six
+existing selectors to its child. Conflicting ambient selections are rejected.
+No inference or projection rerun is performed. Candidate verification retains
+its separate checker and fresh raw-input read.
+
+The original results remain: nine model-family FAILs, sanitizer PASS, and Q4
+FAIL with 200 eligible measurements and p95 of 5392 ms. Independent report
+verification is MATCH. Execution authentication and release applicability remain
+UNESTABLISHED; `production_gate_eligible=false` and `authority_effect=none`.
+The candidate workflow step retains its success prerequisite and is skipped
+after a failing recorded-gate step. Local candidate-refusal tests do not claim
+an observed hosted candidate execution.
+
+All nineteen gates remain required: five generic recipes, three individual
+Q2/Q3/Q4 intakes, ten predicates through one shared family intake and one
+unsupported native idempotence requirement. The four additional release-required
+duties remain intact. Historical checkpoints below retain their original scope.
+
+This completes the archived raw-input connection. A prospectively selected,
+applicable successful reference and the open native idempotence duties remain
+necessary for original Step 5C/5D acceptance under
+[#2879](https://github.com/HKati/pulse-release-gates-0.1/issues/2879).
+Q5 remains the final proof stage; resource Step 6 and promotion Step 7 remain
+separate.
 
 <a id="current-development-checkpoint--2026-11-20"></a>
 <a id="current-development-checkpoint--2026-11-23"></a>
@@ -755,10 +789,13 @@ operation. The selected evidence profile retains its explicit visibility gaps.
 
 After valid release preflight, hosted evidence production and upload precede
 required-gate rejection. Preserved or attested evidence cannot promote a rejected
-candidate. All 19 required gates remain: five generic recipes, three dedicated
-intakes (Q2/Q3/Q4) and eleven unsupported requirements. The dedicated intakes
-separately check selected inputs, metric outcomes and release applicability;
-invalid evidence, a failed metric or unestablished applicability still blocks.
+candidate. All 19 required gates remain: five generic recipes, three individual
+Q2/Q3/Q4 intakes, ten predicates through one shared family intake and one
+unsupported native idempotence requirement. The hosted path explicitly supplies
+the three selected original family/Q4 raw inputs to the existing gate entrypoints.
+Each intake separately checks selected inputs, metric outcomes and release
+applicability; invalid evidence, a failed metric or unestablished applicability
+still blocks.
 A green PR run with hosted jobs skipped does not prove live inference,
 completed attestation or a successful 19-gate release reference.
 

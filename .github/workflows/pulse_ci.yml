@@ -609,7 +609,8 @@ jobs:
           set -euo pipefail
 
           set +e
-          python "${PACK_DIR}/tools/run_recorded_required_gate_evaluations_v0.py" \
+          python "${PACK_DIR}/tools/run_archived_required_gate_inputs_v0.py" \
+            --consumer producer \
             --repo-root "${GITHUB_WORKSPACE}" \
             --git-sha "${GITHUB_SHA}" \
             --run-key "${PULSE_RUN_KEY}" \
@@ -695,7 +696,8 @@ jobs:
         run: |
           set -euo pipefail
 
-          python "${PACK_DIR}/tools/build_release_grade_candidate_status_v0.py" \
+          python "${PACK_DIR}/tools/run_archived_required_gate_inputs_v0.py" \
+            --consumer admission \
             --repo-root "${GITHUB_WORKSPACE}" \
             --out "${PACK_DIR}/artifacts/status.json"
 

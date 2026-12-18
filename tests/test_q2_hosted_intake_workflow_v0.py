@@ -144,8 +144,8 @@ def test_full_current_source_closure_and_all_candidate_pin_families_agree():
     import required_gate_family_intake_v0 as family_io
     candidate=IO.PACK+'tools/build_release_grade_candidate_status_v0.py'
     for module in (BUILDER,PLAN_CHECKER):
-        assert len(module.SOURCE_ROLES)==60 and len(module._CURRENT_SOURCE_ROLES)==131
-        assert len(module._LOCAL_R2_SOURCE_ROLES)==139 and len(module.PUBLIC_R2_SOURCE_ROLES)==144
+        assert len(module.SOURCE_ROLES)==60 and len(module._CURRENT_SOURCE_ROLES)==133
+        assert len(module._LOCAL_R2_SOURCE_ROLES)==141 and len(module.PUBLIC_R2_SOURCE_ROLES)==146
         paths={p for _,p in module._CURRENT_SOURCE_ROLES}
         assert set(IO.SOURCE_PATHS)<=paths
         assert set(q3_io.SOURCE_PATHS)-{q3_io.ARCHIVE_PATH}<=paths
@@ -168,9 +168,55 @@ def test_full_current_source_closure_and_all_candidate_pin_families_agree():
             assert pin==module._sha1_git_blob((ROOT/path).read_bytes())
         for path,pin in module._FAMILY_INTAKE_SOURCE_PINS.items():
             assert pin==module._sha1_git_blob((ROOT/path).read_bytes())
+        assert len(module._ARCHIVED_INPUT_SOURCE_ROLES) == 2
+        assert set(module._ARCHIVED_INPUT_SOURCE_PINS) <= paths
+        archive = 'preservation/finite_family_run_50055100353_1_v0/actions-artifact.zip'
+        assert archive not in paths
+        assert archive not in {p for _, p in module.PUBLIC_R2_SOURCE_ROLES}
+        assert module._ARCHIVED_INPUT_EXTERNAL_METRIC_CARRIER_BINDINGS == {
+            archive: {'sha256': 'ce76a1a39f3b139b0d3cbc8b3c229222c20dd0b12855471b2ab215c19f143c16',
+                      'size_bytes': 3494007, 'member_count': 2}}
+        for path, pin in module._ARCHIVED_INPUT_SOURCE_PINS.items():
+            assert pin == module._sha1_git_blob((ROOT / path).read_bytes())
         assert module.EXPECTED_SUBJECT_WORKFLOW_BLOB_SHA1==module._sha1_git_blob((ROOT/module.SUBJECT_WORKFLOW_PATH).read_bytes())
     assert dict(VERIFIER._D3_SOURCE_PINS)==CAPTURER._D3_SOURCE_PINS
     assert dict(VERIFIER._LOCAL_R2_RECORDED_INPUT_SOURCES)[IO.PACK+'tools/run_recorded_required_gate_evaluations_v0.py']==BUILDER._sha1_git_blob((ROOT/IO.PACK/'tools/run_recorded_required_gate_evaluations_v0.py').read_bytes())
+
+
+@pytest.mark.parametrize('side', ['builder', 'checker'])
+@pytest.mark.parametrize('fault', [None, 'missing-source', 'archive-substitution',
+                                  'raw-source-carrier', 'consumer-swap', 'output-substitution',
+                                  'candidate-always', 'extra-step'])
+def test_archived_family_input_source_binding_and_workflow_scope(side, fault):
+    from test_pulsemech_compute_whole_runtime_observation_v0 import BUILDER, PLAN_CHECKER
+    module = BUILDER if side == 'builder' else PLAN_CHECKER
+    sources = {path: SimpleNamespace(data=(ROOT / path).read_bytes())
+               for path in module._ARCHIVED_INPUT_SOURCE_PINS}
+    doc = workflow('pulse_ci.yml')
+    steps = doc['jobs']['pulse']['steps']
+    if fault == 'missing-source':
+        sources.pop(module._ARCHIVED_INPUT_WRAPPER_PATH)
+    elif fault == 'archive-substitution':
+        selected = json.loads(sources[module._ARCHIVED_INPUT_PROFILE_PATH].data)
+        selected['archive']['sha256'] = '0' * 64
+        sources[module._ARCHIVED_INPUT_PROFILE_PATH] = SimpleNamespace(data=IO.encode(selected))
+    elif fault == 'raw-source-carrier':
+        path = next(iter(module._ARCHIVED_INPUT_EXTERNAL_METRIC_CARRIER_BINDINGS))
+        sources[path] = SimpleNamespace(data=b'raw metric data is not a generic source')
+    elif fault == 'consumer-swap':
+        steps[18]['run'] = steps[18]['run'].replace('--consumer admission', '--consumer producer')
+    elif fault == 'output-substitution':
+        steps[16]['run'] = steps[16]['run'].replace('/artifacts/required_gate_evidence_v0.json',
+                                                   '/artifacts/status.json')
+    elif fault == 'candidate-always':
+        steps[18]['if'] = "${{ always() && steps.release_mode.outputs.is_release == '1' }}"
+    elif fault == 'extra-step':
+        steps.append(copy.deepcopy(steps[18]))
+    if fault is None:
+        module._archived_input_source_obligations(doc, sources)
+    else:
+        with pytest.raises(module.PlanError, match='archived_input_'):
+            module._archived_input_source_obligations(doc, sources)
 
 
 @pytest.mark.parametrize('side',['builder','checker'])
