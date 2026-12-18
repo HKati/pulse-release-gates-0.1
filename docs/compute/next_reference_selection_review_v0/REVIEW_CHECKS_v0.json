@@ -1,0 +1,43 @@
+{
+  "record_type": "prospective_reference_dossier_review_v0",
+  "status": "consistent_at_documentary_scope",
+  "baseline_commit": "2977375205bed215cd03c63febf963d423537dfc",
+  "checks": {
+    "required_gate_order_matches_policy": true,
+    "required_gate_count": 19,
+    "release_required_order_matches_policy": true,
+    "release_required_count": 4,
+    "unique_gate_ids": 23,
+    "route_partition": {
+      "generic_reference_recipe": 5,
+      "family_intake": 10,
+      "unsupported_native_idempotence": 1,
+      "q2_intake": 1,
+      "q3_intake": 1,
+      "q4_intake": 1
+    },
+    "all_component_references_resolve": true,
+    "all_source_paths_exist_at_selected_baseline": true,
+    "source_path_count": 84,
+    "reviewed_content_git_blob_and_size_matches": 37,
+    "tree_identity_only_path_count": 47,
+    "pinned_document_source_links_resolve": 33,
+    "model_choice_remains_pending": true,
+    "no_operational_readiness_or_gate_result_claim": true
+  },
+  "scope_limits": {
+    "implementation_tests_run": false,
+    "new_model_downloaded": false,
+    "new_model_inference_performed": false,
+    "native_observation_collected": false,
+    "ci_dispatched": false,
+    "repository_modified": false,
+    "release_applicability_established": false
+  },
+  "authority_effect": "none",
+  "second_document_review": {
+    "scope": "Read-only review of the dossier and mapping against the selected baseline.",
+    "result": "No material corrections found.",
+    "changes_to_repository": false
+  }
+}

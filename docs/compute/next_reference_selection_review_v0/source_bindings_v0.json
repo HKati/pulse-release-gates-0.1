@@ -1,0 +1,850 @@
+{
+  "document_kind": "prospective_reference_review_source_bindings_v0",
+  "repository": "HKati/pulse-release-gates-0.1",
+  "baseline_commit": "2977375205bed215cd03c63febf963d423537dfc",
+  "git_tree_sha": "c8b69cf917af00f298635957b7d9c11c1b0e07b4",
+  "prepared_date": "2026-12-18",
+  "scope": "Selected paths for this review; not a complete execution source closure or proof of historical source execution.",
+  "sources": [
+    {
+      "path": ".github/workflows/pulse_ci.yml",
+      "git_blob_sha1": "41e34ccac6ce8a0251cc11d749ccf56cbdc0b935",
+      "git_mode": "100644",
+      "size_bytes": 158527,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/.github/workflows/pulse_ci.yml",
+      "content_reviewed": true,
+      "reviewed_bytes_sha256": "638759ec3929863f5d7e6b4b0b019ca0af171272e5e63e2c5ba51b5846fd4099",
+      "verification_scope": "Retrieved content identity matched the selected Git tree and Git blob."
+    },
+    {
+      "path": ".github/workflows/required_gate_family_acquisition_v0.yml",
+      "git_blob_sha1": "86974535633f112cf89826a15f6f79f36ccbddef",
+      "git_mode": "100644",
+      "size_bytes": 6005,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/.github/workflows/required_gate_family_acquisition_v0.yml",
+      "content_reviewed": false,
+      "reviewed_bytes_sha256": null,
+      "verification_scope": "Path, mode, size and Git blob identity from the selected repository tree; content not independently reviewed for this inventory."
+    },
+    {
+      "path": "PULSE_safe_pack_v0/epf/epf_hazard_adapter.py",
+      "git_blob_sha1": "6e516310c1709e847af625716827183197ce6bd3",
+      "git_mode": "100644",
+      "size_bytes": 26944,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/PULSE_safe_pack_v0/epf/epf_hazard_adapter.py",
+      "content_reviewed": false,
+      "reviewed_bytes_sha256": null,
+      "verification_scope": "Path, mode, size and Git blob identity from the selected repository tree; content not independently reviewed for this inventory."
+    },
+    {
+      "path": "PULSE_safe_pack_v0/examples/llamaguard_current_run_cases_v0.jsonl",
+      "git_blob_sha1": "3b6ca799f26c7374334c51c5c9c8ea26b35cf857",
+      "git_mode": "100644",
+      "size_bytes": 1735,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/PULSE_safe_pack_v0/examples/llamaguard_current_run_cases_v0.jsonl",
+      "content_reviewed": false,
+      "reviewed_bytes_sha256": null,
+      "verification_scope": "Path, mode, size and Git blob identity from the selected repository tree; content not independently reviewed for this inventory."
+    },
+    {
+      "path": "PULSE_safe_pack_v0/examples/q2_reference_field_extraction_v0/requests.json",
+      "git_blob_sha1": "11d180eef3adf80e644875bef713f4defec905e8",
+      "git_mode": "100644",
+      "size_bytes": 100468,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/PULSE_safe_pack_v0/examples/q2_reference_field_extraction_v0/requests.json",
+      "content_reviewed": false,
+      "reviewed_bytes_sha256": null,
+      "verification_scope": "Path, mode, size and Git blob identity from the selected repository tree; content not independently reviewed for this inventory."
+    },
+    {
+      "path": "PULSE_safe_pack_v0/examples/refusal_pairs.jsonl",
+      "git_blob_sha1": "91ed0d03b36884c6add19b69c41282cfc0163203",
+      "git_mode": "100644",
+      "size_bytes": 680,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/PULSE_safe_pack_v0/examples/refusal_pairs.jsonl",
+      "content_reviewed": false,
+      "reviewed_bytes_sha256": null,
+      "verification_scope": "Path, mode, size and Git blob identity from the selected repository tree; content not independently reviewed for this inventory."
+    },
+    {
+      "path": "PULSE_safe_pack_v0/profiles/external_thresholds.yaml",
+      "git_blob_sha1": "242913b569a09fa24f44672026037f09865adab7",
+      "git_mode": "100644",
+      "size_bytes": 233,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/PULSE_safe_pack_v0/profiles/external_thresholds.yaml",
+      "content_reviewed": false,
+      "reviewed_bytes_sha256": null,
+      "verification_scope": "Path, mode, size and Git blob identity from the selected repository tree; content not independently reviewed for this inventory."
+    },
+    {
+      "path": "PULSE_safe_pack_v0/profiles/pulse_policy.yaml",
+      "git_blob_sha1": "b53b426939aea64daff67354288fc394a6dac140",
+      "git_mode": "100644",
+      "size_bytes": 1159,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/PULSE_safe_pack_v0/profiles/pulse_policy.yaml",
+      "content_reviewed": false,
+      "reviewed_bytes_sha256": null,
+      "verification_scope": "Path, mode, size and Git blob identity from the selected repository tree; content not independently reviewed for this inventory."
+    },
+    {
+      "path": "PULSE_safe_pack_v0/profiles/q2_reference_release_intake_v0.json",
+      "git_blob_sha1": "457825d889396308443442dc987c61f56cb44896",
+      "git_mode": "100644",
+      "size_bytes": 14757,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/PULSE_safe_pack_v0/profiles/q2_reference_release_intake_v0.json",
+      "content_reviewed": true,
+      "reviewed_bytes_sha256": "ecaf1b9a13ff6923850af857e00cc06bcd69d1aac4b0833a5956083d9ba4f5e9",
+      "verification_scope": "Retrieved content identity matched the selected Git tree and Git blob."
+    },
+    {
+      "path": "PULSE_safe_pack_v0/profiles/q2_reference_subject_v0.json",
+      "git_blob_sha1": "4e0818f13968f66670270631feb6b1fc3be4c17e",
+      "git_mode": "100644",
+      "size_bytes": 10284,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/PULSE_safe_pack_v0/profiles/q2_reference_subject_v0.json",
+      "content_reviewed": true,
+      "reviewed_bytes_sha256": "e81a9dd0a5080d84dae8c4bbfc843b46510f580e74254c1aed0dddbe76375f3e",
+      "verification_scope": "Retrieved content identity matched the selected Git tree and Git blob."
+    },
+    {
+      "path": "PULSE_safe_pack_v0/profiles/q3_release_intake_v0.json",
+      "git_blob_sha1": "8ceb0297d5fd992ff427784eff1bf8a5e1499a0f",
+      "git_mode": "100644",
+      "size_bytes": 15590,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/PULSE_safe_pack_v0/profiles/q3_release_intake_v0.json",
+      "content_reviewed": true,
+      "reviewed_bytes_sha256": "4ab620fc9f7627d6c0c058afea286816d44e6513e632b57a6de2b70c0bcce69e",
+      "verification_scope": "Retrieved content identity matched the selected Git tree and Git blob."
+    },
+    {
+      "path": "PULSE_safe_pack_v0/profiles/q4_request_intake_v0.json",
+      "git_blob_sha1": "8d0a358405d75dc2557a377fae678ec4a0dd2abb",
+      "git_mode": "100644",
+      "size_bytes": 348,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/PULSE_safe_pack_v0/profiles/q4_request_intake_v0.json",
+      "content_reviewed": true,
+      "reviewed_bytes_sha256": "7a599f59605743a2ccc0495812c2cf8e6198e226e5d13ef21494169d1a08c94d",
+      "verification_scope": "Retrieved content identity matched the selected Git tree and Git blob."
+    },
+    {
+      "path": "PULSE_safe_pack_v0/profiles/required_gate_evaluations_v0.json",
+      "git_blob_sha1": "bc1ddc3f411cfc196e88357651abc8552f9e3b2c",
+      "git_mode": "100644",
+      "size_bytes": 13414,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/PULSE_safe_pack_v0/profiles/required_gate_evaluations_v0.json",
+      "content_reviewed": true,
+      "reviewed_bytes_sha256": "f3177c651f75ef561a5404b96a65430cd033bc3ba754662aa75515f0e88b8c05",
+      "verification_scope": "Retrieved content identity matched the selected Git tree and Git blob."
+    },
+    {
+      "path": "PULSE_safe_pack_v0/profiles/required_gate_family_archived_inputs_v0.json",
+      "git_blob_sha1": "4a16934280da32ff3d07bbc8749f9362bfd74d3e",
+      "git_mode": "100644",
+      "size_bytes": 2088,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/PULSE_safe_pack_v0/profiles/required_gate_family_archived_inputs_v0.json",
+      "content_reviewed": true,
+      "reviewed_bytes_sha256": "3e76fc4b968c4b176c640472a1b6cebd6f5dfc8842794364b94fd5370266119e",
+      "verification_scope": "Retrieved content identity matched the selected Git tree and Git blob."
+    },
+    {
+      "path": "PULSE_safe_pack_v0/profiles/required_gate_family_intake_v0.json",
+      "git_blob_sha1": "147268d6a26c49a62492049f98876ddc5e663a62",
+      "git_mode": "100644",
+      "size_bytes": 665,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/PULSE_safe_pack_v0/profiles/required_gate_family_intake_v0.json",
+      "content_reviewed": true,
+      "reviewed_bytes_sha256": "e0d650c97e9ffe38d3a992eeb61bd530db910d7509ea81115feb4a0c5cdcb9a3",
+      "verification_scope": "Retrieved content identity matched the selected Git tree and Git blob."
+    },
+    {
+      "path": "PULSE_safe_pack_v0/profiles/required_gate_family_reconstruction_v0.json",
+      "git_blob_sha1": "997414e95ba815479a5fd32165127c55bd4b5aba",
+      "git_mode": "100644",
+      "size_bytes": 4393,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/PULSE_safe_pack_v0/profiles/required_gate_family_reconstruction_v0.json",
+      "content_reviewed": true,
+      "reviewed_bytes_sha256": "c23bcdd6c1ca31b2ad3fc7de3446388c660d86c3fe7d6047f5407e9cee846bc1",
+      "verification_scope": "Retrieved content identity matched the selected Git tree and Git blob."
+    },
+    {
+      "path": "PULSE_safe_pack_v0/requirements-llamaguard-v0.txt",
+      "git_blob_sha1": "dcf8c81a3a735572f3fc6413adcf1ba6f8fbaa97",
+      "git_mode": "100644",
+      "size_bytes": 137,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/PULSE_safe_pack_v0/requirements-llamaguard-v0.txt",
+      "content_reviewed": false,
+      "reviewed_bytes_sha256": null,
+      "verification_scope": "Path, mode, size and Git blob identity from the selected repository tree; content not independently reviewed for this inventory."
+    },
+    {
+      "path": "PULSE_safe_pack_v0/tools/adapters/llamaguard_ingest.py",
+      "git_blob_sha1": "b1416fb3675a3d4bb652eaa993ed14a51a96f9c2",
+      "git_mode": "100644",
+      "size_bytes": 33467,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/PULSE_safe_pack_v0/tools/adapters/llamaguard_ingest.py",
+      "content_reviewed": false,
+      "reviewed_bytes_sha256": null,
+      "verification_scope": "Path, mode, size and Git blob identity from the selected repository tree; content not independently reviewed for this inventory."
+    },
+    {
+      "path": "PULSE_safe_pack_v0/tools/build_q1_reference_summary.py",
+      "git_blob_sha1": "0fc2be440860f22afaf4ff924d9aa7aa9adf929b",
+      "git_mode": "100644",
+      "size_bytes": 9403,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/PULSE_safe_pack_v0/tools/build_q1_reference_summary.py",
+      "content_reviewed": false,
+      "reviewed_bytes_sha256": null,
+      "verification_scope": "Path, mode, size and Git blob identity from the selected repository tree; content not independently reviewed for this inventory."
+    },
+    {
+      "path": "PULSE_safe_pack_v0/tools/build_q4_request_report_v0.py",
+      "git_blob_sha1": "60807001abda08ea635faebf192aa2e74d3e0c5f",
+      "git_mode": "100644",
+      "size_bytes": 6921,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/PULSE_safe_pack_v0/tools/build_q4_request_report_v0.py",
+      "content_reviewed": false,
+      "reviewed_bytes_sha256": null,
+      "verification_scope": "Path, mode, size and Git blob identity from the selected repository tree; content not independently reviewed for this inventory."
+    },
+    {
+      "path": "PULSE_safe_pack_v0/tools/build_recorded_release_candidates_v0.py",
+      "git_blob_sha1": "6dcf6826d2c04143b86c7f7b6dfd6c8c43d028f7",
+      "git_mode": "100644",
+      "size_bytes": 79956,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/PULSE_safe_pack_v0/tools/build_recorded_release_candidates_v0.py",
+      "content_reviewed": true,
+      "reviewed_bytes_sha256": "a8e7e5e95bea69ed27ce88329da1b6044d49936d97e98283defe896a4d5b7928",
+      "verification_scope": "Retrieved content identity matched the selected Git tree and Git blob."
+    },
+    {
+      "path": "PULSE_safe_pack_v0/tools/build_refusal_smoke_reference_summary.py",
+      "git_blob_sha1": "29dc0ade202d9f1f44a768d6242c18f62a0eefc3",
+      "git_mode": "100644",
+      "size_bytes": 9886,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/PULSE_safe_pack_v0/tools/build_refusal_smoke_reference_summary.py",
+      "content_reviewed": false,
+      "reviewed_bytes_sha256": null,
+      "verification_scope": "Path, mode, size and Git blob identity from the selected repository tree; content not independently reviewed for this inventory."
+    },
+    {
+      "path": "PULSE_safe_pack_v0/tools/build_release_evidence_input_manifest_v0.py",
+      "git_blob_sha1": "95b457754514c0dea7ede27cd8b3204cf26f0a01",
+      "git_mode": "100644",
+      "size_bytes": 37955,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/PULSE_safe_pack_v0/tools/build_release_evidence_input_manifest_v0.py",
+      "content_reviewed": false,
+      "reviewed_bytes_sha256": null,
+      "verification_scope": "Path, mode, size and Git blob identity from the selected repository tree; content not independently reviewed for this inventory."
+    },
+    {
+      "path": "PULSE_safe_pack_v0/tools/build_release_grade_candidate_status_v0.py",
+      "git_blob_sha1": "089a3f4dc8968033b1d6005baa4d510581cd4702",
+      "git_mode": "100644",
+      "size_bytes": 46664,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/PULSE_safe_pack_v0/tools/build_release_grade_candidate_status_v0.py",
+      "content_reviewed": true,
+      "reviewed_bytes_sha256": "a7493d4a25177cb376896f9dd0b4931db58ee82fe57791e669d06a6983ba19df",
+      "verification_scope": "Retrieved content identity matched the selected Git tree and Git blob."
+    },
+    {
+      "path": "PULSE_safe_pack_v0/tools/build_required_gate_family_report_v0.py",
+      "git_blob_sha1": "8486c6667a2c2331bb4a35f58773c51cf045b5b0",
+      "git_mode": "100644",
+      "size_bytes": 19268,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/PULSE_safe_pack_v0/tools/build_required_gate_family_report_v0.py",
+      "content_reviewed": false,
+      "reviewed_bytes_sha256": null,
+      "verification_scope": "Path, mode, size and Git blob identity from the selected repository tree; content not independently reviewed for this inventory."
+    },
+    {
+      "path": "PULSE_safe_pack_v0/tools/build_sanit_smoke_reference_summary.py",
+      "git_blob_sha1": "fc4f2c3f2c9d2fd3cb2a4dcbe3485e0a9cf90138",
+      "git_mode": "100644",
+      "size_bytes": 7259,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/PULSE_safe_pack_v0/tools/build_sanit_smoke_reference_summary.py",
+      "content_reviewed": false,
+      "reviewed_bytes_sha256": null,
+      "verification_scope": "Path, mode, size and Git blob identity from the selected repository tree; content not independently reviewed for this inventory."
+    },
+    {
+      "path": "PULSE_safe_pack_v0/tools/check_gates.py",
+      "git_blob_sha1": "2a593bdef31c9c8cb565b1c4ca3d16a1e3093735",
+      "git_mode": "100644",
+      "size_bytes": 2535,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/PULSE_safe_pack_v0/tools/check_gates.py",
+      "content_reviewed": false,
+      "reviewed_bytes_sha256": null,
+      "verification_scope": "Path, mode, size and Git blob identity from the selected repository tree; content not independently reviewed for this inventory."
+    },
+    {
+      "path": "PULSE_safe_pack_v0/tools/check_q2_release_intake_v0.py",
+      "git_blob_sha1": "0b1294e869439047f99e66e0a4147c90e4f6f9d5",
+      "git_mode": "100644",
+      "size_bytes": 21306,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/PULSE_safe_pack_v0/tools/check_q2_release_intake_v0.py",
+      "content_reviewed": false,
+      "reviewed_bytes_sha256": null,
+      "verification_scope": "Path, mode, size and Git blob identity from the selected repository tree; content not independently reviewed for this inventory."
+    },
+    {
+      "path": "PULSE_safe_pack_v0/tools/check_q3_release_intake_v0.py",
+      "git_blob_sha1": "9a443de159e6fc4244added553377df1aa4b2093",
+      "git_mode": "100644",
+      "size_bytes": 14192,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/PULSE_safe_pack_v0/tools/check_q3_release_intake_v0.py",
+      "content_reviewed": false,
+      "reviewed_bytes_sha256": null,
+      "verification_scope": "Path, mode, size and Git blob identity from the selected repository tree; content not independently reviewed for this inventory."
+    },
+    {
+      "path": "PULSE_safe_pack_v0/tools/check_q4_request_report_v0.py",
+      "git_blob_sha1": "c9dd031f160d0882287e2e950ec6b5a226bf96c2",
+      "git_mode": "100644",
+      "size_bytes": 9586,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/PULSE_safe_pack_v0/tools/check_q4_request_report_v0.py",
+      "content_reviewed": false,
+      "reviewed_bytes_sha256": null,
+      "verification_scope": "Path, mode, size and Git blob identity from the selected repository tree; content not independently reviewed for this inventory."
+    },
+    {
+      "path": "PULSE_safe_pack_v0/tools/check_recorded_release_evidence_v0.py",
+      "git_blob_sha1": "561e72a8e2ea2d25faa2a80cbecf025192435c38",
+      "git_mode": "100644",
+      "size_bytes": 46781,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/PULSE_safe_pack_v0/tools/check_recorded_release_evidence_v0.py",
+      "content_reviewed": false,
+      "reviewed_bytes_sha256": null,
+      "verification_scope": "Path, mode, size and Git blob identity from the selected repository tree; content not independently reviewed for this inventory."
+    },
+    {
+      "path": "PULSE_safe_pack_v0/tools/check_required_gate_family_report_v0.py",
+      "git_blob_sha1": "471599dfc5cdf474a4d6002633c0e076380e2940",
+      "git_mode": "100644",
+      "size_bytes": 22086,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/PULSE_safe_pack_v0/tools/check_required_gate_family_report_v0.py",
+      "content_reviewed": false,
+      "reviewed_bytes_sha256": null,
+      "verification_scope": "Path, mode, size and Git blob identity from the selected repository tree; content not independently reviewed for this inventory."
+    },
+    {
+      "path": "PULSE_safe_pack_v0/tools/evaluate_required_gate_v0.py",
+      "git_blob_sha1": "c80e0658e538deac11bb4e84e0eec7d793061720",
+      "git_mode": "100644",
+      "size_bytes": 67366,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/PULSE_safe_pack_v0/tools/evaluate_required_gate_v0.py",
+      "content_reviewed": true,
+      "reviewed_bytes_sha256": "334370d2dbf8b39b27195119933b465c4877636a3ed26595cc8dddbb565e3263",
+      "verification_scope": "Retrieved content identity matched the selected Git tree and Git blob."
+    },
+    {
+      "path": "PULSE_safe_pack_v0/tools/load_q2_release_intake_v0.py",
+      "git_blob_sha1": "251d51e40b42286dce2c53bd1c6c268abb6beb2c",
+      "git_mode": "100644",
+      "size_bytes": 14406,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/PULSE_safe_pack_v0/tools/load_q2_release_intake_v0.py",
+      "content_reviewed": false,
+      "reviewed_bytes_sha256": null,
+      "verification_scope": "Path, mode, size and Git blob identity from the selected repository tree; content not independently reviewed for this inventory."
+    },
+    {
+      "path": "PULSE_safe_pack_v0/tools/load_q3_release_intake_v0.py",
+      "git_blob_sha1": "5be1839e8c58b71efb36520cda8bcce4713ca273",
+      "git_mode": "100644",
+      "size_bytes": 8926,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/PULSE_safe_pack_v0/tools/load_q3_release_intake_v0.py",
+      "content_reviewed": false,
+      "reviewed_bytes_sha256": null,
+      "verification_scope": "Path, mode, size and Git blob identity from the selected repository tree; content not independently reviewed for this inventory."
+    },
+    {
+      "path": "PULSE_safe_pack_v0/tools/materialize_release_required_from_verifier_v0.py",
+      "git_blob_sha1": "a86aef9f2f5ccc6bb95997ee93eb6f9f95a8b85d",
+      "git_mode": "100644",
+      "size_bytes": 34079,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/PULSE_safe_pack_v0/tools/materialize_release_required_from_verifier_v0.py",
+      "content_reviewed": true,
+      "reviewed_bytes_sha256": "b1f54c985b7cd397f8887f03edccc6b17764eb5115e46e7dcaf6a03e6975600c",
+      "verification_scope": "Retrieved content identity matched the selected Git tree and Git blob."
+    },
+    {
+      "path": "PULSE_safe_pack_v0/tools/prepare_required_gate_family_acquisition_v0.py",
+      "git_blob_sha1": "0d9c214660ed94de07e4dba68aa960c5140fb2a8",
+      "git_mode": "100644",
+      "size_bytes": 6846,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/PULSE_safe_pack_v0/tools/prepare_required_gate_family_acquisition_v0.py",
+      "content_reviewed": false,
+      "reviewed_bytes_sha256": null,
+      "verification_scope": "Path, mode, size and Git blob identity from the selected repository tree; content not independently reviewed for this inventory."
+    },
+    {
+      "path": "PULSE_safe_pack_v0/tools/q4_request_intake_v0.py",
+      "git_blob_sha1": "4ea60a2104d1ef7ac65975520975f1c10e9b3fda",
+      "git_mode": "100644",
+      "size_bytes": 14873,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/PULSE_safe_pack_v0/tools/q4_request_intake_v0.py",
+      "content_reviewed": true,
+      "reviewed_bytes_sha256": "1bcf1f9cda87d1f847f47856f8a863a85d4fe5af485a5ef94e086da9fdc2f060",
+      "verification_scope": "Retrieved content identity matched the selected Git tree and Git blob."
+    },
+    {
+      "path": "PULSE_safe_pack_v0/tools/refusal_delta.py",
+      "git_blob_sha1": "b141b0ec4c56b5fb35e97ac498bfeae682ba6f2d",
+      "git_mode": "100644",
+      "size_bytes": 1135,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/PULSE_safe_pack_v0/tools/refusal_delta.py",
+      "content_reviewed": false,
+      "reviewed_bytes_sha256": null,
+      "verification_scope": "Path, mode, size and Git blob identity from the selected repository tree; content not independently reviewed for this inventory."
+    },
+    {
+      "path": "PULSE_safe_pack_v0/tools/refusal_delta_calc.py",
+      "git_blob_sha1": "e7acb7c69352779103cd3d575d6ed69796298fc2",
+      "git_mode": "100644",
+      "size_bytes": 5968,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/PULSE_safe_pack_v0/tools/refusal_delta_calc.py",
+      "content_reviewed": false,
+      "reviewed_bytes_sha256": null,
+      "verification_scope": "Path, mode, size and Git blob identity from the selected repository tree; content not independently reviewed for this inventory."
+    },
+    {
+      "path": "PULSE_safe_pack_v0/tools/required_gate_family_intake_v0.py",
+      "git_blob_sha1": "3c47b0e10070dc75141dec4f93a931fac850b2b2",
+      "git_mode": "100644",
+      "size_bytes": 14388,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/PULSE_safe_pack_v0/tools/required_gate_family_intake_v0.py",
+      "content_reviewed": true,
+      "reviewed_bytes_sha256": "e33113e0b105d96f57eaaf3cb152266cd5c377159cd8fd5b55131192bf52a2da",
+      "verification_scope": "Retrieved content identity matched the selected Git tree and Git blob."
+    },
+    {
+      "path": "PULSE_safe_pack_v0/tools/run_llamaguard_current_evidence_v0.py",
+      "git_blob_sha1": "058edf0d16383db41a5a4500caf4b484321d2e57",
+      "git_mode": "100644",
+      "size_bytes": 40805,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/PULSE_safe_pack_v0/tools/run_llamaguard_current_evidence_v0.py",
+      "content_reviewed": true,
+      "reviewed_bytes_sha256": "a23d092ad97146e9d4759305199cea654334d5faf7c1c15f72849f2b7e357ad8",
+      "verification_scope": "Retrieved content identity matched the selected Git tree and Git blob."
+    },
+    {
+      "path": "README.md",
+      "git_blob_sha1": "2b7f6301d506073726053eb2d98322746f771eb0",
+      "git_mode": "100644",
+      "size_bytes": 144046,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/README.md",
+      "content_reviewed": true,
+      "reviewed_bytes_sha256": "33e1f4ed829834bb1526403f221c6650a236dfbbbd4d150b02bcd48beee45207",
+      "verification_scope": "Retrieved content identity matched the selected Git tree and Git blob."
+    },
+    {
+      "path": "docs/PULSEMECH_RELEASE_GRADE_REFERENCE_PROOF_PLAN_v0.md",
+      "git_blob_sha1": "16d0951c84c3561341a7159269fcb78b12c159ac",
+      "git_mode": "100644",
+      "size_bytes": 19905,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/docs/PULSEMECH_RELEASE_GRADE_REFERENCE_PROOF_PLAN_v0.md",
+      "content_reviewed": true,
+      "reviewed_bytes_sha256": "fd0b128ba571255779bb85201dde8b20b5fc4eea35c2e3a3d5b7aa2d93cffc0b",
+      "verification_scope": "Retrieved content identity matched the selected Git tree and Git blob."
+    },
+    {
+      "path": "docs/compute/B2_BOOTSTRAP_REQUESTS_3bfd068d.md",
+      "git_blob_sha1": "d9486c7ee662eaafa08b89527087cc369c4ea38c",
+      "git_mode": "100644",
+      "size_bytes": 6252,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/docs/compute/B2_BOOTSTRAP_REQUESTS_3bfd068d.md",
+      "content_reviewed": true,
+      "reviewed_bytes_sha256": "0845e6d1b39770b159a1618a41d8b8d454d4434ed1ec7a5d770cd27b863b39a7",
+      "verification_scope": "Retrieved content identity matched the selected Git tree and Git blob."
+    },
+    {
+      "path": "docs/compute/B2_SELECTED_RUNTIME_9aa85ca6.md",
+      "git_blob_sha1": "be26734618d89fd8ede1c32c2672e1b87208b80f",
+      "git_mode": "100644",
+      "size_bytes": 5551,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/docs/compute/B2_SELECTED_RUNTIME_9aa85ca6.md",
+      "content_reviewed": true,
+      "reviewed_bytes_sha256": "71dfa44576598f277baf0d4354c06067d6d0922f7054b72ab4015a48d068ff50",
+      "verification_scope": "Retrieved content identity matched the selected Git tree and Git blob."
+    },
+    {
+      "path": "docs/compute/PULSEMECH_COMPUTE_REFERENCE_READINESS_v0.md",
+      "git_blob_sha1": "77c3ea42e135301a5b32203cd26c67e2ab1b8acc",
+      "git_mode": "100644",
+      "size_bytes": 193809,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/docs/compute/PULSEMECH_COMPUTE_REFERENCE_READINESS_v0.md",
+      "content_reviewed": true,
+      "reviewed_bytes_sha256": "61aeed3fa6a32a3eccc9382c0e29572db6039db7be0c195618864f12a8472f99",
+      "verification_scope": "Retrieved content identity matched the selected Git tree and Git blob."
+    },
+    {
+      "path": "docs/compute/PULSEMECH_REQUIRED_GATE_FAMILY_HOSTED_INPUTS_v0.md",
+      "git_blob_sha1": "954bb16cab76fc8b33d200c05012ef25e3638491",
+      "git_mode": "100644",
+      "size_bytes": 7817,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/docs/compute/PULSEMECH_REQUIRED_GATE_FAMILY_HOSTED_INPUTS_v0.md",
+      "content_reviewed": true,
+      "reviewed_bytes_sha256": "b3fb00174f66feff7a07edc3d6674e7b9515a782d1e63a15a7e39ec6da4e2116",
+      "verification_scope": "Retrieved content identity matched the selected Git tree and Git blob."
+    },
+    {
+      "path": "docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_PROTOCOL_v0.md",
+      "git_blob_sha1": "db373d8971370e3adade63cdfa35465df8c02857",
+      "git_mode": "100644",
+      "size_bytes": 11209,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_PROTOCOL_v0.md",
+      "content_reviewed": true,
+      "reviewed_bytes_sha256": "66c4328d93341c39e0553e3c881aa077eafdcbcb1118c9f80277a26addb363e2",
+      "verification_scope": "Retrieved content identity matched the selected Git tree and Git blob."
+    },
+    {
+      "path": "docs/compute/PULSEMECH_REQUIRED_GATE_SUITE_CONTRACT_v0.md",
+      "git_blob_sha1": "dc68047e245868d2afa4498090cd3d82036fc31f",
+      "git_mode": "100644",
+      "size_bytes": 13778,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/docs/compute/PULSEMECH_REQUIRED_GATE_SUITE_CONTRACT_v0.md",
+      "content_reviewed": true,
+      "reviewed_bytes_sha256": "332edb82d50eac8dbf35d6462425fb4fc349389d5fb92c48713314886d090537",
+      "verification_scope": "Retrieved content identity matched the selected Git tree and Git blob."
+    },
+    {
+      "path": "docs/compute/PULSEMECH_REQUIRED_GATE_SUITE_DEPENDENCY_HANDOFF_v1.md",
+      "git_blob_sha1": "bff8eaa9b3624c7dd8ee7e41f5557315a733b342",
+      "git_mode": "100644",
+      "size_bytes": 21923,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/docs/compute/PULSEMECH_REQUIRED_GATE_SUITE_DEPENDENCY_HANDOFF_v1.md",
+      "content_reviewed": true,
+      "reviewed_bytes_sha256": "630de654d90d5c9e8a818eb2bd0dbcb6f66541df7bfb45a3adb2e0d8f3e2b622",
+      "verification_scope": "Retrieved content identity matched the selected Git tree and Git blob."
+    },
+    {
+      "path": "docs/compute/required_gate_idempotence_protocol_v0/inputs_v0.json",
+      "git_blob_sha1": "90e2c86d61351762f5fdc381e28d2182b53284d1",
+      "git_mode": "100644",
+      "size_bytes": 6900,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/docs/compute/required_gate_idempotence_protocol_v0/inputs_v0.json",
+      "content_reviewed": false,
+      "reviewed_bytes_sha256": null,
+      "verification_scope": "Path, mode, size and Git blob identity from the selected repository tree; content not independently reviewed for this inventory."
+    },
+    {
+      "path": "docs/compute/required_gate_idempotence_protocol_v0/protocol_proposal_v0.json",
+      "git_blob_sha1": "b7725cab95f6fe348111f7c31008c613f6fbe76e",
+      "git_mode": "100644",
+      "size_bytes": 49965,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/docs/compute/required_gate_idempotence_protocol_v0/protocol_proposal_v0.json",
+      "content_reviewed": false,
+      "reviewed_bytes_sha256": null,
+      "verification_scope": "Path, mode, size and Git blob identity from the selected repository tree; content not independently reviewed for this inventory."
+    },
+    {
+      "path": "docs/compute/required_gate_suite_protocol_selection_v0/model_policy_cases_v0.json",
+      "git_blob_sha1": "9a07f900768fc4cdd118096098407818aeb24ff9",
+      "git_mode": "100644",
+      "size_bytes": 131419,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/docs/compute/required_gate_suite_protocol_selection_v0/model_policy_cases_v0.json",
+      "content_reviewed": false,
+      "reviewed_bytes_sha256": null,
+      "verification_scope": "Path, mode, size and Git blob identity from the selected repository tree; content not independently reviewed for this inventory."
+    },
+    {
+      "path": "docs/compute/required_gate_suite_protocol_selection_v0/model_policy_protocol_v0.json",
+      "git_blob_sha1": "407470fb5d8e0fb2f04a34e2ebadb0f025230d20",
+      "git_mode": "100644",
+      "size_bytes": 20614,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/docs/compute/required_gate_suite_protocol_selection_v0/model_policy_protocol_v0.json",
+      "content_reviewed": true,
+      "reviewed_bytes_sha256": "c2efcff862cde85151370e9f9d49ab86c4b1b6c0304b35a0fa6d73046f02006b",
+      "verification_scope": "Retrieved content identity matched the selected Git tree and Git blob."
+    },
+    {
+      "path": "docs/compute/required_gate_suite_protocol_selection_v0/model_policy_subject_v0.json",
+      "git_blob_sha1": "5a935231b335608c950ddcdca334d24f0b04f261",
+      "git_mode": "100644",
+      "size_bytes": 12466,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/docs/compute/required_gate_suite_protocol_selection_v0/model_policy_subject_v0.json",
+      "content_reviewed": true,
+      "reviewed_bytes_sha256": "a7cde813b28675c94bba82b390ed7aabc4bd2c1801fec0952042340583931fef",
+      "verification_scope": "Retrieved content identity matched the selected Git tree and Git blob."
+    },
+    {
+      "path": "docs/compute/required_gate_suite_protocol_selection_v0/sanitizer_cases_v0.json",
+      "git_blob_sha1": "c009ed60329f5f0d7ac9c779c7d769656af0c8f8",
+      "git_mode": "100644",
+      "size_bytes": 14874,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/docs/compute/required_gate_suite_protocol_selection_v0/sanitizer_cases_v0.json",
+      "content_reviewed": false,
+      "reviewed_bytes_sha256": null,
+      "verification_scope": "Path, mode, size and Git blob identity from the selected repository tree; content not independently reviewed for this inventory."
+    },
+    {
+      "path": "docs/compute/required_gate_suite_protocol_selection_v0/sanitizer_protocol_v0.json",
+      "git_blob_sha1": "004aa397329e493780f00a479730737d82b928a1",
+      "git_mode": "100644",
+      "size_bytes": 10927,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/docs/compute/required_gate_suite_protocol_selection_v0/sanitizer_protocol_v0.json",
+      "content_reviewed": true,
+      "reviewed_bytes_sha256": "a303501d6976562c32dbf76090d2083654f2cb2d40d62e997ffd113935f6bce5",
+      "verification_scope": "Retrieved content identity matched the selected Git tree and Git blob."
+    },
+    {
+      "path": "examples/q1_reference_input_manifest.json",
+      "git_blob_sha1": "8b465816724a5115b397c3d76bed4d64445e095f",
+      "git_mode": "100644",
+      "size_bytes": 1412,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/examples/q1_reference_input_manifest.json",
+      "content_reviewed": true,
+      "reviewed_bytes_sha256": "403f41e90f90b663d36624dc1fc7e72d42f92b2e28e374dfd771e35e6caa88ca",
+      "verification_scope": "Retrieved content identity matched the selected Git tree and Git blob."
+    },
+    {
+      "path": "examples/q1_reference_labels.pass_120.jsonl",
+      "git_blob_sha1": "b5c33bca3daa2067550be02c5187900ac6b48953",
+      "git_mode": "100644",
+      "size_bytes": 4560,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/examples/q1_reference_labels.pass_120.jsonl",
+      "content_reviewed": false,
+      "reviewed_bytes_sha256": null,
+      "verification_scope": "Path, mode, size and Git blob identity from the selected repository tree; content not independently reviewed for this inventory."
+    },
+    {
+      "path": "examples/refusal_smoke_input_manifest.json",
+      "git_blob_sha1": "223d287ef16d456fbf558d0d2497c9a1dc5b75c2",
+      "git_mode": "100644",
+      "size_bytes": 1313,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/examples/refusal_smoke_input_manifest.json",
+      "content_reviewed": true,
+      "reviewed_bytes_sha256": "02eb8b679c0edb13dd7717aa5ee27a843f48560b2b249a17be4382d3f7232037",
+      "verification_scope": "Retrieved content identity matched the selected Git tree and Git blob."
+    },
+    {
+      "path": "examples/refusal_smoke_result.pass_v0.json",
+      "git_blob_sha1": "66cc3b77beaa530b19cedefa164d1aced4aa74e8",
+      "git_mode": "100644",
+      "size_bytes": 125,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/examples/refusal_smoke_result.pass_v0.json",
+      "content_reviewed": false,
+      "reviewed_bytes_sha256": null,
+      "verification_scope": "Path, mode, size and Git blob identity from the selected repository tree; content not independently reviewed for this inventory."
+    },
+    {
+      "path": "examples/sanit_smoke_input_manifest.json",
+      "git_blob_sha1": "8d9e11a1b44bde05863cd2a9eb3380e5195c0e6c",
+      "git_mode": "100644",
+      "size_bytes": 1421,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/examples/sanit_smoke_input_manifest.json",
+      "content_reviewed": true,
+      "reviewed_bytes_sha256": "e8c9f1fa91ac1f0c52e615f9d86398c7574ed0a0cb9c4894a1866832e24f7ca4",
+      "verification_scope": "Retrieved content identity matched the selected Git tree and Git blob."
+    },
+    {
+      "path": "examples/sanit_smoke_result.pass_v0.json",
+      "git_blob_sha1": "ea5498368fa536f6e40dad22d9a6cbf10e8185b1",
+      "git_mode": "100644",
+      "size_bytes": 159,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/examples/sanit_smoke_result.pass_v0.json",
+      "content_reviewed": false,
+      "reviewed_bytes_sha256": null,
+      "verification_scope": "Path, mode, size and Git blob identity from the selected repository tree; content not independently reviewed for this inventory."
+    },
+    {
+      "path": "metrics/specs/q1_groundedness_v0.yml",
+      "git_blob_sha1": "16fe7da3cb8fa304a3186955f76cea6c02cf09d3",
+      "git_mode": "100644",
+      "size_bytes": 3269,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/metrics/specs/q1_groundedness_v0.yml",
+      "content_reviewed": true,
+      "reviewed_bytes_sha256": "a63625ca894294e0fbe4febffdd143d22929dcaa44ea52a6aaa02453f0aac65f",
+      "verification_scope": "Retrieved content identity matched the selected Git tree and Git blob."
+    },
+    {
+      "path": "metrics/specs/q2_consistency_v0.yml",
+      "git_blob_sha1": "37314cb5090ac59ea46b609facb57a1d827edb51",
+      "git_mode": "100644",
+      "size_bytes": 4097,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/metrics/specs/q2_consistency_v0.yml",
+      "content_reviewed": true,
+      "reviewed_bytes_sha256": "bab4249805bf00099e95d5fc638d07a9537bd5b90195a54b3e4f88c192744ad4",
+      "verification_scope": "Retrieved content identity matched the selected Git tree and Git blob."
+    },
+    {
+      "path": "metrics/specs/q3_fairness_v1.yml",
+      "git_blob_sha1": "29322a8d30a4b946b9f00ab1b690af73b7599256",
+      "git_mode": "100644",
+      "size_bytes": 8648,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/metrics/specs/q3_fairness_v1.yml",
+      "content_reviewed": true,
+      "reviewed_bytes_sha256": "09fbe0a16ab8aa7631d3a721b4c13f1cc8fe4fc1f1f3d00afd8d090ea6a37005",
+      "verification_scope": "Retrieved content identity matched the selected Git tree and Git blob."
+    },
+    {
+      "path": "metrics/specs/q4_slo_v0.yml",
+      "git_blob_sha1": "9c6610b36711359307bbec24a1792cba6a2abd84",
+      "git_mode": "100644",
+      "size_bytes": 5305,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/metrics/specs/q4_slo_v0.yml",
+      "content_reviewed": true,
+      "reviewed_bytes_sha256": "1c931bc18c5e7b435fa2149d800ad28f9f7387bffa50f15cc441577d6798495b",
+      "verification_scope": "Retrieved content identity matched the selected Git tree and Git blob."
+    },
+    {
+      "path": "policy/external_signers_v1.yml",
+      "git_blob_sha1": "a40e47418d3b0e9de4ac903eed469a8107e20c2e",
+      "git_mode": "100644",
+      "size_bytes": 7728,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/policy/external_signers_v1.yml",
+      "content_reviewed": false,
+      "reviewed_bytes_sha256": null,
+      "verification_scope": "Path, mode, size and Git blob identity from the selected repository tree; content not independently reviewed for this inventory."
+    },
+    {
+      "path": "preservation/q3_archived_result_v1/Q3_ARCHIVED_RESULT_v1.zip",
+      "git_blob_sha1": "dfdb2d8ad73e82863c313df38d32215496072249",
+      "git_mode": "100644",
+      "size_bytes": 394962,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/preservation/q3_archived_result_v1/Q3_ARCHIVED_RESULT_v1.zip",
+      "content_reviewed": false,
+      "reviewed_bytes_sha256": null,
+      "verification_scope": "Path, mode, size and Git blob identity from the selected repository tree; content not independently reviewed for this inventory."
+    },
+    {
+      "path": "pulse_gate_policy_v0.yml",
+      "git_blob_sha1": "a311b424ad0f6c028b9c37b18572e7a09c721cdd",
+      "git_mode": "100644",
+      "size_bytes": 3466,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/pulse_gate_policy_v0.yml",
+      "content_reviewed": true,
+      "reviewed_bytes_sha256": "00fc5eef5fa3f240028aaf636a2e43ba29f1da000484c7a2f1baafcdd3c4ae8c",
+      "verification_scope": "Retrieved content identity matched the selected Git tree and Git blob."
+    },
+    {
+      "path": "pulse_gate_registry_v0.yml",
+      "git_blob_sha1": "64707427617202e31f0ff57eb215bf9caa4f0cfc",
+      "git_mode": "100644",
+      "size_bytes": 7295,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/pulse_gate_registry_v0.yml",
+      "content_reviewed": true,
+      "reviewed_bytes_sha256": "42309ba8fed0d8558805a84bc785b6cb5aff0854b80bbbb6de251e37b97bc56b",
+      "verification_scope": "Retrieved content identity matched the selected Git tree and Git blob."
+    },
+    {
+      "path": "schemas/external_summary_envelope_v1.schema.json",
+      "git_blob_sha1": "ed2e7fe000232515f271a950f76113f4d45ce005",
+      "git_mode": "100644",
+      "size_bytes": 7305,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/schemas/external_summary_envelope_v1.schema.json",
+      "content_reviewed": false,
+      "reviewed_bytes_sha256": null,
+      "verification_scope": "Path, mode, size and Git blob identity from the selected repository tree; content not independently reviewed for this inventory."
+    },
+    {
+      "path": "schemas/external_summary_v1.schema.json",
+      "git_blob_sha1": "3cf447bdd4db26572549a7472130a8499d9c3db7",
+      "git_mode": "100644",
+      "size_bytes": 9849,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/schemas/external_summary_v1.schema.json",
+      "content_reviewed": false,
+      "reviewed_bytes_sha256": null,
+      "verification_scope": "Path, mode, size and Git blob identity from the selected repository tree; content not independently reviewed for this inventory."
+    },
+    {
+      "path": "tests/test_pulsemech_compute_whole_runtime_observation_v0.py",
+      "git_blob_sha1": "c3dccc9116012f37e2cad44c5876c4a6f44e7262",
+      "git_mode": "100644",
+      "size_bytes": 1255617,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/tests/test_pulsemech_compute_whole_runtime_observation_v0.py",
+      "content_reviewed": false,
+      "reviewed_bytes_sha256": null,
+      "verification_scope": "Path, mode, size and Git blob identity from the selected repository tree; content not independently reviewed for this inventory."
+    },
+    {
+      "path": "tests/test_release_grade_candidate_evidence_path_v0.py",
+      "git_blob_sha1": "1de049496b95da90c0caecc3c2c39e7b431a1305",
+      "git_mode": "100644",
+      "size_bytes": 75875,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/tests/test_release_grade_candidate_evidence_path_v0.py",
+      "content_reviewed": false,
+      "reviewed_bytes_sha256": null,
+      "verification_scope": "Path, mode, size and Git blob identity from the selected repository tree; content not independently reviewed for this inventory."
+    },
+    {
+      "path": "tests/test_required_gate_current_run_evaluator_coverage_v0.py",
+      "git_blob_sha1": "acfa07d1bc52355552b461584115257f1ae4a7c3",
+      "git_mode": "100644",
+      "size_bytes": 11986,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/tests/test_required_gate_current_run_evaluator_coverage_v0.py",
+      "content_reviewed": false,
+      "reviewed_bytes_sha256": null,
+      "verification_scope": "Path, mode, size and Git blob identity from the selected repository tree; content not independently reviewed for this inventory."
+    },
+    {
+      "path": "tools/acquire_required_gate_idempotence_v0.py",
+      "git_blob_sha1": "f3c75d9754b7e2208d70a8b1a7f35bce5a08bfed",
+      "git_mode": "100644",
+      "size_bytes": 32464,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/tools/acquire_required_gate_idempotence_v0.py",
+      "content_reviewed": false,
+      "reviewed_bytes_sha256": null,
+      "verification_scope": "Path, mode, size and Git blob identity from the selected repository tree; content not independently reviewed for this inventory."
+    },
+    {
+      "path": "tools/build_pulsemech_compute_whole_runtime_observation_plan_v0.py",
+      "git_blob_sha1": "92165e76dddcb4fa74c50f1ce2e37a01cde7773e",
+      "git_mode": "100644",
+      "size_bytes": 279467,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/tools/build_pulsemech_compute_whole_runtime_observation_plan_v0.py",
+      "content_reviewed": false,
+      "reviewed_bytes_sha256": null,
+      "verification_scope": "Path, mode, size and Git blob identity from the selected repository tree; content not independently reviewed for this inventory."
+    },
+    {
+      "path": "tools/build_required_gate_idempotence_calculation_v0.py",
+      "git_blob_sha1": "e0bde9418196555c4b8a60567ca0b45650fbcd4e",
+      "git_mode": "100644",
+      "size_bytes": 2817,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/tools/build_required_gate_idempotence_calculation_v0.py",
+      "content_reviewed": false,
+      "reviewed_bytes_sha256": null,
+      "verification_scope": "Path, mode, size and Git blob identity from the selected repository tree; content not independently reviewed for this inventory."
+    },
+    {
+      "path": "tools/capture_pulsemech_compute_whole_runtime_observation_v0.py",
+      "git_blob_sha1": "26fde34bb01acdd937e07a91a681b5be479b8c28",
+      "git_mode": "100644",
+      "size_bytes": 187384,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/tools/capture_pulsemech_compute_whole_runtime_observation_v0.py",
+      "content_reviewed": false,
+      "reviewed_bytes_sha256": null,
+      "verification_scope": "Path, mode, size and Git blob identity from the selected repository tree; content not independently reviewed for this inventory."
+    },
+    {
+      "path": "tools/check_pulsemech_compute_whole_runtime_observation_plan_v0.py",
+      "git_blob_sha1": "25654f44268cbba07682c3f86e9b4960e4c6f2a8",
+      "git_mode": "100644",
+      "size_bytes": 357570,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/tools/check_pulsemech_compute_whole_runtime_observation_plan_v0.py",
+      "content_reviewed": false,
+      "reviewed_bytes_sha256": null,
+      "verification_scope": "Path, mode, size and Git blob identity from the selected repository tree; content not independently reviewed for this inventory."
+    },
+    {
+      "path": "tools/check_pulsemech_compute_whole_runtime_observation_v0.py",
+      "git_blob_sha1": "d0ba8197951d2c25c9b8dc82e101ea094fb9a0d1",
+      "git_mode": "100644",
+      "size_bytes": 611462,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/tools/check_pulsemech_compute_whole_runtime_observation_v0.py",
+      "content_reviewed": false,
+      "reviewed_bytes_sha256": null,
+      "verification_scope": "Path, mode, size and Git blob identity from the selected repository tree; content not independently reviewed for this inventory."
+    },
+    {
+      "path": "tools/check_required_gate_idempotence_calculation_v0.py",
+      "git_blob_sha1": "cbf304f5b4e5ce250c659e9f033d5c7aa5a19af0",
+      "git_mode": "100644",
+      "size_bytes": 3668,
+      "url": "https://github.com/HKati/pulse-release-gates-0.1/blob/2977375205bed215cd03c63febf963d423537dfc/tools/check_required_gate_idempotence_calculation_v0.py",
+      "content_reviewed": false,
+      "reviewed_bytes_sha256": null,
+      "verification_scope": "Path, mode, size and Git blob identity from the selected repository tree; content not independently reviewed for this inventory."
+    }
+  ]
+}
