@@ -1,0 +1,59 @@
+{
+  "archive": {
+    "members": [
+      "evidence.zip",
+      "receipt.json"
+    ],
+    "path": "preservation/finite_family_run_50055100353_1_v0/actions-artifact.zip",
+    "sha256": "ce76a1a39f3b139b0d3cbc8b3c229222c20dd0b12855471b2ab215c19f143c16",
+    "size_bytes": 3494007
+  },
+  "authority_effect": "none",
+  "execution_authentication": "UNESTABLISHED",
+  "inner_archive": {
+    "member": "evidence.zip",
+    "member_count": 541,
+    "sha256": "4784e38d059edf9cfc1e391a0c00750660367caf9b5e614faf27634e2d1095a4",
+    "size_bytes": 3480838
+  },
+  "inputs": [
+    {
+      "filename": "family-observations.json",
+      "member": "postflight/family-observations.json",
+      "path_environment": "PULSE_FAMILY_OBSERVATIONS_PATH",
+      "role": "family_observations",
+      "sha256": "8e18ed4a678d9007e11af94eb353365e17371b57fcb45d5cf7757dd9f201418c",
+      "sha256_environment": "PULSE_FAMILY_OBSERVATIONS_SHA256",
+      "size_bytes": 1460112
+    },
+    {
+      "filename": "q4-plan.json",
+      "member": "postflight/q4-plan.json",
+      "path_environment": "PULSE_Q4_PLAN_PATH",
+      "role": "q4_plan",
+      "sha256": "6a0f7daa2e1f2d7bbd82b34ba2fb5b6f522c1f83c7ccd5bac4628a5a7e62ae93",
+      "sha256_environment": "PULSE_Q4_PLAN_SHA256",
+      "size_bytes": 29196
+    },
+    {
+      "filename": "q4-observations.json",
+      "member": "postflight/q4-observations.json",
+      "path_environment": "PULSE_Q4_OBSERVATIONS_PATH",
+      "role": "q4_observations",
+      "sha256": "c1162bc5d34ce051d834b37a07d03fbbd15e670ad0382cc636e161401403e1be",
+      "sha256_environment": "PULSE_Q4_OBSERVATIONS_SHA256",
+      "size_bytes": 106207
+    }
+  ],
+  "production_gate_eligible": false,
+  "record_origin": "recorded_unattested",
+  "record_role": "selected_archived_inputs_not_current_acquisition",
+  "release_applicability": "UNESTABLISHED",
+  "schema_version": "required_gate_family_archived_inputs_v0",
+  "source_run": {
+    "repository": "HKati/pulse-release-gates-0.1",
+    "run_attempt": 1,
+    "run_id": "50055100353",
+    "source_commit": "ab4d29eeb8233de49118b71267b5ccfbbf0ea089"
+  }
+}

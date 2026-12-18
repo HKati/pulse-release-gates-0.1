@@ -3126,3 +3126,48 @@ the outstanding subject/run application relation. Original Step 5C I/E and
 Step 5D R/C acceptance remain open under #2879. Q5 remains the last proof stage;
 resource Step 6 and promotion Step 7 remain separate. Earlier sections and their
 source-bound counts retain their original checkpoint meanings.
+
+
+## 26. Archived family and Q4 inputs in the hosted gate path
+
+The [hosted input contract](PULSEMECH_REQUIRED_GATE_FAMILY_HOSTED_INPUTS_v0.md)
+closes the raw-input dependency left after the shared family intake. The two
+existing required-gate workflow steps now explicitly select the preserved
+`50055100353/1` archive through one source-pinned profile and a closed wrapper.
+Each invocation verifies the outer and inner archive identities and materializes
+only the three original family/Q4 raw members into its own private directory.
+
+The existing producer and candidate paths receive the six existing selectors
+only in their child environments. Conflicting ambient selectors cause refusal.
+The original intake APIs retain explicit selection and no fallback. No model
+execution, runtime restoration, projection rerun or native qualification occurs.
+
+The original family report retains nine model FAILs, the sanitizer's eight-pair
+PASS and aggregate FAIL. Q4 retains 200 eligible measured requests, p95 5392 ms
+and metric FAIL. Independent reconstruction preserves those report bytes and
+MATCH receipts. Historical acquisition source/run identities remain distinct
+from the current consumer. Execution authentication and release applicability
+remain UNESTABLISHED, with production gate eligibility false and authority
+effect none.
+
+The workflow retains its existing eight jobs, 147 source step templates, four
+dispatch fields and step conditions. The original selected reference still
+requires 145 instantiated steps and six inference occurrences. A negative
+recorded-gate step skips the later hosted candidate step; targeted local
+candidate refusal does not establish a hosted candidate execution.
+
+The wrapper and profile extend the current/local-R2/public-R2 source rosters to
+133/141/146 and the current prepared carriers to 138/147 members. The raw archive
+is separately bound as metric input, outside the generic source payload.
+Both independent plan implementations and the affected current capture/checking
+pins advance together. Historical 60-role source fixtures and their original
+bytes remain exact. The existing Tools entry includes the new focused tests;
+the 190/43 test manifests retain their entries.
+
+This completes hosted archived-input wiring. All nineteen required gates retain
+the five-recipe/three-individual-intake/ten-family-gate/one-unsupported partition;
+the four additional release-required duties remain intact. A prospectively
+selected applicable release subject, suitable execution evidence and the open
+native idempotence duties are still necessary for the original successful
+reference. Step 5C I/E and Step 5D R/C remain open under #2879. Q5 remains the
+last proof stage; resource Step 6 and promotion Step 7 remain separate.

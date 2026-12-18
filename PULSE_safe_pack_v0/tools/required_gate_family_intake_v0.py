@@ -39,6 +39,8 @@ LIMITS = {"observations_bytes": 16 * 1024 * 1024,
           "public_result_bytes": 32 * 1024 * 1024}
 SOURCE_PATHS = (
     PROFILE_PATH, PRODUCER, CHECKER,
+    PACK + "tools/run_archived_required_gate_inputs_v0.py",
+    PACK + "profiles/required_gate_family_archived_inputs_v0.json",
     PACK + "tools/required_gate_family_intake_v0.py",
     PACK + "tools/required_gate_family_io_v0.py",
     PACK + "tools/q4_request_io_v0.py",

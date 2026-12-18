@@ -55,7 +55,7 @@ observation carrier is at most 16 MiB. Its complete closed schema, exact origina
 and actual-parent bindings remain the existing reconstruction contract.
 
 The [intake profile](../../PULSE_safe_pack_v0/profiles/required_gate_family_intake_v0.json)
-selects only `observations_required_v0`. The module binds 32 installed source,
+selects only `observations_required_v0`. The module binds 34 installed source,
 resource, schema, policy and integration files to the exact selected current
 Git commit and file modes. HEAD must equal that commit, and every selected file
 must match its committed blob. The reconstruction profile additionally retains
@@ -182,9 +182,10 @@ pytest manifest entries remain unchanged.
 ## 6. Source closure and remaining acceptance
 
 The current whole-runtime source closure includes all family intake dependencies.
-It has 131 roles; local R2 has 139 and public R2 has 144. The historical 60-role
-profile retains its exact original boundary. Current prepared carriers have 136
-and 145 members. Both independent plan implementations and the affected current
+It has 133 roles; local R2 has 141 and public R2 has 146, including the later
+archived-input wrapper and profile. The historical 60-role profile retains its
+exact original boundary. Current prepared carriers have 138 and 147 members.
+Both independent plan implementations and the affected current
 source pins and cardinality regressions move together.
 
 This completes the shared calculation-to-intake connection and independent
@@ -196,3 +197,22 @@ No substitute BLOCK milestone or weaker reference profile is introduced.
 
 Q5 remains the final proof stage. Resource Step 6 and promotion Step 7 retain
 their separate scopes. Issue #2879 remains open.
+
+## 7. Later hosted raw-input connection
+
+The [hosted input contract](PULSEMECH_REQUIRED_GATE_FAMILY_HOSTED_INPUTS_v0.md)
+adds an explicit source-selected wrapper to the two existing main-workflow
+entrypoints. It reopens the preserved `50055100353/1` archive and materializes
+only its three exact family/Q4 raw members. Each consumer gets a separate fresh
+private directory; conflicting ambient selections are rejected. The original
+intake selector behavior and independent checker boundary remain intact.
+
+The wrapper and fixed profile join the current source closure. The original
+archive remains a separately bound raw metric carrier. Section 6 records the
+expanded current roster; readiness section 25 retains the cardinalities at this
+intake's initial implementation.
+
+Recorded negatives remain negative and applicability remains UNESTABLISHED.
+The candidate workflow step retains its success prerequisite and is skipped
+after a negative required-gate step. Local independent candidate-refusal
+regressions do not claim a hosted candidate execution or successful reference.

@@ -761,43 +761,57 @@ os.execv(REAL_PYTHON, [REAL_PYTHON, *sys.argv[1:]])
                 assert [check['passed'] for check in gate_result['checks']] == [False, False, False]
                 assert [check['exit_code'] for check in gate_result['checks']] == [2, None, None]
             elif gate == 'q4_slo_ok':
-                # This capture has no selected Q4 request evidence. The
-                # production intake must refuse without aggregate fallback.
+                # The reviewed wrapper supplies original archived requests
+                # only to its child. Their valid metric FAIL remains blocking.
                 assert not any(key.startswith('PULSE_Q4_') for key in env)
                 metadata = json.loads((root / 'PULSE_safe_pack_v0/artifacts/required_gate_inputs/q4_request_intake_v0.json').read_bytes())
                 assert metadata['schema_version'] == 'q4_request_intake_v0'
-                assert metadata['input_valid'] is False and metadata['metric_pass'] is None
+                assert metadata['input_valid'] is True and metadata['metric_pass'] is False
                 assert metadata['applicability_pass'] is False
-                assert metadata['process_exit'] == 2
-                assert metadata['diagnostics'] == gate_result['diagnostics'] == ['q4_selection_unavailable']
-                assert metadata['preserved_inputs'] is None
-                assert metadata['report'] is None and metadata['verification'] is None
+                assert metadata['process_exit'] == 1
+                assert metadata['diagnostics'] == gate_result['diagnostics'] == [
+                    'q4_metric_failed', 'q4_applicability_unestablished']
+                assert metadata['preserved_inputs'] is not None
+                original = root / 'preservation/finite_family_run_50055100353_1_v0/records'
+                assert metadata['report'] == json.loads((original / 'q4-report.json').read_bytes())
+                assert metadata['verification'] == json.loads((original / 'q4-verification.json').read_bytes())
+                assert metadata['report']['counts']['n_eligible_requests'] == 200
+                assert metadata['report']['metrics']['latency_p95_ms'] == 5392
+                assert metadata['verification']['verification_result'] == 'MATCH'
                 assert metadata['release_applicability'] == 'UNESTABLISHED'
                 assert metadata['production_gate_eligible'] is False and metadata['authority_effect'] == 'none'
                 assert [check['check_id'] for check in gate_result['checks']] == [
                     'pulse.required.q4_slo_ok.intake.v0',
                     'pulse.required.q4_slo_ok.metric.v0',
                     'pulse.required.q4_slo_ok.applicability.v0']
-                assert [check['passed'] for check in gate_result['checks']] == [False, False, False]
-                assert [check['exit_code'] for check in gate_result['checks']] == [2, None, None]
+                assert [check['passed'] for check in gate_result['checks']] == [True, False, False]
+                assert [check['exit_code'] for check in gate_result['checks']] == [0, 1, 1]
             elif gate in family_intakes:
-                # The shared family intake requires an explicit observation
-                # selection; recorded PASS assertions are never a fallback.
+                # All ten gates use the same fixed original observations.
+                # The sanitizer PASS is separate from the nine model FAILs.
                 assert not any(key.startswith('PULSE_FAMILY_') for key in env)
                 metadata = json.loads((root / 'PULSE_safe_pack_v0/artifacts/required_gate_inputs/required_gate_family_intake_v0.json').read_bytes())
-                assert metadata['input_valid'] is False and metadata['metric_pass'] is None
-                assert metadata['applicability_pass'] is False and metadata['process_exit'] == 2
-                assert metadata['diagnostics'] == gate_result['diagnostics'] == ['family_selection_unavailable']
-                assert metadata['preserved_inputs'] is None and metadata['report'] is None
-                assert metadata['verification'] is None
+                assert metadata['input_valid'] is True and metadata['metric_pass'] is False
+                assert metadata['applicability_pass'] is False and metadata['process_exit'] == 1
+                assert metadata['diagnostics'] == ['family_metric_failed', 'family_applicability_unestablished']
+                metric_pass = gate == 'sanit_shift_resilient'
+                assert gate_result['diagnostics'] == (
+                    [] if metric_pass else ['family_metric_failed']) + ['family_applicability_unestablished']
+                assert metadata['preserved_inputs'] is not None
+                original = root / 'preservation/finite_family_run_50055100353_1_v0/records'
+                assert metadata['report'] == json.loads((original / 'family-report.json').read_bytes())
+                assert metadata['verification'] == json.loads((original / 'family-verification.json').read_bytes())
+                assert metadata['verification']['verification_result'] == 'MATCH'
+                assert metadata['report']['passed_gate_count'] == 1
+                assert metadata['report']['tokenization_verification'] == 'NOT_PERFORMED'
                 assert metadata['release_applicability'] == 'UNESTABLISHED'
                 assert metadata['production_gate_eligible'] is False and metadata['authority_effect'] == 'none'
                 assert [check['check_id'] for check in gate_result['checks']] == [
                     f'pulse.required.{gate}.intake.v0',
                     f'pulse.required.{gate}.metric.v0',
                     f'pulse.required.{gate}.applicability.v0']
-                assert [check['passed'] for check in gate_result['checks']] == [False, False, False]
-                assert [check['exit_code'] for check in gate_result['checks']] == [2, None, None]
+                assert [check['passed'] for check in gate_result['checks']] == [True, metric_pass, False]
+                assert [check['exit_code'] for check in gate_result['checks']] == [0, 0 if metric_pass else 1, 1]
             else:
                 assert any('substantive' in item for item in gate_result['diagnostics']), (gate, gate_result)
         # A separately invoked candidate builder must reject even when an
@@ -805,8 +819,8 @@ os.execv(REAL_PYTHON, [REAL_PYTHON, *sys.argv[1:]])
         candidate = run('release-grade build non-stubbed prod candidate status', expected=1)
         assert all(repr(gate) in candidate.stderr for gate in unsupported)
         # Idempotence alone remains unsupported and stops full-policy admission
-        # before per-result checks. Every other dedicated intake has an invalid
-        # input record above and must not be relabelled as unsupported.
+        # before per-result checks. Q4/family now have valid negative records;
+        # the individual intakes must not be relabelled as unsupported.
         for gate in dedicated_intakes | family_intakes:
             assert f"required gate {gate!r}: substantive" not in candidate.stderr
         assert not (pack / 'artifacts/status.json').exists()
