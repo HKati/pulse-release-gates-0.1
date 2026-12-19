@@ -558,6 +558,8 @@ def _run_hygiene_python_sync(tmp_path, *, core_version='3.11', q2_text=None,
     if not omit_admission_verification:
         admission = '.github/workflows/pulsemech_admission_rejection_verification_v0.yml'
         (tmp_path / admission).write_bytes((ROOT / admission).read_bytes())
+    qwen = '.github/workflows/next_reference_runtime_preparation_v0.yml'
+    (tmp_path / qwen).write_bytes((ROOT / qwen).read_bytes())
     for name, content in (extra_workflows or {}).items():
         (workflows / name).write_text(content)
     return subprocess.run([sys.executable, '-I', '-c', _hygiene_python_sync_script()],

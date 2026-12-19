@@ -1491,6 +1491,10 @@ if __name__ == '__main__':
         'test_required_gate_family_hosted_inputs_v0.py',
         'test_next_reference_workload_v0.py',
         'test_next_reference_cpu_model_v0.py',
+        'test_next_reference_runtime_preparation_v0.py',
+        'test_next_reference_runtime_v0.py',
+        'test_next_reference_weights_v0.py',
+        'test_next_reference_wheels_v0.py',
     )
     raise SystemExit(pytest.main([__file__, *(
         str(Path(__file__).with_name(name)) for name in acquisition_tests)]))
