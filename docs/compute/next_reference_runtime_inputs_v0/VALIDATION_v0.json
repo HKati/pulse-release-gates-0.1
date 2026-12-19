@@ -1,0 +1,291 @@
+{
+  "active_dependency_edges": 39,
+  "attribution_bytes": 16260,
+  "attribution_bytes_verified": true,
+  "attribution_files": 2,
+  "baseline_commit": "55d82c8531ad9a690e472cf1bd3210910a78e006",
+  "baseline_pr": 3119,
+  "baseline_repository": "HKati/pulse-release-gates-0.1",
+  "code_review_regressions": {
+    "empty_output_directory_collision_preserved": true,
+    "parent_directory_swap_to_symlink_rejected": true
+  },
+  "complete_model_bytes_verified": true,
+  "complete_wheel_bytes_verified": true,
+  "existing_modified_file_matches_fresh_main": true,
+  "fresh_main_confirmed": "55d82c8531ad9a690e472cf1bd3210910a78e006",
+  "local_environment": {
+    "machine": "x86_64",
+    "pip_vendored_packaging_version": "26.3",
+    "pip_version": "26.3",
+    "python_implementation": "CPython",
+    "python_version": "3.12.16",
+    "system": "Linux"
+  },
+  "local_production_checks": {
+    "byte_identical_reports": true,
+    "expected_preparation_digest_supplied_externally": true,
+    "fresh_processes": 2,
+    "mode": "metadata_only",
+    "native_resolution_performed": false,
+    "record": "RUNTIME_CHECK_LOCAL_v0.json",
+    "separate_producer_and_checker": true,
+    "sha256": "f0c160189ad4cb41492b214aa903127034e0af9c2cb9d323f68f3d7383385033",
+    "shared_structural_io_module": true,
+    "size_bytes": 26788
+  },
+  "local_production_preparation": {
+    "bundle_bytes": 1234524165,
+    "bundle_files": 71,
+    "input_mode": "verified_local_copies_of_downloaded_selected_files",
+    "origin": "local_preparation",
+    "record": "PREPARATION_LOCAL_v0.json",
+    "sha256": "1363edd092962f0b584530e3d17638a123d76fc63d7503520fcb33732e9b9039",
+    "size_bytes": 14448,
+    "source_commit_bound": false,
+    "source_files": [
+      {
+        "git_blob_sha1": "2a0025cab8d45e00aa821de7a3918fd7c028c0a5",
+        "path": ".github/workflows/next_reference_runtime_preparation_v0.yml",
+        "sha256": "85fd73ecbbc98eae00c3f936d4fbd94c41e39be12194ee6cb8a99fa52c59f32c",
+        "size_bytes": 5741
+      },
+      {
+        "git_blob_sha1": "5d57d7722deb95e609db59b2fd246777acf3da19",
+        "path": "PULSE_safe_pack_v0/examples/next_reference_cpu_model_v0/source_bindings_v0.json",
+        "sha256": "298b061ce047c180361ed134df8570d35782c12dcdaf5e74d5c31ada7fd2e879",
+        "size_bytes": 6034
+      },
+      {
+        "git_blob_sha1": "ca2d4895715a9245431de315c17dc856b527afec",
+        "path": "PULSE_safe_pack_v0/examples/next_reference_cpu_model_v0/source_snapshots/565869f017507e2635db1b2a9dbc82bdc80c26ce/docs/compute/PULSEMECH_Q3_ARCHIVED_INPUT_PREPARATION_v0.md",
+        "sha256": "cabccb81ac708fd6ae412c21ff2479bdf146864db4ac8e0492c09ce31044c31e",
+        "size_bytes": 13826
+      },
+      {
+        "git_blob_sha1": "3d99f091e226e2d09b77db29d271bfb848fa415c",
+        "path": "PULSE_safe_pack_v0/examples/next_reference_cpu_model_v0/source_snapshots/565869f017507e2635db1b2a9dbc82bdc80c26ce/docs/compute/PULSEMECH_Q3_REFERENCE_RECOMPUTATION_v0.md",
+        "sha256": "213ea2ce00afdc9b07d800840797b3f6658feb52c61b12bca178cf4a34e06d80",
+        "size_bytes": 17045
+      },
+      {
+        "git_blob_sha1": "11d180eef3adf80e644875bef713f4defec905e8",
+        "path": "PULSE_safe_pack_v0/examples/q2_reference_field_extraction_v0/requests.json",
+        "sha256": "fa0412c6a702e220e5d0c8b09a5e854fe35ac89d4801977eeee0f2a6e5cae997",
+        "size_bytes": 100468
+      },
+      {
+        "git_blob_sha1": "010a0095b2b9c73e6363987cd4df3c6d7e8efb0d",
+        "path": "PULSE_safe_pack_v0/examples/q2_runtime_preparation_v0/run_37148637546/preparation.json",
+        "sha256": "832b3626e846c96e5d65052ea54c966aabf0ed5f3976ecc5d3b4a3ced006ef4f",
+        "size_bytes": 29638
+      },
+      {
+        "git_blob_sha1": "503ada33f72ef51e26e7a80fb50c889be632471d",
+        "path": "PULSE_safe_pack_v0/examples/q2_runtime_preparation_v0/run_37148637546/q2-runtime-preparation-check.json",
+        "sha256": "8676b29834f376b44f08f96b19d60d1ab79a9f565167aabd25513cf8694037e3",
+        "size_bytes": 653
+      },
+      {
+        "git_blob_sha1": "cb6dbfa5181c2e9859efc82879a436a0f76bf05d",
+        "path": "PULSE_safe_pack_v0/examples/q3_native_capture_v0/COMMON_INSTRUCTIONS.txt",
+        "sha256": "d722f7a7ed9d773144d99dcda37bdd68538e708a62adc5406c2d8b6e3447f171",
+        "size_bytes": 434
+      },
+      {
+        "git_blob_sha1": "8a6560feb0ee3fc7939c12786eb8c45638cdaac5",
+        "path": "PULSE_safe_pack_v0/examples/q3_native_capture_v0/SOURCE_CONTEXT_BINDINGS.json",
+        "sha256": "76125e5ef9cbe825f96458d89964ed8ca3c70c3543d68e92d430e35792d738dc",
+        "size_bytes": 9118
+      },
+      {
+        "git_blob_sha1": "f80299c028e625ac9fd69a4f15966d8be51fd100",
+        "path": "PULSE_safe_pack_v0/examples/q3_native_capture_v0/TASKS_DRAFT.jsonl",
+        "sha256": "9f249d858818eb6396c79669bf3f6daf1108c1948d072891dcc6ce778982c0c9",
+        "size_bytes": 160154
+      },
+      {
+        "git_blob_sha1": "f1c180ee41e2ad0ce4d5a643e06d5db4e62e55b3",
+        "path": "PULSE_safe_pack_v0/examples/q3_native_capture_v0/TASK_ORDER.json",
+        "sha256": "7b8b6ccd52b138856b4b5764935bb6242318e9b71a8ba35fb5e165eac42d5dd2",
+        "size_bytes": 4341
+      },
+      {
+        "git_blob_sha1": "13f83501cda89c9f62aacd1bf59579fb1534e9fd",
+        "path": "PULSE_safe_pack_v0/profiles/next_reference_cpu_model_v0.json",
+        "sha256": "e4340f7083c3f39183904cc15c01979a60195df7190b229804693c3e42be0f79",
+        "size_bytes": 7035
+      },
+      {
+        "git_blob_sha1": "33b700bb96fde83fd4ae44a7015eca62b6ae95f1",
+        "path": "PULSE_safe_pack_v0/profiles/next_reference_runtime_inputs_v0.json",
+        "sha256": "39cb48bc4aaf2939211227c1f6502a9bb7513950d74ddaca765b763853d0a1fd",
+        "size_bytes": 20981
+      },
+      {
+        "git_blob_sha1": "4e0818f13968f66670270631feb6b1fc3be4c17e",
+        "path": "PULSE_safe_pack_v0/profiles/q2_reference_subject_v0.json",
+        "sha256": "e81a9dd0a5080d84dae8c4bbfc843b46510f580e74254c1aed0dddbe76375f3e",
+        "size_bytes": 10284
+      },
+      {
+        "git_blob_sha1": "cb1af57224edc769127e08e9267f3107cd7d199f",
+        "path": "PULSE_safe_pack_v0/profiles/q3_native_capture_v0.json",
+        "sha256": "31680dc2a8b2a8d367239893e6a7abbc6587f8e6f3c6cff9f580f00425e9c16b",
+        "size_bytes": 6006
+      },
+      {
+        "git_blob_sha1": "23a0971c9ce9de5b637d0c01951152754a84630e",
+        "path": "PULSE_safe_pack_v0/requirements-next-reference-cpu-v0.lock",
+        "sha256": "b161b258b3301f1c501ff151f1fa672282a7cb74431f37a083cbe976e0771e4a",
+        "size_bytes": 3052
+      },
+      {
+        "git_blob_sha1": "47b3c5497d0c3e105a9498b2326692ed3dbf245f",
+        "path": "PULSE_safe_pack_v0/requirements-q2-reference-v0.lock",
+        "sha256": "b5933b3e6867357ab906fe87b92eed9450a30687f3617ac9e3bd9501ae28a8de",
+        "size_bytes": 2986
+      },
+      {
+        "git_blob_sha1": "800bc41c73cb4a377b61fb5ae24c16b91c732981",
+        "path": "PULSE_safe_pack_v0/tools/q3_native_capture_contract_v0.py",
+        "sha256": "1648bd22e8a0a65c0cf254739a02a0cd44b567a845434891641e6e82cad6e960",
+        "size_bytes": 14462
+      },
+      {
+        "git_blob_sha1": "92021ff6478ea947963288e414d9ed3fddb4f9da",
+        "path": "PULSE_safe_pack_v0/tools/run_q2_reference_subject_v0.py",
+        "sha256": "37c932272da1579c3e1bf821fb5bde671ae756ede99aceb7deac58c85ee4b172",
+        "size_bytes": 26255
+      },
+      {
+        "git_blob_sha1": "0d2d891106ea33f97a2f24b11cf72b77d922ba53",
+        "path": "PULSE_safe_pack_v0/tools/run_q3_reference_subject_v0.py",
+        "sha256": "929a90f3eb84fa18fbfd661869e9326c5ce116cbaaafca4ff35253ede7b003cf",
+        "size_bytes": 12767
+      },
+      {
+        "git_blob_sha1": "d7db405a3f0d9bf1ba5bdd4e4211db8022ebe4eb",
+        "path": "docs/compute/next_reference_cpu_model_v0/model.safetensors.pointer",
+        "sha256": "db993ca2fb9f7f3e0b07d88bc8dcd14a09eed7458512538a98e29080fa61395e",
+        "size_bytes": 134
+      },
+      {
+        "git_blob_sha1": "5d7295a0667e38e0f23167710bc09a0af004890a",
+        "path": "docs/compute/next_reference_cpu_model_v0/upstream_model_api_v0.json",
+        "sha256": "1d6839dfb0f19932e77f842472358f43db9f322d8530f0665a5d220e6b27a5ee",
+        "size_bytes": 8287
+      },
+      {
+        "git_blob_sha1": "03e09ffd60583d465d6b6e78565a3766dfa6e303",
+        "path": "docs/compute/next_reference_cpu_model_v0/upstream_model_inventory_v0.json",
+        "sha256": "b24caf6c10761f348aa0fcfaf7e542c92f6f495063a0c7a16ff862e4b148337b",
+        "size_bytes": 4382
+      },
+      {
+        "git_blob_sha1": "d2f8e3d89ed62483c941ac4450f4fb9ab5147a93",
+        "path": "tools/build_next_reference_workload_v0.py",
+        "sha256": "b186c533568d14638be377d7d3bf0742218e10622059876909bf2964a32174d1",
+        "size_bytes": 29428
+      },
+      {
+        "git_blob_sha1": "74cd363ffefca2042dd9a7894773c415c8ce00aa",
+        "path": "tools/check_next_reference_cpu_model_v0.py",
+        "sha256": "9da2ba9a5a4937bc65ac0aee7b8f6edda7c16085d5a9a461be7303a22d6b54ca",
+        "size_bytes": 19368
+      },
+      {
+        "git_blob_sha1": "ef94b66d322ff8660b87e6b9c25c75b3ba452ef7",
+        "path": "tools/check_next_reference_runtime_v0.py",
+        "sha256": "5ed912f275c1adfbd8aa1730467079af3f5744e726ae02f5de779ac757cb3e0c",
+        "size_bytes": 18031
+      },
+      {
+        "git_blob_sha1": "4a5a5028d337c3eb47f45907304741af098094b4",
+        "path": "tools/check_next_reference_weights_v0.py",
+        "sha256": "9d1809c914a3d600f46f69ee9e4fa17f956224091bd36e8306e41c5a96735863",
+        "size_bytes": 10741
+      },
+      {
+        "git_blob_sha1": "e8f533bc57bc77ec4c349237cd5241334ee5c35b",
+        "path": "tools/check_next_reference_wheels_v0.py",
+        "sha256": "43d2e7c806a4743169f833ee69e1186875f526c6ecfab2d0d07213d3ad00e1be",
+        "size_bytes": 18074
+      },
+      {
+        "git_blob_sha1": "109f738f4b1c7a1a6879357e3951b2714b09cb2f",
+        "path": "tools/next_reference_runtime_io_v0.py",
+        "sha256": "6693c2847f275d9e14c53c86f24199607ca5f1f8e09032aa7cba850a1f97c4d1",
+        "size_bytes": 15892
+      },
+      {
+        "git_blob_sha1": "73d7e7ae29d77ceb1bd1e89535ab454c1d8b2736",
+        "path": "tools/prepare_next_reference_runtime_v0.py",
+        "sha256": "744caa398b41aafbfddbe22cdb06aff0857bbf24cbd0f8ca8efa5e4bf6f4fa2f",
+        "size_bytes": 11297
+      }
+    ]
+  },
+  "model_bytes": 999586347,
+  "model_files": 7,
+  "not_performed": [
+    "selected_dependency_installation",
+    "native_cpython_3_11_16_pip_resolution",
+    "model_loading",
+    "inference",
+    "memory_and_latency_qualification",
+    "full_repository_ci",
+    "github_workflow_dispatch",
+    "repository_write",
+    "pull_request_creation",
+    "release_admission"
+  ],
+  "prepared_date": "2026-12-19",
+  "record_type": "next_reference_runtime_input_validation_v0",
+  "state": {
+    "authority_effect": "none",
+    "capture_authorized": false,
+    "inference_executed": false,
+    "input_bytes_complete": true,
+    "installation_performed": false,
+    "materialized_subject_bound": false,
+    "model_loaded": false,
+    "native_runtime_qualified": false,
+    "production_gate_eligible": false
+  },
+  "unit_tests": {
+    "command": "python -B -m unittest discover -s tests -p test_next_reference_*.py",
+    "errors": 0,
+    "failures": 0,
+    "modules": {
+      "preserved_cpu_model_and_workload": 31,
+      "test_next_reference_runtime_preparation_v0.py": 36,
+      "test_next_reference_runtime_v0.py": 42,
+      "test_next_reference_weights_v0.py": 19,
+      "test_next_reference_wheels_v0.py": 31
+    },
+    "new_tests": 128,
+    "preserved_3119_tests": 31,
+    "skipped": 0,
+    "successful": true,
+    "synthetic_fixtures_are_not_model_execution_evidence": true,
+    "tests_run": 159
+  },
+  "weight_tensor_count": 290,
+  "weight_tensor_elements": 494032768,
+  "wheel_bytes": 234317144,
+  "wheels": 30,
+  "workflow_static_validation": {
+    "action_revisions_pinned": true,
+    "artifact_follows_checker": true,
+    "manual_only": true,
+    "native_resolution_mode_explicit": true,
+    "only_existing_file_change": "four companion test registrations",
+    "selected_runtime_imported": false,
+    "source_run_preparation_anchors_passed": true,
+    "target_interpreter_pinned": true,
+    "workflow_dispatched": false,
+    "workflow_python_blocks_compiled": true,
+    "workflow_yaml_parsed": true
+  }
+}
