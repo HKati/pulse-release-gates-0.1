@@ -1,0 +1,140 @@
+name: Next reference runtime preparation v0
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_commit:
+        description: 'Exact main commit to preserve and check (40 lowercase hex characters)'
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: next-reference-runtime-preparation-v0
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      EXPECTED_SOURCE_SHA: ${{ inputs.source_commit }}
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONNOUSERSITE: '1'
+    steps:
+      - name: Require owner, main, first attempt and exact workflow source
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import os
+          import re
+          repo = 'HKati/pulse-release-gates-0.1'
+          sha = os.environ.get('EXPECTED_SOURCE_SHA', '')
+          expected = {
+              'GITHUB_REPOSITORY': repo,
+              'GITHUB_ACTOR': 'HKati',
+              'GITHUB_TRIGGERING_ACTOR': 'HKati',
+              'GITHUB_REF': 'refs/heads/main',
+              'GITHUB_EVENT_NAME': 'workflow_dispatch',
+              'GITHUB_RUN_ATTEMPT': '1',
+              'GITHUB_WORKFLOW_REF': repo + '/.github/workflows/next_reference_runtime_preparation_v0.yml@refs/heads/main',
+          }
+          if not re.fullmatch(r'[a-f0-9]{40}', sha):
+              raise SystemExit('source_commit_format')
+          if any(os.environ.get(key) != value for key, value in expected.items()):
+              raise SystemExit('workflow_context_mismatch')
+          if os.environ.get('GITHUB_SHA') != sha or os.environ.get('GITHUB_WORKFLOW_SHA') != sha:
+              raise SystemExit('workflow_source_mismatch')
+          PY
+
+      - name: Check out the selected source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ inputs.source_commit }}
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Select the pinned Python interpreter
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.16'
+
+      - name: Prepare the complete pinned input bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          task_dir="$RUNNER_TEMP/next-reference-runtime-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          mkdir "$task_dir"
+          python -I tools/prepare_next_reference_runtime_v0.py \
+            --repo-root "$GITHUB_WORKSPACE" \
+            --output-dir "$task_dir/bundle" \
+            --origin github_actions \
+            --expected-source-sha "$EXPECTED_SOURCE_SHA"
+
+      - name: Fix the preparation digest outside the bundle
+        id: preparation_anchor
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib
+          import os
+          from pathlib import Path
+          task = Path(os.environ['RUNNER_TEMP']) / ('next-reference-runtime-' + os.environ['GITHUB_RUN_ID'] + '-' + os.environ['GITHUB_RUN_ATTEMPT'])
+          raw = (task / 'bundle' / 'preparation.json').read_bytes()
+          sha = hashlib.sha256(raw).hexdigest()
+          with (task / 'preparation.sha256').open('x', encoding='ascii') as stream:
+              stream.write(sha + '  bundle/preparation.json\n')
+          with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='ascii') as stream:
+              stream.write('sha256=' + sha + '\n')
+          PY
+
+      - name: Independently check all bytes and resolve offline on the target interpreter
+        env:
+          EXPECTED_PREPARATION_SHA256: ${{ steps.preparation_anchor.outputs.sha256 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          task_dir="$RUNNER_TEMP/next-reference-runtime-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          python -I tools/check_next_reference_runtime_v0.py \
+            --input-dir "$task_dir/bundle" \
+            --repo-root "$GITHUB_WORKSPACE" \
+            --expected-preparation-sha256 "$EXPECTED_PREPARATION_SHA256" \
+            --expected-source-sha "$EXPECTED_SOURCE_SHA" \
+            --expected-run-id "$GITHUB_RUN_ID" \
+            --resolve-native \
+            --output "$task_dir/runtime-check.json"
+
+      - name: Preserve the checked input candidate and receipt
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: next-reference-runtime-inputs-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/next-reference-runtime-${{ github.run_id }}-${{ github.run_attempt }}/
+          if-no-files-found: error
+          include-hidden-files: true
+          compression-level: 0
+          overwrite: false
+          retention-days: 30
+
+      - name: Record the preparation boundary
+        env:
+          EXPECTED_PREPARATION_SHA256: ${{ steps.preparation_anchor.outputs.sha256 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import os
+          text = (
+              '## Checked Qwen runtime-input candidate\n\n'
+              'Source commit: `' + os.environ['EXPECTED_SOURCE_SHA'] + '`\n\n'
+              'Preparation SHA-256: `' + os.environ['EXPECTED_PREPARATION_SHA256'] + '`\n\n'
+              'Seven model files, two upstream attribution files and 30 pinned CPU wheels were independently checked. '
+              'The target CPython 3.11.16 resolver completed an offline, hash-enforced dry run.\n\n'
+              'Installation, model loading, inference, native runtime qualification and release admission remain unperformed.\n'
+          )
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as stream:
+              stream.write(text)
+          PY

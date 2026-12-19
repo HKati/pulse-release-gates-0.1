@@ -18,6 +18,7 @@ ROOT = HERE.parents[1]
 MATRIX_PATH = '.github/workflows/paradox_compatibility_v0.yml'
 HYGIENE_PATH = '.github/workflows/repo_hygiene.yml'
 Q2_JOBS = {
+    '.github/workflows/next_reference_runtime_preparation_v0.yml': ['prepare'],
     '.github/workflows/required_gate_family_acquisition_v0.yml': ['acquire'],
     '.github/workflows/q2_reference_acquisition_v0.yml': ['acquire'],
     '.github/workflows/pulse_ci.yml': ['pulse', 'tools-tests'],
