@@ -89,6 +89,44 @@ def classify_workflow(path: Path, *, repo_root: Path) -> dict[str, Any]:
     name_l = name.lower()
     identity_l = f"{rel_l}\n{file_l}\n{stem_l}\n{name_l}"
 
+    if rel == ".github/workflows/next_reference_runtime_preparation_v0.yml":
+        expected_sha256 = "85fd73ecbbc98eae00c3f936d4fbd94c41e39be12194ee6cb8a99fa52c59f32c"
+        if (name != "Next reference runtime preparation v0"
+                or path.is_symlink() or not path.is_file()
+                or hashlib.sha256(path.read_bytes()).hexdigest() != expected_sha256):
+            return entry(
+                name=name, path=rel, surface_type="workflow",
+                primary_role="unclassified workflow", carrier_class="advisory",
+                authority_impacting="conditional",
+                authority_boundary="Changed Qwen runtime-input preparation carrier requires exact source review",
+            )
+        return entry(
+            name=name, path=rel, surface_type="workflow",
+            primary_role="non-authorizing Qwen runtime-input preparation workflow",
+            carrier_class="audit_preservation", authority_impacting="no",
+            authority_boundary=(
+                "Manual owner-authorized first-attempt preparation and independent checking of "
+                "pinned runtime inputs at one exact main source/workflow commit; "
+                "no required-gate activation, attestation or release admission."
+            ),
+            reads_artifacts=[
+                "exact reviewed main source/workflow commit and pinned model profile",
+                "pinned model and upstream attribution bytes, CPU wheels and dependency closure",
+            ],
+            writes_artifacts=[
+                "checked runtime-input candidate and preparation manifest",
+                "external preparation digest and independent offline-resolution receipt",
+            ],
+            publishes_artifacts=[
+                "owner-dispatched checked input candidate and receipt with 30-day Actions retention",
+            ],
+            required_gate_participation=False, attestation_participation=False, release_path_participation=False,
+            notes=(
+                "Installation, model loading, inference and native runtime qualification remain unperformed. "
+                "production_gate_eligible=false; authority_effect=none."
+            ),
+        )
+
     if rel == ".github/workflows/required_gate_family_acquisition_v0.yml":
         expected_sha256 = "ca2d2bfc379581d21a12e830c1b501904334f73e34ed1f2fa907a2d311f5f2b4"
         if (name != "Finite family acquisition and independent postflight v0"
