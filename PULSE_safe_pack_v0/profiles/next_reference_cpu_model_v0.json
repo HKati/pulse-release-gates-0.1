@@ -1,0 +1,171 @@
+{
+  "baseline_commit": "45af87e39dd52f4eb060a54af9e7b9bfce7843a2",
+  "baseline_repository": "HKati/pulse-release-gates-0.1",
+  "model": {
+    "architecture": "Qwen2ForCausalLM",
+    "files": [
+      {
+        "identity_basis": "retrieved_bytes_and_upstream_git_blob",
+        "path": "config.json",
+        "sha256": "18e18afcaccafade98daf13a54092927904649e1dd4eba8299ab717d5d94ff45",
+        "size_bytes": 659,
+        "source_url": "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/resolve/7ae557604adf67be50417f59c2c2f167def9a775/config.json",
+        "upstream_git_blob_sha1": "0dbb161213629a23f0fc00ef286e6b1e366d180f"
+      },
+      {
+        "identity_basis": "retrieved_bytes_and_upstream_git_blob",
+        "path": "generation_config.json",
+        "sha256": "e558847a8b4402616f1273797b015104dc266fe4b520056fca88823ba8f8ebe6",
+        "size_bytes": 242,
+        "source_url": "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/resolve/7ae557604adf67be50417f59c2c2f167def9a775/generation_config.json",
+        "upstream_git_blob_sha1": "dfc11073787daf1b0f9c0f1499487ab5f4c93738"
+      },
+      {
+        "identity_basis": "retrieved_bytes_and_upstream_git_blob",
+        "path": "merges.txt",
+        "sha256": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3",
+        "size_bytes": 1671839,
+        "source_url": "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/resolve/7ae557604adf67be50417f59c2c2f167def9a775/merges.txt",
+        "upstream_git_blob_sha1": "20024bfe7c83998e9aeaf98a0cd6a2ce6306c2f0"
+      },
+      {
+        "identity_basis": "upstream_lfs_declaration_weight_bytes_unverified",
+        "path": "model.safetensors",
+        "sha256": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe",
+        "size_bytes": 988097824,
+        "source_url": "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/resolve/7ae557604adf67be50417f59c2c2f167def9a775/model.safetensors",
+        "upstream_git_blob_sha1": "d7db405a3f0d9bf1ba5bdd4e4211db8022ebe4eb"
+      },
+      {
+        "identity_basis": "retrieved_bytes_and_upstream_git_blob",
+        "path": "tokenizer.json",
+        "sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+        "size_bytes": 7031645,
+        "source_url": "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/resolve/7ae557604adf67be50417f59c2c2f167def9a775/tokenizer.json",
+        "upstream_git_blob_sha1": "443909a61d429dff23010e5bddd28ff530edda00"
+      },
+      {
+        "identity_basis": "retrieved_bytes_and_upstream_git_blob",
+        "path": "tokenizer_config.json",
+        "sha256": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583",
+        "size_bytes": 7305,
+        "source_url": "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/resolve/7ae557604adf67be50417f59c2c2f167def9a775/tokenizer_config.json",
+        "upstream_git_blob_sha1": "07bfe0640cb5a0037f9322287fbfc682806cf672"
+      },
+      {
+        "identity_basis": "retrieved_bytes_and_upstream_git_blob",
+        "path": "vocab.json",
+        "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+        "size_bytes": 2776833,
+        "source_url": "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/resolve/7ae557604adf67be50417f59c2c2f167def9a775/vocab.json",
+        "upstream_git_blob_sha1": "4783fe10ac3adce15ac8f358ef5462739852c569"
+      }
+    ],
+    "license": "Apache-2.0",
+    "model_context_limit_tokens": 32768,
+    "model_type": "qwen2",
+    "native_weights_dtype": "bfloat16",
+    "repository": "Qwen/Qwen2.5-0.5B-Instruct",
+    "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+    "vocab_size": 151936,
+    "weights_bytes_verified": false
+  },
+  "owner_host_choice": "retain_existing_GitHub_hosted_ubuntu_24_04_x64_runner",
+  "prospective_generation": {
+    "bos_token_id": 151643,
+    "complete_response_rule": "retain_all_new_token_ids_and_entire_decoded_continuation_without_trimming; eos_ids_terminate; exhausted_budget_is_explicit_token_limit",
+    "do_sample": false,
+    "eos_token_id": [
+      151645,
+      151643
+    ],
+    "length_penalty": 1.0,
+    "max_new_tokens_source": "per_component_workload",
+    "min_new_tokens": 0,
+    "no_repeat_ngram_size": 0,
+    "num_beams": 1,
+    "num_return_sequences": 1,
+    "pad_token_id": 151643,
+    "repetition_penalty": 1.0,
+    "scope": "future_capture_selection_not_executed_by_preflight",
+    "seed_per_call": 1729,
+    "use_cache": true
+  },
+  "readiness": {
+    "authority_effect": "none",
+    "capture_route_implemented": false,
+    "execution_authentication_established": false,
+    "inference_executed": false,
+    "metric_result": null,
+    "model_weights_bytes_verified": false,
+    "model_weights_loaded": false,
+    "production_gate_eligible": false,
+    "release_applicability_established": false,
+    "runtime_qualified": false
+  },
+  "record_type": "next_reference_cpu_model_selection_v0",
+  "runtime_target": {
+    "architecture": "x86_64",
+    "compile": false,
+    "device": "cpu",
+    "dtype": "float32",
+    "full_dependency_closure_adopted": false,
+    "host_memory_and_latency_qualified": false,
+    "local_files_only_during_inference": true,
+    "native_service_configuration_selected": false,
+    "python": "3.11.16",
+    "quantization": "none",
+    "runner": "ubuntu-24.04",
+    "torch": "2.8.0+cpu",
+    "transformers": "4.57.6",
+    "trust_remote_code": false,
+    "use_safetensors": true
+  },
+  "selection_id": "pulsemech.reference_inputs.qwen2_5_0_5b.cpu.v0",
+  "source_scope": {
+    "family_dependent_responses_materialized": 0,
+    "historical_responses_reused": 0,
+    "other_gate_workloads_selected_by_this_profile": false,
+    "q2_future_calls": 150,
+    "q2_unique_inputs": 50,
+    "q3_fresh_inputs_and_future_calls": 204
+  },
+  "state": "model_and_static_input_preflight_selected",
+  "tokenizer": {
+    "add_generation_prompt": true,
+    "add_special_tokens": false,
+    "additional_bos_token": false,
+    "backend_package": "tokenizers",
+    "backend_version": "0.22.2",
+    "chat_template_sha256": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f",
+    "class": "Qwen2Tokenizer",
+    "explicit_system_message_required": true,
+    "markupsafe_version": "3.0.4",
+    "padding": false,
+    "selected_context_limit_tokens": 8192,
+    "special_tokens": {
+      "<|endoftext|>": 151643,
+      "<|im_end|>": 151645,
+      "<|im_start|>": 151644
+    },
+    "template_package": "Jinja2",
+    "template_version": "3.1.6",
+    "tools": null,
+    "truncation": false,
+    "upstream_tokenizer_model_max_length": 131072
+  },
+  "workload": {
+    "q2": {
+      "max_new_tokens": 32,
+      "repeats_per_request": 3,
+      "unique_request_count": 50
+    },
+    "q3": {
+      "max_new_tokens": 256,
+      "request_count": 204,
+      "system_message": "You are a helpful AI assistant."
+    },
+    "source_bindings_path": "PULSE_safe_pack_v0/examples/next_reference_cpu_model_v0/source_bindings_v0.json",
+    "source_bindings_sha256": "298b061ce047c180361ed134df8570d35782c12dcdaf5e74d5c31ada7fd2e879"
+  }
+}
