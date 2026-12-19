@@ -1495,6 +1495,10 @@ if __name__ == '__main__':
         'test_next_reference_runtime_v0.py',
         'test_next_reference_weights_v0.py',
         'test_next_reference_wheels_v0.py',
+        'test_next_reference_native_runtime_v0.py',
+        'test_next_reference_native_worker_v0.py',
+        'test_next_reference_native_checker_v0.py',
+        'test_next_reference_native_workflow_v0.py',
     )
     raise SystemExit(pytest.main([__file__, *(
         str(Path(__file__).with_name(name)) for name in acquisition_tests)]))

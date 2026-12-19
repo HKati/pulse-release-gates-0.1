@@ -89,6 +89,48 @@ def classify_workflow(path: Path, *, repo_root: Path) -> dict[str, Any]:
     name_l = name.lower()
     identity_l = f"{rel_l}\n{file_l}\n{stem_l}\n{name_l}"
 
+    if rel == ".github/workflows/next_reference_native_qualification_v0.yml":
+        expected_sha256 = "1c9cb776f2d23f68439ea751be0df3d35254d9a4ba9bb21af5ef4c44ee862fa9"
+        if (name != "Next reference native qualification v0"
+                or path.is_symlink() or not path.is_file()
+                or hashlib.sha256(path.read_bytes()).hexdigest() != expected_sha256):
+            return entry(
+                name=name, path=rel, surface_type="workflow",
+                primary_role="unclassified workflow", carrier_class="advisory",
+                authority_impacting="conditional",
+                authority_boundary="Changed Qwen bounded native qualification carrier requires exact source review",
+            )
+        return entry(
+            name=name, path=rel, surface_type="workflow",
+            primary_role="non-authorizing Qwen bounded native qualification workflow",
+            carrier_class="audit_preservation", authority_impacting="no",
+            authority_boundary=(
+                "Manual owner-authorized first-attempt offline installation, model loading and "
+                "four unscored calls in two fresh bounded workers at one exact main control commit; "
+                "independent checking of preserved installation, token and resource evidence. "
+                "No full-workload qualification, capture authorization, required-gate activation, "
+                "attestation or release admission."
+            ),
+            reads_artifacts=[
+                "exact reviewed main control/workflow commit and bounded native runtime profile",
+                "fixed preparation run 50543158826 artifact and original preparation source commit",
+                "verified pinned model files, CPU wheels and fixed Q2/Q3 probe inputs",
+            ],
+            writes_artifacts=[
+                "bounded installation, worker, resource and failure records with source snapshot",
+                "independently checked bounded native qualification receipt",
+            ],
+            publishes_artifacts=[
+                "bounded qualification or failure evidence with 30-day Actions retention; no model, wheel or virtual environment upload",
+            ],
+            required_gate_participation=False, attestation_participation=False, release_path_participation=False,
+            notes=(
+                "Native qualification is limited to the selected unscored probes and resource bounds. "
+                "full_workload_qualified=false; capture_authorized=false; production_gate_eligible=false; "
+                "metric_result=null; authority_effect=none."
+            ),
+        )
+
     if rel == ".github/workflows/next_reference_runtime_preparation_v0.yml":
         expected_sha256 = "85fd73ecbbc98eae00c3f936d4fbd94c41e39be12194ee6cb8a99fa52c59f32c"
         if (name != "Next reference runtime preparation v0"

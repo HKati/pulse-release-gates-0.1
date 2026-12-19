@@ -65,6 +65,7 @@ jobs:
               ".github/workflows/q2_reference_acquisition_v0.yml": "3.11.16",
           }
           scoped_patch_pins = {
+              ".github/workflows/next_reference_native_qualification_v0.yml": {"qualify": "3.11.16"},
               ".github/workflows/next_reference_runtime_preparation_v0.yml": {"prepare": "3.11.16"},
               ".github/workflows/required_gate_family_acquisition_v0.yml": {"acquire": "3.11.16"},
               ".github/workflows/q3_reference_acquisition_v0.yml": {"acquire": "3.11.16"},
