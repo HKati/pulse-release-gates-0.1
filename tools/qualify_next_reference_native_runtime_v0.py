@@ -207,7 +207,8 @@ def cgroup_resources(unit):
     for file in ('memory.events', 'cpu.stat'):
         result = {}
         for line in content(file).splitlines():
-            match = re.fullmatch(r'([a-z_]+) ([0-9]{1,20})', line)
+            # Linux cpu.stat can include core_sched.force_idle_usec.
+            match = re.fullmatch(r'([a-z_]+(?:\.[a-z_]+)*) ([0-9]{1,20})', line)
             C.require(match and match[1] not in result, 'native_cgroup_counter')
             result[match[1]] = int(match[2])
         C.require(1 <= len(result) <= 64, 'native_cgroup_counter_count')

@@ -492,8 +492,9 @@ def validate_resources(value):
     check(integer(value['memory_peak_bytes'], 1, N.LIMITS['memory_bytes']), 'memory_peak_bound')
     events = value['memory_events']; cpu = value['cpu_stat']
     for item in (events, cpu):
+        # Preserve Linux names such as core_sched.force_idle_usec.
         check(type(item) is dict and 1 <= len(item) <= 64
-              and all(type(k) is str and re.fullmatch(r'[a-z_]+', k)
+              and all(type(k) is str and re.fullmatch(r'[a-z_]+(?:\.[a-z_]+)*', k)
                       and integer(v, 0) for k, v in item.items()), 'cgroup_counter_shape')
     check({'low', 'high', 'max', 'oom', 'oom_kill', 'oom_group_kill'} <= set(events),
           'memory_counter_missing')

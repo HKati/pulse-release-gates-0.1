@@ -190,6 +190,77 @@ class RemoteBindingTests(unittest.TestCase):
         with mock.patch.dict(os.environ, {}, clear=True), self.assertRaises(ValueError): I._gh_environment()
 
 
+class CgroupResourceTests(unittest.TestCase):
+    """Synthetic cgroup files exercise the real collector, without systemd."""
+
+    unit = 'pulse-q2-' + 'a' * 24 + '-captureworker.service'
+    memory_events = 'low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n'
+    cpu_stat = ('usage_usec 2000\nuser_usec 1500\nsystem_usec 500\n'
+                'nr_periods 2\nnr_throttled 1\nthrottled_usec 100\n')
+
+    def collect(self, *, memory_events=None, cpu_stat=None, peak='3221225472\n'):
+        with tempfile.TemporaryDirectory(prefix='synthetic-qwen-cgroup-') as tmp:
+            root = Path(tmp); group = root / self.unit; group.mkdir()
+            for name, raw in (('memory.peak', peak),
+                              ('memory.events', self.memory_events if memory_events is None else memory_events),
+                              ('cpu.stat', self.cpu_stat if cpu_stat is None else cpu_stat)):
+                (group / name).write_text(raw, encoding='ascii')
+            with mock.patch.object(S, 'Path', return_value=root) as redirected_root:
+                result = S.cgroup_resources(self.unit)
+                redirected_root.assert_called_once_with('/sys/fs/cgroup/system.slice')
+                return result
+
+    def test_existing_counter_values_are_preserved(self):
+        result = self.collect()
+        self.assertEqual(result['memory_peak_bytes'], 3 * 1024**3)
+        self.assertEqual(result['memory_events'],
+                         {'low': 0, 'high': 0, 'max': 0, 'oom': 0, 'oom_kill': 0, 'oom_group_kill': 0})
+        self.assertEqual(result['cpu_stat'],
+                         {'usage_usec': 2000, 'user_usec': 1500, 'system_usec': 500,
+                          'nr_periods': 2, 'nr_throttled': 1, 'throttled_usec': 100})
+
+    def test_kernel_dotted_cpu_counter_is_preserved(self):
+        # Kernel-format fixture, not a recovered counter from the failed run.
+        for value in (0, 17):
+            with self.subTest(value=value):
+                result = self.collect(cpu_stat=self.cpu_stat + f'core_sched.force_idle_usec {value}\n')
+                self.assertEqual(result['cpu_stat']['core_sched.force_idle_usec'], value)
+                self.assertEqual(result['cpu_stat']['usage_usec'], 2000)
+                self.assertEqual(len(result['cpu_stat']), 7)
+
+    def test_duplicate_plain_or_dotted_counter_is_rejected(self):
+        for file, raw in (('memory_events', self.memory_events + 'oom 0\n'),
+                          ('cpu_stat', self.cpu_stat + 'usage_usec 2000\n'),
+                          ('cpu_stat', self.cpu_stat + 'core_sched.force_idle_usec 0\n' * 2)):
+            with self.subTest(file=file, raw=raw), self.assertRaisesRegex(ValueError, 'native_cgroup_counter'):
+                self.collect(**{file: raw})
+
+    def test_malformed_counter_names_values_and_separators_are_rejected(self):
+        lines = [f'{key} 0' for key in ('', '.force_idle_usec', 'core_sched.',
+                 'core_sched..force_idle_usec', 'core-sched.force_idle_usec', 'Core_sched.force_idle_usec',
+                 'core_sched/force_idle_usec', '1counter')]
+        lines += [f'core_sched.force_idle_usec {value}'
+                  for value in ('', '-1', '+1', '1.0', 'true', '1e3', '1 2', '1' * 21)]
+        lines += [' core_sched.force_idle_usec 0', 'core_sched.force_idle_usec 0 ',
+                  'core_sched.force_idle_usec  0', 'core_sched.force_idle_usec\t0', '']
+        for line in lines:
+            with self.subTest(line=line), self.assertRaisesRegex(ValueError, 'native_cgroup_counter'):
+                self.collect(cpu_stat=self.cpu_stat + line + '\n')
+
+    def test_counter_count_and_read_size_remain_bounded(self):
+        names = ['counter_' + chr(97 + i // 26) + chr(97 + i % 26) for i in range(65)]
+        raw = ''.join(name + ' 0\n' for name in names)
+        at_limit = ''.join(name + ' 0\n' for name in names[:64])
+        self.assertEqual(len(self.collect(cpu_stat=at_limit)['cpu_stat']), 64)
+        for file in ('memory_events', 'cpu_stat'):
+            for content in ('', raw):
+                with self.subTest(file=file, size=len(content)), self.assertRaisesRegex(
+                        ValueError, 'native_cgroup_counter_count'):
+                    self.collect(**{file: content})
+            with self.subTest(file=file), self.assertRaisesRegex(ValueError, 'native_cgroup_read_bound'):
+                self.collect(**{file: 'x' * 8193})
+
+
 class SupervisorLifecycleTests(unittest.TestCase):
     def fixture(self, index=1):
         pre = {'profile_sha256': N.PROFILE_SHA256, 'probes_sha256': 'b' * 64,
