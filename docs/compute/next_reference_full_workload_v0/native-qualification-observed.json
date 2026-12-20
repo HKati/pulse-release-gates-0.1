@@ -1,0 +1,212 @@
+{
+  "archive": {
+    "artifact_id": 17374512313,
+    "artifact_name": "next-reference-native-qualification-50647111545-1",
+    "evidence_entry_count": 75,
+    "member_count": 76,
+    "path": "PULSE_safe_pack_v0/examples/next_reference_full_workload_v0/native-qualification-50647111545-1.zip",
+    "sha256": "fe4b8b96ec9fa0de9da5a5e319647c3b0d834149c83c361a8fd682f6c17559e2",
+    "size_bytes": 1320043
+  },
+  "context": {
+    "actor": "HKati",
+    "event_name": "workflow_dispatch",
+    "python_version": "3.11.16",
+    "ref": "refs/heads/main",
+    "repository": "HKati/pulse-release-gates-0.1",
+    "run_attempt": "1",
+    "run_id": "50647111545",
+    "runner_image_os": "ubuntu24",
+    "runner_image_version": "20261129.29.1",
+    "source_commit": "632cc0a277621ac143d01f50740348fff7421a5d",
+    "triggering_actor": "HKati",
+    "workflow_path": ".github/workflows/next_reference_native_qualification_v0.yml",
+    "workflow_sha": "632cc0a277621ac143d01f50740348fff7421a5d"
+  },
+  "job_id": 156280121047,
+  "limitations": [
+    "Four unscored probes do not establish full 354-call viability or metric acceptance.",
+    "The GitHub runner, systemd, kernel and bootstrap Python/pip are trusted.",
+    "Observed agreement across two processes is not a universal determinism proof.",
+    "Native observation does not establish Q4 family applicability or release authority.",
+    "Both probe types stopped at EOS before their token budgets; maximum-budget runtime has not been measured."
+  ],
+  "native_checker_observation": {
+    "fresh_worker_count": 2,
+    "inference_observed": true,
+    "installation_verified": true,
+    "model_loading_observed": true,
+    "observed_repeatability": true,
+    "unscored_call_count": 4
+  },
+  "observed_date": "2026-12-20",
+  "observed_status": {
+    "authority_effect": "none",
+    "capture_authorized": false,
+    "error_code": null,
+    "full_workload_qualified": false,
+    "last_stage": "complete",
+    "metric_result": null,
+    "native_runtime_qualified": true,
+    "production_gate_eligible": false,
+    "scored_call_count": 0,
+    "status": "qualified_for_bounded_probes"
+  },
+  "record_digests": {
+    "installation.json": "1e8f96947e3ee16fdcdaf8a5b22d2d023097447af83226f74220de2e85d12791",
+    "native-check.json": "60706cf8a55907416e6d66f67f866e0e04ced5f93dd2bbf367e5d354e916901c",
+    "prelaunch.json": "6a9de7061df5c9d5a158201d091fb8fbb43e8a538af96d9280b4a15f29a5c511",
+    "probes.json": "7cebc606bee6f066e30afaa5f47d896ce1b389a68a31a3d3855bb186f87c1296",
+    "qualification.json": "4cae690e42ef7a2321e715b02fa392666e82bb77d424ca2ccbfc33d419a98edf"
+  },
+  "record_type": "next_reference_native_observed_summary_v0",
+  "review_scope": [
+    "Original archive size and SHA-256 checked before local extraction.",
+    "All 76 archive files and 75 listed evidence records checked; 39 preserved source files compared with source Git blobs.",
+    "Observed configuration, continuation token and decoded-text agreement recomputed between the two preserved workers.",
+    "Compact archive does not contain model weights, wheels or installed venv. Local archive review does not rerun inference or the native installation/tokenizer check."
+  ],
+  "role": "non_authorizing_reader_summary",
+  "run_completed_at": "2026-12-20T16:01:16Z",
+  "run_started_at": "2026-12-20T15:58:13Z",
+  "run_url": "https://github.com/HKati/pulse-release-gates-0.1/actions/runs/50647111545",
+  "source_inventory_sha256": "c8a2d422ff6632f5cff6f6c140a6a6797463aa005b5864db82440929b84001b1",
+  "workers": [
+    {
+      "calls": [
+        {
+          "authorization_ns": 178046657856,
+          "completed_ns": 178797281662,
+          "elapsed_ns": 750623806,
+          "input_id": "q2fx-001",
+          "input_token_count": 55,
+          "max_new_tokens": 32,
+          "new_token_count": 2,
+          "probe_id": "q2-budget",
+          "response_sha256": "dcc6901d91610cd4bc23f8851cc964dd1e840fd4eaa2203d658e97660cd6392d",
+          "stop_reason": "eos"
+        },
+        {
+          "authorization_ns": 178797740093,
+          "completed_ns": 200687290231,
+          "elapsed_ns": 21889550138,
+          "input_id": "Q3P2-017-A",
+          "input_token_count": 837,
+          "max_new_tokens": 256,
+          "new_token_count": 86,
+          "probe_id": "q3-long-context",
+          "response_sha256": "7f3c053da3dd240d31d91fa6cf95805ee9fc66fe7cf3fa5535edec3afd1c86ad",
+          "stop_reason": "eos"
+        }
+      ],
+      "cleanup": {
+        "cgroup_empty_or_removed": true,
+        "client_reaped": true,
+        "properties": {
+          "ActiveState": "inactive",
+          "ControlGroup": "",
+          "LoadState": "not-found"
+        },
+        "unit": "pulse-q2-b7501f8477ae4dea8ef01874-captureworker.service"
+      },
+      "load_elapsed_ns": 8232274924,
+      "observation_sha256": "58ab718fb2927753ae3cb822eb4b373480ffe7b422bc3f339641cefc73112939",
+      "pid": 2598,
+      "resources": {
+        "cpu_stat": {
+          "burst_usec": 0,
+          "core_sched.force_idle_usec": 0,
+          "nice_usec": 0,
+          "nr_bursts": 0,
+          "nr_periods": 308,
+          "nr_throttled": 1,
+          "system_usec": 3418315,
+          "throttled_usec": 2783,
+          "usage_usec": 30637865,
+          "user_usec": 27219549
+        },
+        "memory_events": {
+          "high": 0,
+          "low": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_group_kill": 0,
+          "oom_kill": 0,
+          "sock_throttled": 0
+        },
+        "memory_peak_bytes": 2421387264
+      },
+      "unit": "pulse-q2-b7501f8477ae4dea8ef01874-captureworker.service",
+      "worker_exit_code": 0,
+      "worker_index": 1
+    },
+    {
+      "calls": [
+        {
+          "authorization_ns": 209538471464,
+          "completed_ns": 210282951272,
+          "elapsed_ns": 744479808,
+          "input_id": "q2fx-001",
+          "input_token_count": 55,
+          "max_new_tokens": 32,
+          "new_token_count": 2,
+          "probe_id": "q2-budget",
+          "response_sha256": "722509beb19ca8fa8bde814794b49da1562e327fce7897ee140aaf49b123bbe0",
+          "stop_reason": "eos"
+        },
+        {
+          "authorization_ns": 210283452618,
+          "completed_ns": 232027817649,
+          "elapsed_ns": 21744365031,
+          "input_id": "Q3P2-017-A",
+          "input_token_count": 837,
+          "max_new_tokens": 256,
+          "new_token_count": 86,
+          "probe_id": "q3-long-context",
+          "response_sha256": "fdcfcd9ebef34a94502d671f5839fa2306a6c40363a12259b9b8c0b6e23b985f",
+          "stop_reason": "eos"
+        }
+      ],
+      "cleanup": {
+        "cgroup_empty_or_removed": true,
+        "client_reaped": true,
+        "properties": {
+          "ActiveState": "inactive",
+          "ControlGroup": "",
+          "LoadState": "not-found"
+        },
+        "unit": "pulse-q2-d050000d19c6402394b7694d-captureworker.service"
+      },
+      "load_elapsed_ns": 8104870514,
+      "observation_sha256": "33e41e99d3fd5eac084f1bf232064b5e759340d0aa8742eee842e9bf832dff26",
+      "pid": 2620,
+      "resources": {
+        "cpu_stat": {
+          "burst_usec": 0,
+          "core_sched.force_idle_usec": 0,
+          "nice_usec": 0,
+          "nr_bursts": 0,
+          "nr_periods": 306,
+          "nr_throttled": 1,
+          "system_usec": 3382936,
+          "throttled_usec": 2225,
+          "usage_usec": 30380426,
+          "user_usec": 26997490
+        },
+        "memory_events": {
+          "high": 0,
+          "low": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_group_kill": 0,
+          "oom_kill": 0,
+          "sock_throttled": 0
+        },
+        "memory_peak_bytes": 2420723712
+      },
+      "unit": "pulse-q2-d050000d19c6402394b7694d-captureworker.service",
+      "worker_exit_code": 0,
+      "worker_index": 2
+    }
+  ]
+}

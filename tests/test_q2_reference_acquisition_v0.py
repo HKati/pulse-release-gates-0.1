@@ -560,6 +560,8 @@ def _run_hygiene_python_sync(tmp_path, *, core_version='3.11', q2_text=None,
         (tmp_path / admission).write_bytes((ROOT / admission).read_bytes())
     qwen = '.github/workflows/next_reference_runtime_preparation_v0.yml'
     (tmp_path / qwen).write_bytes((ROOT / qwen).read_bytes())
+    qwen_full = '.github/workflows/next_reference_full_workload_v0.yml'
+    (tmp_path / qwen_full).write_bytes((ROOT / qwen_full).read_bytes())
     qwen_native = '.github/workflows/next_reference_native_qualification_v0.yml'
     (tmp_path / qwen_native).write_bytes((ROOT / qwen_native).read_bytes())
     for name, content in (extra_workflows or {}).items():
