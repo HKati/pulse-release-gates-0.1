@@ -89,6 +89,47 @@ def classify_workflow(path: Path, *, repo_root: Path) -> dict[str, Any]:
     name_l = name.lower()
     identity_l = f"{rel_l}\n{file_l}\n{stem_l}\n{name_l}"
 
+    if rel == ".github/workflows/next_reference_full_workload_v0.yml":
+        expected_sha256 = "d16fb411984c051bc236b73f9b4f41885124edc56f81cdf043b53c7fa077b784"
+        if (name != "Next reference full workload v0"
+                or path.is_symlink() or not path.is_file()
+                or hashlib.sha256(path.read_bytes()).hexdigest() != expected_sha256):
+            return entry(
+                name=name, path=rel, surface_type="workflow",
+                primary_role="unclassified workflow", carrier_class="advisory",
+                authority_impacting="conditional",
+                authority_boundary="Changed Qwen full-workload carrier requires exact source review",
+            )
+        return entry(
+            name=name, path=rel, surface_type="workflow",
+            primary_role="non-authorizing Qwen full-workload execution workflow",
+            carrier_class="audit_preservation", authority_impacting="no",
+            authority_boundary=(
+                "Manual owner-authorized first-attempt execution of 354 fresh unscored calls "
+                "(150 Q2 and 204 Q3) in 22 sequential bounded workers at one exact main commit; "
+                "independent reconstruction, token decoding and resource/cleanup checking. "
+                "No scoring, current-run admission, required-gate activation, attestation or release admission."
+            ),
+            reads_artifacts=[
+                "exact reviewed main control/workflow commit and full-workload profile",
+                "fixed preparation run 50543158826 artifact and original source commit",
+                "original successful native qualification archive from run 50647111545 attempt 1",
+                "verified pinned model files, CPU wheels and all source-bound Q2/Q3 inputs",
+            ],
+            writes_artifacts=[
+                "all 354 fresh response records with source, request, worker and run bindings",
+                "independent full-workload receipt, per-worker resource/cleanup records and partial failure evidence",
+            ],
+            publishes_artifacts=[
+                "full-workload or bounded failure evidence with 30-day Actions retention; no model, wheel or virtual environment upload",
+            ],
+            required_gate_participation=False, attestation_participation=False, release_path_participation=False,
+            notes=(
+                "Full-workload completion is a separate observed property; historical qualification is unchanged. "
+                "capture_authorized=false; production_gate_eligible=false; metric_result=null; authority_effect=none."
+            ),
+        )
+
     if rel == ".github/workflows/next_reference_native_qualification_v0.yml":
         expected_sha256 = "1c9cb776f2d23f68439ea751be0df3d35254d9a4ba9bb21af5ef4c44ee862fa9"
         if (name != "Next reference native qualification v0"

@@ -1,0 +1,125 @@
+{
+  "base_workload_sha256": "a06f219d71a5969d22f9da1f64ad7af6790eb6bbb9a4aef52148f995e6b4ac7f",
+  "context_reset": "new_generate_call_no_conversation_history_no_reused_past_key_values",
+  "generation": {
+    "bos_token_id": 151643,
+    "disable_compile": true,
+    "do_sample": false,
+    "eos_token_id": [
+      151645,
+      151643
+    ],
+    "length_penalty": 1.0,
+    "min_new_tokens": 0,
+    "no_repeat_ngram_size": 0,
+    "num_beams": 1,
+    "num_return_sequences": 1,
+    "pad_token_id": 151643,
+    "repetition_penalty": 1.0,
+    "use_cache": true
+  },
+  "limitations": [
+    "The full workload is a prospective bounded execution, not a promised completion.",
+    "Worker and global limits can stop execution before all per-call maxima are reached.",
+    "Every selected occurrence requires a fresh call; no retries, resumption or old responses.",
+    "Capture checks do not assign Q2/Q3 scores or establish family, Q4 or release applicability.",
+    "The GitHub runner, systemd, kernel and bootstrap Python/pip are trusted."
+  ],
+  "limits": {
+    "call_seconds": {
+      "q2_field_extraction": 120,
+      "q3_grounded_response": 600
+    },
+    "cpu_quota_percent": 100,
+    "decode_check_seconds": 180,
+    "fresh_worker_count": 22,
+    "installation_check_seconds": 300,
+    "installer_seconds": 480,
+    "memory_bytes": 4294967296,
+    "memory_swap_bytes": 0,
+    "model_load_seconds": 180,
+    "selected_context_tokens": 8192,
+    "supervisor_seconds": 18000,
+    "tasks": 64,
+    "torch_interop_threads": 1,
+    "torch_intraop_threads": 1,
+    "worker_service_seconds": 900
+  },
+  "model": {
+    "repository": "Qwen/Qwen2.5-0.5B-Instruct",
+    "revision": "7ae557604adf67be50417f59c2c2f167def9a775"
+  },
+  "model_input_selection_sha256": "e4340f7083c3f39183904cc15c01979a60195df7190b229804693c3e42be0f79",
+  "preparation_anchor": {
+    "archive_sha256": "3b11e993cd7a560c0b856ef9a849cebbdfd2ed47d6bb42735908b2c86da7c24c",
+    "archive_size_bytes": 1234573705,
+    "artifact_id": 17331992027,
+    "artifact_name": "next-reference-runtime-inputs-50543158826-1",
+    "preparation_sha256": "0f83aef2b4cb514ec4c63276ca6647de6cf9820813b8a1da888173bbe7496279",
+    "repository": "HKati/pulse-release-gates-0.1",
+    "run_attempt": "1",
+    "run_id": "50543158826",
+    "source_commit": "55f64d11052266c64fe80bb59036f3c8e8980f16",
+    "workflow_id": 460669512,
+    "workflow_path": ".github/workflows/next_reference_runtime_preparation_v0.yml"
+  },
+  "qualification_anchor": {
+    "actor": "HKati",
+    "archive_sha256": "fe4b8b96ec9fa0de9da5a5e319647c3b0d834149c83c361a8fd682f6c17559e2",
+    "archive_size_bytes": 1320043,
+    "artifact_id": 17374512313,
+    "artifact_name": "next-reference-native-qualification-50647111545-1",
+    "conclusion": "success",
+    "event_name": "workflow_dispatch",
+    "native_check_sha256": "60706cf8a55907416e6d66f67f866e0e04ced5f93dd2bbf367e5d354e916901c",
+    "qualification_sha256": "4cae690e42ef7a2321e715b02fa392666e82bb77d424ca2ccbfc33d419a98edf",
+    "ref": "refs/heads/main",
+    "repository": "HKati/pulse-release-gates-0.1",
+    "run_attempt": "1",
+    "run_id": "50647111545",
+    "source_commit": "632cc0a277621ac143d01f50740348fff7421a5d",
+    "triggering_actor": "HKati",
+    "workflow_id": 460891972,
+    "workflow_path": ".github/workflows/next_reference_native_qualification_v0.yml"
+  },
+  "qualification_archive_path": "PULSE_safe_pack_v0/examples/next_reference_full_workload_v0/native-qualification-50647111545-1.zip",
+  "record_type": "next_reference_full_workload_selection_v0",
+  "runtime_input_selection_sha256": "39cb48bc4aaf2939211227c1f6502a9bb7513950d74ddaca765b763853d0a1fd",
+  "schedule": {
+    "occurrence_count": 354,
+    "q2_before_q3": true,
+    "q2_calls_per_worker": 30,
+    "q2_groups_per_worker": 10,
+    "q2_max_new_tokens": 32,
+    "q2_repeats_per_group": 3,
+    "q2_worker_count": 5,
+    "q3_calls_per_worker": 12,
+    "q3_max_new_tokens": 256,
+    "q3_worker_count": 17,
+    "retry_resume_or_retained_response": false,
+    "unique_input_count": 254,
+    "worker_count": 22
+  },
+  "scope": "twenty_two_fresh_processes_354_fresh_unscored_calls",
+  "selection_id": "pulsemech.reference_inputs.qwen2_5_0_5b.full_workload.v0",
+  "state": {
+    "authority_effect": "none",
+    "capture_authorized": false,
+    "metric_result": null,
+    "production_gate_eligible": false
+  },
+  "target": {
+    "architecture": "x86_64",
+    "attention_implementation": "eager",
+    "compile": false,
+    "deterministic_algorithms": true,
+    "device": "cpu",
+    "dtype": "float32",
+    "os": "ubuntu-24.04",
+    "python": "3.11.16",
+    "quantization": "none",
+    "seed_per_call": 1729,
+    "torch": "2.8.0+cpu",
+    "transformers": "4.57.6"
+  }
+}
