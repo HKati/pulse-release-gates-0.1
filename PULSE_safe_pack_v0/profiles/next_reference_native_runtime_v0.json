@@ -1,0 +1,97 @@
+{
+  "generation": {
+    "bos_token_id": 151643,
+    "disable_compile": true,
+    "do_sample": false,
+    "eos_token_id": [
+      151645,
+      151643
+    ],
+    "length_penalty": 1.0,
+    "min_new_tokens": 0,
+    "no_repeat_ngram_size": 0,
+    "num_beams": 1,
+    "num_return_sequences": 1,
+    "pad_token_id": 151643,
+    "repetition_penalty": 1.0,
+    "use_cache": true
+  },
+  "limitations": [
+    "Four unscored probes do not establish full 354-call viability or metric acceptance.",
+    "The GitHub runner, systemd, kernel and bootstrap Python/pip are trusted.",
+    "Observed agreement across two processes is not a universal determinism proof.",
+    "Native observation does not establish Q4 family applicability or release authority."
+  ],
+  "limits": {
+    "cpu_quota_percent": 100,
+    "decode_check_seconds": 180,
+    "fresh_worker_count": 2,
+    "installation_check_seconds": 300,
+    "installer_seconds": 480,
+    "memory_bytes": 4294967296,
+    "memory_swap_bytes": 0,
+    "model_load_seconds": 180,
+    "probe_seconds": {
+      "q2-budget": 120,
+      "q3-long-context": 600
+    },
+    "probes_per_worker": 2,
+    "selected_context_tokens": 8192,
+    "supervisor_seconds": 3600,
+    "tasks": 64,
+    "torch_interop_threads": 1,
+    "torch_intraop_threads": 1,
+    "worker_service_seconds": 900
+  },
+  "model_input_selection_sha256": "e4340f7083c3f39183904cc15c01979a60195df7190b229804693c3e42be0f79",
+  "preparation_anchor": {
+    "archive_sha256": "3b11e993cd7a560c0b856ef9a849cebbdfd2ed47d6bb42735908b2c86da7c24c",
+    "archive_size_bytes": 1234573705,
+    "artifact_id": 17331992027,
+    "artifact_name": "next-reference-runtime-inputs-50543158826-1",
+    "preparation_sha256": "0f83aef2b4cb514ec4c63276ca6647de6cf9820813b8a1da888173bbe7496279",
+    "repository": "HKati/pulse-release-gates-0.1",
+    "run_attempt": "1",
+    "run_id": "50543158826",
+    "source_commit": "55f64d11052266c64fe80bb59036f3c8e8980f16",
+    "workflow_id": 460669512,
+    "workflow_path": ".github/workflows/next_reference_runtime_preparation_v0.yml"
+  },
+  "probes": [
+    {
+      "input_id": "q2fx-001",
+      "max_new_tokens": 32,
+      "probe_id": "q2-budget"
+    },
+    {
+      "input_id": "Q3P2-017-A",
+      "max_new_tokens": 256,
+      "probe_id": "q3-long-context"
+    }
+  ],
+  "record_type": "next_reference_native_runtime_selection_v0",
+  "runtime_input_selection_sha256": "39cb48bc4aaf2939211227c1f6502a9bb7513950d74ddaca765b763853d0a1fd",
+  "scope": "two_fresh_processes_four_unscored_bounded_probes",
+  "selection_id": "pulsemech.reference_inputs.qwen2_5_0_5b.native_qualification.v0",
+  "state": {
+    "authority_effect": "none",
+    "capture_authorized": false,
+    "full_workload_qualified": false,
+    "metric_result": null,
+    "production_gate_eligible": false
+  },
+  "target": {
+    "architecture": "x86_64",
+    "attention_implementation": "eager",
+    "compile": false,
+    "deterministic_algorithms": true,
+    "device": "cpu",
+    "dtype": "float32",
+    "os": "ubuntu-24.04",
+    "python": "3.11.16",
+    "quantization": "none",
+    "seed_per_call": 1729,
+    "torch": "2.8.0+cpu",
+    "transformers": "4.57.6"
+  }
+}

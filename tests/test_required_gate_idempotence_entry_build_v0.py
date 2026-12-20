@@ -1161,6 +1161,7 @@ def entry_build_hygiene_fixture(directory):
              "pulse_ci.yml", "q2_release_capsule_publication_v0.yml",
              "q2_release_host_tokenizer_verification_v0.yml", "q2_release_host_worker_verification_v0.yml",
              "next_reference_runtime_preparation_v0.yml",
+             "next_reference_native_qualification_v0.yml",
              Path(WORKFLOW_PATH).name)
     for name in names:
         (workflows / name).write_bytes((ROOT / ".github/workflows" / name).read_bytes())

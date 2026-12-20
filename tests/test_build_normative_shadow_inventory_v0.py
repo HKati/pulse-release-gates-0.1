@@ -2525,3 +2525,131 @@ def test_qwen_preparation_classification_keeps_unknown_neighbor_warning(tmp_path
         'severity': 'warning', 'path': unknown,
         'finding': 'workflow requires explicit carrier-role classification',
     }]
+
+
+QWEN_NATIVE_WORKFLOW = '.github/workflows/next_reference_native_qualification_v0.yml'
+QWEN_NATIVE_WORKFLOW_SHA256 = (
+    '1c9cb776f2d23f68439ea751be0df3d35254d9a4ba9bb21af5ef4c44ee862fa9'
+)
+
+
+def test_qwen_native_exact_carrier_preserves_bounded_non_authorizing_boundary(tmp_path):
+    original = (REPO_ROOT / QWEN_NATIVE_WORKFLOW).read_bytes()
+    assert hashlib.sha256(original).hexdigest() == QWEN_NATIVE_WORKFLOW_SHA256
+    inventory, markdown = run_builder(tmp_path)
+    item = entry_by_path(inventory, QWEN_NATIVE_WORKFLOW)
+    assert item['primary_role'] == 'non-authorizing Qwen bounded native qualification workflow'
+    assert item['carrier_class'] == 'audit_preservation'
+    assert item['authority_impacting'] == 'no'
+    for field in ('required_gate_participation', 'attestation_participation',
+                  'release_path_participation'):
+        assert item[field] is False
+    for boundary in ('offline installation, model loading', 'four unscored calls',
+                     'two fresh bounded workers', 'No full-workload qualification'):
+        assert boundary in item['authority_boundary']
+    for boundary in ('full_workload_qualified=false', 'capture_authorized=false',
+                     'production_gate_eligible=false', 'metric_result=null',
+                     'authority_effect=none'):
+        assert boundary in item['notes']
+    assert '50543158826' in ' '.join(item['reads_artifacts'])
+    assert 'failure evidence' in ' '.join(item['publishes_artifacts'])
+    assert 'no model, wheel or virtual environment upload' in ' '.join(item['publishes_artifacts'])
+    assert QWEN_NATIVE_WORKFLOW in markdown
+    assert not [finding for finding in inventory['drift_findings']
+                if finding['path'] == QWEN_NATIVE_WORKFLOW]
+
+
+@pytest.mark.parametrize('fault', [
+    'name', 'permission', 'token_permission', 'trigger', 'owner', 'attempt',
+    'source', 'python', 'preparation_source', 'action_pin', 'intake',
+    'supervisor', 'preserve_context', 'retention', 'newline', 'line_endings',
+    'symlink', 'directory',
+])
+def test_qwen_native_changed_carrier_requires_exact_review(tmp_path, fault):
+    repo = tmp_path / 'repo'
+    path = repo / QWEN_NATIVE_WORKFLOW
+    path.parent.mkdir(parents=True)
+    original = (REPO_ROOT / QWEN_NATIVE_WORKFLOW).read_bytes()
+    replacements = {
+        'name': (b'name: Next reference native qualification v0',
+                 b'name: Another native qualification'),
+        'permission': (b'contents: read', b'contents: write'),
+        'token_permission': (b'actions: read', b'actions: write'),
+        'trigger': (b'workflow_dispatch:', b'push:'),
+        'owner': (b"'GITHUB_ACTOR': 'HKati'", b"'GITHUB_ACTOR': 'somebody'"),
+        'attempt': (b"'GITHUB_RUN_ATTEMPT': '1'", b"'GITHUB_RUN_ATTEMPT': '2'"),
+        'source': (
+            b"if os.environ.get('GITHUB_SHA') != sha or os.environ.get('GITHUB_WORKFLOW_SHA') != sha:",
+            b'if False:',
+        ),
+        'python': (b"python-version: '3.11.16'", b"python-version: '3.11'"),
+        'preparation_source': (b'55f64d11052266c64fe80bb59036f3c8e8980f16', b'0' * 40),
+        'action_pin': (b'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0',
+                       b'actions/setup-python@' + b'0' * 40),
+        'intake': (b'tools/intake_next_reference_preparation_v0.py', b'tools/unchecked_intake.py'),
+        'supervisor': (b'tools/qualify_next_reference_native_runtime_v0.py', b'tools/unchecked_native.py'),
+        'preserve_context': (b'ImageOS,ImageVersion', b'ImageOS'),
+        'retention': (b'retention-days: 30', b'retention-days: 90'),
+    }
+    if fault in replacements:
+        old, new = replacements[fault]
+        assert original.count(old) == 1
+        path.write_bytes(original.replace(old, new, 1))
+    elif fault == 'newline':
+        path.write_bytes(original + b'\n')
+    elif fault == 'line_endings':
+        path.write_bytes(original.replace(b'\n', b'\r\n'))
+    elif fault == 'symlink':
+        target = tmp_path / 'reviewed.yml'
+        target.write_bytes(original)
+        path.symlink_to(target)
+    else:
+        path.mkdir()
+    inventory = run_builder_for_repo(repo, tmp_path)
+    item = entry_by_path(inventory, QWEN_NATIVE_WORKFLOW)
+    assert item['primary_role'] == 'unclassified workflow'
+    assert item['carrier_class'] == 'advisory'
+    assert item['authority_impacting'] == 'conditional'
+    assert all(item[field] is False for field in (
+        'required_gate_participation', 'attestation_participation', 'release_path_participation'))
+    assert inventory['drift_findings'] == [{
+        'severity': 'warning', 'path': QWEN_NATIVE_WORKFLOW,
+        'finding': 'workflow requires explicit carrier-role classification',
+    }]
+
+
+@pytest.mark.parametrize('filename', [
+    'next_reference_native_qualification_v0_copy.yml',
+    'next_reference_native_qualification_v0.yaml',
+    'Next_reference_native_qualification_v0.yml',
+])
+def test_qwen_native_exact_bytes_do_not_classify_another_path(tmp_path, filename):
+    repo = tmp_path / 'repo'
+    path = repo / '.github' / 'workflows' / filename
+    path.parent.mkdir(parents=True)
+    path.write_bytes((REPO_ROOT / QWEN_NATIVE_WORKFLOW).read_bytes())
+    inventory = run_builder_for_repo(repo, tmp_path)
+    item = entry_by_path(inventory, path.relative_to(repo).as_posix())
+    assert item['primary_role'] == 'unclassified workflow'
+    assert item['carrier_class'] == 'advisory'
+    assert item['authority_impacting'] == 'conditional'
+    assert inventory['drift_findings'] == [{
+        'severity': 'warning', 'path': path.relative_to(repo).as_posix(),
+        'finding': 'workflow requires explicit carrier-role classification',
+    }]
+
+
+def test_qwen_native_classification_keeps_unknown_neighbor_warning(tmp_path):
+    repo = tmp_path / 'repo'
+    path = repo / QWEN_NATIVE_WORKFLOW
+    path.parent.mkdir(parents=True)
+    path.write_bytes((REPO_ROOT / QWEN_NATIVE_WORKFLOW).read_bytes())
+    unknown = '.github/workflows/unclassified_future_native_task.yml'
+    write_workflow(repo / unknown, name='Future native task')
+    inventory = run_builder_for_repo(repo, tmp_path)
+    assert entry_by_path(inventory, QWEN_NATIVE_WORKFLOW)['carrier_class'] == 'audit_preservation'
+    assert entry_by_path(inventory, unknown)['primary_role'] == 'unclassified workflow'
+    assert inventory['drift_findings'] == [{
+        'severity': 'warning', 'path': unknown,
+        'finding': 'workflow requires explicit carrier-role classification',
+    }]

@@ -1,0 +1,59 @@
+{
+  "record_type": "next_reference_preparation_run_reference_v0",
+  "scope": "retrieved_GitHub_metadata_and_job_log_reference",
+  "repository": "HKati/pulse-release-gates-0.1",
+  "run": {
+    "id": 50543158826,
+    "attempt": 1,
+    "workflow_id": 460669512,
+    "source_commit": "55f64d11052266c64fe80bb59036f3c8e8980f16",
+    "actor": "HKati",
+    "triggering_actor": "HKati",
+    "event": "workflow_dispatch",
+    "branch": "main",
+    "status": "completed",
+    "conclusion": "success",
+    "started_at": "2026-12-19T21:40:30Z",
+    "updated_at": "2026-12-19T21:41:22Z",
+    "url": "https://github.com/HKati/pulse-release-gates-0.1/actions/runs/50543158826"
+  },
+  "artifact": {
+    "id": 17331992027,
+    "name": "next-reference-runtime-inputs-50543158826-1",
+    "size_in_bytes": 1234573705,
+    "url": "https://api.github.com/repos/HKati/pulse-release-gates-0.1/actions/artifacts/17331992027",
+    "archive_download_url": "https://api.github.com/repos/HKati/pulse-release-gates-0.1/actions/artifacts/17331992027/zip",
+    "expired": false,
+    "created_at": "2026-12-19T21:41:18Z",
+    "expires_at": "2027-01-18T21:41:09Z",
+    "updated_at": "2026-12-19T21:41:18Z",
+    "digest": "sha256:3b11e993cd7a560c0b856ef9a849cebbdfd2ed47d6bb42735908b2c86da7c24c",
+    "workflow_run": {
+      "id": 50543158826,
+      "repository_id": 1061766508,
+      "head_repository_id": 1061766508,
+      "head_branch": "main",
+      "head_sha": "55f64d11052266c64fe80bb59036f3c8e8980f16"
+    }
+  },
+  "job": {
+    "id": 155955355923,
+    "url": "https://github.com/HKati/pulse-release-gates-0.1/actions/runs/50543158826/job/155955355923",
+    "reported_uploaded_file_count": 73
+  },
+  "preparation_sha256": "0f83aef2b4cb514ec4c63276ca6647de6cf9820813b8a1da888173bbe7496279",
+  "local_original_zip_downloaded": false,
+  "local_original_payload_verified": false,
+  "native_installation_executed_by_this_delivery": false,
+  "native_model_inference_executed_by_this_delivery": false,
+  "native_runtime_qualified": false,
+  "production_gate_eligible": false,
+  "authority_effect": "none",
+  "local_manifest_reconstruction": {
+    "method": "fixed_preparation_source_inventory_and_recorded_GitHub_context",
+    "size_bytes": 14578,
+    "sha256": "0f83aef2b4cb514ec4c63276ca6647de6cf9820813b8a1da888173bbe7496279",
+    "matches_external_job_log_digest": true,
+    "full_payload_verification": false
+  }
+}
