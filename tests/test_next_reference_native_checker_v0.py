@@ -84,6 +84,61 @@ def observation(index, ready, responses, probes):
             'worker_exit_code': 0}
 
 
+class CgroupResourceChecks(unittest.TestCase):
+    """Synthetic resource receipts preserve kernel keys and mandatory limits."""
+
+    def test_kernel_dotted_cpu_counter_is_accepted_without_dropping_it(self):
+        for count in (0, 17):
+            with self.subTest(count=count):
+                value = resource_record()
+                value['cpu_stat']['core_sched.force_idle_usec'] = count
+                original = copy.deepcopy(value)
+                M.validate_resources(value)
+                self.assertEqual(value, original)
+
+    def test_malformed_counter_names_and_values_are_rejected(self):
+        for key in ('', '.force_idle_usec', 'core_sched.', 'core_sched..force_idle_usec',
+                    'core-sched.force_idle_usec', 'Core_sched.force_idle_usec',
+                    'core_sched/force_idle_usec', '1counter', 1):
+            value = resource_record(); value['cpu_stat'][key] = 0
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, 'cgroup_counter_shape'):
+                M.validate_resources(value)
+        for count in (-1, True, 1.0, '0', None):
+            value = resource_record(); value['cpu_stat']['core_sched.force_idle_usec'] = count
+            with self.subTest(count=count), self.assertRaisesRegex(ValueError, 'cgroup_counter_shape'):
+                M.validate_resources(value)
+
+    def test_every_mandatory_counter_remains_required(self):
+        for field, code in (('memory_events', 'memory_counter_missing'), ('cpu_stat', 'cpu_counter_missing')):
+            for key in resource_record()[field]:
+                value = resource_record(); del value[field][key]
+                with self.subTest(field=field, key=key), self.assertRaisesRegex(ValueError, code):
+                    M.validate_resources(value)
+
+    def test_oom_cpu_usage_and_peak_limits_remain_enforced(self):
+        for key in ('oom', 'oom_kill', 'oom_group_kill'):
+            value = resource_record(); value['memory_events'][key] = 1
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, 'memory_oom_observed'):
+                M.validate_resources(value)
+        value = resource_record(); value['cpu_stat']['usage_usec'] = 0
+        with self.assertRaisesRegex(ValueError, 'cpu_usage_missing'): M.validate_resources(value)
+        for peak in (0, True, N.LIMITS['memory_bytes'] + 1):
+            value = resource_record(); value['memory_peak_bytes'] = peak
+            with self.subTest(peak=peak), self.assertRaisesRegex(ValueError, 'memory_peak_bound'):
+                M.validate_resources(value)
+
+    def test_counter_count_remains_bounded(self):
+        for field in ('memory_events', 'cpu_stat'):
+            value = resource_record(); value[field] = {}
+            with self.subTest(field=field, count=0), self.assertRaisesRegex(ValueError, 'cgroup_counter_shape'):
+                M.validate_resources(value)
+            value = resource_record()
+            for i in range(65 - len(value[field])):
+                value[field]['counter_' + chr(97 + i // 26) + chr(97 + i % 26)] = 0
+            with self.subTest(field=field, count=65), self.assertRaisesRegex(ValueError, 'cgroup_counter_shape'):
+                M.validate_resources(value)
+
+
 class InstallationFixture(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(prefix='synthetic-qwen-installed-')
