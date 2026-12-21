@@ -1163,6 +1163,7 @@ def entry_build_hygiene_fixture(directory):
              "next_reference_runtime_preparation_v0.yml",
              "next_reference_native_qualification_v0.yml",
              "next_reference_full_workload_v0.yml",
+             "next_reference_family_acquisition_v0.yml",
              Path(WORKFLOW_PATH).name)
     for name in names:
         (workflows / name).write_bytes((ROOT / ".github/workflows" / name).read_bytes())

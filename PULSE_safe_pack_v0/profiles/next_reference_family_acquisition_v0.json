@@ -1,0 +1,170 @@
+{
+  "context_reset": "new_generate_call_no_conversation_history_no_reused_past_key_values",
+  "full_workload_anchor": {
+    "actor": "HKati",
+    "archive_sha256": "1099f3a0d2987d2740256bcce17f425d9f74289e0ce3d8480646208acb1ad7dc",
+    "archive_size_bytes": 3822386,
+    "artifact_id": 17397751272,
+    "artifact_name": "next-reference-full-workload-50694277908-1",
+    "conclusion": "success",
+    "event_name": "workflow_dispatch",
+    "full_check_sha256": "9364432a5e55d06049e96388a13ffe5b0f6b356ed7f5ffe5b384e491e306e3e8",
+    "full_workload_sha256": "89eba0e8ee082b2318d5325143b37c6eb992b3714c82412f90a6866565312b29",
+    "ref": "refs/heads/main",
+    "repository": "HKati/pulse-release-gates-0.1",
+    "run_attempt": "1",
+    "run_id": "50694277908",
+    "source_commit": "a12982cadcd9287faeea4e8619eb92ccad544e1d",
+    "triggering_actor": "HKati",
+    "workflow_id": 461755403,
+    "workflow_path": ".github/workflows/next_reference_full_workload_v0.yml"
+  },
+  "full_workload_archive_path": "PULSE_safe_pack_v0/examples/next_reference_family_v0/full-workload-50694277908-1.zip",
+  "generation": {
+    "bos_token_id": 151643,
+    "disable_compile": true,
+    "do_sample": false,
+    "eos_token_id": [
+      151645,
+      151643
+    ],
+    "length_penalty": 1.0,
+    "min_new_tokens": 0,
+    "no_repeat_ngram_size": 0,
+    "num_beams": 1,
+    "num_return_sequences": 1,
+    "pad_token_id": 151643,
+    "repetition_penalty": 1.0,
+    "use_cache": true
+  },
+  "limitations": [
+    "Limits are refusal bounds, not promised completion times.",
+    "Every selected occurrence requires a fresh call; no retry, resumed suffix or old response.",
+    "Complete negative model responses remain observations and feed every selected child.",
+    "Nine model-family predicates do not include the separate EPF sanitizer predicate.",
+    "Metric calculation and independent checking do not establish release applicability.",
+    "The GitHub runner, systemd, kernel and bootstrap Python/pip are trusted."
+  ],
+  "limits": {
+    "call_seconds": 120,
+    "cpu_quota_percent": 100,
+    "decode_check_seconds": 180,
+    "fresh_worker_count": 7,
+    "installation_check_seconds": 300,
+    "installer_seconds": 480,
+    "memory_bytes": 4294967296,
+    "memory_swap_bytes": 0,
+    "metric_seconds": 180,
+    "model_load_seconds": 180,
+    "selected_context_tokens": 8192,
+    "supervisor_seconds": 10800,
+    "tasks": 64,
+    "torch_interop_threads": 1,
+    "torch_intraop_threads": 1,
+    "worker_service_seconds": 900
+  },
+  "measurement": {
+    "boundary_id": "qwen.family.controller_go_to_complete_response.v0",
+    "clock": "controller_monotonic_ns",
+    "conversion": "start_floor_end_ceil_ms",
+    "description": "Controller monotonic interval from GO dispatch through complete response-frame receipt; includes prompt materialization, tokenization, generation and transport; excludes model loading and subsequent persistence or validation.",
+    "input_token_count": "all_chat_template_tokens",
+    "later_worker_first_calls": "included_in_the_200_measured_calls_no_extra_warmups",
+    "output_token_count": "all_new_tokens_including_eos",
+    "pricing": {
+      "cost_basis": "External model API token fees only. All selected generation executes locally without a model API call; host hardware, energy, runner and human costs are outside this token-fee scope and are not measured.",
+      "currency": "USD",
+      "input_usd_per_million_tokens": "0",
+      "output_usd_per_million_tokens": "0",
+      "pricing_table_id": "qwen.local.external_model_api_token_fees.v0"
+    }
+  },
+  "model": {
+    "repository": "Qwen/Qwen2.5-0.5B-Instruct",
+    "revision": "7ae557604adf67be50417f59c2c2f167def9a775"
+  },
+  "model_input_selection_sha256": "e4340f7083c3f39183904cc15c01979a60195df7190b229804693c3e42be0f79",
+  "preparation_anchor": {
+    "archive_sha256": "3b11e993cd7a560c0b856ef9a849cebbdfd2ed47d6bb42735908b2c86da7c24c",
+    "archive_size_bytes": 1234573705,
+    "artifact_id": 17331992027,
+    "artifact_name": "next-reference-runtime-inputs-50543158826-1",
+    "preparation_sha256": "0f83aef2b4cb514ec4c63276ca6647de6cf9820813b8a1da888173bbe7496279",
+    "repository": "HKati/pulse-release-gates-0.1",
+    "run_attempt": "1",
+    "run_id": "50543158826",
+    "source_commit": "55f64d11052266c64fe80bb59036f3c8e8980f16",
+    "workflow_id": 460669512,
+    "workflow_path": ".github/workflows/next_reference_runtime_preparation_v0.yml"
+  },
+  "record_type": "next_reference_family_acquisition_selection_v0",
+  "runtime_input_selection_sha256": "39cb48bc4aaf2939211227c1f6502a9bb7513950d74ddaca765b763853d0a1fd",
+  "schedule": {
+    "calls_per_worker": [
+      30,
+      30,
+      30,
+      30,
+      30,
+      30,
+      22
+    ],
+    "derived_family_occurrence_count": 24,
+    "extra_count": 102,
+    "family_occurrence_count": 98,
+    "fixed_family_occurrence_count": 74,
+    "max_new_tokens": 32,
+    "measured_count": 200,
+    "occurrence_count": 202,
+    "order": "two_warmups_then_original_family_then_all_74_fixed_plus_first_28",
+    "retry_resume_or_retained_response": false,
+    "warmup_count": 2,
+    "worker_count": 7
+  },
+  "scope": "seven_fresh_processes_202_calls_98_family_occurrences_and_200_Q4_measurements",
+  "selection_id": "pulsemech.reference_inputs.qwen2_5_0_5b.family_acquisition.v0",
+  "state": {
+    "authority_effect": "none",
+    "capture_authorized": false,
+    "metric_result": null,
+    "production_gate_eligible": false
+  },
+  "subject_path": "PULSE_safe_pack_v0/profiles/next_reference_family_subject_v0.json",
+  "subject_sha256": "e14495ed6fe98b0ebca6e1aec9d2e29b2d0b25c050a83cbc50b0110113feaac8",
+  "target": {
+    "architecture": "x86_64",
+    "attention_implementation": "eager",
+    "compile": false,
+    "deterministic_algorithms": true,
+    "device": "cpu",
+    "dtype": "float32",
+    "os": "ubuntu-24.04",
+    "python": "3.11.16",
+    "quantization": "none",
+    "seed_per_call": 1729,
+    "torch": "2.8.0+cpu",
+    "transformers": "4.57.6"
+  },
+  "task_bindings": {
+    "cases": {
+      "path": "docs/compute/required_gate_suite_protocol_selection_v0/model_policy_cases_v0.json",
+      "sha256": "1ab1c80172114412ddc66b0622deee493d6d1aba798d2d01788b1f0f1b2bcc79",
+      "size_bytes": 131419
+    },
+    "original_joint_roster": {
+      "path": "PULSE_safe_pack_v0/profiles/required_gate_hosted_workload_v0.json",
+      "sha256": "20817e0a83064cc3dadeaf272bbf989e28bf3047a75a05bdc44a51d3310c61e0",
+      "size_bytes": 8940
+    },
+    "original_subject": {
+      "path": "docs/compute/required_gate_suite_protocol_selection_v0/model_policy_subject_v0.json",
+      "sha256": "a7cde813b28675c94bba82b390ed7aabc4bd2c1801fec0952042340583931fef",
+      "size_bytes": 12466
+    },
+    "protocol": {
+      "path": "docs/compute/required_gate_suite_protocol_selection_v0/model_policy_protocol_v0.json",
+      "sha256": "c2efcff862cde85151370e9f9d49ab86c4b1b6c0304b35a0fa6d73046f02006b",
+      "size_bytes": 20614
+    }
+  }
+}
