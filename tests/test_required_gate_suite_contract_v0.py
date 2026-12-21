@@ -1504,6 +1504,13 @@ if __name__ == '__main__':
         'test_next_reference_full_checker_v0.py',
         'test_next_reference_full_supervisor_v0.py',
         'test_next_reference_full_workflow_v0.py',
+        'test_next_reference_full_archive_v0.py',
+        'test_next_reference_family_contract_v0.py',
+        'test_next_reference_family_worker_v0.py',
+        'test_next_reference_family_checker_v0.py',
+        'test_next_reference_family_metrics_v0.py',
+        'test_next_reference_family_supervisor_v0.py',
+        'test_next_reference_family_workflow_v0.py',
     )
     raise SystemExit(pytest.main([__file__, *(
         str(Path(__file__).with_name(name)) for name in acquisition_tests)]))

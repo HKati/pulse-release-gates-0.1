@@ -19,6 +19,7 @@ MATRIX_PATH = '.github/workflows/paradox_compatibility_v0.yml'
 HYGIENE_PATH = '.github/workflows/repo_hygiene.yml'
 Q2_JOBS = {
     '.github/workflows/next_reference_full_workload_v0.yml': ['execute'],
+    '.github/workflows/next_reference_family_acquisition_v0.yml': ['acquire'],
     '.github/workflows/next_reference_native_qualification_v0.yml': ['qualify'],
     '.github/workflows/next_reference_runtime_preparation_v0.yml': ['prepare'],
     '.github/workflows/required_gate_family_acquisition_v0.yml': ['acquire'],

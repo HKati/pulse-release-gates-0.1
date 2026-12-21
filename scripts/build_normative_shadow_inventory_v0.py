@@ -89,6 +89,49 @@ def classify_workflow(path: Path, *, repo_root: Path) -> dict[str, Any]:
     name_l = name.lower()
     identity_l = f"{rel_l}\n{file_l}\n{stem_l}\n{name_l}"
 
+    if rel == ".github/workflows/next_reference_family_acquisition_v0.yml":
+        expected_sha256 = "d8bbc3d6dc5316b207e50a6ba466e6b054fd768701c9c94459053a43f1beaf45"
+        if (name != "Next reference family and Q4 acquisition v0"
+                or path.is_symlink() or not path.is_file()
+                or hashlib.sha256(path.read_bytes()).hexdigest() != expected_sha256):
+            return entry(
+                name=name, path=rel, surface_type="workflow",
+                primary_role="unclassified workflow", carrier_class="advisory",
+                authority_impacting="conditional",
+                authority_boundary="Changed Qwen family/Q4 carrier requires exact source review",
+            )
+        return entry(
+            name=name, path=rel, surface_type="workflow",
+            primary_role="non-authorizing Qwen family and Q4 acquisition workflow",
+            carrier_class="audit_preservation", authority_impacting="no",
+            authority_boundary=(
+                "Manual owner-authorized first-attempt acquisition at one exact main commit: "
+                "202 fresh calls in seven fixed workers, including 98 family occurrences, "
+                "24 actual-response dependencies and 200 measured Q4 requests after two warmups. "
+                "Independent capture and metric checking preserve valid negative results. "
+                "No current-run release admission, required-gate activation or attestation."
+            ),
+            reads_artifacts=[
+                "exact reviewed main source/workflow commit and new Qwen controlled-access selection",
+                "fixed preparation run 50543158826 artifact and original source commit",
+                "original successful full-workload archive from run 50694277908 attempt 1",
+                "pinned model, CPU wheels, original case graph and actual in-run parent responses",
+            ],
+            writes_artifacts=[
+                "202 exact response records, cross-worker parent transfers and native capture verification",
+                "nine model-family predicate report, Q4 plan/observations/report and independent metric verification",
+                "resource, cleanup, timing and bounded failure evidence",
+            ],
+            publishes_artifacts=[
+                "family/Q4 evidence with 30-day Actions retention; no model, wheel or virtual environment upload",
+            ],
+            required_gate_participation=False, attestation_participation=False, release_path_participation=False,
+            notes=(
+                "Capture integrity and metric outcome remain separate. Historical inputs and results are unchanged. "
+                "capture_authorized=false; production_gate_eligible=false; metric_result=null; authority_effect=none."
+            ),
+        )
+
     if rel == ".github/workflows/next_reference_full_workload_v0.yml":
         expected_sha256 = "d16fb411984c051bc236b73f9b4f41885124edc56f81cdf043b53c7fa077b784"
         if (name != "Next reference full workload v0"

@@ -2760,3 +2760,111 @@ def test_qwen_full_classification_keeps_unknown_neighbor_warning(tmp_path):
         'severity': 'warning', 'path': unknown,
         'finding': 'workflow requires explicit carrier-role classification',
     }]
+
+
+QWEN_FAMILY_WORKFLOW = '.github/workflows/next_reference_family_acquisition_v0.yml'
+QWEN_FAMILY_WORKFLOW_SHA256 = 'd8bbc3d6dc5316b207e50a6ba466e6b054fd768701c9c94459053a43f1beaf45'
+
+
+def test_qwen_family_exact_carrier_preserves_metric_non_authorizing_boundary(tmp_path):
+    raw = (REPO_ROOT / QWEN_FAMILY_WORKFLOW).read_bytes()
+    assert hashlib.sha256(raw).hexdigest() == QWEN_FAMILY_WORKFLOW_SHA256
+    inventory, markdown = run_builder(tmp_path)
+    item = entry_by_path(inventory, QWEN_FAMILY_WORKFLOW)
+    assert item['primary_role'] == 'non-authorizing Qwen family and Q4 acquisition workflow'
+    assert item['carrier_class'] == 'audit_preservation'
+    assert item['authority_impacting'] == 'no'
+    assert all(item[key] is False for key in (
+        'required_gate_participation', 'attestation_participation', 'release_path_participation'))
+    for text in ('202 fresh calls', '98 family occurrences',
+                 '24 actual-response dependencies', '200 measured Q4 requests',
+                 'No current-run release admission'):
+        assert text in item['authority_boundary']
+    for text in ('capture_authorized=false', 'production_gate_eligible=false',
+                 'metric_result=null', 'authority_effect=none'):
+        assert text in item['notes']
+    for run in ('50543158826', '50694277908'):
+        assert run in ' '.join(item['reads_artifacts'])
+    assert 'no model, wheel or virtual environment upload' in ' '.join(item['publishes_artifacts'])
+    assert QWEN_FAMILY_WORKFLOW in markdown
+    assert not [item for item in inventory['drift_findings'] if item['path'] == QWEN_FAMILY_WORKFLOW]
+
+
+@pytest.mark.parametrize('fault', [
+    'name', 'permission', 'token_permission', 'owner', 'attempt', 'source',
+    'python', 'controller', 'deadline', 'newline', 'symlink', 'directory',
+])
+def test_qwen_family_changed_carrier_requires_exact_review(tmp_path, fault):
+    repo = tmp_path / 'repo'
+    path = repo / QWEN_FAMILY_WORKFLOW
+    path.parent.mkdir(parents=True)
+    original = (REPO_ROOT / QWEN_FAMILY_WORKFLOW).read_bytes()
+    replacements = {
+        'name': (b'name: Next reference family and Q4 acquisition v0', b'name: Another full workload'),
+        'permission': (b'contents: read', b'contents: write'),
+        'token_permission': (b'actions: read', b'actions: write'),
+        'owner': (b"'GITHUB_ACTOR': 'HKati'", b"'GITHUB_ACTOR': 'somebody'"),
+        'attempt': (b"'GITHUB_RUN_ATTEMPT': '1'", b"'GITHUB_RUN_ATTEMPT': '2'"),
+        'source': (
+            b"if os.environ.get('GITHUB_SHA') != sha or os.environ.get('GITHUB_WORKFLOW_SHA') != sha:",
+            b'if False:',
+        ),
+        'python': (b"python-version: '3.11.16'", b"python-version: '3.11'"),
+        'controller': (b'tools/acquire_next_reference_family_v0.py', b'tools/unchecked.py'),
+        'deadline': (b'timeout-minutes: 210', b'timeout-minutes: 360'),
+    }
+    if fault in replacements:
+        old, new = replacements[fault]
+        assert original.count(old) == 1
+        path.write_bytes(original.replace(old, new, 1))
+    elif fault == 'newline':
+        path.write_bytes(original + b'\n')
+    elif fault == 'symlink':
+        target = tmp_path / 'reviewed.yml'
+        target.write_bytes(original)
+        path.symlink_to(target)
+    else:
+        path.mkdir()
+    inventory = run_builder_for_repo(repo, tmp_path)
+    item = entry_by_path(inventory, QWEN_FAMILY_WORKFLOW)
+    assert item['primary_role'] == 'unclassified workflow'
+    assert item['carrier_class'] == 'advisory' and item['authority_impacting'] == 'conditional'
+    assert all(item[key] is False for key in (
+        'required_gate_participation', 'attestation_participation', 'release_path_participation'))
+    assert inventory['drift_findings'] == [{
+        'severity': 'warning', 'path': QWEN_FAMILY_WORKFLOW,
+        'finding': 'workflow requires explicit carrier-role classification',
+    }]
+
+
+@pytest.mark.parametrize('filename', [
+    'next_reference_family_acquisition_v0_copy.yml', 'next_reference_family_acquisition_v0.yaml',
+    'Next_reference_family_acquisition_v0.yml',
+])
+def test_qwen_family_exact_bytes_do_not_classify_another_path(tmp_path, filename):
+    repo = tmp_path / 'repo'
+    path = repo / '.github/workflows' / filename
+    path.parent.mkdir(parents=True)
+    path.write_bytes((REPO_ROOT / QWEN_FAMILY_WORKFLOW).read_bytes())
+    inventory = run_builder_for_repo(repo, tmp_path)
+    item = entry_by_path(inventory, path.relative_to(repo).as_posix())
+    assert item['primary_role'] == 'unclassified workflow'
+    assert inventory['drift_findings'] == [{
+        'severity': 'warning', 'path': path.relative_to(repo).as_posix(),
+        'finding': 'workflow requires explicit carrier-role classification',
+    }]
+
+
+def test_qwen_family_classification_keeps_unknown_neighbor_warning(tmp_path):
+    repo = tmp_path / 'repo'
+    path = repo / QWEN_FAMILY_WORKFLOW
+    path.parent.mkdir(parents=True)
+    path.write_bytes((REPO_ROOT / QWEN_FAMILY_WORKFLOW).read_bytes())
+    unknown = '.github/workflows/unclassified_future_family_workload.yml'
+    write_workflow(repo / unknown, name='Future full workload')
+    inventory = run_builder_for_repo(repo, tmp_path)
+    assert entry_by_path(inventory, QWEN_FAMILY_WORKFLOW)['carrier_class'] == 'audit_preservation'
+    assert inventory['drift_findings'] == [{
+        'severity': 'warning', 'path': unknown,
+        'finding': 'workflow requires explicit carrier-role classification',
+    }]
