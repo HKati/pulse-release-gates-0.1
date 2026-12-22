@@ -13277,6 +13277,8 @@ _R2C2_PRESERVED_CARRIERS = frozenset({
     'preservation/verification_47079421949_1.zip',
     'docs/compute/required_gate_idempotence_containment_task_guard_acquisition_v1/'
     'preservation/decision_47081727639_1.zip',
+    'PULSE_safe_pack_v0/examples/next_reference_family_v0/'
+    'family-acquisition-51045287530-1.zip',
 })
 
 
@@ -13376,6 +13378,7 @@ def test_r2c2_source_fixture_excludes_only_the_preserved_non_source_carriers(tmp
     guard_preservation = (
         'docs/compute/required_gate_idempotence_containment_task_guard_acquisition_v1/preservation/'
     )
+    family_preservation = 'PULSE_safe_pack_v0/examples/next_reference_family_v0/'
     carriers = {
         'preservation/required_gate_idempotence_exec_stop_v0/original_inputs_v0.zip',
         host_preservation + 'host_survey_46313538130_1.zip',
@@ -13386,6 +13389,7 @@ def test_r2c2_source_fixture_excludes_only_the_preserved_non_source_carriers(tmp
         guard_preservation + 'review_47079421949_1.zip',
         guard_preservation + 'verification_47079421949_1.zip',
         guard_preservation + 'decision_47081727639_1.zip',
+        family_preservation + 'family-acquisition-51045287530-1.zip',
     }
     assert _R2C2_PRESERVED_CARRIERS == frozenset(carriers)
     oversized = b'x' * (8 * 1024 * 1024 + 1)
@@ -13409,6 +13413,10 @@ def test_r2c2_source_fixture_excludes_only_the_preserved_non_source_carriers(tmp
         'fixtures/review_47079421949_1.zip': ('100644', b'another review carrier'),
         'fixtures/verification_47079421949_1.zip': ('100644', b'another verification carrier'),
         'fixtures/decision_47081727639_1.zip': ('100644', b'another decision carrier'),
+        family_preservation + 'family-acquisition-51045287530-1.zip.sha256': ('100644', b'preserved family digest\n'),
+        family_preservation + 'other_family_acquisition.zip': ('100644', oversized),
+        family_preservation + 'full-workload-50694277908-1.zip': ('100644', b'separate full-workload carrier'),
+        'fixtures/family-acquisition-51045287530-1.zip': ('100644', b'another family carrier'),
         'tools/example.py': ('100755', b'print("example")\n'),
     }
     for relative, (mode, raw) in {

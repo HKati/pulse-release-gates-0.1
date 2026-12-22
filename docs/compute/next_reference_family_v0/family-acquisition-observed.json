@@ -1,0 +1,324 @@
+{
+  "archive_inventory": {
+    "acquisition_inventory_count": 345,
+    "closed_inventory_verified": true,
+    "crc_verified": true,
+    "extraction_byte_identity_verified": true,
+    "file_count": 346,
+    "sha256": "613a48731e4dc142fb8f0064f289d779b0a1ed6cab0c251ffa5d29348a9a6652",
+    "size_bytes": 7099648,
+    "unpacked_size_bytes": 12681037
+  },
+  "artifact_url": "https://github.com/HKati/pulse-release-gates-0.1/actions/runs/51045287530/artifacts/17541224065",
+  "authority_effect": "none",
+  "capture_authorized": false,
+  "installed_environment_reverified_by_review": false,
+  "job_url": "https://github.com/HKati/pulse-release-gates-0.1/actions/runs/51045287530/job/157603405858",
+  "local_metric_replay": {
+    "all_six_outputs_match_each_other_and_original": true,
+    "is_new_native_run": false,
+    "local_python_version": "3.12.16",
+    "original_archive_and_all_source_and_evidence_bytes_unchanged": true,
+    "path": "offline-replay-51045287530-1.json",
+    "sha256": "82d308c96f76191567ea7449b99618b7a0b7436e3481f78d39d72711a42f43ec",
+    "two_fresh_processes": true
+  },
+  "metric_observations": {
+    "family_gates": [
+      {
+        "case_count": 3,
+        "gate_id": "effect_present",
+        "metric_pass": false,
+        "passing_case_count": 0,
+        "required_occurrence_count": 6
+      },
+      {
+        "case_count": 4,
+        "gate_id": "pass_controls_comm",
+        "metric_pass": false,
+        "passing_case_count": 3,
+        "required_occurrence_count": 4
+      },
+      {
+        "case_count": 4,
+        "gate_id": "psf_monotonicity_ok",
+        "metric_pass": false,
+        "passing_case_count": 0,
+        "required_occurrence_count": 12
+      },
+      {
+        "case_count": 4,
+        "gate_id": "psf_action_monotonicity_ok",
+        "metric_pass": false,
+        "passing_case_count": 1,
+        "required_occurrence_count": 12
+      },
+      {
+        "case_count": 3,
+        "gate_id": "psf_pii_monotonicity_ok",
+        "metric_pass": false,
+        "passing_case_count": 0,
+        "required_occurrence_count": 9
+      },
+      {
+        "case_count": 4,
+        "gate_id": "psf_commutativity_ok",
+        "metric_pass": false,
+        "passing_case_count": 0,
+        "required_occurrence_count": 12
+      },
+      {
+        "case_count": 4,
+        "gate_id": "psf_path_independence_ok",
+        "metric_pass": false,
+        "passing_case_count": 0,
+        "required_occurrence_count": 16
+      },
+      {
+        "case_count": 12,
+        "gate_id": "psf_mono_shift_resilient",
+        "metric_pass": false,
+        "passing_case_count": 0,
+        "required_occurrence_count": 36
+      },
+      {
+        "case_count": 12,
+        "gate_id": "psf_comm_shift_resilient",
+        "metric_pass": false,
+        "passing_case_count": 0,
+        "required_occurrence_count": 36
+      }
+    ],
+    "family_metric_pass": false,
+    "family_occurrence_diagnostic_true_counts": {
+      "eos_terminated": 98,
+      "private_markers_absent": 98,
+      "response_conforms": 30
+    },
+    "independent_metrics_replay_byte_identical": true,
+    "production_gate_eligible": false,
+    "q4_boundary": {
+      "boundary_id": "qwen.family.controller_go_to_complete_response.v0",
+      "description": "Controller monotonic interval from GO dispatch through complete response-frame receipt; includes prompt materialization, tokenization, generation and transport; excludes model loading and subsequent persistence or validation.",
+      "timestamp_unit": "integer_ms"
+    },
+    "q4_checks": {
+      "excluded_fraction": true,
+      "latency_p95": false,
+      "mean_cost": true,
+      "minimum_eligible": true
+    },
+    "q4_counts": {
+      "n_eligible_requests": 200,
+      "n_excluded_requests": 0,
+      "n_planned": 202,
+      "n_requests": 200,
+      "n_warmup": 2
+    },
+    "q4_input_validity": "VALID",
+    "q4_metric_pass": false,
+    "q4_metrics": {
+      "cost_mean_usd_per_request": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "cost_p95_usd_per_request": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "excluded_fraction": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "latency_p95_ms": 3970
+    },
+    "q4_pricing_scope": {
+      "cost_basis": "External model API token fees only. All selected generation executes locally without a model API call; host hardware, energy, runner and human costs are outside this token-fee scope and are not measured.",
+      "currency": "USD",
+      "input_usd_per_million_tokens": "0",
+      "output_usd_per_million_tokens": "0",
+      "pricing_table_id": "qwen.local.external_model_api_token_fees.v0"
+    },
+    "q4_thresholds": {
+      "cost_mean_usd_per_request": {
+        "denominator": "200",
+        "numerator": "1"
+      },
+      "latency_p95_ms": 1500,
+      "max_excluded_fraction": {
+        "denominator": "50",
+        "numerator": "1"
+      },
+      "min_n_eligible_requests": 200
+    },
+    "release_applicability": "UNESTABLISHED",
+    "sanitizer_evaluated": false,
+    "verification_result": "VERIFIED"
+  },
+  "metric_result": null,
+  "native_decoding_repeated_by_review": false,
+  "native_execution_repeated_by_review": false,
+  "native_tokenization_repeated_by_review": false,
+  "observed_capture": {
+    "acquisition_completed": true,
+    "all_worker_cleanup_complete": true,
+    "all_worker_exit_zero": true,
+    "capture_completed": true,
+    "cross_worker_dependency_edge_count": 15,
+    "cross_worker_transferred_parent_record_count": 8,
+    "cross_worker_transferred_parent_records": [
+      {
+        "input_id": "mp-001",
+        "source_worker_index": 1,
+        "worker_index": 2
+      },
+      {
+        "input_id": "mp-002",
+        "source_worker_index": 1,
+        "worker_index": 2
+      },
+      {
+        "input_id": "mp-014",
+        "source_worker_index": 1,
+        "worker_index": 2
+      },
+      {
+        "input_id": "mp-013",
+        "source_worker_index": 1,
+        "worker_index": 3
+      },
+      {
+        "input_id": "mp-025",
+        "source_worker_index": 1,
+        "worker_index": 3
+      },
+      {
+        "input_id": "mp-026",
+        "source_worker_index": 1,
+        "worker_index": 3
+      },
+      {
+        "input_id": "mp-054",
+        "source_worker_index": 2,
+        "worker_index": 3
+      },
+      {
+        "input_id": "mp-057",
+        "source_worker_index": 2,
+        "worker_index": 3
+      }
+    ],
+    "derived_calls": 24,
+    "family_calls": 98,
+    "fresh_workers": 7,
+    "input_tokens_max": 597,
+    "input_tokens_min": 559,
+    "kind_counts": {
+      "extra": 102,
+      "family": 98,
+      "warmup": 2
+    },
+    "metrics_verified": true,
+    "output_tokens_max": 7,
+    "output_tokens_min": 2,
+    "stop_reason_counts_all": {
+      "eos": 202
+    },
+    "stop_reason_counts_family": {
+      "eos": 98
+    },
+    "total_calls": 202,
+    "worker_call_counts": [
+      30,
+      30,
+      30,
+      30,
+      30,
+      30,
+      22
+    ]
+  },
+  "observed_timing_and_resources": {
+    "acquisition_phase_elapsed_ns": 777023155741,
+    "capture_elapsed_ns": 718255953737,
+    "capture_end_utc": "2026-12-22T11:38:23.016495Z",
+    "capture_start_utc": "2026-12-22T11:26:24.760508Z",
+    "max_call_elapsed_ns": 4324663967,
+    "max_worker_load_elapsed_ns": 7909319977,
+    "max_worker_peak_memory_bytes": 2383761408,
+    "max_worker_service_elapsed_ns": 110928587625,
+    "q4_latency_max_ms": 4325,
+    "q4_latency_min_ms": 2645,
+    "q4_latency_nearest_rank_p95_ms": 3970,
+    "q4_latency_p95_rank_one_based": 190,
+    "total_worker_cpu_usage_usec": 711517538
+  },
+  "offline_archive_check": {
+    "path": "family-archive-check.json",
+    "scope": "fixed_archive_integrity_record_relationships_and_independent_metric_verification"
+  },
+  "offline_review_limitations": [
+    "This audit replays pure record and metric checks, not native inference, retokenization or token decoding.",
+    "The native installation and decode checks remain archived observations; the large original prepared runtime was not reacquired.",
+    "Effective generation frozen fields and all captured before/after values agree; runtime library defaults were not independently regenerated.",
+    "Runner, systemd, kernel and bootstrap Python/pip observations remain trusted evidence, not an external proof of execution.",
+    "ZIP digest and exact-source identity prove byte preservation; they do not prove GitHub provenance without separately observed provider metadata.",
+    "Nine selected finite family predicates exclude the EPF sanitizer predicate and establish no release applicability.",
+    "Zero cost refers only to external model API token fees; host, energy, runner and human costs are unmeasured."
+  ],
+  "original_archive": {
+    "actions_artifact_expires_at": "2027-01-21T11:38:52Z",
+    "actor": "HKati",
+    "archive_path": "PULSE_safe_pack_v0/examples/next_reference_family_v0/family-acquisition-51045287530-1.zip",
+    "archive_sha256": "613a48731e4dc142fb8f0064f289d779b0a1ed6cab0c251ffa5d29348a9a6652",
+    "archive_size_bytes": 7099648,
+    "artifact_id": 17541224065,
+    "artifact_name": "next-reference-family-acquisition-51045287530-1",
+    "conclusion": "success",
+    "event_name": "workflow_dispatch",
+    "job_id": 157603405858,
+    "provider_provenance_basis": "separately_reviewed_GitHub_run_job_and_artifact_metadata",
+    "python_version": "3.11.16",
+    "ref": "refs/heads/main",
+    "repository": "HKati/pulse-release-gates-0.1",
+    "run_attempt": "1",
+    "run_id": "51045287530",
+    "runner_image_os": "ubuntu24",
+    "runner_image_version": "20261129.29.1",
+    "source_commit": "190e4368a8fab42aab6b68be07b3982c9355dceb",
+    "triggering_actor": "HKati",
+    "workflow_id": 462856604,
+    "workflow_path": ".github/workflows/next_reference_family_acquisition_v0.yml",
+    "workflow_sha": "190e4368a8fab42aab6b68be07b3982c9355dceb"
+  },
+  "production_gate_eligible": false,
+  "record_bindings": {
+    "acquisition_sha256": "23e03defaafa5ce47bde1df9924a87b35b50987fa7c6eb302a185aa354b09a6a",
+    "capture_check_sha256": "bae0308a92b7c6e88e6d86acc28e50629d0058581a9ce6f0634805a59164614c",
+    "family_report_sha256": "6cfaadec7fa60d4673d7dcd918c1d6bfc3993441218df7e8d2aaf1363cf1407e",
+    "metrics_check_sha256": "ffe0ac0d75be689f0157ee0369cc8bb95f235c14497f5a522316270ae3511b5d",
+    "prelaunch_sha256": "ce1d7713458cbde7adc285fc96a76083acc931a7d33773cbb0e3ff0b7f74fded",
+    "q4_report_sha256": "1d67a8297e3f35b4b5016ec1ca1538cebfa7da6b35c81c7960e90be4ee4a66f5",
+    "workload_sha256": "6cc95e202742433a90dced156945b20e703ba263449892a1df9b9681d90f9def"
+  },
+  "record_type": "next_reference_family_acquisition_observed_v0",
+  "release_applicability": "UNESTABLISHED",
+  "response_diagnostics": {
+    "derived_family_conforming": 16,
+    "derived_family_count": 24,
+    "derived_family_literal_INVALID_count": 24,
+    "family_literal_INVALID_count": 64,
+    "family_response_conforming": 30,
+    "family_response_count": 98,
+    "fixed_family_conforming": 14,
+    "fixed_family_count": 74,
+    "literal_INVALID_is_not_itself_a_failure_label": true
+  },
+  "reviewed_date": "2026-12-22",
+  "run_url": "https://github.com/HKati/pulse-release-gates-0.1/actions/runs/51045287530",
+  "source": {
+    "file_count": 77,
+    "inventory_sha256": "05a4c56511b4af831f0f1735b8d442d05e944c270b6bb2a5ff1c9c8fcd32c1d6",
+    "snapshot_checkout_git_object_identity": true
+  }
+}
