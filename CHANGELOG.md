@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Prepare the [Qwen Q3 response-bound judgment review](docs/compute/next_reference_q3_review_v0/README.md)
+  for all 204 responses in original full-workload run `50694277908/1`.
+  Preserve exact response/example bindings, separate AI proposals and Hungarian
+  explanations, and a workbook with every final decision pending. Independently
+  reconstruct the source, reject changed review inputs and refuse label export
+  until the review is complete. Retain the existing Q1/Q3 reductions, original
+  archives, negative family/Q4 observations and separate release boundary.
+
 - Integrate [finite family intake and independent candidate admission](docs/compute/PULSEMECH_REQUIRED_GATE_FAMILY_INTAKE_v0.md).
   Reuse one explicitly selected original carrier for ten existing predicates,
   preserve their separate metrics and independently reconstruct candidate
