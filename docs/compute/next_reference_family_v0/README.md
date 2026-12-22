@@ -395,10 +395,12 @@ offline tests do not repeat native acquisition. Companion tests are registered
 through the existing required-suite entry; both fixed test manifests retain
 their original bytes.
 
-The next Q3 judgment unit can use the 204 already captured Qwen responses in
-the full-workload prerequisite. Each Q1 judgment must bind its exact response
-and example bytes before the existing Q1/Q3 reductions and independent Q3
-verification can run. Historical owner-adopted labels for different responses
-cannot be transferred to this subject. That work does not change the negative
-family/Q4 observations preserved here or establish the original all-true R2
-reference.
+The [Q3 judgment review packet](../next_reference_q3_review_v0/README.md) now
+binds all 204 already captured Qwen responses in the full-workload prerequisite
+to their exact response and reconstructed example bytes. It supplies separate
+AI proposals and a review workbook; all 204 owner decisions remain pending.
+Completed response-bound judgments are still required before the existing
+Q1/Q3 reductions and independent Q3 verification can run. Historical
+owner-adopted labels for different responses cannot be transferred to this
+subject. The review packet does not change the negative family/Q4 observations
+preserved here or establish the original all-true R2 reference.
