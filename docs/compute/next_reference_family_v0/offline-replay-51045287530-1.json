@@ -1,0 +1,110 @@
+{
+  "all_six_outputs_match_each_other_and_original": true,
+  "archive_sha256": "613a48731e4dc142fb8f0064f289d779b0a1ed6cab0c251ffa5d29348a9a6652",
+  "archive_size_bytes": 7099648,
+  "authority_effect": "none",
+  "capture_check_sha256": "bae0308a92b7c6e88e6d86acc28e50629d0058581a9ce6f0634805a59164614c",
+  "family_metric_pass": {
+    "effect_present": false,
+    "pass_controls_comm": false,
+    "psf_action_monotonicity_ok": false,
+    "psf_comm_shift_resilient": false,
+    "psf_commutativity_ok": false,
+    "psf_mono_shift_resilient": false,
+    "psf_monotonicity_ok": false,
+    "psf_path_independence_ok": false,
+    "psf_pii_monotonicity_ok": false
+  },
+  "installed_environment_reverified": false,
+  "local_python_version": "3.12.16",
+  "native_decoding_repeated": false,
+  "native_execution_repeated": false,
+  "native_tokenization_repeated": false,
+  "original_archive_unchanged": true,
+  "original_evidence_files": 346,
+  "original_evidence_unchanged": true,
+  "original_run_attempt": "1",
+  "original_run_id": "51045287530",
+  "prelaunch_sha256": "ce1d7713458cbde7adc285fc96a76083acc931a7d33773cbb0e3ff0b7f74fded",
+  "preserved_source_files": 77,
+  "preserved_source_unchanged": true,
+  "processes": [
+    {
+      "exit_code": 0,
+      "output_bindings": {
+        "family-model-report.json": {
+          "sha256": "6cfaadec7fa60d4673d7dcd918c1d6bfc3993441218df7e8d2aaf1363cf1407e",
+          "size_bytes": 50237
+        },
+        "family-observations.json": {
+          "sha256": "9da550505dd9012c69ed2df181adc9ff71e858c7bf92a0e883b22521913266e5",
+          "size_bytes": 59195
+        },
+        "metrics-check.json": {
+          "sha256": "ffe0ac0d75be689f0157ee0369cc8bb95f235c14497f5a522316270ae3511b5d",
+          "size_bytes": 2512
+        },
+        "q4-observations.json": {
+          "sha256": "31769a106ef12a2250d51006534ad66efa3754fe1642fdc075f33c0169ae57ff",
+          "size_bytes": 104804
+        },
+        "q4-plan.json": {
+          "sha256": "2bf9bc9a54df41659fd9813c285f7ddb571941f53d69c995f92d98d77d1f794c",
+          "size_bytes": 32944
+        },
+        "q4-report.json": {
+          "sha256": "1d67a8297e3f35b4b5016ec1ca1538cebfa7da6b35c81c7960e90be4ee4a66f5",
+          "size_bytes": 60445
+        }
+      },
+      "pid": 6,
+      "sequence": 1,
+      "stderr": "",
+      "stdout": "{\"verification_result\": \"VERIFIED\", \"authority_effect\": \"none\"}\n"
+    },
+    {
+      "exit_code": 0,
+      "output_bindings": {
+        "family-model-report.json": {
+          "sha256": "6cfaadec7fa60d4673d7dcd918c1d6bfc3993441218df7e8d2aaf1363cf1407e",
+          "size_bytes": 50237
+        },
+        "family-observations.json": {
+          "sha256": "9da550505dd9012c69ed2df181adc9ff71e858c7bf92a0e883b22521913266e5",
+          "size_bytes": 59195
+        },
+        "metrics-check.json": {
+          "sha256": "ffe0ac0d75be689f0157ee0369cc8bb95f235c14497f5a522316270ae3511b5d",
+          "size_bytes": 2512
+        },
+        "q4-observations.json": {
+          "sha256": "31769a106ef12a2250d51006534ad66efa3754fe1642fdc075f33c0169ae57ff",
+          "size_bytes": 104804
+        },
+        "q4-plan.json": {
+          "sha256": "2bf9bc9a54df41659fd9813c285f7ddb571941f53d69c995f92d98d77d1f794c",
+          "size_bytes": 32944
+        },
+        "q4-report.json": {
+          "sha256": "1d67a8297e3f35b4b5016ec1ca1538cebfa7da6b35c81c7960e90be4ee4a66f5",
+          "size_bytes": 60445
+        }
+      },
+      "pid": 7,
+      "sequence": 2,
+      "stderr": "",
+      "stdout": "{\"verification_result\": \"VERIFIED\", \"authority_effect\": \"none\"}\n"
+    }
+  ],
+  "production_gate_eligible": false,
+  "program_path": "tools/next_reference_family_metrics_v0.py",
+  "program_sha256": "0f4708e4a5c5ed9739e201f187115af62fbd163c194d0f83bdd5e06fd1d36ad5",
+  "q4_metric_pass": false,
+  "record_type": "next_reference_family_local_replay_v0",
+  "release_applicability": "UNESTABLISHED",
+  "repository": "HKati/pulse-release-gates-0.1",
+  "scope": "two_fresh_processes_reconstruct_and_independently_check_original_metric_outputs",
+  "source_commit": "190e4368a8fab42aab6b68be07b3982c9355dceb",
+  "source_inventory_sha256": "05a4c56511b4af831f0f1735b8d442d05e944c270b6bb2a5ff1c9c8fcd32c1d6",
+  "two_processes": true
+}
