@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Add [changing restrictions and relational recovery](docs/PULSEMECH_TRANSITION_METER_CHANGING_RESTRICTIONS_AND_RECOVERY_v0.md)
+  in the ten-state Transition Meter component. Declare the order of restriction
+  disclosure and response selection. Prove a two-operation relation recovery
+  and continued-maintenance strategy under changing one-label bans, an
+  alternating-ban obstruction to the reverse relation, and the difference
+  between exact-state and relation recovery. Embed direct-incidence and compact
+  checkers, deterministic outputs and local verification records.
+  Preserve the finite-model scope and `authority_effect: none`.
+
 - Add [operation restrictions and relational consequences](docs/PULSEMECH_TRANSITION_METER_OPERATION_RESTRICTION_EFFECTS_v0.md)
   as a finite Transition Meter intervention study. Apply the existing
   participation theorems to latent reachability loss, combined operation bans
