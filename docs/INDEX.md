@@ -544,6 +544,16 @@ snapshot.
   condition for endpoint determination. Includes proofs and two standalone
   checkers with deterministic results. Actual selection, record generation and
   physical time remain open; `authority_effect = none`.
+- Operation restrictions and relational consequences:
+  [Operation restriction effects](PULSEMECH_TRANSITION_METER_OPERATION_RESTRICTION_EFFECTS_v0.md)
+  **Reader / audit surface; non-normative finite intervention model.**
+  Applies the existing unavoidable-participation results to explicit operation
+  bans in the six- and ten-state components. Records latent reachability loss,
+  combined restrictions and loss of a prior return after a control change.
+  Embeds the complete checker and deterministic results for 64 fixed-ban
+  cases from two selected origins. Fixed-control reversibility and the
+  neural/physical correspondence boundary remain explicit;
+  `authority_effect = none`.
 - Field comparison binding and missing observation support:
   [PULSEMECH_FIELD_COMPARISON_BINDING_v0.md](PULSEMECH_FIELD_COMPARISON_BINDING_v0.md)
   **Reader / audit surface with an executable synthetic companion.** Adds a

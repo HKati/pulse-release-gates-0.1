@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Add [operation restrictions and relational consequences](docs/PULSEMECH_TRANSITION_METER_OPERATION_RESTRICTION_EFFECTS_v0.md)
+  as a finite Transition Meter intervention study. Apply the existing
+  participation theorems to latent reachability loss, combined operation bans
+  and loss of a prior return after a control change. Embed the complete
+  direct-incidence checker, deterministic results and local verification
+  record for 64 fixed-ban cases from two selected origins. Preserve
+  fixed-control reversibility and distinguish the declared access restriction
+  from neural or physical capability removal.
+
 - Prepare the [Qwen Q3 response-bound judgment review](docs/compute/next_reference_q3_review_v0/README.md)
   for all 204 responses in original full-workload run `50694277908/1`.
   Preserve exact response/example bindings, separate AI proposals and Hungarian
