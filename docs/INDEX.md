@@ -564,6 +564,16 @@ snapshot.
   recovery bound, and embeds two complete checkers with deterministic results.
   Operation selection and physical correspondence remain declared boundaries;
   `authority_effect = none`.
+- Observation requirements for relational recovery:
+  [Observation and recovery](PULSEMECH_TRANSITION_METER_OBSERVATION_AND_RECOVERY_v0.md)
+  **Reader / audit surface; non-normative finite observation model.**
+  Separates recurring target visits, current-target recognition and permanent
+  maintenance when only the permitted-action list is observed. Proves persistent
+  ambiguity under unknown initialization, and shows that one correctly initialized
+  relation bit plus complete executed labels restores the prior recovery guarantee.
+  Includes direct-incidence and independent compact checkers with exact outputs;
+  known-start and conditional-evidence boundaries remain explicit.
+  `authority_effect = none`.
 - Field comparison binding and missing observation support:
   [PULSEMECH_FIELD_COMPARISON_BINDING_v0.md](PULSEMECH_FIELD_COMPARISON_BINDING_v0.md)
   **Reader / audit surface with an executable synthetic companion.** Adds a
