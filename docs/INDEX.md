@@ -554,6 +554,16 @@ snapshot.
   cases from two selected origins. Fixed-control reversibility and the
   neural/physical correspondence boundary remain explicit;
   `authority_effect = none`.
+- Changing restrictions and relational recovery:
+  [Changing operation restrictions](PULSEMECH_TRANSITION_METER_CHANGING_RESTRICTIONS_AND_RECOVERY_v0.md)
+  **Reader / audit surface; non-normative finite control model.**
+  Declares observed restrictions before each operation and proves target-specific
+  recovery and continued maintenance under changing one-label bans.
+  Distinguishes fixed-mask connectivity from a guaranteed response strategy,
+  records an alternating-ban obstruction and an exact two-operation relation
+  recovery bound, and embeds two complete checkers with deterministic results.
+  Operation selection and physical correspondence remain declared boundaries;
+  `authority_effect = none`.
 - Field comparison binding and missing observation support:
   [PULSEMECH_FIELD_COMPARISON_BINDING_v0.md](PULSEMECH_FIELD_COMPARISON_BINDING_v0.md)
   **Reader / audit surface with an executable synthetic companion.** Adds a
