@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Add [observation requirements for relational recovery](docs/PULSEMECH_TRANSITION_METER_OBSERVATION_AND_RECOVERY_v0.md).
+  Prove that permitted-action lists can remain identical through every operation
+  while current relation values differ. Distinguish recurring target visits from
+  current-target certification and permanent maintenance. Establish a correctly
+  initialized relation bit and complete executed-label record as sufficient for
+  the preceding recovery strategy. Embed both checkers, deterministic outputs
+  and verification records; retain the unknown-initialization premise and
+  conditional tracking evidence. Authority effect remains none.
+
 - Add [changing restrictions and relational recovery](docs/PULSEMECH_TRANSITION_METER_CHANGING_RESTRICTIONS_AND_RECOVERY_v0.md)
   in the ten-state Transition Meter component. Declare the order of restriction
   disclosure and response selection. Prove a two-operation relation recovery
