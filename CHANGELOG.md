@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Add the [C09 finite evaluator and independent checker](docs/PULSEMECH_PARADOX_C09_EVALUATOR_v0.md).
+  Check failure exclusion and preserved useful operation for a named repair
+  across a complete declared set of two-route generation rules. Derive joint
+  claims within each compatible rule before aggregating knowledge. Include
+  bound model traces, 13 reference cases, strict input/report checks and
+  regression over all 511 nonempty compatible-rule sets. Register the regression
+  in both existing test manifests. Authority effect is none.
+
 - Add [observation requirements for relational recovery](docs/PULSEMECH_TRANSITION_METER_OBSERVATION_AND_RECOVERY_v0.md).
   Prove that permitted-action lists can remain identical through every operation
   while current relation values differ. Distinguish recurring target visits from

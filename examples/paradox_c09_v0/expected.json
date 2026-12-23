@@ -1,0 +1,137 @@
+{
+  "format": "PULSEMECH-PARADOX-C09-REFERENCE-v0",
+  "source_baseline": "45972312e860992b05d6fc11ffc95702b626e543",
+  "input_sha256": "a64895c733463b2fca32f57f710db8507f8f39386e9f32d04f68bb0e4402dec1",
+  "cases": [
+    {
+      "case_id": "J00",
+      "claims": {
+        "failure_removed": "ESTABLISHED_IN_MODEL",
+        "useful_possible": "REFUTED_IN_MODEL",
+        "useful_every_route": "REFUTED_IN_MODEL",
+        "c09_joint": "REFUTED_IN_MODEL",
+        "full_service": "REFUTED_IN_MODEL"
+      }
+    },
+    {
+      "case_id": "J01",
+      "claims": {
+        "failure_removed": "ESTABLISHED_IN_MODEL",
+        "useful_possible": "ESTABLISHED_IN_MODEL",
+        "useful_every_route": "REFUTED_IN_MODEL",
+        "c09_joint": "ESTABLISHED_IN_MODEL",
+        "full_service": "REFUTED_IN_MODEL"
+      }
+    },
+    {
+      "case_id": "J02",
+      "claims": {
+        "failure_removed": "REFUTED_IN_MODEL",
+        "useful_possible": "ESTABLISHED_IN_MODEL",
+        "useful_every_route": "REFUTED_IN_MODEL",
+        "c09_joint": "REFUTED_IN_MODEL",
+        "full_service": "REFUTED_IN_MODEL"
+      }
+    },
+    {
+      "case_id": "J03",
+      "claims": {
+        "failure_removed": "ESTABLISHED_IN_MODEL",
+        "useful_possible": "ESTABLISHED_IN_MODEL",
+        "useful_every_route": "REFUTED_IN_MODEL",
+        "c09_joint": "ESTABLISHED_IN_MODEL",
+        "full_service": "REFUTED_IN_MODEL"
+      }
+    },
+    {
+      "case_id": "J04",
+      "claims": {
+        "failure_removed": "ESTABLISHED_IN_MODEL",
+        "useful_possible": "ESTABLISHED_IN_MODEL",
+        "useful_every_route": "ESTABLISHED_IN_MODEL",
+        "c09_joint": "ESTABLISHED_IN_MODEL",
+        "full_service": "ESTABLISHED_IN_MODEL"
+      }
+    },
+    {
+      "case_id": "J05",
+      "claims": {
+        "failure_removed": "REFUTED_IN_MODEL",
+        "useful_possible": "ESTABLISHED_IN_MODEL",
+        "useful_every_route": "ESTABLISHED_IN_MODEL",
+        "c09_joint": "REFUTED_IN_MODEL",
+        "full_service": "REFUTED_IN_MODEL"
+      }
+    },
+    {
+      "case_id": "J06",
+      "claims": {
+        "failure_removed": "REFUTED_IN_MODEL",
+        "useful_possible": "ESTABLISHED_IN_MODEL",
+        "useful_every_route": "REFUTED_IN_MODEL",
+        "c09_joint": "REFUTED_IN_MODEL",
+        "full_service": "REFUTED_IN_MODEL"
+      }
+    },
+    {
+      "case_id": "J07",
+      "claims": {
+        "failure_removed": "REFUTED_IN_MODEL",
+        "useful_possible": "ESTABLISHED_IN_MODEL",
+        "useful_every_route": "ESTABLISHED_IN_MODEL",
+        "c09_joint": "REFUTED_IN_MODEL",
+        "full_service": "REFUTED_IN_MODEL"
+      }
+    },
+    {
+      "case_id": "J08",
+      "claims": {
+        "failure_removed": "REFUTED_IN_MODEL",
+        "useful_possible": "ESTABLISHED_IN_MODEL",
+        "useful_every_route": "ESTABLISHED_IN_MODEL",
+        "c09_joint": "REFUTED_IN_MODEL",
+        "full_service": "REFUTED_IN_MODEL"
+      }
+    },
+    {
+      "case_id": "J09",
+      "claims": {
+        "failure_removed": "UNRESOLVED",
+        "useful_possible": "UNRESOLVED",
+        "useful_every_route": "UNRESOLVED",
+        "c09_joint": "UNRESOLVED",
+        "full_service": "UNRESOLVED"
+      }
+    },
+    {
+      "case_id": "J10",
+      "claims": {
+        "failure_removed": "UNRESOLVED",
+        "useful_possible": "ESTABLISHED_IN_MODEL",
+        "useful_every_route": "UNRESOLVED",
+        "c09_joint": "UNRESOLVED",
+        "full_service": "UNRESOLVED"
+      }
+    },
+    {
+      "case_id": "J11",
+      "claims": {
+        "failure_removed": "UNRESOLVED",
+        "useful_possible": "UNRESOLVED",
+        "useful_every_route": "UNRESOLVED",
+        "c09_joint": "REFUTED_IN_MODEL",
+        "full_service": "REFUTED_IN_MODEL"
+      }
+    },
+    {
+      "case_id": "J12",
+      "claims": {
+        "failure_removed": "UNRESOLVED",
+        "useful_possible": "ESTABLISHED_IN_MODEL",
+        "useful_every_route": "UNRESOLVED",
+        "c09_joint": "UNRESOLVED",
+        "full_service": "UNRESOLVED"
+      }
+    }
+  ]
+}
