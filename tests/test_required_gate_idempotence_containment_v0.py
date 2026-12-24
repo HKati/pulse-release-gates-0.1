@@ -33160,20 +33160,36 @@ def test_containment_entry_native_capability_consistently_invalid_ambient_observ
     assert report["first_failure"]["code"] == "containment_entry_native_cap_drop_entry_capabilities"
 
 
-# Q3 adds exactly two current targeted registrations. Preserve the entire
-# reviewed module above, including the original live-manifest readers, as source
-# history. The four explicit definitions below replace only those readers for
-# current CI. Their historical assertions use a separately verified projection;
-# that 41-entry projection is never accepted as the current 43-entry manifest.
+# Q3 adds two targeted registrations; C09 appends one registration to both
+# current manifests. Preserve the entire reviewed module above, including its
+# original live-manifest readers, as source history. The four definitions below
+# replace only those readers for current CI. Verify the exact current 191/44
+# manifests before removing C09, verify the prior 190/43 manifests, then verify
+# the historical 190/41 projection used by the preserved assertions. Neither
+# historical pair is accepted as the current manifest pair.
 _CONTAINMENT_Q3_PRIOR_TEST_BYTES = 1815468
 _CONTAINMENT_Q3_PRIOR_TEST_SHA256 = "c7802e34adab549ff96f120b89a8d1d67d2a2f7b39d6a0c53ef2517b6514771e"
 _CONTAINMENT_Q3_TARGETED_ADDITIONS = (
     b"tests/test_q3_release_intake_v0.py\n",
     b"tests/test_q3_required_gate_integration_v0.py\n",
 )
+_CONTAINMENT_C09_ADDITION = b"tests/test_paradox_c09_evaluator_v0.py\n"
 
 
 def _containment_q3_verified_manifest_projection(tools_raw, targeted_raw):
+    assert bound(tools_raw) == {
+        "size_bytes": 10570,
+        "sha256": "185df11119d9d66dbea2dc61680786711d0d8dec8677d663e34a8488e3cbd68f",
+    }
+    assert bound(targeted_raw) == {
+        "size_bytes": 2164,
+        "sha256": "0150a73bf2a9537b520cd2e1d0e6070b2b932bf55f8b7e0b72818ab6c6715617",
+    }
+    for raw in (tools_raw, targeted_raw):
+        assert raw.splitlines(keepends=True).count(_CONTAINMENT_C09_ADDITION) == 1
+        assert raw.endswith(_CONTAINMENT_C09_ADDITION)
+    tools_raw = tools_raw[:-len(_CONTAINMENT_C09_ADDITION)]
+    targeted_raw = targeted_raw[:-len(_CONTAINMENT_C09_ADDITION)]
     assert bound(tools_raw) == {
         "size_bytes": 10531,
         "sha256": "4ca6ae37463948b0f825b09f6ccb45b19eb5b6e825315e6550e45fdfb3d9b3e2",
@@ -33211,8 +33227,10 @@ def test_containment_module_is_registered_once_without_targeted_duplication():
         return [value for line in current["ci/" + name].decode("utf-8").splitlines()
                 if (value := line.split("#", 1)[0].strip())]
     tools, targeted = entries("tools-tests.list"), entries("pytest-tests.list")
-    assert len(tools) == len(set(tools)) == 190 and tools.count(SELF) == 1
-    assert len(targeted) == len(set(targeted)) == 43 and SELF not in targeted
+    assert len(tools) == len(set(tools)) == 191 and tools.count(SELF) == 1
+    assert len(targeted) == len(set(targeted)) == 44 and SELF not in targeted
+    c09 = _CONTAINMENT_C09_ADDITION.decode("ascii").rstrip("\n")
+    assert tools.count(c09) == targeted.count(c09) == 1
     for addition in _CONTAINMENT_Q3_TARGETED_ADDITIONS:
         name = addition.decode("ascii").rstrip("\n")
         assert targeted.count(name) == 1 and name not in tools
@@ -33293,7 +33311,42 @@ def test_containment_q3_current_manifest_rejects_unreviewed_registration(fault):
         # Reordering the new targets preserves the historical projection, but
         # still must not satisfy the exact current-manifest binding.
         assert b"".join(line for line in lines
-                        if line not in _CONTAINMENT_Q3_TARGETED_ADDITIONS) == historical["ci/pytest-tests.list"]
+                        if line not in _CONTAINMENT_Q3_TARGETED_ADDITIONS +
+                        (_CONTAINMENT_C09_ADDITION,)) == historical["ci/pytest-tests.list"]
     assert changed != original
     with pytest.raises(AssertionError):
         _containment_q3_verified_manifest_projection(current["ci/tools-tests.list"], changed)
+
+
+@pytest.mark.parametrize("manifest", ["ci/tools-tests.list", "ci/pytest-tests.list"])
+@pytest.mark.parametrize("fault", [
+    "missing_c09", "duplicate_c09", "reordered_c09", "missing_prior", "extra_target", "byte_change",
+])
+def test_containment_c09_current_manifest_rejects_unreviewed_registration(manifest, fault):
+    current, _historical = _containment_q3_current_and_historical_manifests()
+    original = current[manifest]
+    lines = original.splitlines(keepends=True)
+    if fault == "missing_c09":
+        # The independently pinned pre-C09 list is historical, not current.
+        changed = original[:-len(_CONTAINMENT_C09_ADDITION)]
+    elif fault == "duplicate_c09":
+        changed = original + _CONTAINMENT_C09_ADDITION
+    elif fault == "reordered_c09":
+        lines.remove(_CONTAINMENT_C09_ADDITION)
+        lines.insert(0, _CONTAINMENT_C09_ADDITION)
+        changed = b"".join(lines)
+        assert b"".join(line for line in lines if line != _CONTAINMENT_C09_ADDITION) == original[:-len(_CONTAINMENT_C09_ADDITION)]
+    elif fault == "missing_prior":
+        prior = next(line for line in lines
+                     if line.startswith(b"tests/") and line != _CONTAINMENT_C09_ADDITION)
+        lines.remove(prior)
+        changed = b"".join(lines)
+    elif fault == "extra_target":
+        changed = original + b"tests/test_unreviewed_extra_v0.py\n"
+    else:
+        changed = original + b"\n"
+    assert changed != original
+    current[manifest] = changed
+    with pytest.raises(AssertionError):
+        _containment_q3_verified_manifest_projection(
+            current["ci/tools-tests.list"], current["ci/pytest-tests.list"])
