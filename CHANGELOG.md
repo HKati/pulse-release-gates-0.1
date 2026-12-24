@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Add [LRM-06 offline replay and diagnostic reporting](docs/PULSEMECH_LANGUAGE_RELATION_REPLAY_v0.md)
+  for exact preserved relation inputs. Recompute source verification, comparison
+  and impact using the bound evaluator and preserved dependency material; retain
+  external trust selection, explicit runtime prerequisites and byte-level replay
+  outcomes. Keep execution receipts separate from deterministic measurement
+  artifacts and preserve complete candidate/reference scopes, unresolved states
+  and joint impact records in diagnostic exports. Add replay and release-gate
+  non-interference regressions without changing the normative authority path.
+
 - Add the [C09 finite evaluator and independent checker](docs/PULSEMECH_PARADOX_C09_EVALUATOR_v0.md).
   Check failure exclusion and preserved useful operation for a named repair
   across a complete declared set of two-route generation rules. Derive joint

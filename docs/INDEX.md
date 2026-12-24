@@ -843,12 +843,14 @@ Read these documents in this order:
 - Language Relation Measurement v0:
   [LRM-01 contract](PULSEMECH_LANGUAGE_RELATION_MEASUREMENT_v0_CONTRACT.md) and
   [LRM-01–LRM-06 development plan](PULSEMECH_LANGUAGE_RELATION_MEASUREMENT_v0_PLAN.md).
-  **Implemented contract foundation; measurement runtime not implemented.**
-  LRM-01 supplies a finite profile, four schemas, synthetic reference fixtures
-  and contract tests. Source/representation verification, relation comparison,
-  impact evaluation, automatic extraction and executable replay remain later
-  work. Synthetic result examples are specification material, not observed
-  language measurements; `authority_effect = none`.
+  The [source verifier](PULSEMECH_LANGUAGE_RELATION_INPUT_VERIFIER_v0.md),
+  [relation comparator](PULSEMECH_LANGUAGE_RELATION_COMPARATOR_v0.md) and
+  [impact evaluator](PULSEMECH_LANGUAGE_RELATION_IMPACT_v0.md) operate on
+  source-bound representations. [Candidate evaluation](PULSEMECH_LANGUAGE_RELATION_ADAPTER_EVALUATION_v0.md)
+  imports preserved responses. [Offline replay](PULSEMECH_LANGUAGE_RELATION_REPLAY_v0.md)
+  recomputes the three artifacts and records byte equality in a separate receipt.
+  Candidate results retain their original scope. Extraction accuracy and target
+  selection require independent evidence. `authority_effect = none`.
 - [compute/PULSEMECH_COMPUTE_BINDING_AND_TRANSITION_EFFICIENCY_DESIGN_v0.md](compute/PULSEMECH_COMPUTE_BINDING_AND_TRANSITION_EFFICIENCY_DESIGN_v0.md) — **Current implementation and completed bounded proof.** Detailed compute contracts, completed Step 3G automation and regressions, exact historical Step 4A capture, bounded Step 4B preservation, accepted Step 5A runtime-bound construction and the completed Step 5B owner-dispatched six-process reference with exact preservation and source-bound replay; whole-runtime observation, complete Step 5 closure and later measurement remain separate.  
 - [compute/PULSEMECH_COMPUTE_REFERENCE_READINESS_v0.md](compute/PULSEMECH_COMPUTE_REFERENCE_READINESS_v0.md#26-archived-family-and-q4-inputs-in-the-hosted-gate-path) — **Current archived-input wiring and preserved implementation history.** Section 26 connects the exact original family/Q4 raw members to the two existing hosted gate entrypoints. Section 25 records independent candidate reconstruction and the five-recipe/three-individual-intake/ten-family-gate/one-unsupported partition. Section 24 preserves the actual Q4 and family negative; sections 19–20 retain the Q3/Q4 integration checkpoints. The [earlier tokenizer checkpoint](compute/PULSEMECH_COMPUTE_REFERENCE_READINESS_v0.md#13-recorded-q2-1-native-tokenizer-and-canonical-replay-checkpoint) and historical bytes retain their original scope. Current-release applicability and full Step 5C/5D remain open; #2879 remains open.
 - [compute/PULSEMECH_Q2_RELEASE_HOST_TOKENIZER_CONTRACT_v0.md](compute/PULSEMECH_Q2_RELEASE_HOST_TOKENIZER_CONTRACT_v0.md) — **Implementation contract with recorded bounded Q2-1 reference.** Closed tokenizer-only source/input/projection/result contracts, four isolated occurrences, preserved historical 49/50 FAIL, separate canonical replay and the reviewed owner-run procedure. The recorded checkpoint preserves earlier rejected runs; full model/worker/release-host verification and authority remain separate.

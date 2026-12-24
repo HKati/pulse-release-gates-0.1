@@ -300,8 +300,8 @@ def test_four_native_companions_are_registered_once_without_manifest_migration()
     for name in COMPANIONS:
         assert names.count(name) == 1
     for path, digest in {
-        'ci/tools-tests.list': '185df11119d9d66dbea2dc61680786711d0d8dec8677d663e34a8488e3cbd68f',
-        'ci/pytest-tests.list': '0150a73bf2a9537b520cd2e1d0e6070b2b932bf55f8b7e0b72818ab6c6715617',
+        'ci/tools-tests.list': '1af34b7beb3b1d8b0e164a8d8fbe847dc03e67c06d44059939192b3ff2b3fb49',
+        'ci/pytest-tests.list': 'f590d4d8deeddcda82ff968acea7a547561b16c02d2ebfb3b62e18afa0c0ceb0',
     }.items():
         assert hashlib.sha256((ROOT / path).read_bytes()).hexdigest() == digest
 

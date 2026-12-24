@@ -48,3 +48,4 @@ tests/test_language_relation_impact_v0.py
 tests/test_paradox_cyclic_evaluator_v0.py
 tests/test_language_relation_candidate_evaluation_v0.py
 tests/test_paradox_c09_evaluator_v0.py
+tests/test_language_relation_replay_v0.py
