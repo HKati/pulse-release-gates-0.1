@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/HKati/pulse-release-gates-0.1/schemas/language_relation_diagnostic_v0.schema.json",
+  "title": "language_relation_replay_diagnostic_v0",
+  "$comment": "LRM-06 diagnostic projection embeds the complete measurement and impact objects without loss of status axes, target bases/scopes, unresolved states, witnesses or joint/higher-arity records. References to frozen schemas must resolve only through the explicitly registered local schema inventory; network resolution is forbidden. Runtime checks bind references to exact artifact bytes and compare the projection to recomputed outputs.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "language_relation_replay_diagnostic_v0"
+    },
+    "artifact_kind": {
+      "const": "language_relation_replay_diagnostic"
+    },
+    "verification_ref": {
+      "$ref": "#/$defs/artifact_ref"
+    },
+    "measurement_ref": {
+      "$ref": "#/$defs/artifact_ref"
+    },
+    "impact_ref": {
+      "$ref": "#/$defs/artifact_ref"
+    },
+    "measurement": {
+      "$ref": "https://github.com/HKati/pulse-release-gates-0.1/schemas/language_relation_measurement_v0.schema.json"
+    },
+    "impact": {
+      "$ref": "https://github.com/HKati/pulse-release-gates-0.1/schemas/language_relation_impact_v0.schema.json"
+    },
+    "authority_effect": {
+      "const": "none"
+    },
+    "release_authority_activation": {
+      "const": false
+    }
+  },
+  "required": [
+    "schema_version",
+    "artifact_kind",
+    "verification_ref",
+    "measurement_ref",
+    "impact_ref",
+    "measurement",
+    "impact",
+    "authority_effect",
+    "release_authority_activation"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "artifact_ref": {
+      "type": "object",
+      "properties": {
+        "artifact_id": {
+          "$ref": "#/$defs/id"
+        },
+        "content_sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      },
+      "required": [
+        "artifact_id",
+        "content_sha256"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

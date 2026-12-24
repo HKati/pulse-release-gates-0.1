@@ -1,0 +1,914 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/HKati/pulse-release-gates-0.1/schemas/language_relation_replay_receipt_v0.schema.json",
+  "title": "language_relation_replay_receipt_v0",
+  "$comment": "LRM-06 execution receipt. A matched replay concerns exact deterministic recomputation only, not source truth or relation preservation. Required check membership and outcome-state constraints are structural; actual hashes, chronology and recomputation require runtime verification. This mutable receipt is excluded from the preserved manifest payloads and deterministic core.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "language_relation_replay_receipt_v0"
+    },
+    "artifact_kind": {
+      "const": "language_relation_replay_receipt"
+    },
+    "receipt_id": {
+      "type": "string",
+      "pattern": "^lrm06\\.replay\\.[0-9a-f]{32}$"
+    },
+    "started_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,6})?Z$"
+    },
+    "finished_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,6})?Z$"
+    },
+    "manifest": {
+      "$ref": "#/$defs/manifest"
+    },
+    "evaluator_ref": {
+      "$ref": "#/$defs/tool_ref"
+    },
+    "runner_ref": {
+      "$ref": "#/$defs/tool_ref"
+    },
+    "runtime": {
+      "$ref": "#/$defs/runtime"
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/check"
+      },
+      "minItems": 7,
+      "maxItems": 7,
+      "allOf": [
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "check_id": {
+                "const": "manifest_binding"
+              }
+            },
+            "required": [
+              "check_id"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "check_id": {
+                "const": "payload_integrity"
+              }
+            },
+            "required": [
+              "check_id"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "check_id": {
+                "const": "evaluator_binding"
+              }
+            },
+            "required": [
+              "check_id"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "check_id": {
+                "const": "dependency_binding"
+              }
+            },
+            "required": [
+              "check_id"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "check_id": {
+                "const": "runtime_binding"
+              }
+            },
+            "required": [
+              "check_id"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "check_id": {
+                "const": "external_trust"
+              }
+            },
+            "required": [
+              "check_id"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "check_id": {
+                "const": "recomputation"
+              }
+            },
+            "required": [
+              "check_id"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        }
+      ]
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/artifact_comparison"
+      },
+      "minItems": 0,
+      "maxItems": 3
+    },
+    "outcome": {
+      "enum": [
+        "matched",
+        "different",
+        "blocked",
+        "execution_error"
+      ]
+    },
+    "reproduction_status": {
+      "enum": [
+        "bounded_replay_only",
+        "not_reproduced",
+        "not_tested"
+      ]
+    },
+    "model_calls": {
+      "const": false
+    },
+    "authority_effect": {
+      "const": "none"
+    },
+    "release_authority_activation": {
+      "const": false
+    }
+  },
+  "required": [
+    "schema_version",
+    "artifact_kind",
+    "receipt_id",
+    "started_at",
+    "finished_at",
+    "manifest",
+    "evaluator_ref",
+    "runner_ref",
+    "runtime",
+    "checks",
+    "artifacts",
+    "outcome",
+    "reproduction_status",
+    "model_calls",
+    "authority_effect",
+    "release_authority_activation"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "enum": [
+              "matched",
+              "different"
+            ]
+          }
+        },
+        "required": [
+          "outcome"
+        ]
+      },
+      "then": {
+        "properties": {
+          "manifest": {
+            "properties": {
+              "manifest_id": {
+                "$ref": "#/$defs/id"
+              }
+            }
+          },
+          "checks": {
+            "items": {
+              "properties": {
+                "status": {
+                  "const": "completed"
+                },
+                "result": {
+                  "const": "pass"
+                }
+              }
+            }
+          },
+          "artifacts": {
+            "minItems": 3,
+            "maxItems": 3,
+            "allOf": [
+              {
+                "contains": {
+                  "type": "object",
+                  "properties": {
+                    "path": {
+                      "const": "core/impact.json"
+                    }
+                  },
+                  "required": [
+                    "path"
+                  ]
+                },
+                "minContains": 1,
+                "maxContains": 1
+              },
+              {
+                "contains": {
+                  "type": "object",
+                  "properties": {
+                    "path": {
+                      "const": "core/measurement.json"
+                    }
+                  },
+                  "required": [
+                    "path"
+                  ]
+                },
+                "minContains": 1,
+                "maxContains": 1
+              },
+              {
+                "contains": {
+                  "type": "object",
+                  "properties": {
+                    "path": {
+                      "const": "core/verification.json"
+                    }
+                  },
+                  "required": [
+                    "path"
+                  ]
+                },
+                "minContains": 1,
+                "maxContains": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "enum": [
+              "matched"
+            ]
+          }
+        },
+        "required": [
+          "outcome"
+        ]
+      },
+      "then": {
+        "properties": {
+          "reproduction_status": {
+            "const": "bounded_replay_only"
+          },
+          "artifacts": {
+            "items": {
+              "properties": {
+                "matches": {
+                  "const": true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "enum": [
+              "different"
+            ]
+          }
+        },
+        "required": [
+          "outcome"
+        ]
+      },
+      "then": {
+        "properties": {
+          "reproduction_status": {
+            "const": "not_reproduced"
+          },
+          "artifacts": {
+            "contains": {
+              "properties": {
+                "matches": {
+                  "const": false
+                }
+              },
+              "required": [
+                "matches"
+              ]
+            },
+            "minContains": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "enum": [
+              "blocked"
+            ]
+          }
+        },
+        "required": [
+          "outcome"
+        ]
+      },
+      "then": {
+        "properties": {
+          "reproduction_status": {
+            "const": "not_tested"
+          },
+          "artifacts": {
+            "maxItems": 0
+          },
+          "checks": {
+            "allOf": [
+              {
+                "contains": {
+                  "type": "object",
+                  "properties": {
+                    "check_id": {
+                      "const": "recomputation"
+                    },
+                    "status": {
+                      "const": "not_run"
+                    },
+                    "result": {
+                      "const": null
+                    }
+                  },
+                  "required": [
+                    "check_id",
+                    "status",
+                    "result"
+                  ]
+                },
+                "minContains": 1,
+                "maxContains": 1
+              },
+              {
+                "contains": {
+                  "properties": {
+                    "check_id": {
+                      "enum": [
+                        "manifest_binding",
+                        "payload_integrity",
+                        "evaluator_binding",
+                        "dependency_binding",
+                        "runtime_binding",
+                        "external_trust"
+                      ]
+                    },
+                    "status": {
+                      "const": "completed"
+                    },
+                    "result": {
+                      "const": "fail"
+                    }
+                  },
+                  "required": [
+                    "check_id",
+                    "status",
+                    "result"
+                  ]
+                },
+                "minContains": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "enum": [
+              "execution_error"
+            ]
+          }
+        },
+        "required": [
+          "outcome"
+        ]
+      },
+      "then": {
+        "properties": {
+          "manifest": {
+            "properties": {
+              "manifest_id": {
+                "$ref": "#/$defs/id"
+              }
+            }
+          },
+          "reproduction_status": {
+            "const": "not_reproduced"
+          },
+          "artifacts": {
+            "maxItems": 0
+          },
+          "checks": {
+            "allOf": [
+              {
+                "contains": {
+                  "type": "object",
+                  "properties": {
+                    "check_id": {
+                      "const": "manifest_binding"
+                    },
+                    "status": {
+                      "const": "completed"
+                    },
+                    "result": {
+                      "const": "pass"
+                    }
+                  },
+                  "required": [
+                    "check_id",
+                    "status",
+                    "result"
+                  ]
+                },
+                "minContains": 1,
+                "maxContains": 1
+              },
+              {
+                "contains": {
+                  "type": "object",
+                  "properties": {
+                    "check_id": {
+                      "const": "payload_integrity"
+                    },
+                    "status": {
+                      "const": "completed"
+                    },
+                    "result": {
+                      "const": "pass"
+                    }
+                  },
+                  "required": [
+                    "check_id",
+                    "status",
+                    "result"
+                  ]
+                },
+                "minContains": 1,
+                "maxContains": 1
+              },
+              {
+                "contains": {
+                  "type": "object",
+                  "properties": {
+                    "check_id": {
+                      "const": "evaluator_binding"
+                    },
+                    "status": {
+                      "const": "completed"
+                    },
+                    "result": {
+                      "const": "pass"
+                    }
+                  },
+                  "required": [
+                    "check_id",
+                    "status",
+                    "result"
+                  ]
+                },
+                "minContains": 1,
+                "maxContains": 1
+              },
+              {
+                "contains": {
+                  "type": "object",
+                  "properties": {
+                    "check_id": {
+                      "const": "dependency_binding"
+                    },
+                    "status": {
+                      "const": "completed"
+                    },
+                    "result": {
+                      "const": "pass"
+                    }
+                  },
+                  "required": [
+                    "check_id",
+                    "status",
+                    "result"
+                  ]
+                },
+                "minContains": 1,
+                "maxContains": 1
+              },
+              {
+                "contains": {
+                  "type": "object",
+                  "properties": {
+                    "check_id": {
+                      "const": "runtime_binding"
+                    },
+                    "status": {
+                      "const": "completed"
+                    },
+                    "result": {
+                      "const": "pass"
+                    }
+                  },
+                  "required": [
+                    "check_id",
+                    "status",
+                    "result"
+                  ]
+                },
+                "minContains": 1,
+                "maxContains": 1
+              },
+              {
+                "contains": {
+                  "type": "object",
+                  "properties": {
+                    "check_id": {
+                      "const": "external_trust"
+                    },
+                    "status": {
+                      "const": "completed"
+                    },
+                    "result": {
+                      "const": "pass"
+                    }
+                  },
+                  "required": [
+                    "check_id",
+                    "status",
+                    "result"
+                  ]
+                },
+                "minContains": 1,
+                "maxContains": 1
+              },
+              {
+                "contains": {
+                  "type": "object",
+                  "properties": {
+                    "check_id": {
+                      "const": "recomputation"
+                    },
+                    "status": {
+                      "const": "incomplete"
+                    },
+                    "result": {
+                      "const": null
+                    }
+                  },
+                  "required": [
+                    "check_id",
+                    "status",
+                    "result"
+                  ]
+                },
+                "minContains": 1,
+                "maxContains": 1
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "tool_ref": {
+      "type": "object",
+      "properties": {
+        "tool_id": {
+          "$ref": "#/$defs/id"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "content_sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      },
+      "required": [
+        "tool_id",
+        "version",
+        "content_sha256"
+      ],
+      "additionalProperties": false
+    },
+    "runtime": {
+      "type": "object",
+      "properties": {
+        "implementation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "cache_tag": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          ]
+        },
+        "soabi": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          ]
+        },
+        "platform": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "machine": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "byteorder": {
+          "enum": [
+            "little",
+            "big"
+          ]
+        },
+        "unicode_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "executable_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "stdlib_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        }
+      },
+      "required": [
+        "implementation",
+        "version",
+        "cache_tag",
+        "soabi",
+        "platform",
+        "machine",
+        "byteorder",
+        "unicode_version",
+        "executable_sha256",
+        "stdlib_sha256",
+        "scope"
+      ],
+      "additionalProperties": false
+    },
+    "manifest": {
+      "type": "object",
+      "properties": {
+        "expected_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "actual_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "manifest_id": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/id"
+            }
+          ]
+        }
+      },
+      "required": [
+        "expected_sha256",
+        "actual_sha256",
+        "manifest_id"
+      ],
+      "additionalProperties": false
+    },
+    "check": {
+      "type": "object",
+      "properties": {
+        "check_id": {
+          "enum": [
+            "manifest_binding",
+            "payload_integrity",
+            "evaluator_binding",
+            "dependency_binding",
+            "runtime_binding",
+            "external_trust",
+            "recomputation"
+          ]
+        },
+        "status": {
+          "enum": [
+            "completed",
+            "not_run",
+            "incomplete"
+          ]
+        },
+        "result": {
+          "enum": [
+            "pass",
+            "fail",
+            null
+          ]
+        },
+        "reason": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048
+            }
+          ]
+        }
+      },
+      "required": [
+        "check_id",
+        "status",
+        "result",
+        "reason"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "completed"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "result": {
+                "enum": [
+                  "pass",
+                  "fail"
+                ]
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "result": {
+                "type": "null"
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2048
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "result": {
+                "const": "fail"
+              }
+            },
+            "required": [
+              "result"
+            ]
+          },
+          "then": {
+            "properties": {
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2048
+              }
+            }
+          }
+        }
+      ]
+    },
+    "artifact_comparison": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "enum": [
+            "core/impact.json",
+            "core/measurement.json",
+            "core/verification.json"
+          ]
+        },
+        "expected_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "actual_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "matches": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "path",
+        "expected_sha256",
+        "actual_sha256",
+        "matches"
+      ],
+      "additionalProperties": false
+    }
+  }
+}
