@@ -5888,5 +5888,493 @@ def test_wp2k_document_and_manifest_boundary():
         assert _manifest_entries(ROOT / relative).count(TEST_PATH) == 1
 
 
+
+# WP2L: one fixed local format-check process; no execution-evidence admission.
+WP2L_TOOL = ROOT / 'tools/capture_anchor_format_execution_v0_1.py'
+WP2L_EXAMPLES = EXAMPLE_DIR / 'wp2l_format_capture'
+
+
+def _wp2l_module():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('wp2l_local_capture_test', WP2L_TOOL)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _wp2l_inputs(tmp_path, raw=None):
+    m = _wp2l_module()
+    raw = (WP2L_EXAMPLES / 'valid.json').read_bytes() if raw is None else raw
+    runtime = m.runtime_identity()
+    request = {'schema_version':m.REQUEST_SCHEMA,'profile':m.PROFILE,
+               'execution_id':'wp2l-test-001','challenge':'c1'*32,
+               'subject':{'subject_id':'synthetic-format-artifact','run_id':None},
+               'input':m._descriptor(raw),'checker_sha256':m.CHECKER_SHA256,
+               'python':{k:runtime[k] for k in ('byte_length','sha256')},
+               'limits':{'timeout_ms':10000,'stdout_bytes':0,'stderr_bytes':65536}}
+    path=tmp_path/'request.json';path.write_bytes(m._json(request))
+    inp=tmp_path/'artifact.json';inp.write_bytes(raw)
+    return m,request,path,inp,tmp_path/'capture'
+
+
+def _wp2l_capture(setup):
+    m,req,path,inp,out=setup
+    report=m.capture(path,m._sha(path.read_bytes()),inp,out,execute_local=True)
+    return report
+
+
+def _wp2l_verify(setup):
+    m,req,path,inp,out=setup
+    return m.verify(out,m._sha((out/'capture.json').read_bytes()),m._sha(path.read_bytes()))
+
+
+def _wp2l_write_request(setup):
+    m,req,path,inp,out=setup
+    path.write_bytes(m._json(req))
+
+
+@pytest.mark.parametrize('name', ['anchor_integrity_format_capture_request_v0_1.schema.json',
+                                  'anchor_integrity_format_capture_v0_1.schema.json'])
+def test_wp2l_schemas_are_closed_and_valid(name):
+    s=load_json(SCHEMA_DIR/name)
+    jsonschema.Draft202012Validator.check_schema(s)
+    assert s['additionalProperties'] is False
+
+
+def test_wp2l_source_profile_is_fixed_to_the_retained_wp2k_checker():
+    m=_wp2l_module()
+    raw=(ROOT/m.CHECKER_PATH).read_bytes()
+    assert hashlib.sha256(raw).hexdigest()==m.CHECKER_SHA256
+    assert m.CHECKER_SHA256=='a582220227295330bb00c8be67335f2590ce4edc391faed543e612e47346b180'
+
+
+@pytest.mark.parametrize('kind,expected', [('current','valid'),('historical','valid'),
+    ('boolean','invalid'),('empty','invalid'),('object','invalid'),('duplicate','invalid'),
+    ('precision','invalid'),('underflow','invalid'),('encoding','invalid')])
+def test_wp2l_actual_fixed_process_captures_format_result_without_promotion(tmp_path,monkeypatch,kind,expected):
+    m=_wp2l_module();raw=(WP2L_EXAMPLES/'valid.json').read_bytes()
+    if kind=='historical':
+        raw=(EXAMPLE_DIR/'wp2i_legacy_reader/legacy.json').read_bytes()
+    elif kind=='boolean':raw=(WP2L_EXAMPLES/'invalid_boolean_epoch.json').read_bytes()
+    elif kind=='empty':raw=b''
+    elif kind=='object':raw=b'{}'
+    elif kind=='duplicate':raw=raw.replace(b'"state": "UNKNOWN"', b'"state": "UNKNOWN", "state": "UNKNOWN"')
+    elif kind=='precision':raw=raw.replace(b'"anchor_coverage": null',b'"anchor_coverage": 1.00000000000000000001')
+    elif kind=='underflow':raw=raw.replace(b'"anchor_coverage": null',b'"anchor_coverage": -1e-999')
+    elif kind=='encoding':raw=b'\xff'
+    setup=_wp2l_inputs(tmp_path,raw);m,req,path,inp,out=setup
+    before=inp.read_bytes();report=_wp2l_capture(setup)
+    assert report['process']['state']=='completed'
+    assert report['process']['format_result']==expected
+    assert report['process']['exit_code']==(0 if expected=='valid' else 1)
+    assert report['process']['started'] is True
+    assert report['process']['streams_complete'] is True
+    assert report['process']['pid'] > 0
+    assert report['process']['duration_ns'] > 0
+    assert report['observation_basis']=='local_process_observation'
+    for key,value in m.BOUNDARY.items():assert report[key]==value and type(report[key]) is type(value)
+    assert inp.read_bytes()==before and (out/'input.json').read_bytes()==before
+    assert set(p.name for p in out.iterdir())=={*m.FILES,'capture.json'}
+    assert_valid('anchor_integrity_format_capture_request_v0_1.schema.json',req)
+    assert_valid('anchor_integrity_format_capture_v0_1.schema.json',report)
+    def forbidden(*a,**kw):raise AssertionError('offline verify must not execute')
+    monkeypatch.setattr(m.subprocess,'Popen',forbidden)
+    assert _wp2l_verify(setup)['historical_execution_authenticated'] is False
+
+
+def test_wp2l_invocation_is_fixed_and_ignores_inherited_execution_settings(tmp_path,monkeypatch):
+    setup=_wp2l_inputs(tmp_path);m,req,path,inp,out=setup
+    old=m.subprocess.Popen; calls=[]
+    for k,v in {'PYTHONPATH':'/untrusted','PYTHONSTARTUP':'/untrusted','LD_PRELOAD':'/untrusted',
+                'SECRET_TO_NOT_INHERIT':'secret-sentinel','GITHUB_TOKEN':'secret-sentinel'}.items():
+        monkeypatch.setenv(k,v)
+    def observed(argv,**kw):
+        calls.append((argv,kw))
+        assert (out/'intent.json').is_file()
+        assert (out/'capture.json').exists() is False
+        return old(argv,**kw)
+    monkeypatch.setattr(m.subprocess,'Popen',observed)
+    report=_wp2l_capture(setup)
+    assert len(calls)==1
+    argv,kw=calls[0]
+    assert argv[1:]==['-I','-S','-B','checker.py','--in','input.json']
+    assert kw['env']=={'LANG':'C','LC_ALL':'C','TZ':'UTC'}
+    assert kw['shell'] is False and kw['close_fds'] is True and kw['start_new_session'] is True
+    assert kw['umask']==0o077
+    assert report['process']['format_result']=='valid'
+    assert not any(b'secret-sentinel' in p.read_bytes() for p in out.iterdir())
+
+
+@pytest.mark.parametrize('field,value',[
+    ('schema_version','wrong'),('profile','arbitrary-runner'),('checker_sha256','00'*32),
+    ('execution_id','bad\n'),('execution_id',''),('challenge','ab'*31),('challenge','AB'*32),
+    ('subject',{'subject_id':'x'}),('subject',{'subject_id':'x','run_id':True}),
+    ('input',{'byte_length':True,'sha256':'ab'*32}),('python',{'byte_length':0,'sha256':'ab'*32}),
+    ('limits',{'timeout_ms':True,'stdout_bytes':0,'stderr_bytes':10}),
+    ('limits',{'timeout_ms':99,'stdout_bytes':0,'stderr_bytes':10}),
+    ('limits',{'timeout_ms':10001,'stdout_bytes':0,'stderr_bytes':10}),
+    ('limits',{'timeout_ms':500,'stdout_bytes':65537,'stderr_bytes':10}),
+    ('limits',{'timeout_ms':500,'stdout_bytes':0,'stderr_bytes':0}),
+])
+def test_wp2l_invalid_request_never_creates_output_or_spawns(tmp_path,monkeypatch,field,value):
+    setup=_wp2l_inputs(tmp_path);m,req,path,inp,out=setup
+    req[field]=value;_wp2l_write_request(setup)
+    monkeypatch.setattr(m.subprocess,'Popen',lambda *a,**kw:pytest.fail('must not launch'))
+    with pytest.raises(m.Rejected):_wp2l_capture(setup)
+    assert not out.exists()
+    assert_invalid('anchor_integrity_format_capture_request_v0_1.schema.json',req)
+
+
+@pytest.mark.parametrize('key,value', [('argv',['sh','-c','echo injected']),('executable','/bin/sh'),
+ ('environment',{'LD_PRELOAD':'evil'}),('expected_result','valid'),('retry_count',3),
+ ('accepted_as_execution_evidence',True),('checker_path','other.py')])
+def test_wp2l_request_cannot_select_command_result_or_retry(tmp_path,monkeypatch,key,value):
+    setup=_wp2l_inputs(tmp_path);m,req,path,inp,out=setup
+    req[key]=value;_wp2l_write_request(setup)
+    monkeypatch.setattr(m.subprocess,'Popen',lambda *a,**kw:pytest.fail('must not launch'))
+    with pytest.raises(m.Rejected):_wp2l_capture(setup)
+    assert not out.exists()
+
+
+@pytest.mark.parametrize('raw', [b'{"a":1,"a":2}',b'{"a":1,"\\u0061":1}',b'[]',b'null',
+    b'{"x":NaN}',b'{"x":1.0}',b'{"x":1e3}',b'{"x":Infinity}',b'{} {}',b'\xff',
+    b'['*17+b'0'+b']'*17,b'"'+b'a'*65536+b'"',b'{"x":'+b'1'*33+b'}'])
+def test_wp2l_control_parser_is_closed_and_bounded(raw):
+    m=_wp2l_module()
+    with pytest.raises(m.Rejected):m._decode(raw)
+
+
+def test_wp2l_quoted_delimiters_do_not_consume_depth():
+    m=_wp2l_module();value={'x':'['*100+']'*100+'"\\'}
+    assert m._decode(m._json(value))==value
+
+
+@pytest.mark.parametrize('kind',['pin','input','interpreter','checker','no_execute'])
+def test_wp2l_binding_and_execution_consent_required_before_launch(tmp_path,monkeypatch,kind):
+    setup=_wp2l_inputs(tmp_path);m,req,path,inp,out=setup
+    pin=m._sha(path.read_bytes())
+    if kind=='pin':pin='00'*32
+    elif kind=='input':inp.write_bytes(inp.read_bytes()+b' ')
+    elif kind=='interpreter':req['python']['sha256']='00'*32;_wp2l_write_request(setup);pin=m._sha(path.read_bytes())
+    elif kind=='checker':
+        fake=tmp_path/'installation';(fake/'scripts').mkdir(parents=True)
+        (fake/m.CHECKER_PATH).write_text('raise SystemExit(0)\n');monkeypatch.setattr(m,'ROOT',fake)
+    monkeypatch.setattr(m.subprocess,'Popen',lambda *a,**kw:pytest.fail('must not launch'))
+    with pytest.raises(m.Rejected):
+        m.capture(path,pin,inp,out,execute_local=(kind!='no_execute'))
+    assert not out.exists()
+
+
+@pytest.mark.parametrize('kind',['symlink_input','symlink_request','directory','fifo','existing_out','symlink_out'])
+def test_wp2l_file_boundaries_do_not_launch_or_overwrite(tmp_path,monkeypatch,kind):
+    import os
+    setup=_wp2l_inputs(tmp_path);m,req,path,inp,out=setup
+    pin=m._sha(path.read_bytes());before=inp.read_bytes()
+    if kind in ('symlink_input','directory','fifo'):
+        other=tmp_path/'kept';inp.rename(other)
+        if kind=='symlink_input':inp.symlink_to(other)
+        elif kind=='directory':inp.mkdir()
+        else:os.mkfifo(inp)
+    elif kind=='symlink_request':
+        other=tmp_path/'kept-request';path.rename(other);path.symlink_to(other)
+    elif kind=='existing_out':out.mkdir();(out/'sentinel').write_bytes(before)
+    elif kind=='symlink_out':out.symlink_to(tmp_path/'does-not-exist')
+    monkeypatch.setattr(m.subprocess,'Popen',lambda *a,**kw:pytest.fail('must not launch'))
+    with pytest.raises(m.Rejected):m.capture(path,pin,inp,out,execute_local=True)
+    if kind=='existing_out':assert (out/'sentinel').read_bytes()==before
+
+
+def test_wp2l_capture_never_reuses_completed_or_incomplete_directory(tmp_path,monkeypatch):
+    setup=_wp2l_inputs(tmp_path);m,req,path,inp,out=setup;_wp2l_capture(setup)
+    before={p.name:p.read_bytes() for p in out.iterdir()}
+    monkeypatch.setattr(m.subprocess,'Popen',lambda *a,**kw:pytest.fail('must not retry'))
+    with pytest.raises(m.Rejected,match='output_already_exists'):_wp2l_capture(setup)
+    assert {p.name:p.read_bytes() for p in out.iterdir()}==before
+    (out/'capture.json').unlink()
+    with pytest.raises(m.Rejected,match='output_already_exists'):_wp2l_capture(setup)
+
+
+@pytest.mark.parametrize('probe,expected', [('timeout','timed_out'),('stdout','output_limit'),
+    ('stderr','output_limit'),('failed','failed'),('wrong_zero','failed')])
+def test_wp2l_actual_controlled_fault_processes_are_retained_without_retry(tmp_path,monkeypatch,probe,expected):
+    # These are explicitly injected TEST processes, not executions of the retained checker.
+    setup=_wp2l_inputs(tmp_path);m,req,path,inp,out=setup
+    req['limits']={'timeout_ms':200 if probe=='timeout' else 5000,
+                   'stdout_bytes':16,'stderr_bytes':256};_wp2l_write_request(setup)
+    scripts={'timeout':'import time; time.sleep(5)',
+             'stdout':'import os; os.write(1,b"x"*131072)',
+             'stderr':'import os; os.write(2,b"x"*131072)',
+             'failed':'import sys; sys.stderr.write("fault control\\n"); sys.exit(7)',
+             'wrong_zero':'import sys; sys.stderr.write("not a checker result\\n")'}
+    old=m.subprocess.Popen;calls=[]
+    def injected(argv,**kw):
+        calls.append(argv)
+        return old([argv[0],'-I','-S','-B','-c',scripts[probe]],**kw)
+    monkeypatch.setattr(m.subprocess,'Popen',injected)
+    report=_wp2l_capture(setup)
+    assert len(calls)==1 and report['process']['state']==expected
+    assert report['process']['format_result'] is None
+    assert report['process']['cleanup_complete'] is True
+    assert len((out/'stdout.bin').read_bytes())<=16
+    assert len((out/'stderr.bin').read_bytes())<=256
+    assert report['accepted_as_execution_evidence'] is False
+    assert _wp2l_verify(setup)['process_state']==expected
+    assert_valid('anchor_integrity_format_capture_v0_1.schema.json',report)
+
+
+def test_wp2l_spawn_failure_has_no_process_or_fabricated_complete_streams(tmp_path,monkeypatch):
+    setup=_wp2l_inputs(tmp_path);m,req,path,inp,out=setup;calls=[]
+    def fail(*a,**kw):calls.append(1);raise OSError('sensitive path should not appear')
+    monkeypatch.setattr(m.subprocess,'Popen',fail)
+    report=_wp2l_capture(setup)
+    assert calls==[1] and report['process']['state']=='not_started'
+    assert report['observation_basis']=='local_preflight_and_spawn_failure'
+    assert report['process']['pid'] is None and report['process']['exit_code'] is None
+    assert report['process']['started'] is False and report['process']['streams_complete'] is False
+    assert b'sensitive' not in (out/'capture.json').read_bytes()
+    assert _wp2l_verify(setup)['process_state']=='not_started'
+
+
+def test_wp2l_interrupted_attempt_retains_intent_but_no_complete_capture(tmp_path,monkeypatch):
+    setup=_wp2l_inputs(tmp_path);m,req,path,inp,out=setup
+    def interrupt(*a,**kw):raise KeyboardInterrupt
+    monkeypatch.setattr(m.subprocess,'Popen',interrupt)
+    with pytest.raises(KeyboardInterrupt):_wp2l_capture(setup)
+    assert (out/'intent.json').is_file() and not (out/'capture.json').exists()
+    with pytest.raises(m.Rejected):m.verify(out,'00'*32,m._sha(path.read_bytes()))
+
+
+@pytest.mark.parametrize('key,value',[('accepted_as_execution_evidence',True),
+ ('accepted_as_semantic_support',True),('accepted_as_independent_anchor',True),
+ ('capture_authenticated',True),('release_authority_activation',True),
+ ('authority_effect','allow'),('candidate_status','production'),
+ ('accepted_as_execution_evidence',0)])
+def test_wp2l_rehashed_boundary_promotion_rejected(tmp_path,key,value):
+    setup=_wp2l_inputs(tmp_path);m,req,path,inp,out=setup;report=_wp2l_capture(setup)
+    report[key]=value;(out/'capture.json').write_bytes(m._json(report))
+    with pytest.raises(m.Rejected,match='boundary_promotion'):_wp2l_verify(setup)
+    assert_invalid('anchor_integrity_format_capture_v0_1.schema.json',report)
+
+
+@pytest.mark.parametrize('kind',['capture_pin','request_pin','file_bytes','file_digest',
+ 'input_rehash','checker_rehash','scope','challenge','verdict','exit','truncation','cleanup',
+ 'intent_rehash','extra_file','symlink','hardlink','missing_stream','fake_attestation'])
+def test_wp2l_offline_check_rejects_binding_and_state_attacks(tmp_path,kind):
+    import os
+    setup=_wp2l_inputs(tmp_path);m,req,path,inp,out=setup;report=_wp2l_capture(setup)
+    if kind=='file_bytes':(out/'input.json').write_bytes(b'{}')
+    elif kind=='file_digest':report['files']['stderr.bin']['sha256']='00'*32
+    elif kind in ('input_rehash','checker_rehash','intent_rehash'):
+        name={'input_rehash':'input.json','checker_rehash':'checker.py','intent_rehash':'intent.json'}[kind]
+        raw=(out/name).read_bytes()+b' ';(out/name).write_bytes(raw);report['files'][name]=m._descriptor(raw)
+    elif kind=='scope':report['subject']['subject_id']='different'
+    elif kind=='challenge':report['challenge']='00'*32
+    elif kind=='verdict':report['process']['format_result']='invalid'
+    elif kind=='exit':report['process']['exit_code']=1
+    elif kind=='truncation':report['process']['truncated']['stderr']=True
+    elif kind=='cleanup':report['process']['cleanup_complete']=False
+    elif kind=='extra_file':(out/'extra').write_bytes(b'ignored?')
+    elif kind=='symlink':(out/'stdout.bin').unlink();(out/'stdout.bin').symlink_to(inp)
+    elif kind=='hardlink':os.link(out/'stdout.bin',tmp_path/'linked-stdout')
+    elif kind=='missing_stream':(out/'stderr.bin').unlink()
+    elif kind=='fake_attestation':report['observer_authentication']={'status':'completed','result':True}
+    (out/'capture.json').write_bytes(m._json(report))
+    cp='00'*32 if kind=='capture_pin' else m._sha((out/'capture.json').read_bytes())
+    rp='00'*32 if kind=='request_pin' else m._sha(path.read_bytes())
+    with pytest.raises(m.Rejected):m.verify(out,cp,rp)
+
+
+def test_wp2l_freshness_and_identity_are_not_inferred_from_repeatable_capture(tmp_path):
+    setup=_wp2l_inputs(tmp_path);m,req,path,inp,out=setup
+    first=_wp2l_capture(setup);second=m.capture(path,m._sha(path.read_bytes()),inp,tmp_path/'second',execute_local=True)
+    assert first['challenge']==second['challenge']
+    assert first['process']['format_result']==second['process']['format_result']=='valid'
+    for r in (first,second):
+        assert r['freshness_verification']=={'status':'not_run','result':None}
+        assert r['observer_authentication']=={'status':'not_run','result':None}
+        assert r['accepted_as_execution_evidence'] is False
+
+
+def test_wp2l_report_has_distinct_shape_not_a_wp2f_receipt(tmp_path):
+    setup=_wp2l_inputs(tmp_path);report=_wp2l_capture(setup)
+    assert_invalid('anchor_integrity_execution_receipt_v0_1.schema.json',report)
+    assert report['schema_version']=='anchor_integrity_format_capture_v0_1'
+
+
+def test_wp2l_cli_requires_consent_and_preserves_negative_format_result(tmp_path):
+    import subprocess,sys
+    raw=(WP2L_EXAMPLES/'invalid_boolean_epoch.json').read_bytes()
+    setup=_wp2l_inputs(tmp_path,raw);m,req,path,inp,out=setup
+    args=[sys.executable,str(WP2L_TOOL),'capture','--request',str(path),
+          '--expected-request-sha256',m._sha(path.read_bytes()),'--input',str(inp),'--out',str(out)]
+    missing=subprocess.run(args,capture_output=True,timeout=15)
+    assert missing.returncode==2 and not out.exists()
+    result=subprocess.run([*args,'--execute-local'],capture_output=True,timeout=15)
+    assert result.returncode==0
+    summary=json.loads(result.stdout)
+    assert summary['status']=='LOCAL_FORMAT_EXECUTION_CAPTURED' and summary['format_result']=='invalid'
+    assert summary['accepted_as_execution_evidence'] is False
+    replay=subprocess.run([sys.executable,str(WP2L_TOOL),'verify','--capture-root',str(out),
+        '--expected-capture-sha256',summary['capture_sha256'],'--expected-request-sha256',m._sha(path.read_bytes())],capture_output=True,timeout=15)
+    assert replay.returncode==0 and json.loads(replay.stdout)['historical_execution_authenticated'] is False
+
+
+def test_wp2l_bounded_file_reader_rejects_changes_and_sizes(tmp_path,monkeypatch):
+    import os
+    m=_wp2l_module();p=tmp_path/'input';p.write_bytes(b'1234')
+    with pytest.raises(m.Rejected,match='file_size_limit'):m._read(p,3)
+    assert m._read(p,4)==b'1234'
+    original=m.os.fstat;calls=[]
+    def change(fd):
+        st=original(fd);calls.append(1)
+        if len(calls)==2:
+            class Changed:
+                st_dev=st.st_dev;st_ino=st.st_ino;st_size=st.st_size
+                st_mtime_ns=st.st_mtime_ns+1;st_ctime_ns=st.st_ctime_ns
+            return Changed()
+        return st
+    monkeypatch.setattr(m.os,'fstat',change)
+    with pytest.raises(m.Rejected,match='file_changed_during_read'):m._read(p,4)
+
+
+def test_wp2l_documented_boundary_and_existing_registration():
+    text=(ROOT/'docs/ANCHOR_INTEGRITY_v0_1_WP2L_FIXED_FORMAT_CAPTURE.md').read_text()
+    for marker in ('wp2k-local-format-capture-v1','format_only','not a WP2F receipt',
+        'accepted_as_execution_evidence=false','--execute-local','no automatic retry',
+        'trusted host','P1','P6'):
+        assert marker in text,marker
+    for relative in ('ci/tools-tests.list','ci/pytest-tests.list'):
+        assert _manifest_entries(ROOT/relative).count(TEST_PATH)==1
+
+
+@pytest.mark.parametrize("option", ["--e", "--exe", "--execute", "--execute-loca"])
+def test_wp2l_cli_requires_the_exact_consent_option(tmp_path, option):
+    import subprocess
+    import sys
+
+    m, _, request, artifact, out = _wp2l_inputs(tmp_path)
+    result = subprocess.run(
+        [sys.executable, str(WP2L_TOOL), "capture", option, "--request", str(request),
+         "--expected-request-sha256", m._sha(request.read_bytes()),
+         "--input", str(artifact), "--out", str(out)],
+        capture_output=True, timeout=15,
+    )
+    assert result.returncode == 2 and not result.stdout
+    assert not out.exists()
+
+
+@pytest.mark.parametrize("code", [
+    "input_missing", "input_changed_during_read", "input_unreadable_or_invalid",
+    "input_symlink_rejected", "input_not_regular", "input_size_limit", "unknown",
+])
+def test_wp2l_file_or_unknown_error_is_never_a_format_verdict(tmp_path, code):
+    m = _wp2l_module()
+    raw = f"::error::anchor_integrity_v0: {code}\n".encode()
+    if code == "input_missing":
+        result = _wp2k_cli(tmp_path / "missing")
+        assert result.returncode == 1 and not result.stdout and result.stderr == raw
+    assert m._result(1, b"", raw) is None
+
+
+@pytest.mark.parametrize("raw", [
+    b"NaN", b"[" * 65, b"}", b"1" * 1025, b"null",
+    b'{"a":1,"a":2}', b'{"evidence":[null]}', b'{"inputs":{"scanned_paths":[0]}}',
+    b'{"evidence":[' + b"{}," * 80 + b"{}]}",
+], ids=["constant", "depth", "nesting", "number", "root", "duplicate", "item",
+        "scanned-path", "diagnostic-cap"])
+def test_wp2l_actual_wp2k_rejection_frames_remain_complete(tmp_path, raw):
+    setup = _wp2l_inputs(tmp_path, raw)
+    process = _wp2l_capture(setup)["process"]
+    assert process["state"] == "completed" and process["exit_code"] == 1
+    assert _wp2l_verify(setup)["format_result_declaration"] == "invalid"
+
+
+@pytest.mark.parametrize("suffix", [
+    b"", b"::error::\n", b"unexpected\n", b"::error::input_missing\n",
+    b"::error::document root must be an object", b"::error::state must be [OK]\n",
+    b"::error::document root must be an object\n" * 64,
+    b"::error::document root must be an object\n" * 66,
+])
+def test_wp2l_rejects_malformed_contract_diagnostics(suffix):
+    m = _wp2l_module()
+    assert m._result(1, b"", m.FAILED_HEADER + suffix) is None
+
+
+def test_wp2l_unreadable_input_protocol_records_failure_without_verdict(tmp_path, monkeypatch):
+    # Inject a real WP2K missing-file diagnostic into a test process.
+    setup = _wp2l_inputs(tmp_path)
+    m, _, _, _, out = setup
+    failure = _wp2k_cli(tmp_path / "missing")
+    old = m.subprocess.Popen
+
+    def inject(argv, **kwargs):
+        code = f"import os; os.write(2, {failure.stderr!r}); raise SystemExit(1)"
+        return old([argv[0], "-I", "-S", "-B", "-c", code], **kwargs)
+
+    monkeypatch.setattr(m.subprocess, "Popen", inject)
+    report = _wp2l_capture(setup)
+    assert report["process"]["state"] == "failed"
+    assert report["process"]["format_result"] is None
+    assert (out / "stderr.bin").read_bytes() == failure.stderr
+    assert _wp2l_verify(setup)["process_state"] == "failed"
+    assert_valid("anchor_integrity_format_capture_v0_1.schema.json", report)
+    report["process"].update(state="completed", reason=None, format_result="invalid")
+    (out / "capture.json").write_bytes(m._json(report))
+    with pytest.raises(m.Rejected, match="invalid_completed_result"):
+        _wp2l_verify(setup)
+
+
+@pytest.mark.parametrize("case", [
+    "early-timeout", "late-failure", "missing-exit", "cleanup", "short-prefix",
+    "two-overflows", "overrun", "exit-one-valid", "exit-zero-invalid", "wrong-basis",
+])
+def test_wp2l_rehashed_impossible_terminal_states(tmp_path, case):
+    setup = _wp2l_inputs(tmp_path)
+    m, request, _, _, out = setup
+    report = _wp2l_capture(setup)
+    process = report["process"]
+    deadline = request["limits"]["timeout_ms"] * 1_000_000
+    if case in ("early-timeout", "missing-exit"):
+        process.update(state="timed_out", reason="timeout", format_result=None,
+                       duration_ns=deadline - 1 if case == "early-timeout" else deadline)
+        if case == "missing-exit":
+            process["exit_code"] = None
+    elif case == "late-failure":
+        process.update(state="failed", reason="unexpected_process_result", exit_code=7,
+                       format_result=None, duration_ns=deadline + 1)
+    elif case == "cleanup":
+        process.update(state="capture_error", reason="cleanup_incomplete", format_result=None)
+    elif case in ("short-prefix", "two-overflows"):
+        process.update(state="output_limit", reason="output_limit", format_result=None,
+                       streams_complete=False, truncated={"stdout": case == "two-overflows", "stderr": True})
+    elif case == "overrun":
+        process["duration_ns"] = deadline + 1
+    elif case == "exit-one-valid":
+        process["exit_code"] = 1
+    elif case == "exit-zero-invalid":
+        process["format_result"] = "invalid"
+    else:
+        report["observation_basis"] = "local_preflight_and_spawn_failure"
+    (out / "capture.json").write_bytes(m._json(report))
+    with pytest.raises(m.Rejected):
+        _wp2l_verify(setup)
+    if case in {"missing-exit", "cleanup", "two-overflows", "exit-one-valid",
+                "exit-zero-invalid", "wrong-basis"}:
+        assert_invalid("anchor_integrity_format_capture_v0_1.schema.json", report)
+
+
+def test_wp2l_real_checker_preserves_first_excess_byte_boundary(tmp_path):
+    setup = _wp2l_inputs(tmp_path)
+    m, request, _, _, out = setup
+    request["limits"]["stderr_bytes"] = len(m.SUCCESS) - 1
+    _wp2l_write_request(setup)
+    report = _wp2l_capture(setup)
+    assert report["process"]["truncated"] == {"stdout": False, "stderr": True}
+    assert (out / "stderr.bin").read_bytes() == m.SUCCESS[:-1]
+    assert report["process"]["format_result"] is None
+    assert _wp2l_verify(setup)["process_state"] == "output_limit"
+    assert_valid("anchor_integrity_format_capture_v0_1.schema.json", report)
+
+
 if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-q"]))
