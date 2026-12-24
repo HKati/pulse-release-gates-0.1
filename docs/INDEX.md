@@ -1391,6 +1391,16 @@ index update neither predeclares that closure nor performs a new proof execution
 
 ## Paradox field and edges
 
+- [C09 preserved useful operation](PULSEMECH_PARADOX_C09_PRESERVED_USEFUL_OPERATION_v0.md)
+  **Research case specification.** Defines failure exclusion across both allowed
+  routes and a useful-operation witness for the same named repair and request.
+- [C09 finite evaluator and independent checker](PULSEMECH_PARADOX_C09_EVALUATOR_v0.md)
+  **Current research implementation.** Evaluates all declared compatible repairs,
+  checks complete modeled traces and distinguishes useful possibility, useful
+  effect on every route, the joint C09 claim and full service. Includes 13
+  reference cases and all 511 nonempty compatible-rule subsets in regression.
+  Runtime applicability requires its own evidence. `authority_effect = none`.
+
 - Paradoxon Diagram M1–M3 mechanical definition contract:
   [PULSEMECH_PARADOX_M1_M3_DEFINITION_CONTRACT_v0_2.md](PULSEMECH_PARADOX_M1_M3_DEFINITION_CONTRACT_v0_2.md)
   **Research contract candidate; not implemented.** Preserves the finite F0

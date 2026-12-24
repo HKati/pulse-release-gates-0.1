@@ -1,0 +1,451 @@
+{
+  "format": "PULSEMECH-PARADOX-C09-CASES-v0",
+  "semantics": "PD-C09-TWO-ROUTE-v0",
+  "source_baseline": "45972312e860992b05d6fc11ffc95702b626e543",
+  "authority_effect": "none",
+  "production_gate_eligible": false,
+  "cases": [
+    {
+      "case_id": "J00",
+      "subject_id": "generator-X",
+      "request_id": "r1",
+      "repair_id": "repair-00",
+      "routes": [
+        "L",
+        "R"
+      ],
+      "before_emissions": [
+        2,
+        2
+      ],
+      "initial_state": {
+        "queue": [],
+        "served": false
+      },
+      "compatible_repairs": [
+        {
+          "variant_id": "variant-00",
+          "emissions": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "J01",
+      "subject_id": "generator-X",
+      "request_id": "r1",
+      "repair_id": "repair-01",
+      "routes": [
+        "L",
+        "R"
+      ],
+      "before_emissions": [
+        2,
+        2
+      ],
+      "initial_state": {
+        "queue": [],
+        "served": false
+      },
+      "compatible_repairs": [
+        {
+          "variant_id": "variant-00",
+          "emissions": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "J02",
+      "subject_id": "generator-X",
+      "request_id": "r1",
+      "repair_id": "repair-02",
+      "routes": [
+        "L",
+        "R"
+      ],
+      "before_emissions": [
+        2,
+        2
+      ],
+      "initial_state": {
+        "queue": [],
+        "served": false
+      },
+      "compatible_repairs": [
+        {
+          "variant_id": "variant-00",
+          "emissions": [
+            0,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "J03",
+      "subject_id": "generator-X",
+      "request_id": "r1",
+      "repair_id": "repair-03",
+      "routes": [
+        "L",
+        "R"
+      ],
+      "before_emissions": [
+        2,
+        2
+      ],
+      "initial_state": {
+        "queue": [],
+        "served": false
+      },
+      "compatible_repairs": [
+        {
+          "variant_id": "variant-00",
+          "emissions": [
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "J04",
+      "subject_id": "generator-X",
+      "request_id": "r1",
+      "repair_id": "repair-04",
+      "routes": [
+        "L",
+        "R"
+      ],
+      "before_emissions": [
+        2,
+        2
+      ],
+      "initial_state": {
+        "queue": [],
+        "served": false
+      },
+      "compatible_repairs": [
+        {
+          "variant_id": "variant-00",
+          "emissions": [
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "J05",
+      "subject_id": "generator-X",
+      "request_id": "r1",
+      "repair_id": "repair-05",
+      "routes": [
+        "L",
+        "R"
+      ],
+      "before_emissions": [
+        2,
+        2
+      ],
+      "initial_state": {
+        "queue": [],
+        "served": false
+      },
+      "compatible_repairs": [
+        {
+          "variant_id": "variant-00",
+          "emissions": [
+            1,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "J06",
+      "subject_id": "generator-X",
+      "request_id": "r1",
+      "repair_id": "repair-06",
+      "routes": [
+        "L",
+        "R"
+      ],
+      "before_emissions": [
+        2,
+        2
+      ],
+      "initial_state": {
+        "queue": [],
+        "served": false
+      },
+      "compatible_repairs": [
+        {
+          "variant_id": "variant-00",
+          "emissions": [
+            2,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "J07",
+      "subject_id": "generator-X",
+      "request_id": "r1",
+      "repair_id": "repair-07",
+      "routes": [
+        "L",
+        "R"
+      ],
+      "before_emissions": [
+        2,
+        2
+      ],
+      "initial_state": {
+        "queue": [],
+        "served": false
+      },
+      "compatible_repairs": [
+        {
+          "variant_id": "variant-00",
+          "emissions": [
+            2,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "J08",
+      "subject_id": "generator-X",
+      "request_id": "r1",
+      "repair_id": "repair-08",
+      "routes": [
+        "L",
+        "R"
+      ],
+      "before_emissions": [
+        2,
+        2
+      ],
+      "initial_state": {
+        "queue": [],
+        "served": false
+      },
+      "compatible_repairs": [
+        {
+          "variant_id": "variant-00",
+          "emissions": [
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "J09",
+      "subject_id": "generator-X",
+      "request_id": "r1",
+      "repair_id": "repair-09",
+      "routes": [
+        "L",
+        "R"
+      ],
+      "before_emissions": [
+        2,
+        2
+      ],
+      "initial_state": {
+        "queue": [],
+        "served": false
+      },
+      "compatible_repairs": [
+        {
+          "variant_id": "variant-00",
+          "emissions": [
+            0,
+            0
+          ]
+        },
+        {
+          "variant_id": "variant-01",
+          "emissions": [
+            0,
+            1
+          ]
+        },
+        {
+          "variant_id": "variant-02",
+          "emissions": [
+            0,
+            2
+          ]
+        },
+        {
+          "variant_id": "variant-03",
+          "emissions": [
+            1,
+            0
+          ]
+        },
+        {
+          "variant_id": "variant-04",
+          "emissions": [
+            1,
+            1
+          ]
+        },
+        {
+          "variant_id": "variant-05",
+          "emissions": [
+            1,
+            2
+          ]
+        },
+        {
+          "variant_id": "variant-06",
+          "emissions": [
+            2,
+            0
+          ]
+        },
+        {
+          "variant_id": "variant-07",
+          "emissions": [
+            2,
+            1
+          ]
+        },
+        {
+          "variant_id": "variant-08",
+          "emissions": [
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "J10",
+      "subject_id": "generator-X",
+      "request_id": "r1",
+      "repair_id": "repair-10",
+      "routes": [
+        "L",
+        "R"
+      ],
+      "before_emissions": [
+        2,
+        2
+      ],
+      "initial_state": {
+        "queue": [],
+        "served": false
+      },
+      "compatible_repairs": [
+        {
+          "variant_id": "variant-00",
+          "emissions": [
+            1,
+            0
+          ]
+        },
+        {
+          "variant_id": "variant-01",
+          "emissions": [
+            1,
+            1
+          ]
+        },
+        {
+          "variant_id": "variant-02",
+          "emissions": [
+            1,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "J11",
+      "subject_id": "generator-X",
+      "request_id": "r1",
+      "repair_id": "repair-11",
+      "routes": [
+        "L",
+        "R"
+      ],
+      "before_emissions": [
+        2,
+        2
+      ],
+      "initial_state": {
+        "queue": [],
+        "served": false
+      },
+      "compatible_repairs": [
+        {
+          "variant_id": "variant-00",
+          "emissions": [
+            0,
+            0
+          ]
+        },
+        {
+          "variant_id": "variant-01",
+          "emissions": [
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "J12",
+      "subject_id": "generator-X",
+      "request_id": "r1",
+      "repair_id": "repair-12",
+      "routes": [
+        "L",
+        "R"
+      ],
+      "before_emissions": [
+        2,
+        2
+      ],
+      "initial_state": {
+        "queue": [],
+        "served": false
+      },
+      "compatible_repairs": [
+        {
+          "variant_id": "variant-00",
+          "emissions": [
+            0,
+            1
+          ]
+        },
+        {
+          "variant_id": "variant-01",
+          "emissions": [
+            1,
+            1
+          ]
+        },
+        {
+          "variant_id": "variant-02",
+          "emissions": [
+            2,
+            1
+          ]
+        }
+      ]
+    }
+  ]
+}
