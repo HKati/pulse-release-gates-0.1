@@ -1,0 +1,296 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Anchor fixed WP2K unsigned local process capture (not an attestation)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "profile",
+    "candidate_status",
+    "authority_effect",
+    "release_authority_activation",
+    "accepted_as_execution_evidence",
+    "accepted_as_semantic_support",
+    "accepted_as_independent_anchor",
+    "capture_authenticated",
+    "observation_basis",
+    "execution_id",
+    "challenge",
+    "subject",
+    "request_sha256",
+    "logical_argv",
+    "environment",
+    "files",
+    "process",
+    "observer_authentication",
+    "runtime_closure_verification",
+    "freshness_verification"
+  ],
+  "properties": {
+    "schema_version": {"const": "anchor_integrity_format_capture_v0_1"},
+    "profile": {"const": "wp2k-local-format-capture-v1"},
+    "candidate_status": {"const": "diagnostic_only"},
+    "authority_effect": {"const": "none"},
+    "release_authority_activation": {"const": false},
+    "accepted_as_execution_evidence": {"const": false},
+    "accepted_as_semantic_support": {"const": false},
+    "accepted_as_independent_anchor": {"const": false},
+    "capture_authenticated": {"const": false},
+    "observation_basis": {"enum": ["local_process_observation", "local_preflight_and_spawn_failure"]},
+    "execution_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+      "minLength": 1,
+      "maxLength": 128,
+      "not": {"pattern": "[\\r\\n]"}
+    },
+    "challenge": {"type": "string", "pattern": "^[0-9a-f]{64}$", "minLength": 64, "maxLength": 64},
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["subject_id", "run_id"],
+      "properties": {
+        "subject_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "minLength": 1,
+          "maxLength": 128,
+          "not": {"pattern": "[\\r\\n]"}
+        },
+        "run_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+              "minLength": 1,
+              "maxLength": 128,
+              "not": {"pattern": "[\\r\\n]"}
+            },
+            {"type": "null"}
+          ]
+        }
+      }
+    },
+    "request_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$", "minLength": 64, "maxLength": 64},
+    "logical_argv": {"const": ["<pinned-python>", "-I", "-S", "-B", "checker.py", "--in", "input.json"]},
+    "environment": {"const": {"LANG": "C", "LC_ALL": "C", "TZ": "UTC"}},
+    "files": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "request.json",
+        "input.json",
+        "checker.py",
+        "runtime.json",
+        "intent.json",
+        "stdout.bin",
+        "stderr.bin"
+      ],
+      "properties": {
+        "request.json": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["byte_length", "sha256"],
+          "properties": {
+            "byte_length": {"type": "integer", "minimum": 0, "maximum": 65536},
+            "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$", "minLength": 64, "maxLength": 64}
+          }
+        },
+        "input.json": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["byte_length", "sha256"],
+          "properties": {
+            "byte_length": {"type": "integer", "minimum": 0, "maximum": 8388608},
+            "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$", "minLength": 64, "maxLength": 64}
+          }
+        },
+        "checker.py": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["byte_length", "sha256"],
+          "properties": {
+            "byte_length": {"type": "integer", "minimum": 0, "maximum": 65536},
+            "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$", "minLength": 64, "maxLength": 64}
+          }
+        },
+        "runtime.json": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["byte_length", "sha256"],
+          "properties": {
+            "byte_length": {"type": "integer", "minimum": 0, "maximum": 65536},
+            "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$", "minLength": 64, "maxLength": 64}
+          }
+        },
+        "intent.json": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["byte_length", "sha256"],
+          "properties": {
+            "byte_length": {"type": "integer", "minimum": 0, "maximum": 65536},
+            "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$", "minLength": 64, "maxLength": 64}
+          }
+        },
+        "stdout.bin": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["byte_length", "sha256"],
+          "properties": {
+            "byte_length": {"type": "integer", "minimum": 0, "maximum": 65536},
+            "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$", "minLength": 64, "maxLength": 64}
+          }
+        },
+        "stderr.bin": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["byte_length", "sha256"],
+          "properties": {
+            "byte_length": {"type": "integer", "minimum": 0, "maximum": 65536},
+            "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$", "minLength": 64, "maxLength": 64}
+          }
+        }
+      }
+    },
+    "process": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "reason",
+        "started",
+        "pid",
+        "exit_code",
+        "duration_ns",
+        "cleanup_complete",
+        "format_result",
+        "streams_complete",
+        "truncated"
+      ],
+      "properties": {
+        "state": {"enum": ["capture_error", "completed", "failed", "not_started", "output_limit", "timed_out"]},
+        "reason": {
+          "enum": [
+            "capture_io_error",
+            "cleanup_incomplete",
+            "output_limit",
+            "spawn_failed",
+            "timeout",
+            "unexpected_process_result",
+            null
+          ]
+        },
+        "started": {"type": "boolean"},
+        "pid": {"anyOf": [{"type": "integer", "minimum": 1, "maximum": 2147483647}, {"type": "null"}]},
+        "exit_code": {"anyOf": [{"type": "integer", "minimum": -255, "maximum": 255}, {"type": "null"}]},
+        "duration_ns": {"type": "integer", "minimum": 0, "maximum": 86400000000000},
+        "cleanup_complete": {"type": "boolean"},
+        "format_result": {"enum": ["valid", "invalid", null]},
+        "streams_complete": {"type": "boolean"},
+        "truncated": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["stdout", "stderr"],
+          "properties": {"stdout": {"type": "boolean"}, "stderr": {"type": "boolean"}}
+        }
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"started": {"const": true}}},
+          "then": {"properties": {"pid": {"type": "integer"}, "state": {"not": {"const": "not_started"}}}},
+          "else": {
+            "properties": {
+              "state": {"const": "not_started"},
+              "reason": {"const": "spawn_failed"},
+              "pid": {"const": null},
+              "exit_code": {"const": null},
+              "cleanup_complete": {"const": true},
+              "streams_complete": {"const": false},
+              "truncated": {"const": {"stdout": false, "stderr": false}}
+            }
+          }
+        },
+        {
+          "if": {"properties": {"cleanup_complete": {"const": false}}},
+          "then": {
+            "properties": {"state": {"const": "capture_error"}, "reason": {"const": "cleanup_incomplete"}}
+          },
+          "else": {
+            "allOf": [
+              {"properties": {"reason": {"not": {"const": "cleanup_incomplete"}}}},
+              {
+                "if": {"properties": {"started": {"const": true}}},
+                "then": {"properties": {"exit_code": {"type": "integer"}}}
+              }
+            ]
+          }
+        },
+        {
+          "if": {"properties": {"state": {"const": "completed"}}},
+          "then": {
+            "properties": {
+              "reason": {"const": null},
+              "streams_complete": {"const": true},
+              "truncated": {"const": {"stdout": false, "stderr": false}}
+            },
+            "oneOf": [
+              {"properties": {"exit_code": {"const": 0}, "format_result": {"const": "valid"}}},
+              {"properties": {"exit_code": {"const": 1}, "format_result": {"const": "invalid"}}}
+            ]
+          },
+          "else": {"properties": {"format_result": {"const": null}}}
+        },
+        {
+          "if": {"properties": {"state": {"const": "failed"}}},
+          "then": {
+            "properties": {
+              "reason": {"const": "unexpected_process_result"},
+              "streams_complete": {"const": true},
+              "truncated": {"const": {"stdout": false, "stderr": false}}
+            }
+          }
+        },
+        {
+          "if": {"properties": {"state": {"const": "timed_out"}}},
+          "then": {
+            "properties": {"reason": {"const": "timeout"}, "truncated": {"const": {"stdout": false, "stderr": false}}}
+          }
+        },
+        {
+          "if": {"properties": {"state": {"const": "output_limit"}}},
+          "then": {
+            "properties": {
+              "reason": {"const": "output_limit"},
+              "streams_complete": {"const": false},
+              "truncated": {"enum": [{"stdout": true, "stderr": false}, {"stdout": false, "stderr": true}]}
+            }
+          }
+        },
+        {
+          "if": {"properties": {"state": {"const": "capture_error"}}},
+          "then": {"properties": {"reason": {"enum": ["capture_io_error", "cleanup_incomplete"]}}}
+        },
+        {
+          "if": {"not": {"properties": {"truncated": {"const": {"stdout": false, "stderr": false}}}}},
+          "then": {
+            "properties": {
+              "reason": {"enum": ["output_limit", "cleanup_incomplete"]},
+              "streams_complete": {"const": false},
+              "truncated": {"enum": [{"stdout": true, "stderr": false}, {"stdout": false, "stderr": true}]}
+            }
+          }
+        }
+      ]
+    },
+    "observer_authentication": {"const": {"status": "not_run", "result": null}},
+    "runtime_closure_verification": {"const": {"status": "not_run", "result": null}},
+    "freshness_verification": {"const": {"status": "not_run", "result": null}}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"observation_basis": {"const": "local_process_observation"}}},
+      "then": {"properties": {"process": {"properties": {"started": {"const": true}}}}},
+      "else": {"properties": {"process": {"properties": {"started": {"const": false}}}}}
+    }
+  ]
+}
