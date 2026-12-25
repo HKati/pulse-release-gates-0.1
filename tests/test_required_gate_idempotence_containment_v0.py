@@ -33762,3 +33762,343 @@ def test_containment_entry_native_loopback_credentials_continue_from_first_pass(
         assert before != updated
         raw["status"] = updated.hex()
     _q5lo_rejected(case.case, events)
+
+
+# Offline watchdog. Real direct children below run the fixed authored reader
+# or inert Python test programs substituted only at the Popen boundary.
+def _q5wd():
+    return module("check_required_gate_idempotence_containment_entry_watchdog_v0",
+                  "tools/check_required_gate_idempotence_containment_entry_watchdog_v0.py")
+
+
+def _q5wd_inputs(pack):
+    return dict(pack.bindings, packet_dir=pack.directory, record_sha256=_cec_sha(pack.record))
+
+
+def _q5wd_pins():
+    return dict(request_sha256="1" * 64, selection_sha256="2" * 64, events_sha256="3" * 64,
+                record_sha256="4" * 64, observer_pid=4000)
+
+
+def _q5wd_frames():
+    w = _q5wd()
+    selected = w.worker.selection(**_q5wd_pins())
+    header = ("@" + w.worker.digest(selected) + " 2\n").encode()
+    result = ("=1 " + selected["record_sha256"] + "\n").encode()
+    return selected, header, result
+
+
+def _q5wd_facts(**overrides):
+    facts = dict(stop=None, exit_code=0, cleanup_errors=[], observation_ns=12345,
+                 cleanup_ns=123, sources_unchanged=True)
+    facts.update(overrides)
+    return facts
+
+
+@pytest.fixture(scope="module")
+def _q5wd_record(_q5lo_packet, tmp_path_factory):
+    w = _q5wd()
+    out = tmp_path_factory.mktemp("b2_watchdog") / "journal"
+    inputs = _q5wd_inputs(_q5lo_packet)
+    raw = w.record(**inputs, output_dir=out)
+    saved = w.C.parse(raw)
+    assert saved["offline_replay_complete"], (saved["facts"], saved["trace"], (out / "stderr.bin").read_bytes())
+    return SimpleNamespace(raw=raw, saved=saved, out=out, inputs=inputs)
+
+
+def test_containment_entry_native_watchdog_real_replay(_q5wd_record, _q5lo_packet):
+    w, case = _q5wd(), _q5wd_record
+    trace, facts = case.saved["trace"], case.saved["facts"]
+    original = w.C.parse(_q5lo_packet.record)
+    assert trace["consumed"] == trace["event_count"] == original["analysis"]["outer_event_count"]
+    assert trace["first_observed_failure"] is trace["analysis_failure"] is trace["protocol_error"] is None
+    assert facts["exit_code"] == 0 and not facts["cleanup_errors"] and facts["stop"] is None
+    assert facts["observation_ns"] < 30000000000 and facts["cleanup_ns"] < 5000000000
+    assert case.saved["boundary"] == dict(w.C.BOUNDARY, native_watchdog_qualified=False,
+                                          native_cleanup_verified=False)
+    assert set(p.name for p in case.out.iterdir()) == set(w.NAMES)
+    assert w.verify(**case.inputs, output_dir=case.out, receipt_sha256=_cec_sha(case.raw)) == case.raw
+    assert (case.out / "stderr.bin").read_bytes() == b""
+
+
+@pytest.mark.parametrize("fault", ["wrong_pin", "reordered", "late", "cleanup", "status", "more", "promotion",
+                                    "source", "boolean", "extra_json", "invalid_pin", "missing", "extra", "link"])
+def test_containment_entry_native_watchdog_rehashed_receipt(_q5wd_record, tmp_path, monkeypatch, fault):
+    w, case = _q5wd(), _q5wd_record
+    monkeypatch.setattr(w, "_capture", lambda *a: pytest.fail("unvalidated saved receipt reached replay"))
+    out = tmp_path / "receipt"
+    shutil.copytree(case.out, out)
+    saved = copy.deepcopy(case.saved)
+    inputs = dict(case.inputs)
+    if fault == "wrong_pin":
+        inputs["events_sha256"] = "0" * 64
+    elif fault == "reordered":
+        path = out / "progress.bin"
+        data = path.read_bytes().replace(b"+0\n+1\n", b"+1\n+0\n")
+        path.write_bytes(data)
+        saved["progress"] = w.C.binding(data)
+    elif fault == "late":
+        saved["facts"]["observation_ns"] = w.OBS_NS
+    elif fault == "cleanup":
+        saved["facts"]["cleanup_errors"] = ["signal"]
+    elif fault == "status":
+        saved["facts"]["exit_code"] = -9
+    elif fault == "more":
+        saved["trace"]["consumed"] += 1
+    elif fault == "promotion":
+        saved["boundary"]["execution_authorized"] = True
+    elif fault == "source":
+        saved["selection"]["sources"].pop()
+    elif fault == "boolean":
+        saved["facts"]["exit_code"] = False
+    elif fault == "extra_json":
+        saved["qualified"] = True
+    elif fault == "missing":
+        (out / "stderr.bin").unlink()
+    elif fault == "extra":
+        (out / "other.bin").write_bytes(b"")
+    elif fault == "link":
+        (out / "progress.bin").unlink()
+        (out / "progress.bin").symlink_to(case.out / "progress.bin")
+    raw = w.C.canonical(saved)
+    (out / "receipt.json").write_bytes(raw)
+    pin = "f" * 64 if fault == "invalid_pin" else _cec_sha(raw)
+    with pytest.raises((OSError, ValueError)):
+        w.verify(**inputs, output_dir=out, receipt_sha256=pin)
+
+
+def test_containment_entry_native_watchdog_fresh_packet_required(_q5wd_record, tmp_path):
+    w, case = _q5wd(), _q5wd_record
+    args = dict(case.inputs, packet_dir=tmp_path)
+    with pytest.raises(ValueError, match="watchdog_fresh_replay"):
+        w.verify(**args, output_dir=case.out, receipt_sha256=_cec_sha(case.raw))
+    assert (case.out / "receipt.json").read_bytes() == case.raw
+
+
+@pytest.mark.parametrize("fault", ["ack", "missing_joint"])
+def test_containment_entry_native_watchdog_checked_refusal(_q5lo_packet, _q5lo_case, tmp_path, fault):
+    w, q, pack = _q5wd(), _q5lo(), _q5lo_packet
+    events = copy.deepcopy(_q5lo_case.events)
+    if fault == "ack":
+        events[_q5lo_case.start + 4 * 8 + 3]["control"]["memory"][0]["hex"] = "00" * 36
+    else:
+        events = _nrev_resequence_stream([e for e in events if e["kind"] != "joint_checkpoint"])
+    raw = _cec_canonical(events)
+    pins = dict(pack.bindings, events_sha256=_cec_sha(raw))
+    packet = q.reconstruct(events_raw=raw, **pins)
+    q.packets.publish_packet(tmp_path / "packet", packet, expected_names=q.NAMES)
+    original = w.C.parse(packet["record.json"])
+    assert not original["selected_development_complete"]
+    result = w.C.parse(w.record(tmp_path / "packet", tmp_path / "out",
+                                record_sha256=_cec_sha(packet["record.json"]), **pins))
+    assert result["trace"]["analysis_failure"] == original["analysis"]["first_failure"]
+    assert result["trace"]["consumed"] == len(events)
+    assert not result["offline_replay_complete"] and result["facts"]["exit_code"] == 1
+    assert result["trace"]["protocol_error"] is None
+    if fault == "ack":
+        assert result["trace"]["first_observed_failure"]["seq"] == _q5lo_case.start + 4 * 8 + 3
+    else:
+        assert original["loopback"]["complete_prefix"]
+        assert result["trace"]["first_observed_failure"] is None
+        assert result["trace"]["analysis_failure"]["seq"] == len(events)
+
+
+@pytest.mark.parametrize("fault", ["empty", "no_header", "wrong_source", "zero", "too_many", "gap", "duplicate",
+                                    "torn", "after_failure", "double_failure", "wrong_result", "no_result",
+                                    "after_result", "unterminated", "early_result", "leading_zero", "refused",
+                                    "early_error", "bad_index", "wrong_record"])
+def test_containment_entry_native_watchdog_protocol(fault):
+    w = _q5wd()
+    selected, header, result = _q5wd_frames()
+    body = b"+0\n+1\n"
+    full = header + body + result
+    assert w.C.parse(w._receipt(selected, _q5wd_facts(), full, b""))["offline_replay_complete"]
+    mutation = {
+        "empty": b"",
+        "no_header": body + result,
+        "wrong_source": b"@" + b"0" * 64 + b" 2\n" + body + result,
+        "zero": header[:-2] + b"0\n" + result,
+        "too_many": header[:-2] + b"8193\n" + body + result,
+        "gap": header + b"+1\n" + result,
+        "duplicate": header + b"+0\n" + body + result,
+        "torn": header + b"+0\n+",
+        "after_failure": header + b"+0!failure\n+1\n" + result,
+        "double_failure": header + b"+0!earlier\n+1!later\n" + result,
+        "wrong_result": header + body + b"=2\n",
+        "no_result": header + body,
+        "after_result": full + b"+2\n",
+        "unterminated": full[:-1],
+        "early_result": header + result,
+        "leading_zero": header + b"+00\n+1\n" + result,
+        "refused": header + body + b"!2 coverage\n" + result,
+        "early_error": b"?invalid_input\n" + full,
+        "bad_index": header + body + b"!3 bad\n" + result,
+        "wrong_record": header + body + b"=1 " + b"3" * 64 + b"\n",
+    }[fault]
+    saved = w.C.parse(w._receipt(selected, _q5wd_facts(), mutation, b""))
+    assert not saved["offline_replay_complete"] and saved["trace"]["protocol_error"]
+    if fault == "double_failure":
+        assert saved["trace"]["first_observed_failure"] == {"seq": 0, "code": "earlier"}
+
+
+@pytest.mark.parametrize("update", [dict(exit_code=1), dict(exit_code=-9), dict(observation_ns=30000000000),
+                                    dict(stop="io_error"), dict(stop="interrupted"), dict(sources_unchanged=False),
+                                    dict(cleanup_errors=["close"]), dict(exit_code=None, cleanup_errors=["not_reaped"]),
+                                    dict(cleanup_ns=5000000000, cleanup_errors=["cleanup_deadline"])])
+def test_containment_entry_native_watchdog_no_promotion_from_terminal_marker(update):
+    w = _q5wd()
+    selected, header, result = _q5wd_frames()
+    saved = w.C.parse(w._receipt(selected, _q5wd_facts(**update), header + b"+0\n+1\n" + result, b""))
+    assert not saved["offline_replay_complete"] and saved["trace"]["result_exit"] == 0
+
+
+def _q5wd_substitute(monkeypatch, body):
+    w = _q5wd()
+    seen = []
+
+    def inert(command, **kwargs):
+        assert command[:4] == [sys.executable, "-I", "-B", str(ROOT / w.worker.WORKER)]
+        assert kwargs["stdin"] == subprocess.DEVNULL and kwargs["close_fds"]
+        child = REAL_POPEN([sys.executable, "-I", "-B", "-c", "import os,time,sys\n" + body], **kwargs)
+        seen.append(child)
+        return child
+
+    monkeypatch.setattr(w.subprocess, "Popen", inert)
+    return seen
+
+
+@pytest.mark.parametrize("fault", ["stalled", "late_exit", "closed_streams", "partial", "crash", "stderr",
+                                    "flood", "stderr_flood", "no_pidfd", "cancelled"])
+def test_containment_entry_native_watchdog_owned_child_faults(fault, monkeypatch, tmp_path):
+    w = _q5wd()
+    _, header, result = _q5wd_frames()
+    early = header + b"+0!earlier_failure\n+"
+    full = header + b"+0\n+1\n" + result
+    stalled = "time.sleep(60)"
+    body = {
+        "stalled": f"os.write(1, {early!r})\n" + stalled,
+        "late_exit": f"os.write(1, {full!r})\n" + stalled,
+        "closed_streams": "os.close(1)\nos.close(2)\n" + stalled,
+        "partial": f"os.write(1, {early!r})",
+        "crash": f"os.write(1, {full!r})\nsys.exit(7)",
+        "stderr": f"os.write(1, {full!r})\nos.write(2, b'x')",
+        "flood": "sys.stdout.buffer.write(b'x' * 65537)",
+        "stderr_flood": "sys.stderr.buffer.write(b'x' * 4097)",
+        "no_pidfd": stalled,
+        "cancelled": stalled,
+    }[fault]
+    seen = _q5wd_substitute(monkeypatch, body)
+    if fault == "no_pidfd":
+        def unavailable(pid):
+            assert seen[0].pid == pid
+            raise OSError("pidfd unavailable")
+        monkeypatch.setattr(w.os, "pidfd_open", unavailable)
+    if fault == "cancelled":
+        def cancel(*args):
+            raise KeyboardInterrupt
+        monkeypatch.setattr(w, "_drain", cancel)
+    monkeypatch.setattr(w, "OBS_NS", 1000000000)
+    args = dict(packet_dir=tmp_path / "packet", request_dir=tmp_path / "request",
+                output_dir=tmp_path / "journal", **_q5wd_pins())
+    raw = w.record(**args)
+    assert w.verify(**args, receipt_sha256=_cec_sha(raw)) == raw
+    assert len(seen) == 1
+    child = seen[0]
+    assert child.stdout.closed and child.stderr.closed
+    with pytest.raises(ChildProcessError):
+        os.waitpid(child.pid, os.WNOHANG)
+    saved = w.C.parse(raw)
+    facts, trace = saved["facts"], saved["trace"]
+    assert not saved["offline_replay_complete"] and not facts["cleanup_errors"]
+    if fault in ("stalled", "late_exit", "closed_streams"):
+        assert facts["stop"] == "deadline" and facts["exit_code"] == -9
+        assert facts["observation_ns"] >= w.OBS_NS
+    if fault in ("stalled", "partial"):
+        assert trace["consumed"] == 1 and trace["first_observed_failure"]["code"] == "earlier_failure"
+        assert (args["output_dir"] / "progress.bin").read_bytes() == early
+    if fault == "late_exit":
+        assert trace["result_exit"] == 0
+    if fault in ("flood", "stderr_flood"):
+        name = "stdout" if fault == "flood" else "stderr"
+        assert facts["stop"] == name + "_limit"
+        assert saved["progress" if name == "stdout" else name]["size_bytes"] == w.C.LIMITS[name + "_bytes"]
+    if fault in ("no_pidfd", "cancelled"):
+        assert facts["stop"] == ("io_error" if fault == "no_pidfd" else "interrupted")
+        assert child.returncode == -9
+
+
+def test_containment_entry_native_watchdog_create_only_and_source_drift(tmp_path, monkeypatch):
+    w = _q5wd()
+    initial, header, result = _q5wd_frames()
+    tail = header + b"+0\n+1\n" + result
+    _q5wd_substitute(monkeypatch, f"os.write(1, {tail!r})")
+    changed = dict(initial, sources=[])
+    values = iter([initial, changed, initial, initial])
+    monkeypatch.setattr(w.worker, "selection", lambda **kwargs: next(values))
+    out = tmp_path / "journal"
+    args = dict(packet_dir=tmp_path, request_dir=tmp_path, output_dir=out, **_q5wd_pins())
+    raw = w.record(**args)
+    saved = w.C.parse(raw)
+    assert not saved["offline_replay_complete"] and not saved["facts"]["sources_unchanged"]
+    with pytest.raises((ValueError, OSError)):
+        w.record(**args)
+    assert (out / "receipt.json").read_bytes() == raw
+
+
+def test_containment_entry_native_watchdog_preflight(tmp_path, monkeypatch):
+    w = _q5wd()
+    monkeypatch.setattr(w.subprocess, "Popen", lambda *a, **k: pytest.fail("unexpected launch"))
+    args = dict(packet_dir=tmp_path, request_dir=tmp_path, output_dir=tmp_path / "new", **_q5wd_pins())
+    for change in (dict(observer_pid=True), dict(record_sha256="ABC"), dict(request_dir=tmp_path / ".."),
+                   dict(packet_dir=tmp_path / ".." / "packet")):
+        with pytest.raises(ValueError):
+            w.record(**dict(args, **change))
+    assert not args["output_dir"].exists()
+
+
+def test_containment_entry_native_watchdog_cleanup_debt_preserves_first_failure(monkeypatch):
+    w = _q5wd()
+    selected, header, _ = _q5wd_frames()
+    proc = SimpleNamespace(pid=99, stdout=io.BytesIO(), stderr=io.BytesIO(), returncode=None)
+    calls = []
+
+    def denied(fd, sig):
+        calls.append((fd, sig))
+        raise PermissionError
+
+    with monkeypatch.context() as patch:
+        patch.setattr(w.signal, "pidfd_send_signal", denied)
+        patch.setattr(w.os, "close", lambda fd: calls.append(("close", fd)))
+        patch.setattr(w.os, "waitpid", lambda *args: pytest.fail("wait after deadline"))
+        errors = w._cleanup(proc, 197, True, 0)
+    assert calls == [(197, w.signal.SIGKILL), ("close", 197)]
+    assert errors == ["signal", "not_reaped"]
+    facts = _q5wd_facts(stop="deadline", observation_ns=w.OBS_NS, exit_code=None, cleanup_ns=w.CLEAN_NS,
+                        cleanup_errors=errors + ["cleanup_deadline"])
+    saved = w.C.parse(w._receipt(selected, facts, header + b"+0!first_error\n", b""))
+    assert not saved["offline_replay_complete"]
+    assert saved["trace"]["first_observed_failure"] == {"seq": 0, "code": "first_error"}
+    assert saved["facts"]["cleanup_errors"] == ["signal", "not_reaped", "cleanup_deadline"]
+
+
+def test_containment_entry_native_watchdog_cancellation_restores_handlers():
+    w = _q5wd()
+    signals = (w.signal.SIGINT, w.signal.SIGTERM)
+    before = [w.signal.getsignal(sig) for sig in signals]
+    with w._cancellation() as cancelled:
+        assert not cancelled()
+        for sig in signals:
+            w.signal.getsignal(sig)(sig, None)
+            assert cancelled()
+    assert before == [w.signal.getsignal(sig) for sig in signals]
+
+
+def test_containment_entry_native_watchdog_complete_event_budget():
+    w = _q5wd()
+    selected, header, result = _q5wd_frames()
+    total = w.C.LIMITS["events"]
+    lines = b"".join(f"+{i}\n".encode() for i in range(total))
+    raw = header[:-2] + str(total).encode() + b"\n" + lines + result
+    assert len(raw) < w.C.LIMITS["stdout_bytes"]
+    parsed = w._transcript(raw, selected)
+    assert parsed["consumed"] == total and parsed["result_exit"] == 0

@@ -128,6 +128,7 @@ do not qualify a host or authorize the proposed observation.
 
 - [B2 scripted containment-entry task-control core](compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_v0.md) — **Current implementation: scripted control and independent replay; native collection closed.** Reconstruct the accepted startup-helper bytes and fixed input packet, interpret raw authored L/R/T events, preserve incomplete outcomes, and independently check the bound event/output files. Full host, mapping, namespace, mount, descriptor and monitor-park qualification remain separate obligations; a complete scripted control record is not an accepted native containment observation.
 
+- [B2 offline replay watchdog](compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_NATIVE_v0.md#11-watchdog-for-offline-loopback-replay) — Supervise the authored loopback reader for 30 s, retain the received event prefix and first failure, and check worker cleanup separately. Native qualification remains open.
 - [B2 loopback replay](compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_NATIVE_v0.md#10-strict-authored-loopback-replay) — The offline companion checks 15 paired calls for `lo` against the selected bubblewrap and glibc sources, including descriptor reuse, credentials, address and link requests and both kernel replies. Authored controls only. Native collection remains closed.
 - [B2 native-entry development core](compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_NATIVE_v0.md) — **Implemented authored transition subset, seven raw snapshot interpreters and independent packet replay.** Binds snapshots to consumed held stops and checks a joint L/R/T development checkpoint plus cleanup. The selected ELF/argument witness now requires two complete 41-call capability-drop passes and consistent paired credentials. Build authentication, original native collection, complete source/host qualification and B2 remain open; `metric_pass=null` and `authority_effect=none`.
 - [B2 containment startup helper and task guard](compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_STARTUP_v0.md) — **Implemented source contract and exact guard bytes; native qualification pending.** Add a freestanding helper with sealed-input checks, a parent-loss boundary, an exact release token and a fixed launcher exec; independently check the closed source/qualification contract. The 34-instruction guard permits two declared clone shapes while the future observer must enforce roles, order, count and pointer identity. Compile-only inspection and synthetic cases establish no executed-helper provenance, host qualification, native observation or B2 completion.
@@ -854,6 +855,11 @@ Read these documents in this order:
   support, typed dependency-cycle evaluation and full coverage/disposition logic
   remain separate. `requested_checks_complete = false`,
   `accepted_as_semantic_support = false`; `authority_effect = none`.
+- [Anchor Integrity v0.1 WP2L — local capture of a fixed format check](ANCHOR_INTEGRITY_v0_1_WP2L_FIXED_FORMAT_CAPTURE.md)
+  ([PR #3134](https://github.com/HKati/pulse-release-gates-0.1/pull/3134)) records the exit code,
+  stdout and stderr bytes, elapsed time and termination state of one local run
+  of the pinned WP2K checker. Scope is `format_only`. The capture grants no
+  release authority. `accepted_as_execution_evidence=false`, `authority_effect=none`.
 - Language Relation Measurement v0:
   [LRM-01 contract](PULSEMECH_LANGUAGE_RELATION_MEASUREMENT_v0_CONTRACT.md) and
   [LRM-01–LRM-06 development plan](PULSEMECH_LANGUAGE_RELATION_MEASUREMENT_v0_PLAN.md).
@@ -1519,13 +1525,17 @@ index update neither predeclares that closure nor performs a new proof execution
   current assertion that no later run exists. A completed capture remains
   unattested and creates no further execution permission or release authority.
 - Paradoxon PD-SM-02-W1 native-run preservation:
-  [Preservation PR #2984](https://github.com/HKati/pulse-release-gates-0.1/pull/2984)
-  **Open preservation PR as of 2026-11-04; outside the inspected main snapshot.**
-  Proposes preservation of actual run `41852641211/1`, its original capture,
-  separate source-bound replay and bounded review. Reviewed PR head:
-  `d23ed1b02c69df4fd51878067e93f381a8b5e11d`. Its evidence files are not yet
-  merged into main; capture completion does not establish external acquisition
-  authenticity, native-witness correspondence or release authority.
+  **Preserved and assessed on `main`.** [PR #2984](https://github.com/HKati/pulse-release-gates-0.1/pull/2984)
+  merged on 2026-11-04 (UTC) with the [native execution record for run `41852641211/1`](experiments/PD_SM_02_W1_NATIVE_EXECUTION_41852641211_v0.md),
+  the original capture and a separate source-bound replay.
+  [PR #2997](https://github.com/HKati/pulse-release-gates-0.1/pull/2997) merged on 2026-11-08 (UTC)
+  with the [relation and provenance assessment](experiments/PD_SM_02_W1_RELATION_AND_PROVENANCE_ASSESSMENT_v0.md).
+  The assessment leaves the runner image discrepancy unresolved. Preservation
+  and internal replay do not independently authenticate acquisition, establish
+  native-witness correspondence or grant release authority. `authority_effect=none`.
+  **Historical snapshot.** At the 2026-11-04 navigation checkpoint, #2984 was
+  still open and its evidence files were outside the inspected `main` snapshot.
+  The bounded review covered PR head `d23ed1b02c69df4fd51878067e93f381a8b5e11d`.
 - [PULSE_paradox_field_v0_walkthrough.md](PULSE_paradox_field_v0_walkthrough.md) — Reading `paradox_field_v0`.
 - [Pulse_paradox_edges_v0_status.md](Pulse_paradox_edges_v0_status.md) — Status and roadmap for `paradox_edges_v0.jsonl`.
 - [paradox_edges_case_studies.md](paradox_edges_case_studies.md) — Fixture and non-fixture case studies.
