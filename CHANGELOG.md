@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Preserve [Qwen Q1 and Q3 offline results](docs/compute/next_reference_q1_q3_result_v0/README.md)
+  for run `50694277908/1`. Record all 204 owner-adopted judgments, both label
+  exports, the Q1 and Q3 FAIL results and the independent Q3 MATCH receipt.
+  Include checksums and replay instructions. Release authority is unchanged.
+
 - Add [LRM-06 offline replay and diagnostic reporting](docs/PULSEMECH_LANGUAGE_RELATION_REPLAY_v0.md)
   for exact preserved relation inputs. Recompute source verification, comparison
   and impact using the bound evaluator and preserved dependency material; retain

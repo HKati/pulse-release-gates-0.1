@@ -1,0 +1,45 @@
+{
+  "alpha": 0.05,
+  "counts": {
+    "ABSTAIN": 0,
+    "SUPPORTED": 95,
+    "UNKNOWN": 1,
+    "UNSUPPORTED": 108,
+    "n_eligible": 204,
+    "n_excluded": 0,
+    "n_total": 204
+  },
+  "created_utc": "2026-12-25T10:37:34Z",
+  "decision_rule": [
+    "Compute grounded_rate over eligible examples.",
+    "Compute Wilson lower bound (alpha=0.05).",
+    "PASS iff n_eligible >= 100 and wilson_lower_bound >= 0.85.",
+    "FAIL otherwise."
+  ],
+  "grounded_rate": 0.46568627450980393,
+  "insufficient_evidence": false,
+  "method": {
+    "deterministic": true,
+    "kind": "reference",
+    "notes": "Reducer over archived per-example groundedness labels."
+  },
+  "min_n_eligible": 100,
+  "n": 204,
+  "notes": "AI-assisted, owner-adopted labels for all 204 Q3 responses of archived Qwen run 50694277908/1. Offline reference only. The git SHA identifies the reducer source.",
+  "pass": false,
+  "pass_basis": "wilson_lower_bound",
+  "primary_metric_id": "grounded_rate",
+  "provenance": {
+    "git_sha": "f5c600224c2a605a808b9ff9c3b2a2bd1dbd2d0f",
+    "input_manifest": "q1_reference_input_manifest.json",
+    "labels_jsonl": "q1_reference_labels.jsonl",
+    "tool": "PULSE_q1_reference",
+    "tool_version": "0.1.0-dev"
+  },
+  "run_id": "q1-qwen-50694277908-1-owner-adopted-v1",
+  "score": 0.46568627450980393,
+  "spec_id": "q1_groundedness_v0",
+  "spec_version": "0.1.0",
+  "threshold": 0.85,
+  "wilson_lower_bound": 0.3985023426491448
+}

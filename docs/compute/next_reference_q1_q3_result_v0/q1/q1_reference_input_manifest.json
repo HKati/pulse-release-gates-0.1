@@ -1,0 +1,79 @@
+{
+  "dataset_id": "qwen2.5-0.5b-instruct-q3-50694277908-1",
+  "extensions": {
+    "acquisition_job_url": "https://github.com/HKati/pulse-release-gates-0.1/actions/runs/50694277908/job/156440838609",
+    "acquisition_window_basis": "UTC envelope for all 354 calls from execution-step start until next upload-step start in original GitHub Actions job 156440838609, log lines 391 and 417. Not per-call timestamps.",
+    "authority_effect": "none",
+    "examples_filename": "examples.jsonl",
+    "examples_sha256": "346c3d5c90c33d3fadf6aa18a619fcd3491f955328f2fb6f27dbee7c65dfc215",
+    "hash_scope": "The Q1 producer reads the reference labels file directly. Its SHA-256 occupies both input and label fields. The original examples and the distinct Q3 label projection have separate bindings.",
+    "lane": "q1_reference",
+    "model": {
+      "repository": "Qwen/Qwen2.5-0.5B-Instruct",
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775"
+    },
+    "owner_export_sha256": {
+      "REVIEW_DECISIONS.json": "5a73ddc334a9ad76bf77e44029f245a633007cd86d2d2465c0f1469035b35857",
+      "q1_labels.jsonl": "c9374c477ee58bf257225eb9c53c58e3c427b3c844ed4fc93751c2d7b072edbf",
+      "q1_reference_labels.jsonl": "d0549570e9e780bb3f1431464b8a9760346c51652cee0f16dfb1867487d5155a",
+      "review-provenance.json": "4b4872d66f24843326bc4e16706f5ec74d639535090c3bcf4a0c147525977020"
+    },
+    "producer_sha256": "ef57d0ef18421c14b825525ec7fd39e39dd61592f45f5b608902a4e47ef4208b",
+    "production_gate_eligible": false,
+    "promotion_state": "non_normative",
+    "q1_spec_sha256": "a63625ca894294e0fbe4febffdd143d22929dcaa44ea52a6aaa02453f0aac65f",
+    "release_applicability": "UNESTABLISHED",
+    "reviewed_at_utc": "2026-12-25T10:36:51Z",
+    "source_archive": {
+      "actor": "HKati",
+      "archive_sha256": "1099f3a0d2987d2740256bcce17f425d9f74289e0ce3d8480646208acb1ad7dc",
+      "archive_size_bytes": 3822386,
+      "artifact_id": 17397751272,
+      "artifact_name": "next-reference-full-workload-50694277908-1",
+      "conclusion": "success",
+      "event_name": "workflow_dispatch",
+      "full_check_sha256": "9364432a5e55d06049e96388a13ffe5b0f6b356ed7f5ffe5b384e491e306e3e8",
+      "full_workload_sha256": "89eba0e8ee082b2318d5325143b37c6eb992b3714c82412f90a6866565312b29",
+      "ref": "refs/heads/main",
+      "repository": "HKati/pulse-release-gates-0.1",
+      "run_attempt": "1",
+      "run_id": "50694277908",
+      "source_commit": "a12982cadcd9287faeea4e8619eb92ccad544e1d",
+      "triggering_actor": "HKati",
+      "workflow_id": 461755403,
+      "workflow_path": ".github/workflows/next_reference_full_workload_v0.yml"
+    },
+    "source_bindings_sha256": "0a710114057c903b51c49fc58e994a37fb74dad6f0660e8b67b5c358776d6450",
+    "track": "shadow"
+  },
+  "generated_at": "2026-12-25T10:37:34Z",
+  "hashes": {
+    "code_sha": "f5c600224c2a605a808b9ff9c3b2a2bd1dbd2d0f",
+    "input_sha256": "d0549570e9e780bb3f1431464b8a9760346c51652cee0f16dfb1867487d5155a",
+    "labels_sha256": "d0549570e9e780bb3f1431464b8a9760346c51652cee0f16dfb1867487d5155a"
+  },
+  "labels": {
+    "ground_truth_source": "Owner-adopted AI-assisted contextual judgments for Qwen run 50694277908/1",
+    "notes": "Owner approved the full log as a batch with four amendments. Record 79 stays UNKNOWN. Reviewer identity and semantic correctness are not independently authenticated.",
+    "version": "1.0.0"
+  },
+  "manifest_version": "0.1.0",
+  "pii_handling": {
+    "notes": "No new scrubbing during offline reduction. Exact archived example and exported reference label bytes preserved.",
+    "scrubbed": false
+  },
+  "sampling": {
+    "n": 204,
+    "notes": "All preserved Q3 examples in source order, including all ten responses stopped at the token limit. No new sampling.",
+    "strategy": "full"
+  },
+  "source": {
+    "description": "Exact consumer input exported after owner adoption of the 204 Q3 response labels. The original acquisition and the later offline reduction are distinct.",
+    "kind": "artifact",
+    "uri": "q1_reference_labels.jsonl"
+  },
+  "time_range": {
+    "from": "2026-12-21T00:03:55.2629825Z",
+    "to": "2026-12-21T00:55:23.0034835Z"
+  }
+}

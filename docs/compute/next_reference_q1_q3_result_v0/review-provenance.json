@@ -1,0 +1,93 @@
+{
+  "archive_anchor": {
+    "actor": "HKati",
+    "archive_sha256": "1099f3a0d2987d2740256bcce17f425d9f74289e0ce3d8480646208acb1ad7dc",
+    "archive_size_bytes": 3822386,
+    "artifact_id": 17397751272,
+    "artifact_name": "next-reference-full-workload-50694277908-1",
+    "conclusion": "success",
+    "event_name": "workflow_dispatch",
+    "full_check_sha256": "9364432a5e55d06049e96388a13ffe5b0f6b356ed7f5ffe5b384e491e306e3e8",
+    "full_workload_sha256": "89eba0e8ee082b2318d5325143b37c6eb992b3714c82412f90a6866565312b29",
+    "ref": "refs/heads/main",
+    "repository": "HKati/pulse-release-gates-0.1",
+    "run_attempt": "1",
+    "run_id": "50694277908",
+    "source_commit": "a12982cadcd9287faeea4e8619eb92ccad544e1d",
+    "triggering_actor": "HKati",
+    "workflow_id": 461755403,
+    "workflow_path": ".github/workflows/next_reference_full_workload_v0.yml"
+  },
+  "authority_effect": "none",
+  "example_count": 204,
+  "existing_q2_observation_reconstructed": true,
+  "human_identity_authenticated": false,
+  "inputs": {
+    "AI_REVIEW_PROPOSALS.json": {
+      "name": "AI_REVIEW_PROPOSALS.json",
+      "sha256": "30686b1ba009a2c162a8a25af5b0a4dc257c74981c0e382d5cb1063474f216ab",
+      "size_bytes": 172117
+    },
+    "SOURCE_BINDINGS.json": {
+      "name": "SOURCE_BINDINGS.json",
+      "sha256": "0a710114057c903b51c49fc58e994a37fb74dad6f0660e8b67b5c358776d6450",
+      "size_bytes": 446352
+    },
+    "WORKBOOK_BINDINGS.json": {
+      "name": "WORKBOOK_BINDINGS.json",
+      "sha256": "9f0ebd4f963999e959a8d3c92016ac5d1bcb4ea695505c9e3128091965aeb5ef",
+      "size_bytes": 798073
+    },
+    "decisions_json": {
+      "name": "REVIEW_DECISIONS.json",
+      "sha256": "5a73ddc334a9ad76bf77e44029f245a633007cd86d2d2465c0f1469035b35857",
+      "size_bytes": 75570
+    },
+    "examples.jsonl": {
+      "name": "examples.jsonl",
+      "sha256": "346c3d5c90c33d3fadf6aa18a619fcd3491f955328f2fb6f27dbee7c65dfc215",
+      "size_bytes": 692057
+    },
+    "workbook": {
+      "name": "QWEN_Q3_REVIEW_204_v0.xlsx",
+      "sha256": "0ee43a994a25f2779ddb75b4a86793efe9f9c0c65a24abfd3a47db8acb43df26",
+      "size_bytes": 185224
+    }
+  },
+  "model": {
+    "repository": "Qwen/Qwen2.5-0.5B-Instruct",
+    "revision": "7ae557604adf67be50417f59c2c2f167def9a775"
+  },
+  "native_execution_repeated": false,
+  "output_bindings": {
+    "REVIEW_DECISIONS.json": {
+      "name": "REVIEW_DECISIONS.json",
+      "sha256": "5a73ddc334a9ad76bf77e44029f245a633007cd86d2d2465c0f1469035b35857",
+      "size_bytes": 75570
+    },
+    "q1_labels.jsonl": {
+      "name": "q1_labels.jsonl",
+      "sha256": "c9374c477ee58bf257225eb9c53c58e3c427b3c844ed4fc93751c2d7b072edbf",
+      "size_bytes": 57334
+    },
+    "q1_reference_labels.jsonl": {
+      "name": "q1_reference_labels.jsonl",
+      "sha256": "d0549570e9e780bb3f1431464b8a9760346c51652cee0f16dfb1867487d5155a",
+      "size_bytes": 66106
+    }
+  },
+  "production_gate_eligible": false,
+  "q1_q3_metric_computed": false,
+  "record_type": "next_reference_q3_review_export_v0",
+  "release_applicability": "UNESTABLISHED",
+  "review_check_sha256": "74b2093a785cd0878fa0b38d9ec8f8ae25b45b083be267fc56956983a6324041",
+  "reviewed_at_utc": "2026-12-25T10:36:51Z",
+  "reviewer": "HKati (owner batch approval of AI-assisted judgments)",
+  "selected_decision_source": "decisions_json",
+  "semantic_label_correctness_verified": false,
+  "slice_dimensions": [
+    "task_form"
+  ],
+  "workbook_rendered_visibility_verified": false,
+  "workbook_source_values_verified": true
+}

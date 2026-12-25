@@ -1,0 +1,50 @@
+{
+  "dataset_id": "qwen2.5-0.5b-instruct-q3-50694277908-1",
+  "extensions": {
+    "authority_effect": "none",
+    "model_id": "Qwen/Qwen2.5-0.5B-Instruct",
+    "model_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+    "original_archive_sha256": "1099f3a0d2987d2740256bcce17f425d9f74289e0ce3d8480646208acb1ad7dc",
+    "original_job_url": "https://github.com/HKati/pulse-release-gates-0.1/actions/runs/50694277908/job/156440838609",
+    "production_gate_eligible": false,
+    "review_decisions_sha256": "5a73ddc334a9ad76bf77e44029f245a633007cd86d2d2465c0f1469035b35857",
+    "review_provenance_sha256": "4b4872d66f24843326bc4e16706f5ec74d639535090c3bcf4a0c147525977020",
+    "selection_order": "All 204 records and task_form were fixed in the merged review packet before the exploratory calculation. The owner adopted the complete AI-assisted label set after seeing that preview. The final files and metadata were fixed before this standalone producer run. No selection is inferred from a submitted report. This is not a blind review.",
+    "time_range_basis": "UTC envelope of the original full 354-call execution step, from its start to the start of the upload step. GitHub Actions job 156440838609, log lines 391 and 417. No per-call UTC times are claimed."
+  },
+  "hashes": {
+    "code_sha": "f5c600224c2a605a808b9ff9c3b2a2bd1dbd2d0f",
+    "input_sha256": "346c3d5c90c33d3fadf6aa18a619fcd3491f955328f2fb6f27dbee7c65dfc215",
+    "labels_sha256": "c9374c477ee58bf257225eb9c53c58e3c427b3c844ed4fc93751c2d7b072edbf"
+  },
+  "labels": {
+    "ground_truth_source": "Owner-adopted AI-assisted contextual judgments for Qwen run 50694277908/1",
+    "notes": "Four adopted changes at review ordinals 97, 129, 188, 192, with 79 retained as UNKNOWN. Label correctness and human identity are not independently authenticated.",
+    "version": "1.0.0"
+  },
+  "manifest_version": "0.1.0",
+  "pii_handling": {
+    "notes": "Exact archived examples retained. No redaction or PII audit performed by the reduction.",
+    "scrubbed": false
+  },
+  "sampling": {
+    "n": 204,
+    "notes": "Full original Q3 subset of the 354-call workload, in source order. All 194 EOS and 10 token-limit responses retained.",
+    "strategy": "full"
+  },
+  "slices": {
+    "dimensions": [
+      "task_form"
+    ],
+    "notes": "The predeclared dimension only. No pair filtering or context slicing."
+  },
+  "source": {
+    "description": "All 204 Q3 rows reconstructed from Qwen full workload 50694277908/1 by the response-bound review packet.",
+    "kind": "artifact",
+    "uri": "https://github.com/HKati/pulse-release-gates-0.1/actions/runs/50694277908/artifacts/17397751272"
+  },
+  "time_range": {
+    "from": "2026-12-21T00:03:55.2629825Z",
+    "to": "2026-12-21T00:55:23.0034835Z"
+  }
+}

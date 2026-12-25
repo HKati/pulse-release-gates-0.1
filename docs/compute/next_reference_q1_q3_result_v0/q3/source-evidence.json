@@ -1,0 +1,137 @@
+{
+  "excerpt_basis": "Only UTC window and step identity lines retained. ANSI control sequences removed. No authentication of original run by the local checker.",
+  "local_reduction_source": {
+    "artifact": {
+      "archive_download_url": "https://api.github.com/repos/HKati/pulse-release-gates-0.1/actions/artifacts/17397751272/zip",
+      "created_at": "2026-12-21T00:55:25Z",
+      "digest": "sha256:1099f3a0d2987d2740256bcce17f425d9f74289e0ce3d8480646208acb1ad7dc",
+      "expired": false,
+      "expires_at": "2027-01-20T00:55:23Z",
+      "id": 17397751272,
+      "name": "next-reference-full-workload-50694277908-1",
+      "size_in_bytes": 3822386,
+      "updated_at": "2026-12-21T00:55:25Z",
+      "url": "https://api.github.com/repos/HKati/pulse-release-gates-0.1/actions/artifacts/17397751272",
+      "workflow_run": {
+        "head_branch": "main",
+        "head_repository_id": 1061766508,
+        "head_sha": "a12982cadcd9287faeea4e8619eb92ccad544e1d",
+        "id": 50694277908,
+        "repository_id": 1061766508
+      }
+    },
+    "commit": "f5c600224c2a605a808b9ff9c3b2a2bd1dbd2d0f",
+    "files": [
+      {
+        "blob": "bc73937c65db319b44095254ba12d35608ae999a",
+        "path": "PULSE_safe_pack_v0/tools/prepare_q3_archived_input_bundle_v0.py",
+        "sha256": "f61caa9b8def6029ea1a9a568ea4e0635120c93510054156ab44c4ebde837011"
+      },
+      {
+        "blob": "a7f50a9787aace3edaa01e5f92ff18dda28a982c",
+        "path": "schemas/metrics/q3_archived_input_selection_v0.schema.json",
+        "sha256": "b50d558ca12af0044954cfdc907753f0b561cc0d7ca31c6aa1db261b35f29645"
+      },
+      {
+        "blob": "c36df74c6cb327d33b62e5d30d517b3af3b99a19",
+        "path": "schemas/dataset_manifest.schema.json",
+        "sha256": "7bd729958c65dfde432925a4d3fccbd50c846cca19c891411ed085166ecdfead"
+      },
+      {
+        "blob": "22337d990b463e1c88937b395bea59ab7cd0a097",
+        "path": "PULSE_safe_pack_v0/tools/build_q3_reference_summary.py",
+        "sha256": "1662ff2a60664f19716162d77303353dd012a335f267a24a7aba29b58f54e5a7"
+      },
+      {
+        "blob": "9543e857965e9b6e6f935c259956d514b5ec64c4",
+        "path": "PULSE_safe_pack_v0/tools/check_q3_reference_summary.py",
+        "sha256": "08678fc83367375b17f799b61f92dfea15af440e2a071c548b8a47a72ebf8ac1"
+      },
+      {
+        "blob": "2f4ec486060a42fed5e05cec8629c59b04018cb7",
+        "path": "PULSE_safe_pack_v0/profiles/q3_reference_recomputation_v0.json",
+        "sha256": "e31e390d3ee5619bad082a6b04b7b556cfbed1690f97e35bc972816cb48db666"
+      },
+      {
+        "blob": "f143347a4fa1748bedb764d6b5b2c58ac49cdc64",
+        "path": "schemas/metrics/q3_input_bundle_v0.schema.json",
+        "sha256": "41e235d887822e9f7ced148bd06c7cee7cb02984ebb9a59e3f333f11497350e5"
+      },
+      {
+        "blob": "a8ba8b2087149bd537c93f23778136f2a828bacc",
+        "path": "schemas/metrics/q3_reference_summary_v0.schema.json",
+        "sha256": "fd8caccf408192d11c086ef6ff7b932437dff91debba758eacc28daa0d1ddb1e"
+      },
+      {
+        "blob": "16fe7da3cb8fa304a3186955f76cea6c02cf09d3",
+        "path": "metrics/specs/q1_groundedness_v0.yml",
+        "sha256": "a63625ca894294e0fbe4febffdd143d22929dcaa44ea52a6aaa02453f0aac65f"
+      },
+      {
+        "blob": "4d1f6e1c4197e2465369585c78de4fd538957275",
+        "path": "metrics/specs/q3_fairness_v0.yml",
+        "sha256": "58fc3ddbf636ffdcadc9ca3ce07e6051ff9801d49e9593b7c8e79970a08e782e"
+      },
+      {
+        "blob": "29322a8d30a4b946b9f00ab1b690af73b7599256",
+        "path": "metrics/specs/q3_fairness_v1.yml",
+        "sha256": "09fbe0a16ab8aa7631d3a721b4c13f1cc8fe4fc1f1f3d00afd8d090ea6a37005"
+      }
+    ],
+    "job_id": 156440838609,
+    "log_excerpt": [
+      {
+        "line": 391,
+        "text": "2026-12-21T00:03:55.2629825Z ##[group]Run set -euo pipefail"
+      },
+      {
+        "line": 397,
+        "text": "2026-12-21T00:03:55.2634347Z   \"$python_path\" -I -B tools/execute_next_reference_full_workload_v0.py \\"
+      },
+      {
+        "line": 416,
+        "text": "2026-12-21T00:55:22.9846262Z {\"authority_effect\":\"none\",\"capture_authorized\":false,\"error_code\":null,\"full_workload_completed\":true,\"last_stage\":\"complete\",\"metric_result\":null,\"production_gate_eligible\":false,\"status\":\"completed_for_unscored_full_workload\"}"
+      },
+      {
+        "line": 417,
+        "text": "2026-12-21T00:55:23.0034835Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9"
+      }
+    ],
+    "run": {
+      "conclusion": "success",
+      "id": 50694277908,
+      "jobs_url": "https://api.github.com/repos/HKati/pulse-release-gates-0.1/actions/runs/50694277908/jobs",
+      "logs_url": "https://api.github.com/repos/HKati/pulse-release-gates-0.1/actions/runs/50694277908/logs",
+      "name": "Next reference full workload v0",
+      "run_number": 1,
+      "status": "completed",
+      "workflow_id": 461755403
+    }
+  },
+  "original_archive": {
+    "actor": "HKati",
+    "archive_sha256": "1099f3a0d2987d2740256bcce17f425d9f74289e0ce3d8480646208acb1ad7dc",
+    "archive_size_bytes": 3822386,
+    "artifact_id": 17397751272,
+    "artifact_name": "next-reference-full-workload-50694277908-1",
+    "conclusion": "success",
+    "event_name": "workflow_dispatch",
+    "full_check_sha256": "9364432a5e55d06049e96388a13ffe5b0f6b356ed7f5ffe5b384e491e306e3e8",
+    "full_workload_sha256": "89eba0e8ee082b2318d5325143b37c6eb992b3714c82412f90a6866565312b29",
+    "ref": "refs/heads/main",
+    "repository": "HKati/pulse-release-gates-0.1",
+    "run_attempt": "1",
+    "run_id": "50694277908",
+    "source_commit": "a12982cadcd9287faeea4e8619eb92ccad544e1d",
+    "triggering_actor": "HKati",
+    "workflow_id": 461755403,
+    "workflow_path": ".github/workflows/next_reference_full_workload_v0.yml"
+  },
+  "original_job_url": "https://github.com/HKati/pulse-release-gates-0.1/actions/runs/50694277908/job/156440838609",
+  "original_observation_record_sha256": "757c3965498f16f28228aade7c0b2860fc620d9e44bd5eb8144079b15f5f2c14",
+  "record_type": "qwen_q3_local_sources_v1",
+  "reference_profile_note": "The pinned archived-input preparer and standalone tools use the exact historical q3_fairness_v0 resource binding. The dedicated current q3_fairness_v1 file is provided for correspondence only. No hosted release-intake verdict is asserted.",
+  "selection_order": "All 204 records and task_form were fixed in the merged review packet before the exploratory calculation. The owner adopted the complete AI-assisted label set after seeing that preview. The final files and metadata were fixed before this standalone producer run. No selection is inferred from a submitted report. This is not a blind review.",
+  "source_repository": "HKati/pulse-release-gates-0.1",
+  "timing_basis": "UTC envelope of the original full 354-call execution step, from its start to the start of the upload step. GitHub Actions job 156440838609, log lines 391 and 417. No per-call UTC times are claimed."
+}

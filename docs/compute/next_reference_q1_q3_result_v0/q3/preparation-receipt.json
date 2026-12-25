@@ -1,0 +1,18 @@
+{
+  "claims": {
+    "authority_effect": "none",
+    "current_run_evidence": false,
+    "full_q3_semantics_verified": false,
+    "label_correctness": "not_verified",
+    "metric_evaluated": false,
+    "policy_activation": false,
+    "production_gate_eligible": false,
+    "selection_origin_authenticated": false,
+    "slice_metadata_correctness": "not_verified",
+    "source_authentication": "not_established"
+  },
+  "preparation_manifest_sha256": "e966dae0d70fb44dc7c4b60846451a6b88bd95ba7d73fb0332e1be0066b5adeb",
+  "preparation_result": "PREPARED",
+  "record_type": "q3_input_preparation_receipt_v0",
+  "selection_sha256": "9818920ef4e51e75eaedcb7ea715ba9c9f7afa9af2fffeee9859be9ed1ca54d4"
+}

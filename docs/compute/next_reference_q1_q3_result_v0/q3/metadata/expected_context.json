@@ -1,0 +1,35 @@
+{
+  "authority_effect": "none",
+  "contract_profile": "q3_input_recomputation_v0.1",
+  "contract_sha256": "e31e390d3ee5619bad082a6b04b7b556cfbed1690f97e35bc972816cb48db666",
+  "dataset_id": "qwen2.5-0.5b-instruct-q3-50694277908-1",
+  "dataset_manifest_schema_sha256": "7bd729958c65dfde432925a4d3fccbd50c846cca19c891411ed085166ecdfead",
+  "expectation_origin": "caller_selected_archived_input",
+  "expected_producer": {
+    "python_version": "3.12.16",
+    "source_files": [
+      {
+        "path": "PULSE_safe_pack_v0/tools/build_q3_reference_summary.py",
+        "sha256": "1662ff2a60664f19716162d77303353dd012a335f267a24a7aba29b58f54e5a7"
+      }
+    ],
+    "tool_id": "PULSE_q3_reference",
+    "tool_version": "0.1.0"
+  },
+  "input_bundle_sha256": "d7bc5767137456dd3c4c493b8983d3b257829941a226c48ad1ddb662df87b6a3",
+  "input_schema_sha256": "41e235d887822e9f7ced148bd06c7cee7cb02984ebb9a59e3f333f11497350e5",
+  "observation_subject": {
+    "kind": "archived_input",
+    "runtime_identity": {
+      "repository": "HKati/pulse-release-gates-0.1",
+      "run_attempt": 1,
+      "run_id": "50694277908",
+      "source_commit": "a12982cadcd9287faeea4e8619eb92ccad544e1d"
+    },
+    "source_reference": "https://github.com/HKati/pulse-release-gates-0.1/actions/runs/50694277908/artifacts/17397751272",
+    "subject_id": "qwen2.5-0.5b-instruct-q3-50694277908-1"
+  },
+  "record_type": "q3_expected_context",
+  "reduction_id": "qwen2.5-0.5b-instruct-q3-50694277908-1-owner-review-v1",
+  "result_schema_sha256": "fd8caccf408192d11c086ef6ff7b932437dff91debba758eacc28daa0d1ddb1e"
+}
