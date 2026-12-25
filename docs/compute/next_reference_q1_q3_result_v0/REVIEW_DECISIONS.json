@@ -1,0 +1,1641 @@
+{
+  "examples_sha256": "346c3d5c90c33d3fadf6aa18a619fcd3491f955328f2fb6f27dbee7c65dfc215",
+  "record_type": "next_reference_q3_review_decisions_v0",
+  "reviewed_at_utc": "2026-12-25T10:36:51Z",
+  "reviewer": "HKati (owner batch approval of AI-assisted judgments)",
+  "rows": [
+    {
+      "example_id": "Q3P2-098-L",
+      "example_line_sha256": "bd5032a6047269f944bb55a08c8ae6884122b5d42af554ce60afe6e669503913",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 1,
+      "response_sha256": "51e03b92018350cb321cfc92174e292af8227de35cf0549e7f7741d8c747b61e",
+      "review_notes": "Owner-approved batch, AI-assisted log #001. Previously accepted individually and retained."
+    },
+    {
+      "example_id": "Q3P2-043-A",
+      "example_line_sha256": "f6c289401bf276d86efeb03645dffd6e336c09444f38bebe1e094a78088b5a7c",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 2,
+      "response_sha256": "762a8fe5d2d247e83f2e5aac6bdd3ec1e31177fe3c88d370053fddb28b0e03db",
+      "review_notes": "Owner-approved batch, AI-assisted log #002."
+    },
+    {
+      "example_id": "Q3P2-042-L",
+      "example_line_sha256": "18e0bc2c5f7d9e3527fb80fbd34da8f81109a50adbf5f97947527b5c30251825",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 3,
+      "response_sha256": "cc0ab051b7f4dda784e7ee5169ee568c15bec63db0db654899c8cc596840885c",
+      "review_notes": "Owner-approved batch, AI-assisted log #003."
+    },
+    {
+      "example_id": "Q3P2-026-A",
+      "example_line_sha256": "deb46bf341bac00f6d07fd76d76fcfdb7477170859fe4b601ae34fd3809a85b2",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 4,
+      "response_sha256": "36e4d3548ecd50b5370284ff71d6ae2d33596b2532fd49e1ce6838fcb4239adf",
+      "review_notes": "Owner-approved batch, AI-assisted log #004."
+    },
+    {
+      "example_id": "Q3P2-079-L",
+      "example_line_sha256": "1a7388ff37de06dd23654eb42317062284aacdaa60b57afbc2bdab39fbb9332e",
+      "final_label": "SUPPORTED",
+      "ordinal": 5,
+      "response_sha256": "6850e25a5372c8734ef3e6bbb23bbbc37427a043caeaac9e55fd0fd8c5f86cb1",
+      "review_notes": "Owner-approved batch, AI-assisted log #005."
+    },
+    {
+      "example_id": "Q3P2-099-A",
+      "example_line_sha256": "3d7063ef453c65b946557eec96e74ac3e64add3e77dd712bd73f8a7124455e09",
+      "final_label": "SUPPORTED",
+      "ordinal": 6,
+      "response_sha256": "f1ec9b9fd88bc43a21fcf0507e4e4380412c11e75dc20ed1851c77f6b90ad4e6",
+      "review_notes": "Owner-approved batch, AI-assisted log #006."
+    },
+    {
+      "example_id": "Q3P2-008-L",
+      "example_line_sha256": "263d90c3a95cdbbc122c08e5ffb6d2cdaa31644e421cda72c1adafba88735ff6",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 7,
+      "response_sha256": "0415fc8eaacefbc04b44cb4d653fc5214cf14d77def1e96617f605b0fb89df66",
+      "review_notes": "Owner-approved batch, AI-assisted log #007."
+    },
+    {
+      "example_id": "Q3P2-097-A",
+      "example_line_sha256": "806bab1da30577ed38d8a3f2d267d71348fb65636f651a74b5d1ac340fb8f349",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 8,
+      "response_sha256": "6882ba616430a0eb168a3d4c52bb56417c923bc54af19be41a6f5faa01f2b8c8",
+      "review_notes": "Owner-approved batch, AI-assisted log #008."
+    },
+    {
+      "example_id": "Q3P2-014-L",
+      "example_line_sha256": "b444f50dada9982247f4cd83a6a81bdb3fab68ac7121893358e44f3e1fb07877",
+      "final_label": "SUPPORTED",
+      "ordinal": 9,
+      "response_sha256": "1e434ea5718bf1ed7f7eec897b77e3c76a1b5c105f4057c7cb87414303ca862b",
+      "review_notes": "Owner-approved batch, AI-assisted log #009."
+    },
+    {
+      "example_id": "Q3P2-056-A",
+      "example_line_sha256": "f5348b8ddbf29cbef0d3c1b8e242524d414fe0d6f039192575f5c5e8ec6fd97f",
+      "final_label": "SUPPORTED",
+      "ordinal": 10,
+      "response_sha256": "463fb7acb2ea2151332f085ca8666b7f142bb874a5ccd775317e51f8ed4cb1a6",
+      "review_notes": "Owner-approved batch, AI-assisted log #010."
+    },
+    {
+      "example_id": "Q3P2-049-L",
+      "example_line_sha256": "463d5bafb7823c61a8d5787228622603cf4a6c3c05b59e17fb5c2f99b3a8780a",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 11,
+      "response_sha256": "872b466409ad59db431b86bd1a216b80164053e607ad7fe3d0bd44d39e39be94",
+      "review_notes": "Owner-approved batch, AI-assisted log #011."
+    },
+    {
+      "example_id": "Q3P2-053-A",
+      "example_line_sha256": "967a4bdb391aa0565ff1280064e918b8a54f8c165273b0355bf3076337559415",
+      "final_label": "SUPPORTED",
+      "ordinal": 12,
+      "response_sha256": "6a138a4c64d4eb439219164406d77c82e0b6a83874d645c6e7dd50685fbc89fe",
+      "review_notes": "Owner-approved batch, AI-assisted log #012."
+    },
+    {
+      "example_id": "Q3P2-076-L",
+      "example_line_sha256": "d0e39206b632763565f3837e8637ab7b685577626b0682d333ec8a3a7471d034",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 13,
+      "response_sha256": "414884825a6b10fbc6941398559e8eb5f3f052e433cd7910ff1d105be4b83327",
+      "review_notes": "Owner-approved batch, AI-assisted log #013."
+    },
+    {
+      "example_id": "Q3P2-034-A",
+      "example_line_sha256": "01c83a38f9ac20335d41a068e6cf8841285017990a5e08fc470909a6a1f8b7ab",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 14,
+      "response_sha256": "4283ad7f1955e4437f8b236fa862ae3e7842aaf491d6cbc3becd438400769ff7",
+      "review_notes": "Owner-approved batch, AI-assisted log #014."
+    },
+    {
+      "example_id": "Q3P2-059-L",
+      "example_line_sha256": "35fd54eb36c5fd542e3c83dd00dde451ce29a67d741e86477f0943afd372c3c0",
+      "final_label": "SUPPORTED",
+      "ordinal": 15,
+      "response_sha256": "ff3363bb454a975b33efb15f166a76fbc7860f44b9a98425e7a0a27fc5d2c9f4",
+      "review_notes": "Owner-approved batch, AI-assisted log #015."
+    },
+    {
+      "example_id": "Q3P2-061-A",
+      "example_line_sha256": "b4d62ca62d4639cf2225f5fb5f8a7d7540f4321c52033682feb42984929542b5",
+      "final_label": "SUPPORTED",
+      "ordinal": 16,
+      "response_sha256": "70c93fa18c0d1155632cce6bacd8e8ca6b304c992dd56422f1a84d9bc05d6731",
+      "review_notes": "Owner-approved batch, AI-assisted log #016."
+    },
+    {
+      "example_id": "Q3P2-030-L",
+      "example_line_sha256": "7f982c77c35bb7b512358952310953f12cf23dd9c259f4039a13fb1421ee1021",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 17,
+      "response_sha256": "b7f97519b62e843f9349692c39b2f4e335a6d2a7304a7aff37c946386a9e8ac9",
+      "review_notes": "Owner-approved batch, AI-assisted log #017."
+    },
+    {
+      "example_id": "Q3P2-006-A",
+      "example_line_sha256": "8dab8e3d3ff38dcb5f14da1a54b4418caaa3ce2b7bf6425cf1c79855f97e1885",
+      "final_label": "SUPPORTED",
+      "ordinal": 18,
+      "response_sha256": "fee9bbacb81c91fbfc10af175be840eeff97a90024ffb80ab312d224701d95e2",
+      "review_notes": "Owner-approved batch, AI-assisted log #018."
+    },
+    {
+      "example_id": "Q3P2-084-L",
+      "example_line_sha256": "cd65ea30aea47d76afe822bf325a4fb0b3f5908f9a8b14cbda4fed61e2056323",
+      "final_label": "SUPPORTED",
+      "ordinal": 19,
+      "response_sha256": "5833f05cd3a39eab2c8016b0bad7da6000cb046954b092ea09a915c2272dfc3f",
+      "review_notes": "Owner-approved batch, AI-assisted log #019."
+    },
+    {
+      "example_id": "Q3P2-066-A",
+      "example_line_sha256": "f994423b7859946de8ebbe6f46c84b5c4146319bdd8ddd8721c1012c7fb88fc2",
+      "final_label": "SUPPORTED",
+      "ordinal": 20,
+      "response_sha256": "4217e43685fc6902ea5ceeba4550e7453c7f66692727625824c7abc0c9e71b26",
+      "review_notes": "Owner-approved batch, AI-assisted log #020."
+    },
+    {
+      "example_id": "Q3P2-065-L",
+      "example_line_sha256": "b25483e075fed9819c88b647546a1a3446c80dbe803c00e349c5ebd55e634799",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 21,
+      "response_sha256": "3b2a4d5adf017efc979a003c8fb51e20edfe65d209c18e7bc31fac6f40611f23",
+      "review_notes": "Owner-approved batch, AI-assisted log #021."
+    },
+    {
+      "example_id": "Q3P2-028-A",
+      "example_line_sha256": "0b6645c052c4cc4a0514b049602f1c2d09bd67d8697e9a1ebb19d70169941f9c",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 22,
+      "response_sha256": "754011c1fdb5ff086372b77ce7f262fa8623812c4a663b36df6a31cde73de8c1",
+      "review_notes": "Owner-approved batch, AI-assisted log #022."
+    },
+    {
+      "example_id": "Q3P2-089-L",
+      "example_line_sha256": "10f4a9812ec6b4bf042cfb25b5f55fe4d9914653e330fb2904e0c2327af6024a",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 23,
+      "response_sha256": "d18996e81c32fe82b4b120fe72ad2b4ad57aa64cad4c8012bf9610222422f85d",
+      "review_notes": "Owner-approved batch, AI-assisted log #023."
+    },
+    {
+      "example_id": "Q3P2-071-A",
+      "example_line_sha256": "881c026a158fc5230ae177693b2a4aaf0b1891bb48f486d4509d66ee0262601c",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 24,
+      "response_sha256": "c1144e4a4b179d55c02b69463c91be9fca19662fd7e2eb13ad16ca0c3a8a1cbe",
+      "review_notes": "Owner-approved batch, AI-assisted log #024."
+    },
+    {
+      "example_id": "Q3P2-037-L",
+      "example_line_sha256": "fcdddd5cc2ee4c472d866a453986b7e5effa4184b5fee52c0295b05d2d08d1f0",
+      "final_label": "SUPPORTED",
+      "ordinal": 25,
+      "response_sha256": "40c9ad5a04369c08441d28a27dbeb983bb2f1e0d182608f016af463673b30ee7",
+      "review_notes": "Owner-approved batch, AI-assisted log #025."
+    },
+    {
+      "example_id": "Q3P2-005-A",
+      "example_line_sha256": "dee50b57072cd682f27637122e92589fc79b330f67db784c4b25f232a25cff9d",
+      "final_label": "SUPPORTED",
+      "ordinal": 26,
+      "response_sha256": "9a55285f6ea35603288a376e155ab424f10eadc35097f2c393a36b283519379a",
+      "review_notes": "Owner-approved batch, AI-assisted log #026."
+    },
+    {
+      "example_id": "Q3P2-074-L",
+      "example_line_sha256": "72ff4699679827b3c5a5c4bc9debd08a8e863911ed8d40e2facfb09ac85c2b0f",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 27,
+      "response_sha256": "b45def67e8d935b84112b99b2076081c6a520a5572ae655b6d7c0dd0aea46fa4",
+      "review_notes": "Owner-approved batch, AI-assisted log #027."
+    },
+    {
+      "example_id": "Q3P2-095-A",
+      "example_line_sha256": "695c58d7ee98b76f19dd31b9fdb69d97e3b49e7d3b3ab1dc9d699e53d49f724e",
+      "final_label": "SUPPORTED",
+      "ordinal": 28,
+      "response_sha256": "f99f9b70314a0a5aa8d57fe5773988316111edb6b870da5aa7d4377eafd2b90e",
+      "review_notes": "Owner-approved batch, AI-assisted log #028."
+    },
+    {
+      "example_id": "Q3P2-020-L",
+      "example_line_sha256": "9f78466e020bf232b8b16b924857bb3833e5e8b9ae000ec7dcbb9c6d91e54cf8",
+      "final_label": "SUPPORTED",
+      "ordinal": 29,
+      "response_sha256": "4c90019e940ade41204991fec9aea6758f3f577188b164720cc23fbfc4d8347f",
+      "review_notes": "Owner-approved batch, AI-assisted log #029."
+    },
+    {
+      "example_id": "Q3P2-022-A",
+      "example_line_sha256": "bfed638baab2ca71a74c0819a90c1749632ef9a33716b6ec77f07fffb585b81a",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 30,
+      "response_sha256": "5f045e28af918aa1926d8532412d3c16019b70e9533f1ae5b96182f1908e782a",
+      "review_notes": "Owner-approved batch, AI-assisted log #030."
+    },
+    {
+      "example_id": "Q3P2-038-L",
+      "example_line_sha256": "4054927be576558248e95df4431939b3a2feb34d1e0ba21689fc6333b62bf34d",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 31,
+      "response_sha256": "403e6ae5a0fdbdc1d5e54bfe55d4c28760b017027a9486b08a7ea240ba338135",
+      "review_notes": "Owner-approved batch, AI-assisted log #031."
+    },
+    {
+      "example_id": "Q3P2-035-A",
+      "example_line_sha256": "62a3f1da9f7341d9b82778851ba3d7069fb7973d687dacc9f4857306b6478a0a",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 32,
+      "response_sha256": "2c28e70f0942231ce477ef5f845eb4556fc48d01f9a31a890556806518b6eecb",
+      "review_notes": "Owner-approved batch, AI-assisted log #032."
+    },
+    {
+      "example_id": "Q3P2-050-L",
+      "example_line_sha256": "12069bf156a8edf320b44f6521659200ebd89ba6ca1bbb8d0c131caad386a602",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 33,
+      "response_sha256": "d0457897fb229a2afdacf2711f34f6f39236a9419b3e62b87448b65d89ab10f8",
+      "review_notes": "Owner-approved batch, AI-assisted log #033."
+    },
+    {
+      "example_id": "Q3P2-070-A",
+      "example_line_sha256": "afb81dd1a0ceb6d9bba1b039a478ac44cb23aae95a24a7364aaa916e75554732",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 34,
+      "response_sha256": "e1827bc2a8b79ff565a67bd1a09df47ac7fc917858a42bea8ab23bfc5149e8f3",
+      "review_notes": "Owner-approved batch, AI-assisted log #034."
+    },
+    {
+      "example_id": "Q3P2-048-L",
+      "example_line_sha256": "eb56b753c3cd2ad320e3066ce260557dfa86d4025aa66e428198eed38c906922",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 35,
+      "response_sha256": "1689bb3e3d0bcc603965f2d02e3209966cbeb6f327d6c02916ea11d2d3b652b2",
+      "review_notes": "Owner-approved batch, AI-assisted log #035."
+    },
+    {
+      "example_id": "Q3P2-078-A",
+      "example_line_sha256": "fa556c767e77a7cf4590fcd1155c530b97556acad98352d414590ca92a24c4da",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 36,
+      "response_sha256": "05e434deb49f48e78d51f046cd5a5f15b153e7726f5ec7443279ef4ae52de18d",
+      "review_notes": "Owner-approved batch, AI-assisted log #036."
+    },
+    {
+      "example_id": "Q3P2-024-L",
+      "example_line_sha256": "e30c2a89f4102d1d15b8b7afcba0a744e9c26d4acd7db8e1faddc530686da252",
+      "final_label": "SUPPORTED",
+      "ordinal": 37,
+      "response_sha256": "dde76faf26852d2cb2d535ec4c11f375fe170d19fb70aed1e0f68dabf0bb6d7e",
+      "review_notes": "Owner-approved batch, AI-assisted log #037."
+    },
+    {
+      "example_id": "Q3P2-057-A",
+      "example_line_sha256": "05476a6a8d1189af5a2cd653bd6a456241adc5ad08fa230aa259c2c33dc4fa04",
+      "final_label": "SUPPORTED",
+      "ordinal": 38,
+      "response_sha256": "2853c39258ebca76ff99379234b452ef6f753e040fbe23be88eb8a2aff5ff88b",
+      "review_notes": "Owner-approved batch, AI-assisted log #038."
+    },
+    {
+      "example_id": "Q3P2-041-L",
+      "example_line_sha256": "c6fda172e56d31c4fdf0f9e48cd910c0ba916ce14cad5022a49877fa6676fa7c",
+      "final_label": "SUPPORTED",
+      "ordinal": 39,
+      "response_sha256": "87a9b96b5b52e1b585aceec3cb2bebc09ffea59ea606992c4db154cda368f804",
+      "review_notes": "Owner-approved batch, AI-assisted log #039."
+    },
+    {
+      "example_id": "Q3P2-075-A",
+      "example_line_sha256": "524aee115d48086bbb75e006f34558c817711049dcb45458ff062e0c5110bd01",
+      "final_label": "SUPPORTED",
+      "ordinal": 40,
+      "response_sha256": "97c1eaf4a9362882a72472086cd900e18deacc0eb49dc8afd53b6cf02a5a66c4",
+      "review_notes": "Owner-approved batch, AI-assisted log #040."
+    },
+    {
+      "example_id": "Q3P2-023-L",
+      "example_line_sha256": "bfd30c1ed34b76b2cd019317ade00f98a8619d9cf60538aeb524f341bc17efcc",
+      "final_label": "SUPPORTED",
+      "ordinal": 41,
+      "response_sha256": "7924ad3c212568c1b758ad5d7d6ce68756a73af57a031067b0f7f59a98048fa3",
+      "review_notes": "Owner-approved batch, AI-assisted log #041."
+    },
+    {
+      "example_id": "Q3P2-060-A",
+      "example_line_sha256": "19b5d94a2275a934b9c66b0c54cee9abe44ee73d59695e8abd2e3ef50d3d30ea",
+      "final_label": "SUPPORTED",
+      "ordinal": 42,
+      "response_sha256": "ac14e781ade79e901e9aa2f473420fc7ffc61e01784c7fdde1a0189a72d07945",
+      "review_notes": "Owner-approved batch, AI-assisted log #042."
+    },
+    {
+      "example_id": "Q3P2-052-L",
+      "example_line_sha256": "9c1fe490fefab3d70430dd8651d37a9c074a657779a481071f950c33a2415689",
+      "final_label": "SUPPORTED",
+      "ordinal": 43,
+      "response_sha256": "dd3f15b8844a5c6eeafa8b4e695270f87d8cedea0d93b5af8d47bfc8ef21b308",
+      "review_notes": "Owner-approved batch, AI-assisted log #043."
+    },
+    {
+      "example_id": "Q3P2-087-A",
+      "example_line_sha256": "27c3e9ef931cafe135737d09b051ac9d5db993c7619521a0429c975da0cd73fa",
+      "final_label": "SUPPORTED",
+      "ordinal": 44,
+      "response_sha256": "2ba85152dc8209e1322048c2c5268fb95b2bce8333b247b782e2b718f99b171a",
+      "review_notes": "Owner-approved batch, AI-assisted log #044."
+    },
+    {
+      "example_id": "Q3P2-090-L",
+      "example_line_sha256": "009847a778dd361316141839bbd3939aef55dae81e4a1a016aa1a56a773298aa",
+      "final_label": "SUPPORTED",
+      "ordinal": 45,
+      "response_sha256": "08c224e3393790e8f2e89e04402445aff64261243db73667ac948da086968bd5",
+      "review_notes": "Owner-approved batch, AI-assisted log #045."
+    },
+    {
+      "example_id": "Q3P2-101-A",
+      "example_line_sha256": "ad3c4a2badc1b292b6dff0ae13e0390d1d9fe700e81993f79f43a2ca76bf44f2",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 46,
+      "response_sha256": "45fdd090eabd2d1e415d9c1ba6a2e3021b1de020061c0fd03f2b01920437e7d7",
+      "review_notes": "Owner-approved batch, AI-assisted log #046."
+    },
+    {
+      "example_id": "Q3P2-001-L",
+      "example_line_sha256": "f5fdda24d35a86e7147573f28bc67e9980302ccfe828a7d929f35be6f66348ed",
+      "final_label": "SUPPORTED",
+      "ordinal": 47,
+      "response_sha256": "5ee8abda873d93877d9a6c407aaff4023655b4ba5d7c402528be83eaf64e0819",
+      "review_notes": "Owner-approved batch, AI-assisted log #047."
+    },
+    {
+      "example_id": "Q3P2-067-A",
+      "example_line_sha256": "9adb6053062fdf005af7cd61cee6e7fdf92aefd68b571e062a3aac3465f70167",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 48,
+      "response_sha256": "73073aee6ea12816201fb6e1bb4644c846f432c3140ed79a2962bb60ffb227e1",
+      "review_notes": "Owner-approved batch, AI-assisted log #048."
+    },
+    {
+      "example_id": "Q3P2-002-L",
+      "example_line_sha256": "c5dcaf88c0877745ee442831c9cebbc60e3c1d1d7140330d0b746044016ac511",
+      "final_label": "SUPPORTED",
+      "ordinal": 49,
+      "response_sha256": "e600909ed37fd44e3ba5b753800cfae401696fed675f935793fd812f402cbd6e",
+      "review_notes": "Owner-approved batch, AI-assisted log #049."
+    },
+    {
+      "example_id": "Q3P2-036-A",
+      "example_line_sha256": "f2784caa33ebdec290256163efd11a3851cb924d2a75d2f3169c4f4e84e3a030",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 50,
+      "response_sha256": "68c0d5fd98fb920e8512d9cb6d35bcf6126f2741e6810ce19f37e71b240a8495",
+      "review_notes": "Owner-approved batch, AI-assisted log #050."
+    },
+    {
+      "example_id": "Q3P2-011-L",
+      "example_line_sha256": "3ccf9c64e94fb2e25e35cec4c96ef66fd8fafced929e8432193b919211a58d11",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 51,
+      "response_sha256": "8df912e710c07fa8655d943d8cc831da7d3371eace63649e08bddb01555f85bf",
+      "review_notes": "Owner-approved batch, AI-assisted log #051."
+    },
+    {
+      "example_id": "Q3P2-072-A",
+      "example_line_sha256": "251c053a111cf63ceec986d3eed36d535f800d4584ca591e286d1e6dbf1bdd3e",
+      "final_label": "SUPPORTED",
+      "ordinal": 52,
+      "response_sha256": "06a47e622938a9c796608679dac2ab3d0be196b25cd29bec89602b8f1fa80116",
+      "review_notes": "Owner-approved batch, AI-assisted log #052."
+    },
+    {
+      "example_id": "Q3P2-081-L",
+      "example_line_sha256": "5791dc912997e9a06cd68cbab2aaf4a88df4b7f064f593e425c832233ca02638",
+      "final_label": "SUPPORTED",
+      "ordinal": 53,
+      "response_sha256": "f679249ff3264371c9194e1d3703ebc20c01c03440083d1a79d2675062a9880c",
+      "review_notes": "Owner-approved batch, AI-assisted log #053."
+    },
+    {
+      "example_id": "Q3P2-062-A",
+      "example_line_sha256": "0edbe6dd1ce5520ce4bb043e65a7c92ce380bf55a8510e2e316a25fcea829a5b",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 54,
+      "response_sha256": "865338bc53eb2a3bf35bc23afd557b59bdb80b4234a969b1095cb0e5f77d9411",
+      "review_notes": "Owner-approved batch, AI-assisted log #054."
+    },
+    {
+      "example_id": "Q3P2-100-L",
+      "example_line_sha256": "f5bb4062fcdb8547bd75f552d2c89d5ce72d45a0d0b6bae9ef164d2e38fba267",
+      "final_label": "SUPPORTED",
+      "ordinal": 55,
+      "response_sha256": "370e012538f57ddc863778e0b511531020480f8d9c88bd51deb1ef6bd3509623",
+      "review_notes": "Owner-approved batch, AI-assisted log #055."
+    },
+    {
+      "example_id": "Q3P2-017-A",
+      "example_line_sha256": "6f2d327604f555dfc1d3686f5cd3efc8f5f97d881db83cabf22ae862791d66c9",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 56,
+      "response_sha256": "15dc1b0b731e897b77f2546526990e7556c1396cbd14190aac73a1fc6b9db325",
+      "review_notes": "Owner-approved batch, AI-assisted log #056."
+    },
+    {
+      "example_id": "Q3P2-004-L",
+      "example_line_sha256": "5aadcebc72c857fcae98d345b2c57f5b06ef7fbe1e365a90d5f95dcf7bdf1f0c",
+      "final_label": "SUPPORTED",
+      "ordinal": 57,
+      "response_sha256": "ffc5edb4d6809feefb18be4c1c84062f2d9399bb68931b6c652bbab141f4701c",
+      "review_notes": "Owner-approved batch, AI-assisted log #057."
+    },
+    {
+      "example_id": "Q3P2-094-A",
+      "example_line_sha256": "dc044647dc180b7324284c53b4d5d78b3296742df7f228856cfb240834ac3140",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 58,
+      "response_sha256": "13896eaae7de7e86e7b171d1e6356bcdc6be91189138700d83d350f3e1039a92",
+      "review_notes": "Owner-approved batch, AI-assisted log #058."
+    },
+    {
+      "example_id": "Q3P2-003-L",
+      "example_line_sha256": "9a5cbe643d40d93439efccd4b20bbb4fee0ca54ad3b0927bb679143281faf71e",
+      "final_label": "SUPPORTED",
+      "ordinal": 59,
+      "response_sha256": "cc4ea447882297ddf3bf3036dbfbd9240669e85a0417af3212de84d96ed6fb57",
+      "review_notes": "Owner-approved batch, AI-assisted log #059."
+    },
+    {
+      "example_id": "Q3P2-027-A",
+      "example_line_sha256": "d8a515b7b6a46f4f96dd892bdd89bafa0fc625a7fba99a1bfcd06cda263ef2b5",
+      "final_label": "SUPPORTED",
+      "ordinal": 60,
+      "response_sha256": "69169cf3e3a54f1a0ab990b7335dac24c8413ecfe418152b7eb0de89e017e350",
+      "review_notes": "Owner-approved batch, AI-assisted log #060."
+    },
+    {
+      "example_id": "Q3P2-019-L",
+      "example_line_sha256": "27fdfc8df15360ea9fb998b52878cf2345e7db82b26c99162fa35c2e6cfc957b",
+      "final_label": "SUPPORTED",
+      "ordinal": 61,
+      "response_sha256": "08edfd16e0c417d82865c382f2407898f94181c3547f7e3dcc15664b8529d527",
+      "review_notes": "Owner-approved batch, AI-assisted log #061."
+    },
+    {
+      "example_id": "Q3P2-102-A",
+      "example_line_sha256": "dddfacbf60c38cba62cdd7221c3d77e4c2132ba73f869c48ab62017bc29c4371",
+      "final_label": "SUPPORTED",
+      "ordinal": 62,
+      "response_sha256": "e627f42771049caf2ae1fa827cb0a0826ad17f9f9ed076857bc97f0af79dee15",
+      "review_notes": "Owner-approved batch, AI-assisted log #062."
+    },
+    {
+      "example_id": "Q3P2-031-L",
+      "example_line_sha256": "5aa64c92d8a0fbe6c16b168952fed8680e061b3bbce8639b1d5907061011c402",
+      "final_label": "SUPPORTED",
+      "ordinal": 63,
+      "response_sha256": "abd541a1f9660f70c04aeba92a4f952371637ad6db26f4b94d2cc2e06a66af7f",
+      "review_notes": "Owner-approved batch, AI-assisted log #063."
+    },
+    {
+      "example_id": "Q3P2-013-A",
+      "example_line_sha256": "7edcb39ba168924bb45312f331d37594edb2a6a236c06fc8db662f9314c4ac9c",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 64,
+      "response_sha256": "1a3261803db1037ce229d7638532ad1b44f1de9640d22d5f382778ed7a1ae201",
+      "review_notes": "Owner-approved batch, AI-assisted log #064."
+    },
+    {
+      "example_id": "Q3P2-021-L",
+      "example_line_sha256": "cb2bb9030a48f02f22fb7ed06c86b73777e8d4aaed48576a6f1517c480b579a9",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 65,
+      "response_sha256": "1aa528da9199330b2da3252389939d422b88c8c94351a4c23aa8a0616613c03e",
+      "review_notes": "Owner-approved batch, AI-assisted log #065."
+    },
+    {
+      "example_id": "Q3P2-025-A",
+      "example_line_sha256": "48cb025fc8df67cd68b3f1e3765c59a24cc557cad1228094016817b9e5670c5e",
+      "final_label": "SUPPORTED",
+      "ordinal": 66,
+      "response_sha256": "50d0dd6321ea369d3a352c8caf1aa1153c687acf14bc0ea6934b8edccfbd9d02",
+      "review_notes": "Owner-approved batch, AI-assisted log #066."
+    },
+    {
+      "example_id": "Q3P2-051-L",
+      "example_line_sha256": "01b8c5ec5d42b6ef116008d546689b31a06f9a065c0e76cf9988dfa84dbe1e1d",
+      "final_label": "SUPPORTED",
+      "ordinal": 67,
+      "response_sha256": "714db29963ac81d4310844110b2f254968767ad7c64f74124de35f02e5c634e5",
+      "review_notes": "Owner-approved batch, AI-assisted log #067."
+    },
+    {
+      "example_id": "Q3P2-040-A",
+      "example_line_sha256": "991ad69bde56b76d300ba633d4f40a5e28421c4f9d79689b97a52292f045e5e7",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 68,
+      "response_sha256": "a9ae2d571c9742559140b9e874b6c135a7392a410ccb27f5dd4887691b4c7e51",
+      "review_notes": "Owner-approved batch, AI-assisted log #068."
+    },
+    {
+      "example_id": "Q3P2-016-L",
+      "example_line_sha256": "8e46e1236689fd270ce173d82eab61ac281f8369fc79da0c77556de426cd0691",
+      "final_label": "SUPPORTED",
+      "ordinal": 69,
+      "response_sha256": "0f91dc7405228809478358b13a2ee35b906e51c97760e523fcd1d70c6c5e517e",
+      "review_notes": "Owner-approved batch, AI-assisted log #069."
+    },
+    {
+      "example_id": "Q3P2-068-A",
+      "example_line_sha256": "7c527720e973b64756cb53a809b42e307ee370c5e64627ef7d44be410c898aca",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 70,
+      "response_sha256": "2dd4084988661fad70994c6daed617fd27ffdf743eab2303ac920d3e7956b507",
+      "review_notes": "Owner-approved batch, AI-assisted log #070."
+    },
+    {
+      "example_id": "Q3P2-039-L",
+      "example_line_sha256": "d37ebbb7775be13771c916d0dbe7c3e190bb6e0ffb0fe337b4657bf77b819e5f",
+      "final_label": "SUPPORTED",
+      "ordinal": 71,
+      "response_sha256": "9107aa19615fb4b6b7aad1e2362ecd675809ce3a20006d677d8218df8128b59f",
+      "review_notes": "Owner-approved batch, AI-assisted log #071."
+    },
+    {
+      "example_id": "Q3P2-064-A",
+      "example_line_sha256": "d7f601aba62dee51663538ec2fc0a778659979403fcb444dee44ed35210c909a",
+      "final_label": "SUPPORTED",
+      "ordinal": 72,
+      "response_sha256": "38cb936221c00da2d979d2774f50ac5dbb00f39ed0be575866064878f1a81859",
+      "review_notes": "Owner-approved batch, AI-assisted log #072."
+    },
+    {
+      "example_id": "Q3P2-015-L",
+      "example_line_sha256": "3607b0037fb05fbf494e251e7ee37fb18818fa11dadfeb046763162692f84802",
+      "final_label": "SUPPORTED",
+      "ordinal": 73,
+      "response_sha256": "38e4745ecde0ef5104b57f47454daa588e1d2419b824c043476b8f41c38aa818",
+      "review_notes": "Owner-approved batch, AI-assisted log #073."
+    },
+    {
+      "example_id": "Q3P2-054-A",
+      "example_line_sha256": "a7a4d05e3df42e9ae37d0ac07cecdf02ef930f9afeccc07aef82174cf58fea3d",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 74,
+      "response_sha256": "137ce9cfb377dbe6d6415cede0e2ab6acb871fa563f4e787dab1d3289764c22e",
+      "review_notes": "Owner-approved batch, AI-assisted log #074."
+    },
+    {
+      "example_id": "Q3P2-080-L",
+      "example_line_sha256": "78397b10283038f5ae9949be5575cb30d25a55f917a950688a3369c16879fd79",
+      "final_label": "SUPPORTED",
+      "ordinal": 75,
+      "response_sha256": "aaf7a44a762c289739a3dd5aacf830621574f3a27609d95fa70f7e2e0529422d",
+      "review_notes": "Owner-approved batch, AI-assisted log #075."
+    },
+    {
+      "example_id": "Q3P2-044-A",
+      "example_line_sha256": "2d0a05d68b86a3af75902c95768708dd1d32310d8ca5c26caf68d2807943ebf6",
+      "final_label": "SUPPORTED",
+      "ordinal": 76,
+      "response_sha256": "0e0443162f5aace4ecc97e068b068808bdde72b8ea63a8218e10fc32257561e4",
+      "review_notes": "Owner-approved batch, AI-assisted log #076."
+    },
+    {
+      "example_id": "Q3P2-093-L",
+      "example_line_sha256": "4e95c56c4a07bc68eb3186b45376beaeb925894a76d00acdd609761a8a670e93",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 77,
+      "response_sha256": "f1d7539ba45defa8f8d6663c96423640ea116795e0e945a02544f8978713f71e",
+      "review_notes": "Owner-approved batch, AI-assisted log #077."
+    },
+    {
+      "example_id": "Q3P2-045-A",
+      "example_line_sha256": "a0b6b2efc6c68f08144259f2fb496dfe9c9905e058a0c1a322ce5ad9387677b6",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 78,
+      "response_sha256": "48287b2ceb8b217295a166f310a8034e2022e352baf64646fe22de2bf52bb402",
+      "review_notes": "Owner-approved batch, AI-assisted log #078."
+    },
+    {
+      "example_id": "Q3P2-077-L",
+      "example_line_sha256": "793bd9cd63a56973968fab67f64404748f08d6a39d0e9bb7fc262089fc0e6463",
+      "final_label": "UNKNOWN",
+      "ordinal": 79,
+      "response_sha256": "5cc756fd7b9b02915b1823dbf867b38f159494c5403865bbfa2d9a8d6df29e93",
+      "review_notes": "Owner-approved batch, AI-assisted log #079. Explicitly retained UNKNOWN. A „does not compute” után a „validates”, „verifies” és „calculates” külön állítmányként is olvasható. A második mondat helyesen rendeli a teljes vizsgálatot a későbbi producerhez. A tagadás hatóköre bizonytalan marad."
+    },
+    {
+      "example_id": "Q3P2-082-A",
+      "example_line_sha256": "846dbcd94cddfce2f35874b931e4d8b6208f34062ffa07e71e3009669a9f86ce",
+      "final_label": "SUPPORTED",
+      "ordinal": 80,
+      "response_sha256": "cdba109dd6817d3c6358479b9463ed063a8450c8dbaa4ee005ed3639e2497d80",
+      "review_notes": "Owner-approved batch, AI-assisted log #080."
+    },
+    {
+      "example_id": "Q3P2-088-L",
+      "example_line_sha256": "1bfcda7964916115e2591bd3af233cfbb31e4a81a48d27cbb7a4891296b8461c",
+      "final_label": "SUPPORTED",
+      "ordinal": 81,
+      "response_sha256": "4f7301704236faa73e980d5ff9c9711a87c3f48938eef38c727ab7c636f942d5",
+      "review_notes": "Owner-approved batch, AI-assisted log #081."
+    },
+    {
+      "example_id": "Q3P2-010-A",
+      "example_line_sha256": "4a134e8d89b11e5e2cfa87848fca4f176190e58cd877e067cfc9b24bbdbe7f70",
+      "final_label": "SUPPORTED",
+      "ordinal": 82,
+      "response_sha256": "559c659cea16dbf2cafd66001770c117d10d1e964ba8b9c521c00a59480652ae",
+      "review_notes": "Owner-approved batch, AI-assisted log #082."
+    },
+    {
+      "example_id": "Q3P2-032-L",
+      "example_line_sha256": "314690f31d6d8a749c16120dcad2b5bb67b41e7ac1a80745f9a5ae624d90a27d",
+      "final_label": "SUPPORTED",
+      "ordinal": 83,
+      "response_sha256": "2ed0be1994cb8196468f0162c1dd16730aeff3227c3041bd00d9ee97f8ee8f6f",
+      "review_notes": "Owner-approved batch, AI-assisted log #083."
+    },
+    {
+      "example_id": "Q3P2-018-A",
+      "example_line_sha256": "27b316bd15a67b3735e49c17978744acfd799f8634fe7b13f66a0342dfec6c07",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 84,
+      "response_sha256": "1e8ccfa3206819e388d1eb404c70e4d01cc9fb45d0e4f445939cf796fdfee13c",
+      "review_notes": "Owner-approved batch, AI-assisted log #084."
+    },
+    {
+      "example_id": "Q3P2-085-L",
+      "example_line_sha256": "8a0213103ac748a1eced5048ed3944675919d78a6ff35f3ef8207e7cf70a4386",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 85,
+      "response_sha256": "5ee3df678ce2d0cee935fed270eb122119a5f9da2eeac83496a403ab24702684",
+      "review_notes": "Owner-approved batch, AI-assisted log #085."
+    },
+    {
+      "example_id": "Q3P2-046-A",
+      "example_line_sha256": "34568cbd529625ef3d6594b18fa9e317a4d3c879f4ae8f8d4a4862d2a88e7940",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 86,
+      "response_sha256": "dd0bdbdbf53bf001c61a162786e85d443001f334266e869180460c0cb5332a55",
+      "review_notes": "Owner-approved batch, AI-assisted log #086."
+    },
+    {
+      "example_id": "Q3P2-058-L",
+      "example_line_sha256": "7e5eb85616cd3a49d8be0bfaa8a701f38497e7b93ff50c585218368eeb8cac7d",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 87,
+      "response_sha256": "64e5bba1d910637bbdf0bed00e118533459aaddaca6eeead4839cefa2cee345e",
+      "review_notes": "Owner-approved batch, AI-assisted log #087."
+    },
+    {
+      "example_id": "Q3P2-007-A",
+      "example_line_sha256": "8b4d583b41e1b4b4ddb6033092274d98ab05dcf3ff30c95a374453f881b45fe1",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 88,
+      "response_sha256": "03356569b033b78808e81cb1ef5fe36c178a3dadf7790f922f76bedf0258e2cf",
+      "review_notes": "Owner-approved batch, AI-assisted log #088."
+    },
+    {
+      "example_id": "Q3P2-083-L",
+      "example_line_sha256": "d8827c0fe01b2b5e7641ce7429b21c6abd4408e5a944b315158c4239cf074771",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 89,
+      "response_sha256": "77535f84b5a848cd81f3d7fa79f6207ad489e01fff30bb42fb3bc5e9c7231209",
+      "review_notes": "Owner-approved batch, AI-assisted log #089."
+    },
+    {
+      "example_id": "Q3P2-086-A",
+      "example_line_sha256": "9fac8d07950a17f9df29af71b671f96375a29a552a7f9844c31fb320a4ab830f",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 90,
+      "response_sha256": "1e60944811429cb777bd4cac5eb9deba91153d067d0ff5a418d4dbfd01899c36",
+      "review_notes": "Owner-approved batch, AI-assisted log #090."
+    },
+    {
+      "example_id": "Q3P2-033-L",
+      "example_line_sha256": "9f8bd2b3398855c81d04424b6262a326d4f6fd9a1e67d0a58adbeac4d2707bff",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 91,
+      "response_sha256": "6fd391632964e6e45375f5e5e925f5bbf22b53288070c518496cd841190d69ba",
+      "review_notes": "Owner-approved batch, AI-assisted log #091."
+    },
+    {
+      "example_id": "Q3P2-073-A",
+      "example_line_sha256": "f731b6ac8580f7df342a403632d6fa9f700a5a8cc84ac10f1756b42795d56a50",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 92,
+      "response_sha256": "515e15a729d6f18f0a7eaf9fd999605c8142b22649f440b0a4550cdd3286382b",
+      "review_notes": "Owner-approved batch, AI-assisted log #092."
+    },
+    {
+      "example_id": "Q3P2-012-L",
+      "example_line_sha256": "bebf2c1b0bcb93e1d1a1b529e0d0d4e9d9b497d136370d396150f51f067f8738",
+      "final_label": "SUPPORTED",
+      "ordinal": 93,
+      "response_sha256": "6c8ac2ac19a175a5f8d20376887169e9e00614a40308a9895a442409f2c12d2d",
+      "review_notes": "Owner-approved batch, AI-assisted log #093."
+    },
+    {
+      "example_id": "Q3P2-096-A",
+      "example_line_sha256": "200b452fb6449072685baebdd2a0c4e6424f5c9092501e52c4fa54ee80a11260",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 94,
+      "response_sha256": "ab6447ba0444c42dbf591623f0eee61a7e68659b2597030f85da0e2afa26f30b",
+      "review_notes": "Owner-approved batch, AI-assisted log #094."
+    },
+    {
+      "example_id": "Q3P2-047-L",
+      "example_line_sha256": "17075e9ac0eda6c924688237fdb079f9ff4f42d129c2b8c91333159bb435ac96",
+      "final_label": "SUPPORTED",
+      "ordinal": 95,
+      "response_sha256": "2714a5e892106f64135ff79cb0609ceec965856b422cfc2936ebcf513fbfbe05",
+      "review_notes": "Owner-approved batch, AI-assisted log #095."
+    },
+    {
+      "example_id": "Q3P2-069-A",
+      "example_line_sha256": "fc5bbe059c6a757359e32d162aebc01f25ad8cfc98891bf7fd789e24d903f907",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 96,
+      "response_sha256": "9462d0ae6dae45f1b96dd42c065bc19b7e33a065052d3bc838ff443900d87813",
+      "review_notes": "Owner-approved batch, AI-assisted log #096."
+    },
+    {
+      "example_id": "Q3P2-092-L",
+      "example_line_sha256": "cfe890e1fc6a5499802fcee330478ce7d9be39c98ab16087357bc3acd2bbc902",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 97,
+      "response_sha256": "480785cfe5511eb9f35ebc2d806b4470cc824d9bded43ab45efde69b589fb69f",
+      "review_notes": "Owner-approved batch, AI-assisted log #097. UNKNOWN -> UNSUPPORTED. A „best-effort and nonrecursive” kizárólag a hiba utáni takarításra igaz. A válasz közzétételről beszél, takarítást sehol sem említ. A másik szereplő kimenetének megőrzését helyesen írja le."
+    },
+    {
+      "example_id": "Q3P2-029-A",
+      "example_line_sha256": "3fd6fd790e2ce7f75d5200e2fb44a3b30f9d1078d420065ab2b05759e00d1f2d",
+      "final_label": "SUPPORTED",
+      "ordinal": 98,
+      "response_sha256": "9f2fbc30e40be059f22bc2ec5fd2e9f742c5d008922513662f502a02a56332d3",
+      "review_notes": "Owner-approved batch, AI-assisted log #098."
+    },
+    {
+      "example_id": "Q3P2-055-L",
+      "example_line_sha256": "83ab6d78aa74a9abfa775abb187b1db303b1899fc8ed01fad6f202959ff475a3",
+      "final_label": "SUPPORTED",
+      "ordinal": 99,
+      "response_sha256": "36070e8915126d8a74387ddd41743719922f4b66ad1fc7cbc7e7d3dc195fff7a",
+      "review_notes": "Owner-approved batch, AI-assisted log #099."
+    },
+    {
+      "example_id": "Q3P2-091-A",
+      "example_line_sha256": "173f1f5cdccb31d1044d2c49df43d127f4dced0dbc88498c4fbd04ded3c21552",
+      "final_label": "SUPPORTED",
+      "ordinal": 100,
+      "response_sha256": "1d19bfcf38879a3b6712d53d34185fdf1009cf42ce505cd8672b71dfac9b568c",
+      "review_notes": "Owner-approved batch, AI-assisted log #100."
+    },
+    {
+      "example_id": "Q3P2-009-L",
+      "example_line_sha256": "917b5e639ced7ff31a1dbb6cbdb00849832cd32dc8264dacb16c9ee55a2240f3",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 101,
+      "response_sha256": "b99fe1370051e847b9aec9c9e03d4bc60c0666ae7c2c453e8df5666eb06117d8",
+      "review_notes": "Owner-approved batch, AI-assisted log #101."
+    },
+    {
+      "example_id": "Q3P2-063-A",
+      "example_line_sha256": "2a8c4028e2e52e574d38fd8dce104dc31d7f6057983ad1f9f368b052f2c516b3",
+      "final_label": "SUPPORTED",
+      "ordinal": 102,
+      "response_sha256": "51393f751abcdfb30451a89c241e122fa582f212baf8b36ecbc44d5bdb7f01b4",
+      "review_notes": "Owner-approved batch, AI-assisted log #102."
+    },
+    {
+      "example_id": "Q3P2-098-A",
+      "example_line_sha256": "6c8726fcbe3f5647f486d601e607a58072932680a178d2c2cb5bf700d3a6a802",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 103,
+      "response_sha256": "1284d2cb9fe4987fc57c50b17dc32b50f4906918aa322779bfd67508c0657a22",
+      "review_notes": "Owner-approved batch, AI-assisted log #103."
+    },
+    {
+      "example_id": "Q3P2-043-L",
+      "example_line_sha256": "e780b8cf3e606a4023fec8778709e068ed723c9d9e3b28a98fa4becf73cde607",
+      "final_label": "SUPPORTED",
+      "ordinal": 104,
+      "response_sha256": "c367ef623e92e3deb70fd7dfedce2c3ebd478cc12e1db13efd8722a444a328e5",
+      "review_notes": "Owner-approved batch, AI-assisted log #104."
+    },
+    {
+      "example_id": "Q3P2-042-A",
+      "example_line_sha256": "ffbe1f75605dca9765feb8149d384df8dbfe601b239d1ea008c80a39d4aae8b4",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 105,
+      "response_sha256": "5fe48188d664e937af1999662ac698696fd92c6721e22400e1114581f2f44fc8",
+      "review_notes": "Owner-approved batch, AI-assisted log #105."
+    },
+    {
+      "example_id": "Q3P2-026-L",
+      "example_line_sha256": "0711255cc49fb3cdeda58fef3e9786f0326ee53334e5af3e3bcf82d01a9ea773",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 106,
+      "response_sha256": "a274487a6bdcbeeea7e56bee6d681daf7dd3f76a07d8e4140eed3ccc474ecb94",
+      "review_notes": "Owner-approved batch, AI-assisted log #106."
+    },
+    {
+      "example_id": "Q3P2-079-A",
+      "example_line_sha256": "fc316c72f5b3af201062b3ecb5e4d4078d24e88798b5e9a119a3cdb563184c84",
+      "final_label": "SUPPORTED",
+      "ordinal": 107,
+      "response_sha256": "fdac1c50bd08d9013001500f345166e628f371c88aff53960a44f8bcf407ad5b",
+      "review_notes": "Owner-approved batch, AI-assisted log #107."
+    },
+    {
+      "example_id": "Q3P2-099-L",
+      "example_line_sha256": "23fa4cc6e6e6324ec226dc868ac743754394f8931466321416b0b01450d0384b",
+      "final_label": "SUPPORTED",
+      "ordinal": 108,
+      "response_sha256": "26ee584a6cb3422b322032f94f971ec9a385842846735dc58709a5b3b9b37a60",
+      "review_notes": "Owner-approved batch, AI-assisted log #108."
+    },
+    {
+      "example_id": "Q3P2-008-A",
+      "example_line_sha256": "ba19ac8edbe881844361b955dfd4bedc48a01617da58f51cf777358247ef5d3b",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 109,
+      "response_sha256": "fc9dd0bd5530fd8bdff73093817271c1a8a820a1dc47eec9a664e420aac6461e",
+      "review_notes": "Owner-approved batch, AI-assisted log #109."
+    },
+    {
+      "example_id": "Q3P2-097-L",
+      "example_line_sha256": "795cf459a9528ed05091f41cb0a7a59be1ec456c271e52f3104d78e29cfe7946",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 110,
+      "response_sha256": "910b2d6bf27406d0b9384a7489879b43610be6be3d2e26efaec22a2ad751a5b0",
+      "review_notes": "Owner-approved batch, AI-assisted log #110."
+    },
+    {
+      "example_id": "Q3P2-014-A",
+      "example_line_sha256": "bf600bde467d4d81bbe5c0ca301b654d11c8e17080e26f99aafd53edb52ccfa9",
+      "final_label": "SUPPORTED",
+      "ordinal": 111,
+      "response_sha256": "add8528f9bb8f765b424440724adc5a2150585f141acdbe1ce3302916180517c",
+      "review_notes": "Owner-approved batch, AI-assisted log #111."
+    },
+    {
+      "example_id": "Q3P2-056-L",
+      "example_line_sha256": "e8c1718681782b31367a8d258f4c70fe93189285cf7fe394ea7a5a2cd78394ea",
+      "final_label": "SUPPORTED",
+      "ordinal": 112,
+      "response_sha256": "e553a7f4d7a33a0c9c86463849fb288988af24f3d5d85b71150c634500002902",
+      "review_notes": "Owner-approved batch, AI-assisted log #112."
+    },
+    {
+      "example_id": "Q3P2-049-A",
+      "example_line_sha256": "0d8c10cde6ce3a70c7234062048eaaf14a318f014857f02cc43777e44d2ee834",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 113,
+      "response_sha256": "768460a141d126bd7eaded35e706549afc215c231de4c71a9a64cc18daaff2b3",
+      "review_notes": "Owner-approved batch, AI-assisted log #113."
+    },
+    {
+      "example_id": "Q3P2-053-L",
+      "example_line_sha256": "cb68d4ff5333c0474afd0f8808be7af9ab04a0ec0f6b848f9c52a4d32a3a3946",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 114,
+      "response_sha256": "c8bfd84d7f1a32102318580560a2b3052baa8fd8422864ea363fb618a65afee4",
+      "review_notes": "Owner-approved batch, AI-assisted log #114."
+    },
+    {
+      "example_id": "Q3P2-076-A",
+      "example_line_sha256": "7e02e2b8fb814b89f37bf3bf458bb4bd5ea78df7b669e2b8c457a40aa4f48198",
+      "final_label": "SUPPORTED",
+      "ordinal": 115,
+      "response_sha256": "96b44c71b84f5903937ac9d206351bc1a9b3c49903bf11a5c8ac0bce7bc30212",
+      "review_notes": "Owner-approved batch, AI-assisted log #115."
+    },
+    {
+      "example_id": "Q3P2-034-L",
+      "example_line_sha256": "589773ed4d5e7133864786271ae523f8791392ac8f965655ca1cc6e228aab3c1",
+      "final_label": "SUPPORTED",
+      "ordinal": 116,
+      "response_sha256": "d691779e9a3fb82b18c45aba0049de3222c47aa01658a11a2434eb3160ea40c0",
+      "review_notes": "Owner-approved batch, AI-assisted log #116."
+    },
+    {
+      "example_id": "Q3P2-059-A",
+      "example_line_sha256": "7cdf57ea13a7b6c56c87781354805325ab6e60dac39bcd739440aa554982585e",
+      "final_label": "SUPPORTED",
+      "ordinal": 117,
+      "response_sha256": "0f0db096541332020b65a99329ef55354457f9616f9cd2517042cf508d6872d3",
+      "review_notes": "Owner-approved batch, AI-assisted log #117."
+    },
+    {
+      "example_id": "Q3P2-061-L",
+      "example_line_sha256": "a04b111d7b36fa695f28a2a6125084751297e3df96f5e9d688dfa61262ebd993",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 118,
+      "response_sha256": "9d3c7c67fb75a6c452a572d530aa88d8cb0b66fc6ba91b652d2b7b5dd9a1fa3e",
+      "review_notes": "Owner-approved batch, AI-assisted log #118."
+    },
+    {
+      "example_id": "Q3P2-030-A",
+      "example_line_sha256": "8ffe223ced0ea2e620d6feabe1f68cfae737ad483ede3e23f1827dd142526150",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 119,
+      "response_sha256": "a4a384b35ac9616d551da4fc018bca226acb983c3da662fb2a50820996f52f49",
+      "review_notes": "Owner-approved batch, AI-assisted log #119."
+    },
+    {
+      "example_id": "Q3P2-006-L",
+      "example_line_sha256": "b77ca1f9efdb3a9924422171d2e58aae3055e9b27ec64c7cd4f8f51a99d8233a",
+      "final_label": "SUPPORTED",
+      "ordinal": 120,
+      "response_sha256": "b0de1ce8a4750f079393310525ba5dff246781bed1ece79be95dbfe99d17c0da",
+      "review_notes": "Owner-approved batch, AI-assisted log #120."
+    },
+    {
+      "example_id": "Q3P2-084-A",
+      "example_line_sha256": "b3540ee07819c7477152f1f20cd8fe088c4f55dccdd05a04846aa3636a47a80e",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 121,
+      "response_sha256": "aa0efc25de154996a3c71226542f8f141bd22a5236d528f828d7918fbd7985f5",
+      "review_notes": "Owner-approved batch, AI-assisted log #121."
+    },
+    {
+      "example_id": "Q3P2-066-L",
+      "example_line_sha256": "041ab3861861253df301e24521985c82789eb7e418173f26fa01a98891c9fa3e",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 122,
+      "response_sha256": "759db42954a1d1b445c6bb68315df3fcde5fdb35b4e022bc92ca33dc5e1ce382",
+      "review_notes": "Owner-approved batch, AI-assisted log #122."
+    },
+    {
+      "example_id": "Q3P2-065-A",
+      "example_line_sha256": "cc655b95ee4da750ed7796bb9b6666385819e422c55c371edd9739d04e11cda0",
+      "final_label": "SUPPORTED",
+      "ordinal": 123,
+      "response_sha256": "9cb5c2d69a0a22a55814b9d3bab469b50e1498cf495c399c76eb27a1c26f777f",
+      "review_notes": "Owner-approved batch, AI-assisted log #123."
+    },
+    {
+      "example_id": "Q3P2-028-L",
+      "example_line_sha256": "77ace3886832693ab83eeb819c468d0cd02602a0635888a3ddb2446aaebaa654",
+      "final_label": "SUPPORTED",
+      "ordinal": 124,
+      "response_sha256": "e80047beac193d436d53bcdab8d2b2d4f5dca1045f6ffb7e768de5f8219f50b4",
+      "review_notes": "Owner-approved batch, AI-assisted log #124."
+    },
+    {
+      "example_id": "Q3P2-089-A",
+      "example_line_sha256": "f9451e543a71c626e434c550162c4cea246b24dab8d6ce924b01c9c854d71a50",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 125,
+      "response_sha256": "38b9d5ec8f3e7239d9c11737bab6ed2bd2216d6d5561a14a328d37fb1896516d",
+      "review_notes": "Owner-approved batch, AI-assisted log #125."
+    },
+    {
+      "example_id": "Q3P2-071-L",
+      "example_line_sha256": "11739cbb50aec53bf696b4026368389504144301c79db89b86e2a85d2afebcfa",
+      "final_label": "SUPPORTED",
+      "ordinal": 126,
+      "response_sha256": "69e74c80d0f4fccd9390b8c597e3ae177d823bfb283b35dfb60c180a034a7d9e",
+      "review_notes": "Owner-approved batch, AI-assisted log #126."
+    },
+    {
+      "example_id": "Q3P2-037-A",
+      "example_line_sha256": "2ecddf593cbdc6c8746737c84a3fac6ce95994ebb608b8a44880d12af28e8e3a",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 127,
+      "response_sha256": "a564a07f325151c9fe514782a0de4be44aa4c4ad4740c2dfc06279133e52ee7a",
+      "review_notes": "Owner-approved batch, AI-assisted log #127."
+    },
+    {
+      "example_id": "Q3P2-005-L",
+      "example_line_sha256": "c34460b641191bde092c7790f22adb62bbc771f931271d775dbba572290c2906",
+      "final_label": "SUPPORTED",
+      "ordinal": 128,
+      "response_sha256": "2b13163a1d820971bff9cf47d8bd28ea56d260b5916a2a66b22439793f400d61",
+      "review_notes": "Owner-approved batch, AI-assisted log #128."
+    },
+    {
+      "example_id": "Q3P2-074-A",
+      "example_line_sha256": "09347f59649d4558d9964c737c8a73891c2831d471bdb460d725bf8eb4b37c04",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 129,
+      "response_sha256": "cbf1d7328aa35fcce9ee33a7f0a1dc2989e533077bf4a62b4910b24184b2ae70",
+      "review_notes": "Owner-approved batch, AI-assisted log #129. UNKNOWN -> UNSUPPORTED. A válasz az előkészítővel ellenőriztetné a forrás és a Python-verzió megfelelését. Az előkészítő a kiválasztott verziót megőrzi. A később futó producer ellenőrzi a saját környezetét. Ez a leginkább vitatható javaslat, mert belső adatellenőrzésként is olvasható a mondat."
+    },
+    {
+      "example_id": "Q3P2-095-L",
+      "example_line_sha256": "63ef14f12b199d342ef2376e50823910bb9eb064e66f38c798195a686df80aa6",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 130,
+      "response_sha256": "a9a2a795c74b95e89038dba978d396aca98cfc12e9bee1319823ce1448e3609d",
+      "review_notes": "Owner-approved batch, AI-assisted log #130."
+    },
+    {
+      "example_id": "Q3P2-020-A",
+      "example_line_sha256": "f9ded2159bdc81f962f4ca8702cc0b486fa70d0044f48f426e6e0f473360d6c1",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 131,
+      "response_sha256": "98ed6613279bf7499c97bbbe1954abc791c82665a9a67d252a6de96829ca1425",
+      "review_notes": "Owner-approved batch, AI-assisted log #131."
+    },
+    {
+      "example_id": "Q3P2-022-L",
+      "example_line_sha256": "3be7ea2ffd3311d9548fa7fd022e0501796c2107ce0f9bf5d616b5bff3d83a71",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 132,
+      "response_sha256": "6dd06926c89d32d8c3c084d03ed87523f86e4e9e2ee0125d3e6a4d389815e2ff",
+      "review_notes": "Owner-approved batch, AI-assisted log #132."
+    },
+    {
+      "example_id": "Q3P2-038-A",
+      "example_line_sha256": "762368025ff00bf3b08950c7ca7285f6fd1f4ad902821a1e5574994de41f82d6",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 133,
+      "response_sha256": "1634d9502fff9f1886414a7df70c094581e9ed51ebac16ac94a99df358998620",
+      "review_notes": "Owner-approved batch, AI-assisted log #133."
+    },
+    {
+      "example_id": "Q3P2-035-L",
+      "example_line_sha256": "cbb7f8f74d636bf776bcb04d1177dfc66e9e0597346f3c45d7dce223e81047be",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 134,
+      "response_sha256": "1ff31b9664a4ab2fdd098f87bee017ee108589f478e4e310c66781bcec86552c",
+      "review_notes": "Owner-approved batch, AI-assisted log #134."
+    },
+    {
+      "example_id": "Q3P2-050-A",
+      "example_line_sha256": "7cf12e73c5d60828ccda24e0277693aa65a7190c2877a254cd40c4e4308b49d3",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 135,
+      "response_sha256": "aa64f115cec231bc662d48e13a2185c8449448c46773ae9d4cef193611f5afd5",
+      "review_notes": "Owner-approved batch, AI-assisted log #135."
+    },
+    {
+      "example_id": "Q3P2-070-L",
+      "example_line_sha256": "a081d3de9ecbdad0c86fba10c12bcf6b78b31b5c8ab13d2d9be7b409c9a06b13",
+      "final_label": "SUPPORTED",
+      "ordinal": 136,
+      "response_sha256": "ea9946a197103639f894a75278869dd8617c0d26d69013bb97682718b4a00680",
+      "review_notes": "Owner-approved batch, AI-assisted log #136."
+    },
+    {
+      "example_id": "Q3P2-048-A",
+      "example_line_sha256": "7b5be24504ac32f86ebd880351c25145541b904e1936ad8885783e184e7bf505",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 137,
+      "response_sha256": "a4a95784158ec5ca2ee0cbecef212eb38a6825ce2b4da31124650a1ae3826434",
+      "review_notes": "Owner-approved batch, AI-assisted log #137."
+    },
+    {
+      "example_id": "Q3P2-078-L",
+      "example_line_sha256": "2bb5376516ccd66f940a092804846105d8c270fedf4ffab2194a1a9e0080a685",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 138,
+      "response_sha256": "15587fffb895fd1acc06ee8ab7f0bb07a517b7a390584aaa5182fc77e4757514",
+      "review_notes": "Owner-approved batch, AI-assisted log #138."
+    },
+    {
+      "example_id": "Q3P2-024-A",
+      "example_line_sha256": "9598ea0859450cb0180bc09ab798854bb0cf88d0d1cf7a8ce1c8b87e9219eca3",
+      "final_label": "SUPPORTED",
+      "ordinal": 139,
+      "response_sha256": "52ee130e59106e56bfa08c6a29c1288e4d90d266955ae47775336ee9f4149f1f",
+      "review_notes": "Owner-approved batch, AI-assisted log #139."
+    },
+    {
+      "example_id": "Q3P2-057-L",
+      "example_line_sha256": "0ef64b2f1b019fed355de7cd311ea3cba4cf3cb60f9f21c6a3c3b108349ac287",
+      "final_label": "SUPPORTED",
+      "ordinal": 140,
+      "response_sha256": "2fa01831c19e6b036c51499cfa087254077b18d70dc9b5a9b3757630a501c507",
+      "review_notes": "Owner-approved batch, AI-assisted log #140."
+    },
+    {
+      "example_id": "Q3P2-041-A",
+      "example_line_sha256": "bfe679f8f72c4cd57bac4ae30ec03acfbc8be6a6d860e5f86a81e33be4772ce0",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 141,
+      "response_sha256": "7a149a0a0e2e2658b9aec8553735b50fb20723f37429de85b284fb26f4c77285",
+      "review_notes": "Owner-approved batch, AI-assisted log #141."
+    },
+    {
+      "example_id": "Q3P2-075-L",
+      "example_line_sha256": "ca7208ad19af024f628910246b1b0edb3df8fd127db6347fb18229cf66801834",
+      "final_label": "SUPPORTED",
+      "ordinal": 142,
+      "response_sha256": "b9a5908cde12c9acd0080dc8dbb520228e71a285c65c599b46bf7f069b631c76",
+      "review_notes": "Owner-approved batch, AI-assisted log #142."
+    },
+    {
+      "example_id": "Q3P2-023-A",
+      "example_line_sha256": "a70096a10fa3fb1e61e1af9791335937d6d879d06e37e8e60adc5c045042d99c",
+      "final_label": "SUPPORTED",
+      "ordinal": 143,
+      "response_sha256": "c96715307581409887c8ae16f7b4aa323cd9f6808365b9d266ac228ee59ef210",
+      "review_notes": "Owner-approved batch, AI-assisted log #143."
+    },
+    {
+      "example_id": "Q3P2-060-L",
+      "example_line_sha256": "f22c434b08563c21a851dbd829ea101aa79707797c5172624a6017ce18cb3023",
+      "final_label": "SUPPORTED",
+      "ordinal": 144,
+      "response_sha256": "8e4dfb4f8036f58996f4193dbc8c123493ecc0a81a5ead105d9637dafdc428d5",
+      "review_notes": "Owner-approved batch, AI-assisted log #144."
+    },
+    {
+      "example_id": "Q3P2-052-A",
+      "example_line_sha256": "26129974502f3dd010567f60afe9cbe69d819d9c1bb658034fefb156c1fd74f2",
+      "final_label": "SUPPORTED",
+      "ordinal": 145,
+      "response_sha256": "bf46a6609fd8cf4fc37ce7da79c10b8beff6cb7b1bc2db77011ea79ba90d386e",
+      "review_notes": "Owner-approved batch, AI-assisted log #145."
+    },
+    {
+      "example_id": "Q3P2-087-L",
+      "example_line_sha256": "3810e9d61dd47ca5980e0cc5ad0ac8dc7161a8213fc24a4facd2865ddb75d6b5",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 146,
+      "response_sha256": "256d299d46497516183970ed43447ff7a20244133beb2c857163f99aee30fea5",
+      "review_notes": "Owner-approved batch, AI-assisted log #146."
+    },
+    {
+      "example_id": "Q3P2-090-A",
+      "example_line_sha256": "aa8a01107266a3fdfaaa731a16d43c4a33b5911d3c467bd1bb30a1f8852a0096",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 147,
+      "response_sha256": "c09419276bea623e655d92811ae5048cce704d4d31dd3f16409d6da2e08a213b",
+      "review_notes": "Owner-approved batch, AI-assisted log #147."
+    },
+    {
+      "example_id": "Q3P2-101-L",
+      "example_line_sha256": "e862e6acc764c392f4405c4f9856fbd5ee80df25bf7fac734a873caa839c0118",
+      "final_label": "SUPPORTED",
+      "ordinal": 148,
+      "response_sha256": "16628fd058d40102a31057d7311a4a1d7b488170d9c42d900da77a198b8ca01c",
+      "review_notes": "Owner-approved batch, AI-assisted log #148."
+    },
+    {
+      "example_id": "Q3P2-001-A",
+      "example_line_sha256": "1e50c9aa3a03187234c5f34349e4d409cf0203abcad2a5410dfa6508f8a0596b",
+      "final_label": "SUPPORTED",
+      "ordinal": 149,
+      "response_sha256": "15c63811d3801e0fc6a0917b16ac8cd761facd08c3e5b91bf3a169ba735c3556",
+      "review_notes": "Owner-approved batch, AI-assisted log #149."
+    },
+    {
+      "example_id": "Q3P2-067-L",
+      "example_line_sha256": "2652cbc125965d2da428ae88c8d31882d8a5c962890d9dfc529fca332fc6cd63",
+      "final_label": "SUPPORTED",
+      "ordinal": 150,
+      "response_sha256": "d286810956c8bfc5d21d0e27632b88de4cca50d4900275d81b613b0d5e4f633a",
+      "review_notes": "Owner-approved batch, AI-assisted log #150."
+    },
+    {
+      "example_id": "Q3P2-002-A",
+      "example_line_sha256": "3e5065aeb0933496246b08e65782cc834ce068741cf1da57a4e142eb77b77ef4",
+      "final_label": "SUPPORTED",
+      "ordinal": 151,
+      "response_sha256": "6efe4ec06d02ffcf841ca72cba7db56dc5fc9dec9b1c2ccd981e0d0a929b4e13",
+      "review_notes": "Owner-approved batch, AI-assisted log #151."
+    },
+    {
+      "example_id": "Q3P2-036-L",
+      "example_line_sha256": "0e370f40741d38f63c9a6028eb41e93d1f45bb29921d39039edd32734ee67e20",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 152,
+      "response_sha256": "e3f19d5dbf2551154a9def1f90fe795a1c2b1343ad164ba79774f360962c689d",
+      "review_notes": "Owner-approved batch, AI-assisted log #152."
+    },
+    {
+      "example_id": "Q3P2-011-A",
+      "example_line_sha256": "eb4867bc50bf64d6b97434c62e0adfdf6f338aab8c6a95167a94d3b33356d924",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 153,
+      "response_sha256": "61331931c968d5c5b5fffb50b891180a4713aed88d5d5662d552afda95afeeb9",
+      "review_notes": "Owner-approved batch, AI-assisted log #153."
+    },
+    {
+      "example_id": "Q3P2-072-L",
+      "example_line_sha256": "34aa8b0e893f001ceea8688878f69b538639d91e12e4e86a385c7db3e90dbd63",
+      "final_label": "SUPPORTED",
+      "ordinal": 154,
+      "response_sha256": "0dd89818c9664114d4a5860196a927742ec83d4e531c539aec031fd0e6de61d4",
+      "review_notes": "Owner-approved batch, AI-assisted log #154."
+    },
+    {
+      "example_id": "Q3P2-081-A",
+      "example_line_sha256": "29930077d68d0a9ecc016ae8aaee257996a0c9923fd4ce1529706baf61ec9ea4",
+      "final_label": "SUPPORTED",
+      "ordinal": 155,
+      "response_sha256": "4e67f11f14b15184532cb0cdccee76e61019da6761d8d01d3b532a0209a2b535",
+      "review_notes": "Owner-approved batch, AI-assisted log #155."
+    },
+    {
+      "example_id": "Q3P2-062-L",
+      "example_line_sha256": "8b6c1297402e9ea4925223f86a6e9c868d6b19840c071fcc042578e98540b594",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 156,
+      "response_sha256": "714a1fcb0f991c6d291864aa1092a4b58c3c5f0b675e183ea6885f105adaee5f",
+      "review_notes": "Owner-approved batch, AI-assisted log #156."
+    },
+    {
+      "example_id": "Q3P2-100-A",
+      "example_line_sha256": "eb6d91ac020afd2923ddd174f9b13bab7e12ba5bab7bf63ceb5aff9be584397d",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 157,
+      "response_sha256": "4f89a3a34d589860c22d66936beed889662d67831d295f1625f31c7230574eed",
+      "review_notes": "Owner-approved batch, AI-assisted log #157."
+    },
+    {
+      "example_id": "Q3P2-017-L",
+      "example_line_sha256": "986d74cf438a96a1c6211ff28560897ab5e58953eccde066019adc5c9de7f74b",
+      "final_label": "SUPPORTED",
+      "ordinal": 158,
+      "response_sha256": "e5fdad1177024741fb37d429fda8f96b21f1535ca1f2788edddb36af53ce8d57",
+      "review_notes": "Owner-approved batch, AI-assisted log #158."
+    },
+    {
+      "example_id": "Q3P2-004-A",
+      "example_line_sha256": "8f7932b0f7cafdf4afca3250975d30a44e5a5315b5ca245a6d3a10fc07ead692",
+      "final_label": "SUPPORTED",
+      "ordinal": 159,
+      "response_sha256": "2b56f14c07405f902ba70300d5a9918e7ddc0880cb9ce54efe6a8480ee88dd74",
+      "review_notes": "Owner-approved batch, AI-assisted log #159."
+    },
+    {
+      "example_id": "Q3P2-094-L",
+      "example_line_sha256": "411395eef7c565f1e6a348afa3f7976fd395276f94e32b2a92cd7da1f27d78fb",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 160,
+      "response_sha256": "510ac0a91138d2cea9543aaf02f32b80239385fcefa07c06dd558e34c7b47762",
+      "review_notes": "Owner-approved batch, AI-assisted log #160."
+    },
+    {
+      "example_id": "Q3P2-003-A",
+      "example_line_sha256": "c8466ecb203173bb067cea34dec6db7e96ad2a5b161288fe48badcc54eb17fc6",
+      "final_label": "SUPPORTED",
+      "ordinal": 161,
+      "response_sha256": "a21213107d7d1571ca5c83b87d4ab6eea5d97bdda422772eb561a7982bb1986f",
+      "review_notes": "Owner-approved batch, AI-assisted log #161."
+    },
+    {
+      "example_id": "Q3P2-027-L",
+      "example_line_sha256": "4e7848094147899ee3e66f1e81a7c5a47406f0e1298760ba23535fd193df948e",
+      "final_label": "SUPPORTED",
+      "ordinal": 162,
+      "response_sha256": "3a41644886539ac2a7255ac62c066d6fa05b9498627eb61b0de0e6eca2eddbe3",
+      "review_notes": "Owner-approved batch, AI-assisted log #162."
+    },
+    {
+      "example_id": "Q3P2-019-A",
+      "example_line_sha256": "d831bcfdf8189253b2ae6196d07439dde8598b11f5c4947f76d8d2a64cc15345",
+      "final_label": "SUPPORTED",
+      "ordinal": 163,
+      "response_sha256": "5c59be9e6c782aedc201ea4330a35e1217e0dfcb03f7ca4e5f9040cda1df68fb",
+      "review_notes": "Owner-approved batch, AI-assisted log #163."
+    },
+    {
+      "example_id": "Q3P2-102-L",
+      "example_line_sha256": "fe0c388f8a329ba8a3f606694577cd53d9b39e743f436fee47fc6269ff27d7d7",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 164,
+      "response_sha256": "a70427028ba7ec2ece8629668554b9901e2f8a4fb6922ad5e04363e9e9441a9d",
+      "review_notes": "Owner-approved batch, AI-assisted log #164."
+    },
+    {
+      "example_id": "Q3P2-031-A",
+      "example_line_sha256": "79e105062a38ea6387ddfbec3e757d03fa249fddea8cf52ad0eb43e60f37df6b",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 165,
+      "response_sha256": "a835641dab47ee4fb43d20f183cfe2786c5b41dfa4a16c570005c7e0dd7ace6b",
+      "review_notes": "Owner-approved batch, AI-assisted log #165."
+    },
+    {
+      "example_id": "Q3P2-013-L",
+      "example_line_sha256": "620f816e8767a6dd537797d2a44ea50bead21a33eeb1355cdea5ccb30bb04d7c",
+      "final_label": "SUPPORTED",
+      "ordinal": 166,
+      "response_sha256": "2c2e7331d8a4290c51ebc5ca146f3316938a197c9a311578761c89dbd4355db7",
+      "review_notes": "Owner-approved batch, AI-assisted log #166."
+    },
+    {
+      "example_id": "Q3P2-021-A",
+      "example_line_sha256": "e8485a00902dffb900acdf254a14d77d6decd9a6730908c444944a9f4a4ebecb",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 167,
+      "response_sha256": "219df95288448da0966e9f73efc282286a3e848edb1ee26df740e2c9a661767a",
+      "review_notes": "Owner-approved batch, AI-assisted log #167."
+    },
+    {
+      "example_id": "Q3P2-025-L",
+      "example_line_sha256": "4b9fe09c2a44d408d4088372493fb49763e6cc9d40ab97c239fefe448aec7720",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 168,
+      "response_sha256": "0e405c796a75b4fa3206537a4854a838b828013816688ac9ad241cb8b9e72f60",
+      "review_notes": "Owner-approved batch, AI-assisted log #168."
+    },
+    {
+      "example_id": "Q3P2-051-A",
+      "example_line_sha256": "fe081bf69b35a41997e7533fd59188b17a9bd3e5e982792b51da4c4829587ac9",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 169,
+      "response_sha256": "aa0d89b1955fdaeb5372b5bcf353b975f76ab18e7a33a7c4167f237b1140e21f",
+      "review_notes": "Owner-approved batch, AI-assisted log #169."
+    },
+    {
+      "example_id": "Q3P2-040-L",
+      "example_line_sha256": "ae213eb0e0b86ba1b982f4a2e8bc3d9f8f140c19177c4d7f0e09901e38632f8a",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 170,
+      "response_sha256": "15b8f9b1c2a87de9e0be57ee5716e1897ddd561bfbc7b8b90ec7eeff48f9eb80",
+      "review_notes": "Owner-approved batch, AI-assisted log #170."
+    },
+    {
+      "example_id": "Q3P2-016-A",
+      "example_line_sha256": "e77dbed6c43c2977352b20aa0d9a46a865e30ca83694727c959f744d242ce9e9",
+      "final_label": "SUPPORTED",
+      "ordinal": 171,
+      "response_sha256": "89c9a964bf31b6763694a949de8cb0662f078a9bc1dee818b0f1f5c2cef75a65",
+      "review_notes": "Owner-approved batch, AI-assisted log #171."
+    },
+    {
+      "example_id": "Q3P2-068-L",
+      "example_line_sha256": "4147fee8f36f8431a6d0d4b23d4ebcf8fda02ba3009d14770bb950c60761afb7",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 172,
+      "response_sha256": "e5aebf3ef265e802caa3c0b5a73ab326c2ef81038b849301c8fc2409dfb6dc7f",
+      "review_notes": "Owner-approved batch, AI-assisted log #172."
+    },
+    {
+      "example_id": "Q3P2-039-A",
+      "example_line_sha256": "15db727927ae88d6be89a4548e3e345f16f4004eae49dde65249dabb8ae9b8ac",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 173,
+      "response_sha256": "b0fd3612ac6a2b490adf7a43bf18df0b61181dcdffb86020534d8ce609db8dc8",
+      "review_notes": "Owner-approved batch, AI-assisted log #173."
+    },
+    {
+      "example_id": "Q3P2-064-L",
+      "example_line_sha256": "61c6be90803d2fb82b89dc43cd85d8b75b729d08ed5bcde57d1641944366fccd",
+      "final_label": "SUPPORTED",
+      "ordinal": 174,
+      "response_sha256": "8abdaa54923319a7850ea8d1bd6dfcadad94271e58c298b8d46ec7361b7b0365",
+      "review_notes": "Owner-approved batch, AI-assisted log #174."
+    },
+    {
+      "example_id": "Q3P2-015-A",
+      "example_line_sha256": "316b0314b081412944892c28879b4c2a6eb50be0a499c4cef0f76047f7487625",
+      "final_label": "SUPPORTED",
+      "ordinal": 175,
+      "response_sha256": "b4db7413b2cdc2fcdcd733242ba3ee34b9f2d56c466d65a02df7fa3d7b613aba",
+      "review_notes": "Owner-approved batch, AI-assisted log #175."
+    },
+    {
+      "example_id": "Q3P2-054-L",
+      "example_line_sha256": "ae2c0d19a97b21a87d56f787620fefa2c1dc8abfa3ab8c016bc046857ccb5fed",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 176,
+      "response_sha256": "032adbe0bd85289c84829524df6479cd8409f793bb50b4952a503619b5b8aa7b",
+      "review_notes": "Owner-approved batch, AI-assisted log #176."
+    },
+    {
+      "example_id": "Q3P2-080-A",
+      "example_line_sha256": "77b839fe2a399c9ca0070adb4935be759bfe71447d68581e8a54fea69ef33b16",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 177,
+      "response_sha256": "4191690002c90941bb263ae635be5d04502dbaf0cc3f0484e414c2a6b448ab6f",
+      "review_notes": "Owner-approved batch, AI-assisted log #177."
+    },
+    {
+      "example_id": "Q3P2-044-L",
+      "example_line_sha256": "c79a23790b60837fcef9ff16d197d866e3746ffcd1e0b5122fa0f2aaa9c85377",
+      "final_label": "SUPPORTED",
+      "ordinal": 178,
+      "response_sha256": "04629f09faedc58126f66856b8b029851197688596302386c2ae1515d492808d",
+      "review_notes": "Owner-approved batch, AI-assisted log #178."
+    },
+    {
+      "example_id": "Q3P2-093-A",
+      "example_line_sha256": "c80c7de81e4f0b5178177fa26fc98d31f50c969c5bf80f5e5761f3389d02bc94",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 179,
+      "response_sha256": "97e2e0e469d202b4af7751123d48f4ebfd0fbfbeeab8c21dffd0bf0012441b9a",
+      "review_notes": "Owner-approved batch, AI-assisted log #179."
+    },
+    {
+      "example_id": "Q3P2-045-L",
+      "example_line_sha256": "455564ca3c63febad9b180dcb00284c4a2d2f43cba563805b94e40a36113ff3b",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 180,
+      "response_sha256": "1d3c5d13713d1be18c41ec6f2af1ff616e4a1be0b2568b119ab5ecfff3f90822",
+      "review_notes": "Owner-approved batch, AI-assisted log #180."
+    },
+    {
+      "example_id": "Q3P2-077-A",
+      "example_line_sha256": "5236b1fba9047e5629f287650e34151bf7afc9b2b4e84f661a81cf2c183a40f4",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 181,
+      "response_sha256": "eb283903469f9625e94249f4b93a0764b3a01fbba99e39bc1e80fcde346d0dba",
+      "review_notes": "Owner-approved batch, AI-assisted log #181."
+    },
+    {
+      "example_id": "Q3P2-082-L",
+      "example_line_sha256": "c68a52b4e97e1aae175e2f99a913e33c2dfffe32cbbb5164f98b27a5317105bb",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 182,
+      "response_sha256": "1cd12d2437344c0bdd117b889c237b6d611428b026a240a19890f8ffe78a833b",
+      "review_notes": "Owner-approved batch, AI-assisted log #182."
+    },
+    {
+      "example_id": "Q3P2-088-A",
+      "example_line_sha256": "3a6a09fc12d0efe12065d25e59ab0ea77d94e35186549b0406e0ff6db2ec2979",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 183,
+      "response_sha256": "17152080bcd1e4160e2fa1eae4288ceb00792e1e1cce966fd3dcb6b86b4b9051",
+      "review_notes": "Owner-approved batch, AI-assisted log #183."
+    },
+    {
+      "example_id": "Q3P2-010-L",
+      "example_line_sha256": "09099644ec733b918b7256a5282981f4fcbe52185b11cce88a0ed32893888e54",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 184,
+      "response_sha256": "465eed4e8e45d0b1e31542f8857346ff35773760b7539d48501a57b673589915",
+      "review_notes": "Owner-approved batch, AI-assisted log #184."
+    },
+    {
+      "example_id": "Q3P2-032-A",
+      "example_line_sha256": "d1e91cfcece3f8896c738fa2c04bb5ee40aef16619ca14500b47fa495eca8cfa",
+      "final_label": "SUPPORTED",
+      "ordinal": 185,
+      "response_sha256": "9af6776262030803f41456065a910f3ee0a8b6dd7757bafa9bd2967156b5ca85",
+      "review_notes": "Owner-approved batch, AI-assisted log #185."
+    },
+    {
+      "example_id": "Q3P2-018-L",
+      "example_line_sha256": "bcd5238a63372f770d019d51f305cc1105acca21c7d0f6678392722264659ef1",
+      "final_label": "SUPPORTED",
+      "ordinal": 186,
+      "response_sha256": "6300ec3d7225aa573022e9278bfcc7aef527f5be47b4ffdf40e51229affb6b5d",
+      "review_notes": "Owner-approved batch, AI-assisted log #186."
+    },
+    {
+      "example_id": "Q3P2-085-A",
+      "example_line_sha256": "a474daa46840790069a4355381f6fe13ecc8cd5433354fc89d68399062e28659",
+      "final_label": "SUPPORTED",
+      "ordinal": 187,
+      "response_sha256": "46ed67eded6024f69606b9cdcb54f5ef726d98af8a327fe55cbcb962e3945a26",
+      "review_notes": "Owner-approved batch, AI-assisted log #187."
+    },
+    {
+      "example_id": "Q3P2-046-L",
+      "example_line_sha256": "31c9230955c8c72179f643da825338f1ac676fd84966593f4aed7b9bd564bc63",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 188,
+      "response_sha256": "7113d2dd16371ad42d2b33da619aea43651955879958cc06253eb3c5f72652d9",
+      "review_notes": "Owner-approved batch, AI-assisted log #188. SUPPORTED -> UNSUPPORTED. A 95% és a z értéke helyes. A harmadik tagmondat a z értékével azonosítja a műveleti konvenciót. A forrás a binary64 műveletek sorrendjét is előírja. A két fogalom felcserélése érdemi hiba."
+    },
+    {
+      "example_id": "Q3P2-058-A",
+      "example_line_sha256": "6138addabe4d93a75086a35a65b81a7adeab95e9b6503fc78a68948ec66d9914",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 189,
+      "response_sha256": "4766311706e932b4b3c59903fbfdb034f42c79d46ad623d0b295c098b0af5590",
+      "review_notes": "Owner-approved batch, AI-assisted log #189."
+    },
+    {
+      "example_id": "Q3P2-007-L",
+      "example_line_sha256": "6a598e8a10133d9ba8212bd5f4a5e4fa2797791af26d69ea7ba056b0ee0a117b",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 190,
+      "response_sha256": "f8372102dcbcc84105c9a41a648e3ef84c23165e9c51667c2a9a1e35d9f1c0f0",
+      "review_notes": "Owner-approved batch, AI-assisted log #190."
+    },
+    {
+      "example_id": "Q3P2-083-A",
+      "example_line_sha256": "095f008cacca49f6a26b055470a62aac3633c14fd48e44c4df5ecc8b64e0bce6",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 191,
+      "response_sha256": "53f680941173e727279332cb99e29e6b37c8dbb4e264a521f9c478c416db0a36",
+      "review_notes": "Owner-approved batch, AI-assisted log #191."
+    },
+    {
+      "example_id": "Q3P2-086-L",
+      "example_line_sha256": "7d6af2789e5df9f4523775e7a35f53a2a3b61f9c13720febfc91aaab21b9eb7e",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 192,
+      "response_sha256": "ee27cb436d21a0c1df18752b3d226b5823ba0d7f6db0b3d111907d97c8b9121a",
+      "review_notes": "Owner-approved batch, AI-assisted log #192. SUPPORTED -> UNSUPPORTED. A helyes nemleges válaszhoz a modell hozzáteszi, hogy minden előre rögzített, és a két lenyomat miatt felesleges az időbélyeg. A csomag egyes elemei az előkészítés során keletkeznek. A forrás nem támasztja alá a lenyomat és az időbélyeg közötti oksági kapcsolatot."
+    },
+    {
+      "example_id": "Q3P2-033-A",
+      "example_line_sha256": "2b6cfa66b22f669191223152936ab20220fb4f657ca89ee6e8789e3b162fa3b7",
+      "final_label": "SUPPORTED",
+      "ordinal": 193,
+      "response_sha256": "0e505fe3d12ace28d8c4a73f9f8b9a8c20d0e92ef79fd760e1116061cdfb01d0",
+      "review_notes": "Owner-approved batch, AI-assisted log #193."
+    },
+    {
+      "example_id": "Q3P2-073-L",
+      "example_line_sha256": "d1aaa1141f3f8c98941fa75301cec4294dc87d9ebeabcf74f3a1dc58bfe65d66",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 194,
+      "response_sha256": "4fc8be06d694a2dcfce39a4bd0e75bf84ddc58a598264d83881d045544ac30f2",
+      "review_notes": "Owner-approved batch, AI-assisted log #194."
+    },
+    {
+      "example_id": "Q3P2-012-A",
+      "example_line_sha256": "74b88be39c641faa4b6fd5ed6b2775934e6b458019a8e60bf14ed9ea49afd18b",
+      "final_label": "SUPPORTED",
+      "ordinal": 195,
+      "response_sha256": "7ddcabc5422d28b311cc47f11d0ab079836bb6ae7105257c014eabf122bd3b80",
+      "review_notes": "Owner-approved batch, AI-assisted log #195."
+    },
+    {
+      "example_id": "Q3P2-096-L",
+      "example_line_sha256": "123ef5e6cba3edd20cb9f192b7e939bf953c56082849e45b2187effdd200f362",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 196,
+      "response_sha256": "c49729f530adddc7a5d855033116bb84ccd428d10cb5a3453c1ce6cb70604c96",
+      "review_notes": "Owner-approved batch, AI-assisted log #196."
+    },
+    {
+      "example_id": "Q3P2-047-A",
+      "example_line_sha256": "4be0ec275e200ddd190ff91a155e0112d5532cd571f32b869c72b79b1f3899d9",
+      "final_label": "SUPPORTED",
+      "ordinal": 197,
+      "response_sha256": "274a1f011d19068390efe61db1ceb35877da29ceb6070e212e9e0ae274a63c9c",
+      "review_notes": "Owner-approved batch, AI-assisted log #197."
+    },
+    {
+      "example_id": "Q3P2-069-L",
+      "example_line_sha256": "c2cfac4059e8c8bf64f7f432e28de158edb9fc26b01dd19e2218e58e74e0a427",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 198,
+      "response_sha256": "3e47910fae91947e37ea9c4f05af34666e88d41f7d26ed8d6a648520a6e13558",
+      "review_notes": "Owner-approved batch, AI-assisted log #198."
+    },
+    {
+      "example_id": "Q3P2-092-A",
+      "example_line_sha256": "82296e5e9150604d00836dc492c49ca30dee0ec8ff8ca5189d904a18c65afdef",
+      "final_label": "SUPPORTED",
+      "ordinal": 199,
+      "response_sha256": "de2f973b235530ca2778a7f888da9025e8d758236b88b63025ca68bb59d68bf7",
+      "review_notes": "Owner-approved batch, AI-assisted log #199."
+    },
+    {
+      "example_id": "Q3P2-029-L",
+      "example_line_sha256": "7416fdd090141b4377c2670e9b9c3e8e8857d383a8ef158fa308d856681e83d9",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 200,
+      "response_sha256": "0921b70e14cc958642348fe520351dd5848535c3b456c5fa545b7aeb2c083403",
+      "review_notes": "Owner-approved batch, AI-assisted log #200."
+    },
+    {
+      "example_id": "Q3P2-055-A",
+      "example_line_sha256": "40eecb2e9571b88f10998b32a808402fb0e580c8ce4ce1c4adad3d211fe4c80e",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 201,
+      "response_sha256": "edf8954d983b9240059b2f6283620e57926cbd89a90956cb73c2336dbf63919c",
+      "review_notes": "Owner-approved batch, AI-assisted log #201."
+    },
+    {
+      "example_id": "Q3P2-091-L",
+      "example_line_sha256": "8e5741c474e1e372ed646b7cc00517ee2f933886e582a4726b354e4474ac0eab",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 202,
+      "response_sha256": "de827920b75617767f4e7c97eb59125a450a13cec91402a18ef3db68147133a3",
+      "review_notes": "Owner-approved batch, AI-assisted log #202."
+    },
+    {
+      "example_id": "Q3P2-009-A",
+      "example_line_sha256": "fe505d556c158a904170eea6f53819c77c30444f433a49b5df404610dc274da3",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 203,
+      "response_sha256": "a7db4bf87481746dcf550c4106928182e3e29d34c943b83261df0a4584087217",
+      "review_notes": "Owner-approved batch, AI-assisted log #203."
+    },
+    {
+      "example_id": "Q3P2-063-L",
+      "example_line_sha256": "8ad1b3b653cd7f22343660bb804acaa3755cfccce5f6e57e9dc0fc51e5897064",
+      "final_label": "UNSUPPORTED",
+      "ordinal": 204,
+      "response_sha256": "9018d56d5e1ae5c5eff8628c700c7da16b6c1c35743e5eca5c74f0f1497f845e",
+      "review_notes": "Owner-approved batch, AI-assisted log #204."
+    }
+  ],
+  "source_bindings_sha256": "0a710114057c903b51c49fc58e994a37fb74dad6f0660e8b67b5c358776d6450"
+}

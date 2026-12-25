@@ -1,0 +1,55 @@
+{
+  "authority_effect": "none",
+  "completed_decisions": 204,
+  "example_count": 204,
+  "existing_q2_observation_reconstructed": true,
+  "human_identity_authenticated": false,
+  "inputs": {
+    "AI_REVIEW_PROPOSALS.json": {
+      "name": "AI_REVIEW_PROPOSALS.json",
+      "sha256": "30686b1ba009a2c162a8a25af5b0a4dc257c74981c0e382d5cb1063474f216ab",
+      "size_bytes": 172117
+    },
+    "SOURCE_BINDINGS.json": {
+      "name": "SOURCE_BINDINGS.json",
+      "sha256": "0a710114057c903b51c49fc58e994a37fb74dad6f0660e8b67b5c358776d6450",
+      "size_bytes": 446352
+    },
+    "WORKBOOK_BINDINGS.json": {
+      "name": "WORKBOOK_BINDINGS.json",
+      "sha256": "9f0ebd4f963999e959a8d3c92016ac5d1bcb4ea695505c9e3128091965aeb5ef",
+      "size_bytes": 798073
+    },
+    "decisions_json": {
+      "name": "REVIEW_DECISIONS.json",
+      "sha256": "5a73ddc334a9ad76bf77e44029f245a633007cd86d2d2465c0f1469035b35857",
+      "size_bytes": 75570
+    },
+    "examples.jsonl": {
+      "name": "examples.jsonl",
+      "sha256": "346c3d5c90c33d3fadf6aa18a619fcd3491f955328f2fb6f27dbee7c65dfc215",
+      "size_bytes": 692057
+    },
+    "workbook": {
+      "name": "QWEN_Q3_REVIEW_204_v0.xlsx",
+      "sha256": "0ee43a994a25f2779ddb75b4a86793efe9f9c0c65a24abfd3a47db8acb43df26",
+      "size_bytes": 185224
+    }
+  },
+  "native_execution_repeated": false,
+  "pending_decisions": 0,
+  "production_gate_eligible": false,
+  "proposal_binding_verified": true,
+  "q1_q3_metric_computed": false,
+  "ready_for_export": true,
+  "record_type": "next_reference_q3_review_check_v0",
+  "release_applicability": "UNESTABLISHED",
+  "reviewed_at_utc": "2026-12-25T10:36:51Z",
+  "reviewer": "HKati (owner batch approval of AI-assisted judgments)",
+  "selected_decision_source": "decisions_json",
+  "selected_decisions_sha256": "5a73ddc334a9ad76bf77e44029f245a633007cd86d2d2465c0f1469035b35857",
+  "semantic_label_correctness_verified": false,
+  "source_reconstruction_verified": true,
+  "workbook_rendered_visibility_verified": false,
+  "workbook_source_values_verified": true
+}

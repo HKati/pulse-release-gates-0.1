@@ -1,0 +1,67 @@
+{
+  "claims": {
+    "authority_effect": "none",
+    "current_run_evidence": false,
+    "full_q3_semantics_verified": false,
+    "label_correctness": "not_verified",
+    "metric_evaluated": false,
+    "policy_activation": false,
+    "production_gate_eligible": false,
+    "selection_origin_authenticated": false,
+    "slice_metadata_correctness": "not_verified",
+    "source_authentication": "not_established"
+  },
+  "expected_producer_runtime_status": "caller_selected_not_executed",
+  "members": [
+    {
+      "path": "dataset_manifest.json",
+      "sha256": "af2b9c907da04e7a4668243bc2865cc8a9efec612c4f4de11b4bc86e11cf4371",
+      "size_bytes": 2762
+    },
+    {
+      "path": "examples.jsonl",
+      "sha256": "346c3d5c90c33d3fadf6aa18a619fcd3491f955328f2fb6f27dbee7c65dfc215",
+      "size_bytes": 692057
+    },
+    {
+      "path": "expected_context.json",
+      "sha256": "c49a682d5edd458fc56e372c049b5bd0bd35c6db16dde5dcc54255c3be0bb8e7",
+      "size_bytes": 1574
+    },
+    {
+      "path": "input_bundle.json",
+      "sha256": "d7bc5767137456dd3c4c493b8983d3b257829941a226c48ad1ddb662df87b6a3",
+      "size_bytes": 2346
+    },
+    {
+      "path": "input_selection.json",
+      "sha256": "9818920ef4e51e75eaedcb7ea715ba9c9f7afa9af2fffeee9859be9ed1ca54d4",
+      "size_bytes": 3386
+    },
+    {
+      "path": "q1_labels.jsonl",
+      "sha256": "c9374c477ee58bf257225eb9c53c58e3c427b3c844ed4fc93751c2d7b072edbf",
+      "size_bytes": 57334
+    }
+  ],
+  "original_runtime_identity_status": "caller_declared_not_verified",
+  "preparation_result": "PREPARED",
+  "preparer": {
+    "source_path": "PULSE_safe_pack_v0/tools/prepare_q3_archived_input_bundle_v0.py",
+    "source_sha256": "f61caa9b8def6029ea1a9a568ea4e0635120c93510054156ab44c4ebde837011",
+    "tool_id": "PULSE_q3_archived_input_preparation",
+    "tool_version": "0.1.0"
+  },
+  "record_type": "q3_archived_input_preparation_manifest_v0",
+  "selection_id": "qwen2.5-0.5b-instruct-q3-50694277908-1-owner-selection-v1",
+  "selection_origin": {
+    "access_use_basis": "Repository owner requested local analysis of the retained Qwen responses and expressly adopted the full AI-assisted log with four corrections. No release authorization or independent legal review is asserted.",
+    "basis_reference": "https://github.com/HKati/pulse-release-gates-0.1/blob/f5c600224c2a605a808b9ff9c3b2a2bd1dbd2d0f/docs/compute/next_reference_q3_review_v0/README.md | All 204 records and task_form were fixed in the merged review packet before the exploratory calculation. The owner adopted the complete AI-assisted label set after seeing that preview. The final files and metadata were fixed before this standalone producer run. No selection is inferred from a submitted report. This is not a blind review.",
+    "kind": "caller_selected_archived_input",
+    "original_runtime_evidence_reference": "https://github.com/HKati/pulse-release-gates-0.1/blob/f5c600224c2a605a808b9ff9c3b2a2bd1dbd2d0f/docs/compute/next_reference_family_v0/full-workload-observed.json",
+    "selected_before_scoring": true
+  },
+  "selection_schema_sha256": "b50d558ca12af0044954cfdc907753f0b561cc0d7ca31c6aa1db261b35f29645",
+  "selection_sha256": "9818920ef4e51e75eaedcb7ea715ba9c9f7afa9af2fffeee9859be9ed1ca54d4",
+  "structural_preflight": "representation_and_byte_joins_only"
+}

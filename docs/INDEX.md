@@ -281,6 +281,19 @@ eleven unsupported requirements. Actual model acquisition, current-release
 applicability and original Step 5C/5D closure remain open. No model is downloaded
 or invoked by this implementation/reconstruction package.
 
+### Qwen Q1 and Q3 offline results — 2026-12-25
+
+[Original review packet](compute/next_reference_q3_review_v0/README.md) ·
+[Accepted judgments, results and replay instructions](compute/next_reference_q1_q3_result_v0/README.md)
+
+**Completed operational record.** The owner adopted the AI-assisted judgments
+for all 204 Q3 responses from Qwen2.5-0.5B-Instruct run `50694277908/1`.
+Q1 retained all 204 responses. The Wilson lower bound was 39.85% against an
+85% minimum (FAIL). Q3 excluded only the single UNKNOWN response. The
+conservative task-form gap was 18.79 percentage points across 203 eligible
+responses against a maximum of 5 (FAIL). Independent Q3 verification returned
+MATCH. These offline measurements have no release authority.
+
 ### Q3 fixed archived-input integration — current implementation
 
 [Intake and independent admission contract](compute/PULSEMECH_Q3_RELEASE_INTAKE_CONTRACT_v0.md) ·

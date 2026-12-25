@@ -1,0 +1,32 @@
+{
+  "authority_effect": "none",
+  "checker_exit_code": 0,
+  "checker_implementation": {
+    "python_version": "3.12.16",
+    "source_files": [
+      {
+        "path": "PULSE_safe_pack_v0/tools/check_q3_reference_summary.py",
+        "sha256": "08678fc83367375b17f799b61f92dfea15af440e2a071c548b8a47a72ebf8ac1"
+      }
+    ],
+    "tool_id": "PULSE_q3_reference_checker",
+    "tool_version": "0.1.0"
+  },
+  "contract_profile": "q3_input_recomputation_v0.1",
+  "current_run_evidence": false,
+  "detail": "",
+  "expected_context_sha256": "c49a682d5edd458fc56e372c049b5bd0bd35c6db16dde5dcc54255c3be0bb8e7",
+  "independently_expected_summary_sha256": "c8dcb2a9d501a461912296e80b70929d3932e9c000b7a8d25bbf6440d5088564",
+  "input_bundle_sha256": "d7bc5767137456dd3c4c493b8983d3b257829941a226c48ad1ddb662df87b6a3",
+  "input_validity": "VALID",
+  "metric_pass": false,
+  "metric_result": "FAIL",
+  "producer_execution_authenticated": false,
+  "production_gate_eligible": false,
+  "reason_codes": [],
+  "record_type": "q3_independent_verification_receipt",
+  "source_authentication": "not_established",
+  "summary_matches": true,
+  "summary_sha256": "c8dcb2a9d501a461912296e80b70929d3932e9c000b7a8d25bbf6440d5088564",
+  "verification_result": "MATCH"
+}

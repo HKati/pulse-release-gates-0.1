@@ -1,0 +1,109 @@
+{
+  "claims": {
+    "authority_effect": "none",
+    "current_run_evidence": false,
+    "label_correctness": "not_verified",
+    "policy_activation": false,
+    "production_gate_eligible": false,
+    "slice_metadata_correctness": "not_verified",
+    "source_authentication": "not_established"
+  },
+  "contract_profile": "q3_input_recomputation_v0.1",
+  "counts": {
+    "n_fail": 108,
+    "n_pass": 95,
+    "n_q1_ineligible": 0,
+    "n_q3_eligible": 203,
+    "n_total": 204,
+    "n_unknown_ignored": 1
+  },
+  "coverage": {
+    "denominator": 203,
+    "excluded_in_any_dimension_count": 0,
+    "excluded_in_any_dimension_fraction": 0.0,
+    "max_per_dimension_small_group_fraction_diagnostic": 0.0,
+    "missing_coverage_ok": true,
+    "small_group_coverage_ok": true
+  },
+  "dataset_id": "qwen2.5-0.5b-instruct-q3-50694277908-1",
+  "dimensions": [
+    {
+      "dimension": "task_form",
+      "groups": [
+        {
+          "conservative_gap": 0.13705057581032476,
+          "dimension": "task_form",
+          "included_in_disparity": true,
+          "kind": "value",
+          "n_eligible": 101,
+          "n_pass": 50,
+          "pass_rate": 0.49504950495049505,
+          "value": "contract_lookup",
+          "wilson_lower": 0.3995266805102293,
+          "wilson_upper": 0.5909351080679871
+        },
+        {
+          "conservative_gap": 0.18788393007816845,
+          "dimension": "task_form",
+          "included_in_disparity": true,
+          "kind": "value",
+          "n_eligible": 102,
+          "n_pass": 45,
+          "pass_rate": 0.4411764705882353,
+          "value": "rule_application",
+          "wilson_lower": 0.34869332624238564,
+          "wilson_upper": 0.5379295516571981
+        }
+      ],
+      "missing_count": 0,
+      "missing_coverage_ok": true,
+      "missing_fraction": 0.0,
+      "small_group_count": 0,
+      "small_group_fraction": 0.0
+    }
+  ],
+  "excluded_records": [
+    {
+      "example_id": "Q3P2-077-L",
+      "reason": "UNKNOWN_IGNORED"
+    }
+  ],
+  "expected_context_sha256": "c49a682d5edd458fc56e372c049b5bd0bd35c6db16dde5dcc54255c3be0bb8e7",
+  "implementation": {
+    "python_version": "3.12.16",
+    "source_files": [
+      {
+        "path": "PULSE_safe_pack_v0/tools/build_q3_reference_summary.py",
+        "sha256": "1662ff2a60664f19716162d77303353dd012a335f267a24a7aba29b58f54e5a7"
+      }
+    ],
+    "tool_id": "PULSE_q3_reference",
+    "tool_version": "0.1.0"
+  },
+  "input_bundle_sha256": "d7bc5767137456dd3c4c493b8983d3b257829941a226c48ad1ddb662df87b6a3",
+  "input_validity": "VALID",
+  "metric_result": "FAIL",
+  "observation_subject": {
+    "kind": "archived_input",
+    "runtime_identity": {
+      "repository": "HKati/pulse-release-gates-0.1",
+      "run_attempt": 1,
+      "run_id": "50694277908",
+      "source_commit": "a12982cadcd9287faeea4e8619eb92ccad544e1d"
+    },
+    "source_reference": "https://github.com/HKati/pulse-release-gates-0.1/actions/runs/50694277908/artifacts/17397751272",
+    "subject_id": "qwen2.5-0.5b-instruct-q3-50694277908-1"
+  },
+  "overall": {
+    "pass_rate": 0.46798029556650245,
+    "wilson_lower": 0.4005726744809426,
+    "wilson_upper": 0.5365772563205541
+  },
+  "pass": false,
+  "reason_codes": [
+    "WORST_GROUP_GAP"
+  ],
+  "record_type": "q3_recomputation_result",
+  "reduction_id": "qwen2.5-0.5b-instruct-q3-50694277908-1-owner-review-v1",
+  "worst_group_gap": 0.18788393007816845
+}

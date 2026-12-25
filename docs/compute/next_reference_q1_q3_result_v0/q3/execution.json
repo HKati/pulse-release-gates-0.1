@@ -1,0 +1,88 @@
+{
+  "architecture": "x86_64",
+  "authority_effect": "none",
+  "code_commit": "f5c600224c2a605a808b9ff9c3b2a2bd1dbd2d0f",
+  "completed_utc": "2026-12-25T10:38:03.114877Z",
+  "jsonschema_version": "4.26.0",
+  "original_inference_repeated": false,
+  "platform": "Linux",
+  "primary_input_remap_for_replay": "Use prepared instead of <original-selected-inputs> as source root, in a fresh directory, with all outputs absent. Only input_selection.json and its three named artifacts are preparer inputs.",
+  "prior_path_diagnostic": "One preliminary CLI call rejected a parent-relative path with UNSAFE_PATH before any output. The same selected input bytes were supplied by absolute path.",
+  "production_gate_eligible": false,
+  "python_implementation": "CPython",
+  "python_version": "3.12.16",
+  "record_type": "offline_qwen_q3_local_execution_v1",
+  "release_applicability": "UNESTABLISHED",
+  "repeat": {
+    "all_ten_files_identical": true,
+    "fresh_local_processes": true,
+    "same_machine": true,
+    "scope": "New preparation, producer and checker. No repetition of original inference or full Step 5C reconstruction.",
+    "sha256": {
+      "checker-receipt.json": "23159a9f3d23d068ba392a07ac76f5dca39ec0848714a0ae9ccb688f373b8108",
+      "preparation-receipt.json": "da6397b4a37e198f2c607178698174e7b26a19d9ed3dda72eae892ba4ee56797",
+      "prepared/dataset_manifest.json": "af2b9c907da04e7a4668243bc2865cc8a9efec612c4f4de11b4bc86e11cf4371",
+      "prepared/examples.jsonl": "346c3d5c90c33d3fadf6aa18a619fcd3491f955328f2fb6f27dbee7c65dfc215",
+      "prepared/expected_context.json": "c49a682d5edd458fc56e372c049b5bd0bd35c6db16dde5dcc54255c3be0bb8e7",
+      "prepared/input_bundle.json": "d7bc5767137456dd3c4c493b8983d3b257829941a226c48ad1ddb662df87b6a3",
+      "prepared/input_selection.json": "9818920ef4e51e75eaedcb7ea715ba9c9f7afa9af2fffeee9859be9ed1ca54d4",
+      "prepared/preparation_manifest.json": "e966dae0d70fb44dc7c4b60846451a6b88bd95ba7d73fb0332e1be0066b5adeb",
+      "prepared/q1_labels.jsonl": "c9374c477ee58bf257225eb9c53c58e3c427b3c844ed4fc93751c2d7b072edbf",
+      "summary.json": "c8dcb2a9d501a461912296e80b70929d3932e9c000b7a8d25bbf6440d5088564"
+    }
+  },
+  "selected_input_sha256": "9818920ef4e51e75eaedcb7ea715ba9c9f7afa9af2fffeee9859be9ed1ca54d4",
+  "selection_frozen_by_utc": "2026-12-25T10:38:00.848626Z",
+  "steps": [
+    {
+      "arguments": [
+        "--selection",
+        "<original-selected-inputs>/input_selection.json",
+        "--source-root",
+        "<original-selected-inputs>",
+        "--out-dir",
+        "prepared"
+      ],
+      "completed_utc": "2026-12-25T10:38:01.187312Z",
+      "exit_code": 0,
+      "started_utc": "2026-12-25T10:38:00.851288Z",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "da6397b4a37e198f2c607178698174e7b26a19d9ed3dda72eae892ba4ee56797",
+      "tool": "PULSE_safe_pack_v0/tools/prepare_q3_archived_input_bundle_v0.py"
+    },
+    {
+      "arguments": [
+        "--bundle",
+        "prepared/input_bundle.json",
+        "--expected",
+        "prepared/expected_context.json",
+        "--out",
+        "summary.json"
+      ],
+      "completed_utc": "2026-12-25T10:38:01.593489Z",
+      "exit_code": 1,
+      "started_utc": "2026-12-25T10:38:01.190256Z",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tool": "PULSE_safe_pack_v0/tools/build_q3_reference_summary.py"
+    },
+    {
+      "arguments": [
+        "--bundle",
+        "prepared/input_bundle.json",
+        "--expected",
+        "prepared/expected_context.json",
+        "--summary",
+        "summary.json",
+        "--receipt",
+        "checker-receipt.json"
+      ],
+      "completed_utc": "2026-12-25T10:38:02.006074Z",
+      "exit_code": 0,
+      "started_utc": "2026-12-25T10:38:01.593522Z",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "23159a9f3d23d068ba392a07ac76f5dca39ec0848714a0ae9ccb688f373b8108",
+      "tool": "PULSE_safe_pack_v0/tools/check_q3_reference_summary.py"
+    }
+  ]
+}

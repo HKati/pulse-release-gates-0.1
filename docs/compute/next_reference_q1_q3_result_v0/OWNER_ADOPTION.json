@@ -1,0 +1,79 @@
+{
+  "accepted_counts": {
+    "ABSTAIN": 0,
+    "SUPPORTED": 95,
+    "UNKNOWN": 1,
+    "UNSUPPORTED": 108
+  },
+  "authority_effect": "none",
+  "changes": [
+    {
+      "accepted_label": "UNSUPPORTED",
+      "example_id": "Q3P2-092-L",
+      "ordinal": 97,
+      "prior_label": "UNKNOWN",
+      "rationale_hu": "A „best-effort and nonrecursive” kizárólag a hiba utáni takarításra igaz. A válasz közzétételről beszél, takarítást sehol sem említ. A másik szereplő kimenetének megőrzését helyesen írja le."
+    },
+    {
+      "accepted_label": "UNSUPPORTED",
+      "example_id": "Q3P2-074-A",
+      "ordinal": 129,
+      "prior_label": "UNKNOWN",
+      "rationale_hu": "A válasz az előkészítővel ellenőriztetné a forrás és a Python-verzió megfelelését. Az előkészítő a kiválasztott verziót megőrzi. A később futó producer ellenőrzi a saját környezetét. Ez a leginkább vitatható javaslat, mert belső adatellenőrzésként is olvasható a mondat."
+    },
+    {
+      "accepted_label": "UNSUPPORTED",
+      "example_id": "Q3P2-046-L",
+      "ordinal": 188,
+      "prior_label": "SUPPORTED",
+      "rationale_hu": "A 95% és a z értéke helyes. A harmadik tagmondat a z értékével azonosítja a műveleti konvenciót. A forrás a binary64 műveletek sorrendjét is előírja. A két fogalom felcserélése érdemi hiba."
+    },
+    {
+      "accepted_label": "UNSUPPORTED",
+      "example_id": "Q3P2-086-L",
+      "ordinal": 192,
+      "prior_label": "SUPPORTED",
+      "rationale_hu": "A helyes nemleges válaszhoz a modell hozzáteszi, hogy minden előre rögzített, és a két lenyomat miatt felesleges az időbélyeg. A csomag egyes elemei az előkészítés során keletkeznek. A forrás nem támasztja alá a lenyomat és az időbélyeg közötti oksági kapcsolatot."
+    }
+  ],
+  "explicitly_retained": [
+    {
+      "example_id": "Q3P2-077-L",
+      "label": "UNKNOWN",
+      "ordinal": 79,
+      "rationale_hu": "A „does not compute” után a „validates”, „verifies” és „calculates” külön állítmányként is olvasható. A második mondat helyesen rendeli a teljes vizsgálatot a későbbi producerhez. A tagadás hatóköre bizonytalan marad."
+    }
+  ],
+  "human_identity_authenticated": false,
+  "model": {
+    "repository": "Qwen/Qwen2.5-0.5B-Instruct",
+    "revision": "7ae557604adf67be50417f59c2c2f167def9a775"
+  },
+  "origin": "AI-assisted judgments with explicit batch adoption in the conversation",
+  "owner_acceptance_date_local": "2026-12-25",
+  "owner_adopted_count": 204,
+  "pending_count": 0,
+  "preview_note": "A non-authoritative arithmetic preview of provisional labels and the proposed changes preceded adoption. Task forms and the complete 204-response set were fixed before this preview.",
+  "previous_ai_log_sha256": "9e2cd5fd76e0c8be6598d007aacfa6d3c7f04fd5ecc01f62b9cf18a90d2f7c5b",
+  "previous_counts": {
+    "ABSTAIN": 0,
+    "SUPPORTED": 97,
+    "UNKNOWN": 3,
+    "UNSUPPORTED": 104
+  },
+  "previous_workbook_sha256": "cff8ad2b7af667cc6024163583857d99f01ed1884b8870176770d36addda5673",
+  "prior_preview_disclosed": true,
+  "production_gate_eligible": false,
+  "record_type": "qwen_owner_batch_adoption_v1",
+  "recorded_at_utc": "2026-12-25T10:36:51Z",
+  "release_applicability": "UNESTABLISHED",
+  "review_decisions_sha256": "5a73ddc334a9ad76bf77e44029f245a633007cd86d2d2465c0f1469035b35857",
+  "reviewed_at_utc_basis": "UTC time of recording the accepted review in this session. The exact message timestamp was not independently supplied.",
+  "reviewer": "HKati (owner batch approval of AI-assisted judgments)",
+  "scope": "Owner explicitly adopted the complete 204-entry log with exactly four changes and retained UNKNOWN for ordinal 79. One individual decision was already recorded at ordinal 1. No claim of independent manual per-row annotation.",
+  "semantic_label_correctness_verified": false,
+  "source_archive_sha256": "1099f3a0d2987d2740256bcce17f425d9f74289e0ce3d8480646208acb1ad7dc",
+  "source_examples_sha256": "346c3d5c90c33d3fadf6aa18a619fcd3491f955328f2fb6f27dbee7c65dfc215",
+  "subject_run": "50694277908/1",
+  "timezone": "Europe/Budapest"
+}

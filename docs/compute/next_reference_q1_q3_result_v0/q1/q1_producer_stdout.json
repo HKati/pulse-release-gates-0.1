@@ -1,0 +1,11 @@
+{
+  "insufficient_evidence": false,
+  "n": 204,
+  "out": "q1_groundedness_reference_summary.json",
+  "pass": false,
+  "score": 0.46568627450980393,
+  "spec_id": "q1_groundedness_v0",
+  "spec_version": "0.1.0",
+  "threshold": 0.85,
+  "wilson_lower_bound": 0.3985023426491448
+}
