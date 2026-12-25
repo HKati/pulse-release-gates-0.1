@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Add [B2 loopback replay](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_NATIVE_v0.md#10-strict-authored-loopback-replay)
+  for the selected Linux x86-64 entry path. Check 15 ordered call pairs,
+  process credentials, both netlink acknowledgements and the original snapshot
+  and cleanup conditions. The separate authored profile requires a fresh
+  request and grants no native execution or release authority.
+
 - Preserve [Qwen Q1 and Q3 offline results](docs/compute/next_reference_q1_q3_result_v0/README.md)
   for run `50694277908/1`. Record all 204 owner-adopted judgments, both label
   exports, the Q1 and Q3 FAIL results and the independent Q3 MATCH receipt.

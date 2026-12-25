@@ -21,6 +21,9 @@ profile is `linux_x86_64_containment_entry_native_development_v0`; its declared
 origin is `authored_native_entry_development_control`. It does not relabel an old
 scripted record as native evidence.
 
+[Section 10](#10-strict-authored-loopback-replay) adds a separate authored loopback profile.
+Sections 1–9 describe the base profile, which still rejects network setup.
+
 ## 1. Why this increment is needed
 
 The accepted scripted core checks task ownership, birth joins, raw syscall
@@ -436,3 +439,95 @@ The full native source/syscall route, original signature and policy admission,
 same-host qualification, transport/watchdog and owner-authorized native attempt
 remain outstanding. All original development and authority limits in section 7
 continue to apply.
+
+## 10. Strict authored loopback replay
+
+The companion [checker](../../tools/check_required_gate_idempotence_containment_entry_loopback_v0.py)
+replays `linux_x86_64_authored_containment_entry_loopback_v0`. Its input is a
+constructed event stream with empty stdout and stderr. It never opens a
+socket, starts a subject or requests a native attempt. The original entry
+reader keeps its fixed interpreter. The companion requires the added stops
+in the same ordered stream as the original observations.
+
+### Source selection
+
+The [source check](../../tools/required_gate_idempotence_containment_entry_loopback_sources_v0.py)
+requires the exact launch arguments with one `--unshare-net`. It rechecks the
+preserved bubblewrap 0.12.0 original and Debian archives, the three parts of the
+glibc 2.41 original, their joined bytes and the Debian glibc archive. It checks
+the patch scope and binds three bubblewrap and seventeen glibc source members.
+The canonical `source_route` SHA-256 is
+`582f8e1ac0bc59d4f69e7527a8e3c3ad2041acfb950b8ce6c73f2b443ec3f701`.
+
+The selected branch succeeds on the first `AF_UNIX` lookup socket. Source
+checks cover the launcher order, the loopback helper, the selected libc
+calls and their Linux x86-64 syscall numbers. This narrow branch leaves
+fallbacks, retries, build provenance and full source-to-binary equivalence open.
+
+### Ordered observations
+
+The [interpreter](../../tools/required_gate_idempotence_containment_entry_loopback_v0.py)
+anchors role R at the last return of the first 41-call capability pass.
+Both namespace PID lists, all four UIDs and GIDs and all five capability
+sets must agree at the following 30 stops and at the initial `umask` entry.
+The inner PID is 1. L and T retain their base transition rules.
+
+| Pairs | Required observations |
+| --- | --- |
+| 1–4 | `getpid`, open the lookup socket, obtain a positive index for `lo` with `SIOCGIFINDEX`, close the descriptor. |
+| 5–6 | Reuse that descriptor number for `NETLINK_ROUTE` and bind it to the inner PID without multicast groups. |
+| 7–10 | `getpid`, send `RTM_NEWADDR` for `127.0.0.1/8`, receive the acknowledgement, check `getpid`. |
+| 11–14 | `getpid`, send `RTM_NEWLINK` with `IFF_UP`, receive the acknowledgement, check `getpid`. |
+| 15 | Close the route socket successfully. The next R syscall must be the initial `umask`. |
+
+The checker derives both requests from the observed index, uses sequence
+numbers 0 and 1 and requires the kernel destination. Each reply must be a
+single 36-byte capped `NLMSG_ERROR` with zero error and the corresponding
+echoed header. A short send, changed buffer, alternate destination, duplicate
+pair or malformed acknowledgement prevents completion. The existing snapshot
+joins, joint L/R/T checkpoint, first failure and cleanup rules still apply.
+
+### Reproduce the offline controls
+
+From the repository root with the test dependencies installed, run
+
+```sh
+python3 -B -m pytest -q tests/test_required_gate_idempotence_containment_v0.py -k entry_native_loopback
+```
+
+For an independently selected authored stream, use the base preparer in
+section 6 to create a fresh request. The original twelve-entry source roster
+includes the shared checker, whose implementation bytes changed. Old requests
+remain tied to their old revision. The companion also binds its own checker,
+the source reader, the interpreter and the entry plan reader in `selection.json`.
+
+The Bash example assumes a fresh external output directory `OUT` containing
+`request/`, an authored input file `EVENTS` and the expected observer PID.
+Select the SHA-256 values outside the packet at each stage. Preserve the
+selection before recording and the original record digest before verification.
+
+```bash
+checker=tools/check_required_gate_idempotence_containment_entry_loopback_v0.py
+args=(--request-dir "$OUT/request" --request-sha256 "$REQUEST_SHA256" --observer-pid "$OBSERVER_PID")
+python3 -I -B "$checker" select "${args[@]}" > "$OUT/selection.json"
+# Pin SELECTION_SHA256 from this output and EVENTS_SHA256 from the original stream.
+args+=(--selection-sha256 "$SELECTION_SHA256" --events-sha256 "$EVENTS_SHA256" --packet-dir "$OUT/packet")
+python3 -I -B "$checker" record "${args[@]}" --events-file "$EVENTS" > "$OUT/record.json"
+# Pin RECORD_SHA256 from the original record before replay.
+python3 -I -B "$checker" verify "${args[@]}" --record-sha256 "$RECORD_SHA256" > "$OUT/replayed.json"
+cmp "$OUT/record.json" "$OUT/replayed.json"
+```
+
+The packet contains exactly `selection.json`, `events.json` and `record.json`.
+Verification rebuilds all three with the same replay implementation and
+compares their bytes. For `record` and `verify`, exit 0 means the selected
+authored control completed, 1 means a replayed incomplete control and 2 means
+invalid inputs or bindings.
+
+`loopback.complete_prefix` describes only the fifteen pairs. A later failure
+can keep this flag true while `selected_development_complete` is false.
+The inherited `selected_network_setup_source_closure` obligation remains open
+for the full native route. All section 7 limits remain in force, including
+`native_execution_observed=false`, `b2_complete=false`, `metric_pass=null` and
+`authority_effect=none`. [Issue #2879](https://github.com/HKati/pulse-release-gates-0.1/issues/2879)
+remains open.

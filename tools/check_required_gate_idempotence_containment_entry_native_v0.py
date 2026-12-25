@@ -48,7 +48,7 @@ def _same(left, right, code):
 
 def validate_schema(kind, value):
     import jsonschema
-    need(kind in ("request", "capture", "verification", "events"), "schema_kind")
+    need(kind in ("request", "capture", "verification", "events", "analysis"), "schema_kind")
     schema = common.parse(common.read_regular(common.ROOT / common.SCHEMA_PATH, 1048576), 1048576)
     selected = {"$schema": schema["$schema"], "$ref": "#/$defs/" + kind, "$defs": schema["$defs"]}
     try:
@@ -147,11 +147,22 @@ def analyze_stream(events, *, request, payloads, observer_pid, stdout_bytes=b"",
     cleanup controls still pass through the inherited owned-task cleanup ledger.
     No complete result can set a native, host, execution or authority flag.
     """
+    state = _new_state(transitions.NativeTransitionState, events, request, payloads,
+                       observer_pid, stdout_bytes, stderr_bytes)
+    return _replay_stream(events, state, payloads, observer_pid, stdout_bytes, stderr_bytes)
+
+
+def _new_state(state_type, events, request, payloads, observer_pid, stdout_bytes, stderr_bytes):
+    """Internal shared input checks. Each public reader selects its own fixed interpreter."""
     need(type(events) in (list, tuple) and len(events) <= common.LIMITS["events"], "event_count")
     uint(observer_pid, "observer_pid", 2, 2147483647)
     need(type(stdout_bytes) is bytes and type(stderr_bytes) is bytes, "output_type")
     need(isinstance(payloads, Mapping), "payload_type")
-    state = transitions.NativeTransitionState(request, payloads, observer_pid)
+    return state_type(request, payloads, observer_pid)
+
+
+def _replay_stream(events, state, payloads, observer_pid, stdout_bytes, stderr_bytes):
+    """Shared ordered observations, snapshot joins, failures and cleanup."""
     stop_events, inner_to_outer, resumes, observations, coverage = {}, {}, {}, [], {}
     filter_entries, helper, lifecycle, namespaces = {}, None, None, None
     launcher_signal_observation = None

@@ -33387,3 +33387,378 @@ def test_containment_lrm06_current_manifest_rejects_unreviewed_registration(mani
     with pytest.raises(AssertionError):
         _containment_q3_verified_manifest_projection(
             current["ci/tools-tests.list"], current["ci/pytest-tests.list"])
+
+
+# Q5 / B2. Retain the byte-protected original tests above. This second
+# authored profile needs the entire loopback exchange inside the same trace.
+def _q5lo():
+    return module("check_required_gate_idempotence_containment_entry_loopback_v0",
+                  "tools/check_required_gate_idempotence_containment_entry_loopback_v0.py")
+
+
+def _q5lo_events(case, *, child_first=False, index=1, lookup_fd=9, route_fd=9):
+    """Build raw Linux x86-64 stops independently of the loopback interpreter."""
+    stream = _ned_full_stream(case, child_first=child_first)
+    at = next(i for i, row in enumerate(stream)
+              if (_nrev_syscall(row) or ())[:3] == (4102, 95, 1)) - 1
+    assert stream[at]["control"]["op"] == "resume"
+    j = _nstate_Journal(case)
+    j.tasks[j.R]["stopped"] = True
+    j.native_caps["CapBnd"] = 0
+    def call(nr, args=(), result=0, before=(), after=None):
+        regs = tuple(args) + (0xBEEF,) * (6 - len(args))
+        j.enter(j.R, nr, regs, memory=[_cec_memory(*row) for row in before])
+        if nr == 45:
+            j.events[-1]["raw"]["maps"] = j.maps.hex()
+        j.leave(j.R, nr, regs, result=result, memory=[
+            _cec_memory(*row) for row in (before if after is None else after)])
+    buf, sa, reply = 0x660700, 0x660800, 0x661000
+    name = b"lo".ljust(16, b"\0")
+    call(39, result=1)
+    call(41, (1, 0x80002, 0), lookup_fd)
+    call(16, (lookup_fd, 0x8933, buf), 0, [(buf, name)], [(buf, name + struct.pack("<i", index))])
+    call(3, (lookup_fd,))
+    call(41, (16, 0x80003, 0), route_fd)
+    call(49, (route_fd, sa, 12), 0, [(sa, bytes.fromhex("10000000 01000000 00000000"))])
+    address = (bytes.fromhex("28000000 14000506 00000000 01000000 020880fe")
+               + struct.pack("<i", index)
+               + bytes.fromhex("08000200 7f000001 08000100 7f000001"))
+    link = (bytes.fromhex("20000000 10000500 01000000 01000000 00000000")
+            + struct.pack("<i", index) + bytes.fromhex("01000000 01000000"))
+    for seq, request in enumerate((address, link)):
+        call(39, result=1)
+        call(44, (route_fd, buf, len(request), 0, sa, 12), len(request),
+             [(buf, request), (sa, b"\x10" + b"\0" * 11)])
+        ack = bytes.fromhex("24000000 02000001") + struct.pack("<IIi", seq, 1, 0) + request[:16]
+        call(45, (route_fd, reply, 1024, 0, 0, 0), 36, [], [(reply, ack)])
+        call(39, result=1)
+    call(3, (route_fd,))
+    stream[at:at] = [{"kind": "control", "seq": len(stream) + offset,
+                      "t_ns": row["t_ns"], "control": row} for offset, row in enumerate(j.events)]
+    return _nrev_resequence_stream(stream)
+
+
+def _q5lo_replay(case, events):
+    return _q5lo().analyze(events, case.request, case.payloads, 4000)
+
+
+@pytest.fixture(scope="module")
+def _q5lo_case(_cec_case):
+    events = _q5lo_events(_cec_case)
+    start = next(i for i, row in enumerate(events)
+                 if (_nrev_syscall(row) or ())[:3] == (4102, 41, 1)) - 5
+    assert (_nrev_syscall(events[start + 1]) or ())[:3] == (4102, 39, 1)
+    return SimpleNamespace(events=events, start=start, case=_cec_case)
+
+
+@pytest.mark.parametrize("child_first,index,lookup,route", [(False, 1, 9, 9), (True, 7, 12, 12)])
+def test_containment_entry_native_loopback_full_order_and_namespace(_cec_case, child_first, index, lookup, route):
+    events = _q5lo_events(_cec_case, child_first=child_first, index=index,
+                          lookup_fd=lookup, route_fd=route)
+    result = _q5lo_replay(_cec_case, events)
+    analysis = result["analysis"]
+    assert result["selected_development_complete"], analysis["first_failure"]
+    assert result["loopback"] == {"completed_call_pairs": 15, "lookup_fd": lookup,
+        "route_fd": route, "interface_index": index, "namespace_pid": 1, "complete_prefix": True}
+    assert analysis["control"]["selected_capability_iterations_complete"]
+    assert analysis["control"]["cleanup_complete"] and len(analysis["snapshot_coverage"]) == 13
+    assert analysis["joint_development_checkpoint"] is not None
+    assert not analysis["native_observation_accepted"]
+    assert not analysis["control"]["native_execution_ready"]
+    assert analysis["boundary"]["authority_effect"] == "none"
+    assert not analysis["boundary"]["b2_complete"]
+    assert not _q5lo().entry.analyze_stream(events, request=_cec_case.request,
+        payloads=_cec_case.payloads, observer_pid=4000)["development_checks_complete"]
+    assert not _q5lo_replay(_cec_case, _ned_full_stream(_cec_case))["selected_development_complete"]
+
+
+def _q5lo_rejected(case, events):
+    result = _q5lo_replay(case, events)
+    assert result["selected_development_complete"] is False
+    assert result["analysis"]["first_failure"] is not None
+    assert result["analysis"]["boundary"] == _q5lo().C.BOUNDARY
+    return result
+
+
+@pytest.mark.parametrize("ordinal", range(15))
+def test_containment_entry_native_loopback_omitted_pair(_q5lo_case, ordinal):
+    case = _q5lo_case
+    events = copy.deepcopy(case.events)
+    i = case.start + 4 * ordinal
+    del events[i:i + 4]
+    _q5lo_rejected(case.case, _nrev_resequence_stream(events))
+
+
+@pytest.mark.parametrize("ordinal", range(15))
+def test_containment_entry_native_loopback_failed_return_never_advances(_q5lo_case, ordinal):
+    case = _q5lo_case
+    events = copy.deepcopy(case.events)
+    i = case.start + 4 * ordinal
+    pid, nr, phase, args = _nrev_syscall(events[i + 3])
+    assert (pid, phase) == (4102, 2)
+    _cec_set_syscall(events[i + 3]["control"], nr, args, result=-4)
+    result = _q5lo_rejected(case.case, events)
+    assert result["loopback"]["completed_call_pairs"] == ordinal
+    assert not result["loopback"]["complete_prefix"]
+    assert result["analysis"]["first_failure"]["seq"] == i + 3
+
+
+@pytest.mark.parametrize("step,offset,value", [
+    (1, 0, 2), (1, 1, 2), (1, 2, 1), (2, 0, 12), (2, 1, 0x8913),
+    (3, 0, 5), (4, 0, 1), (4, 1, 3), (4, 2, 1), (5, 0, 10), (5, 2, 8),
+    (7, 0, 4), (7, 2, 39), (7, 3, 1), (7, 4, 0x660700), (7, 5, 8),
+    (8, 0, 8), (8, 2, 36), (8, 3, 1), (8, 4, 1), (8, 5, 1),
+    (11, 0, 12), (11, 2, 40), (12, 5, 8), (14, 0, 12),
+])
+def test_containment_entry_native_loopback_rebound_wrong_arguments(_q5lo_case, step, offset, value):
+    case = _q5lo_case
+    events = copy.deepcopy(case.events)
+    for shift in (1, 3):
+        row = events[case.start + step * 4 + shift]
+        pid, nr, phase, args = _nrev_syscall(row)
+        values = list(args)
+        assert values[offset] != value
+        values[offset] = value
+        raw = bytes.fromhex(row["control"]["raw"]["syscall_info"])
+        result = None if phase == 1 else struct.unpack_from("<q", raw, 24)[0]
+        _cec_set_syscall(row["control"], nr, tuple(values), result=result)
+    _q5lo_rejected(case.case, events)
+
+
+@pytest.mark.parametrize("step,shift,member,offset", [
+    (2, 1, 0, 0), (2, 1, 0, 15), (2, 3, 0, 2), (2, 3, 0, 16),
+    (5, 1, 0, 4), (5, 3, 0, 8), (7, 1, 1, 4), (7, 3, 1, 0),
+    (7, 1, 0, 6), (7, 1, 0, 8), (7, 3, 0, 12), (7, 1, 0, 17),
+    (7, 1, 0, 20), (7, 1, 0, 26), (7, 3, 0, 31), (7, 3, 0, 39),
+    (11, 1, 0, 4), (11, 1, 0, 20), (11, 3, 0, 24), (11, 3, 0, 28),
+    *[(i, 3, 0, offset) for i in (8, 12) for offset in (0, 4, 7, 8, 12, 16, 20, 24, 28, 32)],
+])
+def test_containment_entry_native_loopback_changed_call_memory(_q5lo_case, step, shift, member, offset):
+    case = _q5lo_case
+    events = copy.deepcopy(case.events)
+    field = events[case.start + step * 4 + shift]["control"]["memory"][member]
+    raw = bytearray.fromhex(field["hex"])
+    raw[offset] ^= 1
+    field["hex"] = raw.hex()
+    _q5lo_rejected(case.case, events)
+
+
+@pytest.mark.parametrize("step,value", [
+    (0, 4102), (1, 4), (1, 14), (2, 1), (3, 1), (4, 5), (4, 14), (4, 12), (5, 1), (6, 4102),
+    (7, 39), (8, 35), (8, 37), (9, 0), (10, 4102), (11, 31), (12, 0), (13, 4102), (14, 1),
+])
+def test_containment_entry_native_loopback_wrong_success_values(_q5lo_case, step, value):
+    events = copy.deepcopy(_q5lo_case.events)
+    row = events[_q5lo_case.start + 4 * step + 3]
+    _, nr, _, args = _nrev_syscall(row)
+    _cec_set_syscall(row["control"], nr, args, result=value)
+    _q5lo_rejected(_q5lo_case.case, events)
+
+
+@pytest.mark.parametrize("fault", ["wrong_phase", "prefix_only", "duplicate_open", "swapped_route",
+    "after_route", "wrong_registers", "foreign_nspid", "nspid_drift", "readonly_buffer",
+    "wrong_ack", "extra_memory", "index_zero", "index_negative", "lost_snapshot", "cleanup_lost"])
+def test_containment_entry_native_loopback_full_scope_required(_q5lo_case, fault):
+    case = _q5lo_case
+    events = copy.deepcopy(case.events)
+    first, end = case.start, case.start + 60
+    def raw(i, pos=3):
+        return events[first + 4 * i + pos]["control"]
+    if fault == "wrong_phase":
+        events[first-4:end] = events[first:end] + events[first-4:first]
+    elif fault == "prefix_only":
+        del events[end-1:]
+    elif fault in ("duplicate_open", "after_route"):
+        at = first + 8 if fault == "duplicate_open" else end
+        additional = copy.deepcopy(events[first+4:first+8])
+        for offset, event in enumerate(additional):
+            event["seq"] = len(events) + offset
+        events[at:at] = additional
+    elif fault == "swapped_route":
+        events[first+24:first+56] = events[first+40:first+56] + events[first+24:first+40]
+    elif fault == "wrong_registers":
+        _cec_set_syscall(raw(11), 44, (9, 0, 32, 0, 0, 12), result=32)
+    elif fault in ("foreign_nspid", "nspid_drift"):
+        change = raw(4, 1)["raw"]
+        status = bytes.fromhex(change["status"])
+        ns = b"4102\t2" if fault == "foreign_nspid" else b"4102\t19\t1"
+        change["status"] = status.replace(b"4102\t1\n", ns + b"\n").hex()
+    elif fault == "readonly_buffer":
+        raw(8, 1)["raw"]["maps"] = _cec_Journal.maps.replace(b"rw-p", b"r--p").hex()
+    elif fault == "wrong_ack":
+        raw(12)["memory"][0]["hex"] = raw(8)["memory"][0]["hex"]
+    elif fault == "extra_memory":
+        raw(11)["memory"].append(_cec_memory(0x660900, b"extra"))
+    elif fault.startswith("index_"):
+        value = raw(2)["memory"][0]
+        value["hex"] = value["hex"][:-8] + ("00000000" if fault == "index_zero" else "ffffffff")
+    elif fault == "lost_snapshot":
+        del events[next(i for i, e in enumerate(events) if e["kind"] == "snapshot"
+                        and e["snapshot"]["kind"] == "namespace_state")]
+    elif fault == "cleanup_lost":
+        del events[next(i for i, e in enumerate(events)
+                         if e["kind"] == "control" and e["control"]["op"] == "cleanup_begin"):]
+    _q5lo_rejected(case.case, _nrev_resequence_stream(events))
+
+
+def test_containment_entry_native_loopback_exact_test_baseline_and_source_witness(_cec_case, monkeypatch):
+    prior = (ROOT / SELF).read_bytes()[:1827555]
+    assert _cec_sha(prior) == "5c825cf58a0e4ef29392e5bb8f0afe096b0d3e73a99f01b9684288d6370f3d1b"
+    q = _q5lo()
+    import socket
+    for target, name in ((socket, "socket"), (os, "fork"), (os, "execve"),
+                         (subprocess, "Popen"), (subprocess, "run")):
+        monkeypatch.setattr(target, name, _cec_forbidden)
+    raw = _cec_case.payloads["arguments.bin"]
+    witness = q.sources.verify_sources(raw)
+    assert len(witness["glibc_members"]) == 17 and len(witness["bubblewrap_members"]) == 3
+    assert len(witness["source_archives"]) == 6 and witness["lookup_socket"] == "AF_UNIX"
+    assert not witness["fallback_supported"] and not witness["native_execution_observed"]
+    assert _cec_sha(q.C.canonical(witness)) == q.WITNESS_SHA256
+    witness["glibc_members"].clear()
+    assert _cec_sha(q.C.canonical(q.sources.verify_sources(raw))) == q.WITNESS_SHA256
+    for wrong in (raw[:-1], raw + b"\0", raw.replace(b"--unshare-net", b"--share-net"),
+                  raw.replace(b"--unshare-net\0", b""), b"--unshare-net\0" + raw):
+        with pytest.raises(ValueError, match="loopback_arguments"):
+            q.sources.verify_sources(wrong)
+    read = q.C.read_regular
+    for pin in witness["source_archives"]:
+        def changed(path, limit, **kwargs):
+            data = read(path, limit, **kwargs)
+            return data[:-1] + bytes([data[-1] ^ 1]) if path == ROOT / pin["path"] else data
+        with monkeypatch.context() as patch:
+            patch.setattr(q.C, "read_regular", changed)
+            with pytest.raises(ValueError, match="loopback_carrier"):
+                q.sources.verify_sources(raw)
+
+
+@pytest.fixture(scope="module")
+def _q5lo_packet(_ned_case, _q5lo_case, tmp_path_factory):
+    q = _q5lo()
+    root = tmp_path_factory.mktemp("b2_loopback")
+    request_dir = root / "request"
+    prepared = _ned_case.prepared
+    q.packets.publish_packet(request_dir, q.C.packet_files(prepared), expected_names=q.entry.REQUEST_NAMES)
+    bindings = dict(request_dir=request_dir, request_sha256=_cec_sha(prepared.request_bytes), observer_pid=4000)
+    selection, _, _ = q.select(**bindings)
+    selected = q.C.parse(selection)
+    assert len(selected["required_calls"]) == 15
+    assert [row["path"] for row in selected["extra_sources"]] == list(q.EXTRA)
+    assert selected["request"]["sha256"] == bindings["request_sha256"]
+    raw = _cec_canonical(_q5lo_case.events)
+    path = root / "input.json"
+    path.write_bytes(raw)
+    bindings.update(selection_sha256=_cec_sha(selection), events_sha256=_cec_sha(raw))
+    packet_dir = root / "record"
+    original = q.record(packet_dir, path, **bindings)
+    assert q.C.parse(original)["selected_development_complete"]
+    assert set(p.name for p in packet_dir.iterdir()) == set(q.NAMES)
+    return SimpleNamespace(bindings=bindings, directory=packet_dir, record=original, path=path)
+
+
+def test_containment_entry_native_loopback_replay_and_create_only(_q5lo_packet):
+    q, pack = _q5lo(), _q5lo_packet
+    received = q.verify(pack.directory, _cec_sha(pack.record), **pack.bindings)
+    assert received == pack.record
+    with pytest.raises((ValueError, OSError)):
+        q.record(pack.directory, pack.path, **pack.bindings)
+    assert (pack.directory / "record.json").read_bytes() == pack.record
+
+
+@pytest.mark.parametrize("field", ["selection_sha256", "events_sha256", "request_sha256",
+                                     "observer_pid", "record_sha256"])
+def test_containment_entry_native_loopback_external_bindings(_q5lo_packet, field):
+    q, pack = _q5lo(), _q5lo_packet
+    args = dict(pack.bindings, record_sha256=_cec_sha(pack.record))
+    args[field] = 4010 if field == "observer_pid" else "0" * 64
+    with pytest.raises(ValueError):
+        q.verify(pack.directory, **args)
+
+
+@pytest.mark.parametrize("fault", ["wrong_index", "promoted", "substituted_selection", "rehashed_reply",
+                                   "missing_member", "extra_member"])
+def test_containment_entry_native_loopback_rehashed_record_refused(
+        _q5lo_packet, _q5lo_case, tmp_path, fault):
+    q, pack = _q5lo(), _q5lo_packet
+    files = {path.name: path.read_bytes() for path in pack.directory.iterdir()}
+    record = q.C.parse(files["record.json"])
+    args = dict(pack.bindings)
+    if fault == "wrong_index":
+        record["loopback"]["interface_index"] += 1
+    elif fault == "promoted":
+        record["boundary"]["native_execution_observed"] = True
+    elif fault == "substituted_selection":
+        selected = q.C.parse(files["selection.json"])
+        selected["extra_sources"].pop()
+        files["selection.json"] = q.C.canonical(selected)
+        record["selection"] = q.C.binding(files["selection.json"])
+        args["selection_sha256"] = record["selection"]["sha256"]
+    elif fault == "rehashed_reply":
+        events = q.C.parse(files["events.json"])
+        ack = events[_q5lo_case.start + 4 * 12 + 3]["control"]["memory"][0]
+        ack["hex"] = ack["hex"][:32] + "ffffffff" + ack["hex"][40:]
+        files["events.json"] = q.C.canonical(events)
+        record["events"] = q.C.binding(files["events.json"])
+        args["events_sha256"] = record["events"]["sha256"]
+    elif fault == "missing_member":
+        del files["selection.json"]
+    else:
+        files["extra.json"] = b"{}\n"
+    files["record.json"] = q.C.canonical(record)
+    for name, value in files.items():
+        (tmp_path / name).write_bytes(value)
+    with pytest.raises(ValueError):
+        q.verify(tmp_path, _cec_sha(files["record.json"]), **args)
+
+
+def test_containment_entry_native_loopback_failure_record_retains_actual_prefix(_q5lo_packet, _q5lo_case):
+    q, pack = _q5lo(), _q5lo_packet
+    events = copy.deepcopy(_q5lo_case.events)
+    first = _q5lo_case.start
+    stop = events[first + 4 * 8 + 3]["control"]
+    stop["memory"][0]["hex"] = "00" * 36
+    raw = _cec_canonical(events)
+    files = q.reconstruct(events_raw=raw, **dict(pack.bindings, events_sha256=_cec_sha(raw)))
+    record = q.C.parse(files["record.json"])
+    assert files["events.json"] == raw and record["loopback"]["completed_call_pairs"] == 8
+    assert record["analysis"]["first_failure"]["code"].endswith("loopback_ack_bytes")
+    assert not record["selected_development_complete"] and not record["loopback"]["complete_prefix"]
+    assert not record["boundary"]["execution_authorized"]
+
+
+@pytest.mark.parametrize("ordinal", range(15))
+def test_containment_entry_native_loopback_duplicated_pair(_q5lo_case, ordinal):
+    case = _q5lo_case
+    events = copy.deepcopy(case.events)
+    i = case.start + 4 * ordinal
+    duplicate = copy.deepcopy(events[i:i + 4])
+    for offset, event in enumerate(duplicate):
+        event["seq"] = len(events) + offset
+    events[i:i] = duplicate
+    _q5lo_rejected(case.case, _nrev_resequence_stream(events))
+
+
+@pytest.mark.parametrize("field", ["NSpid", "NStgid", "Uid", "Gid", "CapEff", "CapPrm",
+                                   "CapInh", "CapAmb", "CapBnd", "both_namespace_ids"])
+@pytest.mark.parametrize("where", ["entry", "exit", "all", "next"])
+def test_containment_entry_native_loopback_credentials_continue_from_first_pass(_q5lo_case, field, where):
+    case = _q5lo_case
+    events = copy.deepcopy(case.events)
+    offsets = {"entry": [1], "exit": [59], "all": range(1, 60, 2), "next": [61]}
+    for offset in offsets[where]:
+        raw = events[case.start + offset]["control"]["raw"]
+        before = bytes.fromhex(raw["status"])
+        lines = before.splitlines(keepends=True)
+        for i, line in enumerate(lines):
+            name = line.split(b":", 1)[0].decode()
+            if name == field or (field == "both_namespace_ids" and name in ("NSpid", "NStgid")):
+                if name.startswith("NS"):
+                    lines[i] = line.replace(b"4102\t1\n", b"4102\t19\t1\n")
+                elif name in ("Uid", "Gid"):
+                    lines[i] = line.replace(b"1000", b"1001")
+                else:
+                    lines[i] = line[:-2] + (b"1\n" if line[-2:] == b"0\n" else b"e\n")
+        updated = b"".join(lines)
+        assert before != updated
+        raw["status"] = updated.hex()
+    _q5lo_rejected(case.case, events)
