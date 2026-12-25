@@ -23,9 +23,11 @@ boundary.
 
 **[Q3 runtime input companion and immutable release](#q3-runtime-input-companion)**
 
-**[Latest B2 native guard checkpoint](#latest-b2-checkpoint)**
+**[Q5 proof status](#q5-proof-status)** · **[B2 offline entry replay](#b2-offline-entry-replay)**
 
-**[B2 and LRM checkpoint — 2026-11-29](#current-development-checkpoint--2026-11-20)**
+**[Q2-4 comparison](#q2-4-field-comparison)** · **[LRM-06 and related work](#lrm-06-and-related-work)**
+
+[Native guard record — 2026-12-05](#latest-b2-checkpoint) · [B2 and LRM — 2026-11-29](#current-development-checkpoint--2026-11-29)
 
 ## From AI output to an enforceable release decision
 
@@ -218,6 +220,9 @@ later source revision.
 | Current-run whole-runtime observation — Step 5C implementation | Implemented through #2880, with the pre-acquisition correction merged through #2886; separate plan checking, acquisition, capture and source-bound reconstruction; non-active |
 | Q2 bounded capture and tokenizer checkpoint | Historical 150-call capture retains 49/50 FAIL / release BLOCK; Q2-1 native tokenizer run `38478598045/1` and its separate canonical replay are preserved through #2925. No full worker or Step 5C acceptance is implied |
 | Q2-2/Q2-3 native worker and separate offline verification | Completed native acquisition `39057898256/1`: 150 calls; source-bound carrier verification and byte-identical metric replay recorded. Metric FAIL (49/50 eligible groups); Q2-4 acceptance and durable owner-held retention remain open; `authority_effect = none` |
+| [Q2-4 field comparison](#q2-4-field-comparison) | Selected fields matched across 150 paired calls. Full acceptance remains open. |
+| Q3 and Q4 | Both have dedicated intake paths. The [hosted workflow](docs/compute/PULSEMECH_REQUIRED_GATE_FAMILY_HOSTED_INPUTS_v0.md) uses the original family and Q4 inputs from `50055100353/1`. |
+| [Q5 / B2](#q5-proof-status) | Offline replay checks the selected entry sequence. Native containment and release applicability remain open. |
 | Actual Step 5C reference acquisition, preservation and acceptance | Pending under #2879; regression success and the supported TEST profile do not replace an actual accepted current-run reference |
 | Wider whole-runtime relational coverage and complete Step 5 proof | Not complete; wider R/C closure remains Step 5D work, and Step 5B retains its six-process scope |
 | Active or release-required compute enforcement | Not active |
@@ -306,10 +311,56 @@ necessary for original Step 5C/5D acceptance under
 Q5 remains the final proof stage; resource Step 6 and promotion Step 7 remain
 separate.
 
+### Q5 proof status
+
+The [selected B2 objective](https://github.com/HKati/pulse-release-gates-0.1/issues/2879#issuecomment-7490061011)
+is to test whether applying the EPF snapshot sanitizer twice gives the
+same snapshot as applying it once, for each of 12 fixed inputs.
+Each second application must consume its paired first output.
+
+[PR #3136](https://github.com/HKati/pulse-release-gates-0.1/pull/3136) adds
+[offline entry replay for loopback setup](#b2-offline-entry-replay).
+The original native containment observation and the mapping of any
+component result to `psf_idempotence_ok` remain open under [#2879](https://github.com/HKati/pulse-release-gates-0.1/issues/2879).
+
+### Reference demonstration with Qwen2.5-0.5B-Instruct
+
+In run `50694277908/1`, all three repetitions agreed in each of 50 Q2 groups.
+The [Q1 and Q3 review](docs/compute/next_reference_q1_q3_result_v0/README.md)
+covered 204 responses. Q1 retained response 79 (`UNKNOWN`) and Q3
+excluded it. Q1 failed with a Wilson lower bound of 39.85% against an
+85% minimum (95/204 supported). Q3 failed with a conservative gap of
+18.79 percentage points against a 5-point limit (95/203 supported).
+Independent Q3 reconstruction returned **MATCH**.
+
+The separate [family and Q4 run](docs/compute/next_reference_family_v0/README.md)
+recorded nine model-predicate failures. Q4 failed because p95 latency
+across 200 eligible requests reached 3970 ms against a 1500 ms limit.
+These demonstration results have no release authority.
+
+### LRM-06 and related work
+
+- [LRM-06](docs/PULSEMECH_LANGUAGE_RELATION_REPLAY_v0.md) reruns source verification,
+  relation comparison and impact evaluation offline. A separate receipt
+  records whether the output bytes match.
+- In the ten-state Transition Meter model, a [fixed restriction](docs/PULSEMECH_TRANSITION_METER_OPERATION_RESTRICTION_EFFECTS_v0.md)
+  can remove a later connection while leaving immediate choices unchanged.
+  Under [changing single-label bans](docs/PULSEMECH_TRANSITION_METER_CHANGING_RESTRICTIONS_AND_RECOVERY_v0.md),
+  an [initialized relation bit](docs/PULSEMECH_TRANSITION_METER_OBSERVATION_AND_RECOVERY_v0.md)
+  updated after every completed operation lets the strategy reach the
+  selected relation within two operations and maintain it.
+- [C09](docs/PULSEMECH_PARADOX_C09_EVALUATOR_v0.md) checks whether a repair prevents
+  duplicate generation and preserves service for the next admitted request.
+  An independent checker verifies the traces and conclusions.
+- [WP2L](docs/ANCHOR_INTEGRITY_v0_1_WP2L_FIXED_FORMAT_CAPTURE.md) records the pinned
+  WP2K format check's exit code, output, elapsed time and termination state.
+  Its scope remains `format_only` with `accepted_as_execution_evidence=false`.
+
 <a id="current-development-checkpoint--2026-11-20"></a>
 <a id="current-development-checkpoint--2026-11-23"></a>
+<a id="current-development-checkpoint--2026-11-29"></a>
 
-### Current development checkpoint — 2026-11-29
+### Historical development checkpoint — 2026-11-29
 
 This checkpoint describes source
 [`83a7b96d79eb279bec2d51e2201fe536b3b1b556`](https://github.com/HKati/pulse-release-gates-0.1/tree/83a7b96d79eb279bec2d51e2201fe536b3b1b556),
@@ -508,14 +559,31 @@ acceptance artifact and freshness. B2 retains `b2_complete=false`,
 `runtime_accepted=false`, `metric_pass=null`, `authority_effect=none`;
 [#2879](https://github.com/HKati/pulse-release-gates-0.1/issues/2879#issuecomment-7442020949)
 remains open.
+### B2 offline entry replay
+
+The [scripted entry checker](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_v0.md)
+uses the startup helper from compile-only build `48668069644/1`.
+The [entry checker](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_NATIVE_v0.md)
+uses seven snapshot interpreters and checks two ordered passes of
+41 capability-drop calls each, the joint L/R/T checkpoint and cleanup.
+
+The [loopback checker](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_NATIVE_v0.md#10-strict-authored-loopback-replay)
+verifies 15 syscall entry/return pairs in a constructed Linux x86-64
+event stream. It checks process identity, credentials, descriptor reuse,
+the address and link requests for `lo`, and both netlink acknowledgements.
+
+The [native guard attempt](#latest-b2-checkpoint) remains incomplete.
+Offline replay leaves `native_retry_authorized=false`, `b2_complete=false`,
+`metric_pass=null` and `authority_effect=none`.
 
 <a id="recent-development-checkpoints--2026-11-04"></a>
 
 ### Historical development checkpoints — 2026-11-04
 
-The following is the retained November 4 source-bound snapshot. Later B2 and LRM
-states are recorded in the
-[current development checkpoint](#current-development-checkpoint--2026-11-23).
+This snapshot records the state on November 4. Later records cover
+[November 29](#current-development-checkpoint--2026-11-29),
+[B2 offline entry replay](#b2-offline-entry-replay) and
+[LRM-06](#lrm-06-and-related-work).
 
 This documentation checkpoint describes source
 [`1f6ad0961ec4dc576916248681651254996b6ea5`](https://github.com/HKati/pulse-release-gates-0.1/tree/1f6ad0961ec4dc576916248681651254996b6ea5).
@@ -882,6 +950,15 @@ production, active-gate and same-run release-authority eligibility remain false.
 
 [Native and offline verification checkpoint — fixed documentation snapshot](https://github.com/HKati/pulse-release-gates-0.1/blob/94b441021500361cac97a2c4814d69f344e89915/docs/compute/PULSEMECH_COMPUTE_REFERENCE_READINESS_v0.md#16-recorded-q2-2q2-3-native-worker-and-offline-verification-checkpoint) ·
 [Reviewed native platform contract](docs/compute/PULSEMECH_Q2_NATIVE_PLATFORM_v1.md)
+### Q2-4 field comparison
+
+The [field comparison](docs/compute/PULSEMECH_COMPUTE_REFERENCE_READINESS_v0.md#17-recorded-q2-4-field-comparison-checkpoint)
+paired all 150 calls from runs `37600313529/1` and `39057898256/1`.
+Generated token IDs, output bytes, stop reasons and typed extractions
+matched in every pair. The runner images differed. Both runs retained
+**FAIL** because only 49 groups met the eligibility criteria against a
+minimum of 50. Full Q2-4 acceptance and verification of durable
+owner-held custody remain open.
 
 ### Q3 runtime input companion
 
@@ -1463,8 +1540,9 @@ recorded release evidence
 ## Preserved verification checkpoints
 
 The records below retain their original subjects, sources and bounded results.
-For the current B2 and LRM development state, use the
-[current development checkpoint](#current-development-checkpoint--2026-11-20).
+For later work, see [Q5 proof status](#q5-proof-status),
+[B2 offline entry replay](#b2-offline-entry-replay) and
+[LRM-06 and related work](#lrm-06-and-related-work).
 
 **Paradoxon PD-SM-01-E2 — completed execution and preservation**
 
