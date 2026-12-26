@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Add [B2 observer preflight for offline input checks](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_NATIVE_v0.md#15-observer-preflight-for-offline-input-checks).
+  Compare the verifier before and after fresh input verification. Check the
+  verified receipt with one rooted `openat2` read and preserve incomplete
+  observations for replay. Native execution remains closed.
+
 - Bind [B2 loopback replay to the selected source and ABI](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_NATIVE_v0.md#14-source-and-abi-checks-for-loopback-replay).
   Check the 15 ordered calls and reconstruct the messages from archived
   declarations and the recorded interface index. Require one writable send

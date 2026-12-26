@@ -863,3 +863,85 @@ source-to-binary equivalence or demonstrate live network configuration.
 Host qualification, original execution and the twelve paired applications
 remain open under [issue #2879](https://github.com/HKati/pulse-release-gates-0.1/issues/2879).
 The result keeps `b2_complete=false`, `metric_pass=null` and `authority_effect=none`.
+
+## 15. Observer preflight for offline input checks
+
+After #3141 the [preflight checker](../../tools/check_required_gate_idempotence_containment_entry_preflight_v0.py)
+can compare the process that begins the section 12 verification with the
+process that finishes it. The scope is one invocation of the offline verifier
+on Linux x86-64. The checker opens a pidfd for itself and holds it across the
+fresh check of the original inputs and one read-only access to the verified
+admission receipt. It never starts the selected launcher, helper or worker.
+
+### Recorded relations
+
+- Before and after verification, require a single untraced task. Match the
+  process, parent, start time, proc and pidfd identities, nonroot credentials,
+  capability sets, namespace links and objects, ID maps, boot, kernel and
+  running interpreter. Require the child PID namespace to match the current
+  one. Apply the same rule to the time namespace pair when present.
+- Compare both samples with strictly increasing boot-clock readings. The
+  selected profile requires 4 KiB pages and a 100 Hz process start clock.
+  Keep only selected status fields and digests for the boot ID, kernel
+  version, maps and current security label. The seccomp mode and filter
+  count cannot authenticate the filter policy.
+- Request `/receipt.json` relative to the section 12 packet with one
+  `openat2` call using `RESOLVE_IN_ROOT | RESOLVE_NO_MAGICLINKS`. Check the
+  file object and the exact receipt bytes. Recheck the input packet after
+  sampling. A denied operation has no retry or fallback.
+- The four output files are `before.json`, `after.json`, `openat2.json`
+  and `receipt.json`. Both commands repeat the section 12 input checks.
+  Replay reconstructs the verdict from the recorded observations without
+  sampling the replay host. Retain the output digest separately. A new
+  digest selected from replacement observations cannot establish their
+  origin.
+
+### Record and replay
+
+Use the trusted checkout, private directories, verifier versions and
+separately retained digests from section 12. The existing GitHub runner
+label alone does not establish that the required verifiers are available.
+Set `PREFLIGHT_SOURCE_SHA256` to the independently reviewed checker digest.
+Use a fresh `PF` directory outside the request and previous packet. The
+packet subdirectory must be absent. Keep `RECEIPT_SHA256` for the section
+12 receipt and `PREFLIGHT_SHA256` for the new receipt.
+
+```bash
+set -euo pipefail
+tool=tools/check_required_gate_idempotence_containment_entry_preflight_v0.py
+args=(--request-dir "$REQUEST_DIR" --request-sha256 "$REQUEST_SHA256"
+  --distribution-policy-sha256 a42134bbe9cc26a0ce5d41a37004342962aed5493d630a7a1994bd02f07bd997
+  --accepted-policy-sha256 1b1e4f414ffa7e56a8494f8a6d6051594c800cae978fa90585c4a02041bed953
+  --admission-dir "$OUT/packet" --selection-sha256 "$SELECTION_SHA256"
+  --receipt-sha256 "$RECEIPT_SHA256" --source-sha256 "$PREFLIGHT_SOURCE_SHA256"
+  --output-dir "$PF/packet")
+record_rc=0
+python3 -I -B "$tool" record "${args[@]}" > "$PF/record.json" || record_rc=$?
+test "$record_rc" -le 1
+# Review the result and retain its digest separately as PREFLIGHT_SHA256.
+verify_rc=0
+python3 -I -B "$tool" verify "${args[@]}" --preflight-sha256 "$PREFLIGHT_SHA256" \
+  > "$PF/verified.json" || verify_rc=$?
+test "$verify_rc" -eq "$record_rc"
+cmp "$PF/record.json" "$PF/verified.json"
+test "$verify_rc" -eq 0
+```
+
+| Exit | Interpretation |
+| --- | --- |
+| 0 | All selected endpoint and readback checks completed. |
+| 1 | Incomplete observation. Inspect `incomplete_reasons` and the recorded errno. |
+| 2 | Rejected inputs, inconsistent observations or failed verification. |
+
+For example, identical `ENOENT` results for the task's `children` file leave
+`observer_children_unavailable` on the receipt. An empty successful read at
+both endpoints is required. Missing security labels, visible child processes
+or unavailable receipt probes also prevent completion. Changing a success
+flag and recomputing its digest cannot override these relations.
+
+Endpoint agreement cannot establish continuous monitoring or qualify the
+observer of a future native run. The runner image, outer policy, native
+transport, cleanup and 12 paired operator checks remain open under
+[issue #2879](https://github.com/HKati/pulse-release-gates-0.1/issues/2879).
+This step retains `operator_application_count=0`, `b2_complete=false`,
+`metric_pass=null` and `authority_effect=none`.
