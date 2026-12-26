@@ -22,9 +22,11 @@ EXTRA = (
     "tools/check_required_gate_idempotence_containment_entry_loopback_v0.py",
     "tools/check_required_gate_idempotence_containment_entry_plan_v0.py",
     "tools/required_gate_idempotence_containment_entry_loopback_sources_v0.py",
+    "tools/required_gate_idempotence_containment_entry_loopback_contract_v0.py",
     "tools/required_gate_idempotence_containment_entry_loopback_v0.py",
 )
 NAMES = ("selection.json", "events.json", "record.json")
+CONTRACT_SHA256 = "86405247d82d37a1c8d683eadbc3f42a8ae86a50c1b24f4d993aabb7996965d7"
 WITNESS_SHA256 = "582f8e1ac0bc59d4f69e7527a8e3c3ad2041acfb950b8ce6c73f2b443ec3f701"
 
 
@@ -37,18 +39,27 @@ def _bound(raw, expected, code):
     C.need(C.binding(raw)["sha256"] == expected, "loopback_" + code)
 
 
+def checked_route(arguments):
+    """Both the admission checker and the packet reader require these joins."""
+    witness, contract = sources.verify_route(arguments)
+    _bound(C.canonical(witness), WITNESS_SHA256, "source_witness")
+    _bound(C.canonical(contract), CONTRACT_SHA256, "source_contract")
+    sources.contract.check_interpreter(contract, trace, 1)
+    return witness, contract
+
+
 def select(request_dir, request_sha256, observer_pid):
     """External selection fixes the original request, observer, new code and source route."""
     C.uint(observer_pid, "loopback_observer_pid", 2, 2147483647)
     before = _extra_sources()
     files, payloads = entry.read_request(request_dir, request_sha256)
-    witness = sources.verify_sources(payloads["arguments.bin"])
-    _bound(C.canonical(witness), WITNESS_SHA256, "source_witness")
+    witness, contract = checked_route(payloads["arguments.bin"])
     result = C.canonical({
         "record_type": "containment_entry_loopback_selection_v0",
         "profile": PROFILE, "origin": C.ORIGIN, "boundary": C.BOUNDARY,
         "request": C.binding(files["request.json"]), "observer_pid": observer_pid,
         "extra_sources": before, "source_route": witness,
+        "network_contract": contract,
         "required_calls": [{"step": name, "number": nr} for name, nr in trace.STEPS],
         "streams": "authored_empty_stdout_and_stderr",
     })
@@ -76,6 +87,10 @@ def reconstruct(*, request_dir, request_sha256, selection_sha256, observer_pid, 
     entry.validate_schema("events", events)
     result = analyze(events, request, payloads, observer_pid)
     entry.validate_schema("analysis", result["analysis"])
+    # Do not let a fixed example index stand in for the one returned by ioctl.
+    index = result["loopback"]["interface_index"]
+    if index is not None:
+        sources.contract.check_interpreter(C.parse(selection)["network_contract"], trace, index)
     record = C.canonical({
         "record_type": "containment_entry_loopback_authored_record_v0",
         "profile": PROFILE, "origin": C.ORIGIN, "boundary": C.BOUNDARY,
