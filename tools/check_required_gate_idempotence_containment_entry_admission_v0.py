@@ -129,8 +129,7 @@ def _fresh(files, payloads, policy_sha):
     # Recreate the helper from its compile-only preservation and compare the
     # entire prepared packet, including every non-native payload and control.
     _require(C.packet_files(C.prepare()) == files, "fresh_request")
-    witness = loop.sources.verify_sources(payloads["arguments.bin"])
-    _require(C.binding(C.canonical(witness))["sha256"] == loop.WITNESS_SHA256, "loopback")
+    loop.checked_route(payloads["arguments.bin"])
     report, archive = _plan_and_archive()
     distribution, native = _distribution(archive, payloads)
     rebuild = _rebuild(policy_sha)
@@ -143,6 +142,7 @@ def _receipt(members, native):
         "record_type": "containment_entry_admission_receipt_v0", "profile": PROFILE,
         "members": _bindings(members), "matched_native_payloads": native,
         "request_reconstructed": True, "loopback_witness_sha256": loop.WITNESS_SHA256,
+        "loopback_contract_sha256": loop.CONTRACT_SHA256,
         "startup_build_scope": "recorded_compile_only",
         "distribution_signature_freshly_verified": True,
         "source_build_gate_satisfied_under_policy": True,

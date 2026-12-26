@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Bind [B2 loopback replay to the selected source and ABI](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_NATIVE_v0.md#14-source-and-abi-checks-for-loopback-replay).
+  Check the 15 ordered calls and reconstruct the messages from archived
+  declarations and the recorded interface index. Require one writable send
+  buffer for both requests and bind the contract to offline input admission.
+
 - Fix [B2 namespace identity checks across replay](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_NATIVE_v0.md#13-namespace-identity-across-the-complete-trace).
   Bind task and thread-group IDs across birth, held stops and cleanup.
   Reject inconsistent ID maps, namespace ownership and cross-type aliases

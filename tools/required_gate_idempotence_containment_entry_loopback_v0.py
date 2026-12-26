@@ -20,6 +20,10 @@ STEPS = (
     ("address_reply_pid", 39), ("link_pid", 39), ("link_send", 44),
     ("link_reply", 45), ("link_reply_pid", 39), ("route_close", 3),
 )
+LOOKUP_SOCKET = (1, 0x80002, 0)
+ROUTE_SOCKET = (16, 0x80003, 0)
+INDEX_IOCTL = 0x8933
+BUFFER_BYTES = 1024
 _NAME = b"lo" + bytes(14)
 _KERNEL = struct.pack("<HHII", 16, 0, 0, 0)
 _SOURCE = struct.pack("<HHII", 16, 0, 1, 0)
@@ -70,6 +74,7 @@ class LoopbackState(base.NativeTransitionState):
         self.count = 0
         self.lookup_fd = self.route_fd = self.index = None
         self.pending_loopback = None
+        self.send_buffer = None
         self.ns_pids = None
         self.ids = None
 
@@ -118,7 +123,7 @@ class LoopbackState(base.NativeTransitionState):
 
     def _inputs(self, event, number, name, args):
         if number == 16:
-            _require(args[:2] == (self.lookup_fd, 0x8933), "lookup_ioctl")
+            _require(args[:2] == (self.lookup_fd, INDEX_IOCTL), "lookup_ioctl")
             # Only the name is initialized on entry. Do not retain ifreq padding.
             value, = _windows(event, (args[2], 16, 40, True))
             _require(value == _NAME, "interface_name")
@@ -127,6 +132,15 @@ class LoopbackState(base.NativeTransitionState):
             address, = _windows(event, (args[1], 12, 12, False))
             _require(address == _SOURCE, "bind_address")
         elif number == 44:
+            # The selected loopback_setup uses the same buffer for both
+            # requests. Bind the observed base, never a fixture address.
+            if name == "address_send" and self.send_buffer is None:
+                self.send_buffer = args[1]
+            _require(args[1] == self.send_buffer, "send_buffer_changed")
+            # Require writable coverage of the selected array. Capture
+            # just the initialized message, never unrelated stack bytes.
+            _require(0 < args[1] <= base.U64 - BUFFER_BYTES, "send_buffer_bounds")
+            base.legacy._mapping(event, args[1], BUFFER_BYTES, writable=True)
             expected = _request(0 if name == "address_send" else 1, self.index)
             _require(args[0] == self.route_fd and args[2:4] == (len(expected), 0)
                      and args[5] == 12, "send_arguments")
@@ -136,15 +150,15 @@ class LoopbackState(base.NativeTransitionState):
         else:
             _windows(event)
             if number == 41:
-                expected = (1, 0x80002, 0) if name == "lookup_socket" else (16, 0x80003, 0)
+                expected = LOOKUP_SOCKET if name == "lookup_socket" else ROUTE_SOCKET
                 _require(args[:3] == expected, "socket_kind")
             elif number == 3:
                 fd = self.lookup_fd if name == "lookup_close" else self.route_fd
                 _require(args[0] == fd, "close_descriptor")
             elif number == 45:
-                _require(args[0] == self.route_fd and args[2:] == (1024, 0, 0, 0)
-                         and 0 < args[1] <= base.U64 - 1024, "receive_arguments")
-                base.legacy._mapping(event, args[1], 1024, writable=True)
+                _require(args[0] == self.route_fd and args[2:] == (BUFFER_BYTES, 0, 0, 0)
+                         and 0 < args[1] <= base.U64 - BUFFER_BYTES, "receive_arguments")
+                base.legacy._mapping(event, args[1], BUFFER_BYTES, writable=True)
             else:
                 _require(number == 39, "unknown_operation")
 
@@ -175,7 +189,7 @@ class LoopbackState(base.NativeTransitionState):
         elif number == 45:
             ack = _ack(_request(0 if name == "address_reply" else 1, self.index))
             _require(result == len(ack), "ack_length")
-            payload, = _windows(event, (args[1], len(ack), 1024, True))
+            payload, = _windows(event, (args[1], len(ack), BUFFER_BYTES, True))
             _require(payload == ack, "ack_bytes")
         elif number == 41:
             _windows(event)

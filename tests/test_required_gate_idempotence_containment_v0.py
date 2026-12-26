@@ -34670,3 +34670,302 @@ def test_containment_entry_native_lineage_oversized_decimal_preserves_failure(_c
     assert report["first_failure"]["seq"] == 0
     assert "containment_entry_unaccounted_birth_identity" in report["cleanup_failures"]
     assert not report["cleanup_complete"] and not report["native_transition_subset_complete"]
+
+
+# Q5 B2: bind the selected source route to the interpreter and the actual ioctl return.
+@pytest.fixture(scope="module")
+def _q5route(_cec_case):
+    q = _q5lo()
+    return q.checked_route(_cec_case.payloads["arguments.bin"])[1]
+
+
+def test_containment_entry_native_route_projection(_q5route):
+    q, contract = _q5lo(), _q5route
+    assert _cec_sha(q.C.canonical(contract)) == "86405247d82d37a1c8d683eadbc3f42a8ae86a50c1b24f4d993aabb7996965d7"
+    assert len(contract["linux_headers"]) == 6 and len(contract["glibc_headers"]) == 5
+    assert [row["number"] for row in contract["calls"]] == [
+        39, 41, 16, 3, 41, 49, 39, 44, 45, 39, 39, 44, 45, 39, 3]
+    assert contract["calls"][9]["step"] == "address_reply_pid"
+    assert contract["calls"][10]["step"] == "link_pid"
+    assert contract["buffer_bytes"] == 1024 and contract["reuse_send_buffer"] is True
+    assert contract["authority_effect"] == "none"
+    for key in ("native_execution_observed", "source_binary_equivalence_verified",
+                "header_consumption_authenticated", "fallback_supported", "retry_supported"):
+        assert contract[key] is False
+
+
+@pytest.mark.parametrize("index", [1, 7, 256, 0x12345678, 2147483647])
+def test_containment_entry_native_route_independent_frames(_q5route, index):
+    q = _q5lo()
+    wire = q.sources.contract._wire(_q5route["constants"], index)
+    assert [len(req) for req, _ in wire] == [40, 32]
+    assert wire[0][0][24:] == bytes.fromhex("08000200 7f000001 08000100 7f000001")
+    assert wire[1][0][24:] == bytes.fromhex("01000000 01000000")
+    for seq, (req, ack) in enumerate(wire):
+        assert req[20:24] == index.to_bytes(4, "little")
+        assert req[8:12] == seq.to_bytes(4, "little")
+        assert ack == bytes.fromhex("24000000 02000001") + req[8:16] + bytes(4) + req[:16]
+        assert req == q.trace._request(seq, index) and ack == q.trace._ack(req)
+        if index == 1:
+            assert _q5route["index_one"][seq] == {"request": req.hex(), "capped_ack": ack.hex()}
+
+
+@pytest.mark.parametrize("index", [False, True, 0, -1, 1.0, "1", 2147483648])
+def test_containment_entry_native_route_invalid_index(_q5route, index):
+    with pytest.raises(ValueError, match="loopback_interface_index"):
+        _q5lo().sources.contract._wire(_q5route["constants"], index)
+
+
+@pytest.mark.parametrize("position", range(15))
+def test_containment_entry_native_route_each_occurrence_bound(_q5route, position, monkeypatch):
+    q = _q5lo()
+    steps = list(q.trace.STEPS)
+    name, number = steps[position]
+    # Adjacent getpid occurrences have the same number but different roles.
+    steps[position] = steps[19 - position] if position in (9, 10) else (name, number + 1)
+    monkeypatch.setattr(q.trace, "STEPS", tuple(steps))
+    with pytest.raises(ValueError, match="loopback_syscall_projection"):
+        q.sources.contract.check_interpreter(_q5route, q.trace, 1)
+
+
+@pytest.mark.parametrize("field,wrong", [
+    ("LOOKUP_SOCKET", (2, 0x80002, 0)), ("ROUTE_SOCKET", (16, 3, 0)),
+    ("INDEX_IOCTL", 0x8913), ("BUFFER_BYTES", 512), ("_NAME", b"lo"),
+    ("_SOURCE", bytes(12)), ("_KERNEL", bytes(12)),
+])
+def test_containment_entry_native_route_mismatched_reader(_q5route, field, wrong, monkeypatch):
+    q = _q5lo()
+    monkeypatch.setattr(q.trace, field, wrong)
+    with pytest.raises(ValueError, match="loopback_socket_projection"):
+        q.sources.contract.check_interpreter(_q5route, q.trace, 1)
+
+
+@pytest.mark.parametrize("field", [
+    "RTM_NEWADDR", "RTM_NEWLINK", "NLM_F_ACK", "NLM_F_REQUEST", "NLM_F_CREATE", "NLM_F_EXCL",
+    "IFA_F_PERMANENT", "IFA_LOCAL", "IFA_ADDRESS", "INADDR_LOOPBACK", "RT_SCOPE_HOST", "IFF_UP",
+    "AF_INET", "AF_UNSPEC", "NLM_F_CAPPED", "NLMSG_ERROR",
+])
+def test_containment_entry_native_route_wrong_frame_fields(_q5route, field):
+    q = _q5lo()
+    changed = copy.deepcopy(_q5route)
+    changed["constants"][field] ^= 0x20
+    with pytest.raises(ValueError, match="loopback_(request|ack)_projection"):
+        q.sources.contract.check_interpreter(changed, q.trace, 7)
+
+
+@pytest.fixture(scope="module")
+def _q5route_headers():
+    q = _q5lo()
+    raw = (ROOT / q.C.capability.HEADER_PACKAGE_PATH).read_bytes()
+    return q.sources.contract._linux_headers(raw)
+
+
+@pytest.mark.parametrize("name", ["if", "if_addr", "in", "netlink", "rtnetlink", "sockios"])
+def test_containment_entry_native_route_header_identity(_q5route_headers, name):
+    changed = dict(_q5route_headers)
+    key = "include/linux/" + name + ".h"
+    changed[key] = changed[key][:-1]
+    with pytest.raises(ValueError, match="loopback_linux_header_identity"):
+        _q5lo().sources.contract._linux_values(changed)
+
+
+@pytest.mark.parametrize("old,new", [
+    (b"RTM_NEWLINK,", b"RTM_NEWADDR,"), (b"IFA_LOCAL,", b"IFA_ADDRESS,"),
+    (b"ifa_prefixlen = 8", b"ifa_prefixlen = 7"), (b"ifi_change = IFF_UP", b"ifi_change = 0"),
+    (b"counter++", b"++counter"), (b"*err == 0", b"*err != 0"),
+    (b"rtnl_send_request (rtnl_fd, header)", b"rtnl_send_request (rtnl_fd, NULL)"),
+    (b"src_addr.nl_pid = getpid ();", b"src_addr.nl_pid = getpid (); getpid ();"),
+    (b"rtnl_setup_request (buffer, RTM_NEWLINK", b"rtnl_setup_request (other, RTM_NEWLINK"),
+])
+def test_containment_entry_native_route_source_calls(old, new):
+    q = _q5lo()
+    s = q.sources
+    original = (ROOT / q.C.ARCHIVE_PATH).read_bytes()
+    net, utils = (s._B + n for n in ("network.c", "utils.h"))
+    members = s.plan._tar_members(original, count_limit=128, decoded_limit=1024**2,
+                                  member_limit=2 * 1024**2, selected={net, utils})
+    assert old in members[net]
+    # A matching comment cannot supply the removed source operation.
+    members[net] = members[net].replace(old, new, 1) + b"\n/* " + old + b" */\n"
+    with pytest.raises(ValueError):
+        s.contract._network(members)
+
+
+def test_containment_entry_native_route_no_cached_header_or_selected_summary(_cec_case, monkeypatch):
+    q = _q5lo()
+    original = _cec_case.payloads["arguments.bin"]
+    _, route = q.checked_route(original)
+    route["calls"].clear()
+    assert len(q.checked_route(original)[1]["calls"]) == 15
+    read = q.C.read_regular
+
+    def replacement(path, limit, **kwargs):
+        raw = read(path, limit, **kwargs)
+        return raw[:-1] if path == ROOT / q.C.capability.HEADER_PACKAGE_PATH else raw
+
+    monkeypatch.setattr(q.C, "read_regular", replacement)
+    with pytest.raises(ValueError, match="loopback_carrier"):
+        q.checked_route(original)
+
+
+def _q5route_move(events, size, address):
+    changed = []
+    for row in events:
+        call = _nrev_syscall(row)
+        if not call or call[:2] != (4102, 44) or call[3][2] != size:
+            continue
+        _, nr, phase, args = call
+        control = row["control"]
+        raw = bytes.fromhex(control["raw"]["syscall_info"])
+        result = None if phase == 1 else struct.unpack_from("<q", raw, 24)[0]
+        _cec_set_syscall(control, nr, (*args[:1], address, *args[2:]), result=result)
+        control["memory"][0]["address"] = address
+        changed.append(row["seq"])
+    assert len(changed) == 2
+    return changed[0]
+
+
+@pytest.mark.parametrize("delta", [64, -64, 4096])
+def test_containment_entry_native_route_moved_second_send(_q5lo_case, delta):
+    events = copy.deepcopy(_q5lo_case.events)
+    seq = _q5route_move(events, 32, 0x660700 + delta)
+    result = _q5lo_rejected(_q5lo_case.case, events)
+    assert result["analysis"]["first_failure"] == {
+        "seq": seq, "code": "containment_entry_native_loopback_send_buffer_changed"}
+    assert result["loopback"]["completed_call_pairs"] == 11
+
+
+@pytest.mark.parametrize("step", [7, 11])
+@pytest.mark.parametrize("shift", [1, 3])
+@pytest.mark.parametrize("fault", ["read_only", "short"])
+def test_containment_entry_native_route_writable_buffer(_q5lo_case, step, shift, fault):
+    events = copy.deepcopy(_q5lo_case.events)
+    row = events[_q5lo_case.start + step * 4 + shift]
+    raw = row["control"]["raw"]
+    maps = bytes.fromhex(raw["maps"])
+    if fault == "read_only":
+        changed = maps.replace(b"rw-p", b"r--p")
+    else:
+        # Keep the entire sent message mapped but truncate its backing array.
+        changed = maps
+        address = row["control"]["memory"][0]["address"]
+        for line in maps.splitlines():
+            low, high = line.split()[0].split(b"-")
+            if int(low, 16) <= address < int(high, 16):
+                changed = maps.replace(line, line.replace(high, b"660900", 1), 1)
+                break
+    assert maps != changed
+    raw["maps"] = changed.hex()
+    result = _q5lo_rejected(_q5lo_case.case, events)
+    assert result["analysis"]["first_failure"]["seq"] == row["seq"]
+    assert "memory_mapping" in result["analysis"]["first_failure"]["code"]
+
+
+@pytest.mark.parametrize("index", [7, 2147483647])
+def test_containment_entry_native_route_relocated_buffer_and_live_index(_q5lo_packet, _cec_case, index):
+    q = _q5lo()
+    events = _q5lo_events(_cec_case, child_first=True, index=index, lookup_fd=12, route_fd=12)
+    for size in (40, 32):
+        _q5route_move(events, size, 0x660200)
+    raw = _cec_canonical(events)
+    files = q.reconstruct(events_raw=raw, **dict(_q5lo_packet.bindings, events_sha256=_cec_sha(raw)))
+    assert q.C.parse(files["record.json"])["selected_development_complete"]
+    selected = q.C.parse(files["selection.json"])
+    assert _cec_sha(q.C.canonical(selected["network_contract"])) == q.CONTRACT_SHA256
+
+
+def test_containment_entry_native_route_reconstruct_uses_observed_index(_q5lo_packet, _cec_case, monkeypatch):
+    q = _q5lo()
+    raw = _cec_canonical(_q5lo_events(_cec_case, index=7))
+    wire = q.sources.contract._wire
+
+    def wrong(values, index):
+        return wire(values, 1 if index == 7 else index)
+
+    monkeypatch.setattr(q.sources.contract, "_wire", wrong)
+    with pytest.raises(ValueError, match="loopback_request_projection"):
+        q.reconstruct(events_raw=raw, **dict(_q5lo_packet.bindings, events_sha256=_cec_sha(raw)))
+
+
+def test_containment_entry_native_route_admission_binds_projection(_q5adm_replay, tmp_path):
+    case, q, m = _q5adm_replay.case, _q5lo(), _q5adm()
+    receipt = m.C.parse(case.receipt)
+    assert receipt["loopback_contract_sha256"] == q.CONTRACT_SHA256
+    assert receipt["loopback_witness_sha256"] == q.WITNESS_SHA256
+    assert "tools/required_gate_idempotence_containment_entry_loopback_contract_v0.py" in (
+        m.C.parse(case.selected)["sources"])
+    receipt["loopback_contract_sha256"] = "0" * 64
+    updated = m.C.canonical(receipt)
+    for name, value in dict(case.packet, **{"receipt.json": updated}).items():
+        (tmp_path / name).write_bytes(value)
+    with pytest.raises(ValueError, match="admission_reconstruction"):
+        m.verify(tmp_path, digest(case.selected), digest(updated), **case.pins)
+
+
+@pytest.fixture(scope="module")
+def _q5route_glibc():
+    s = _q5lo().sources
+    parts = s.plan.SELECTION["glibc_source"]["original_parts"]
+    return s.plan._tar_members(b"".join(s._read(row) for row in parts), count_limit=24576,
+        decoded_limit=256 * 1024**2, member_limit=2 * 1024**2,
+        selected=set(s._G_NAMES + s.contract.GLIBC_HEADERS))
+
+
+@pytest.mark.parametrize("ordinal", range(5))
+def test_containment_entry_native_route_glibc_header_identity(_q5route_glibc, _q5route, ordinal):
+    c = _q5lo().sources.contract
+    changed = dict(_q5route_glibc)
+    path = c.GLIBC_HEADERS[ordinal]
+    changed[path] += b"\n"
+    with pytest.raises(ValueError, match="loopback_glibc_headers"):
+        c._glibc_values(changed, dict(_q5route["constants"]))
+
+
+@pytest.mark.parametrize("unit,old,new", [
+    ("recv.c", b"SYSCALL_CANCEL (recvfrom,", b"SYSCALL_CANCEL (recv,"),
+    ("sendto.c", b"weak_alias (__libc_sendto, sendto)", b"weak_alias (__libc_sendto, other)"),
+    ("if_index.c", b"strncpy (ifr.ifr_name", b"strncpy (other"),
+    ("ioctl.c", b"!__ioctl_arch", b"__ioctl_arch"),
+])
+def test_containment_entry_native_route_glibc_branch(_q5route_glibc, unit, old, new):
+    c = _q5lo().sources.contract
+    changed = dict(_q5route_glibc)
+    path = c._L + unit
+    assert old in changed[path]
+    changed[path] = changed[path].replace(old, new, 1)
+    with pytest.raises(c.plan.PlanError):
+        c._calls(changed, [])
+
+
+def test_containment_entry_native_route_rebound_packet(_q5lo_packet, tmp_path):
+    q, pack = _q5lo(), _q5lo_packet
+    files = {path.name: path.read_bytes() for path in pack.directory.iterdir()}
+    selection = q.C.parse(files["selection.json"])
+    selection["network_contract"]["calls"][8]["number"] = 44
+    selection["required_calls"][8]["number"] = 44
+    files["selection.json"] = q.C.canonical(selection)
+    report = q.C.parse(files["record.json"])
+    report["selection"] = bound(files["selection.json"])
+    files["record.json"] = q.C.canonical(report)
+    for name, raw in files.items():
+        (tmp_path / name).write_bytes(raw)
+    pins = dict(pack.bindings, selection_sha256=digest(files["selection.json"]))
+    with pytest.raises(ValueError, match="loopback_selection_digest"):
+        q.verify(tmp_path, digest(files["record.json"]), **pins)
+
+
+def test_containment_entry_native_route_watchdog_preserves_send_failure(_q5lo_packet, _q5lo_case, tmp_path):
+    q, w = _q5lo(), _q5wd()
+    events = copy.deepcopy(_q5lo_case.events)
+    seq = _q5route_move(events, 32, 0x660740)
+    raw = _cec_canonical(events)
+    pins = dict(_q5lo_packet.bindings, events_sha256=digest(raw))
+    packet = q.reconstruct(events_raw=raw, **pins)
+    q.packets.publish_packet(tmp_path / "packet", packet, expected_names=q.NAMES)
+    result = w.record(tmp_path / "packet", tmp_path / "journal",
+                      record_sha256=digest(packet["record.json"]), **pins)
+    receipt = q.C.parse(result)
+    assert not receipt["offline_replay_complete"] and receipt["facts"]["exit_code"] == 1
+    assert receipt["trace"]["analysis_failure"] == {
+        "seq": seq, "code": "containment_entry_native_loopback_send_buffer_changed"}
+    assert receipt["trace"]["first_observed_failure"]["seq"] == seq

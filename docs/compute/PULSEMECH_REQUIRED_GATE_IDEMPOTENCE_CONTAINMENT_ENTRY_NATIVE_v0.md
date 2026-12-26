@@ -792,3 +792,74 @@ Run the focused regressions with
 ```sh
 python3 -B -m pytest -q tests/test_required_gate_idempotence_containment_v0.py -k entry_native_lineage
 ```
+
+## 14. Source and ABI checks for loopback replay
+
+The [source reader](../../tools/required_gate_idempotence_containment_entry_loopback_sources_v0.py) now checks the selected
+bubblewrap 0.12.0 and glibc 2.41 success path against the
+[replay interpreter](../../tools/required_gate_idempotence_containment_entry_loopback_v0.py). This applies to
+the authored Linux x86-64 loopback profile in section 10. The base profile
+continues to reject network setup.
+
+### From the original sources to the recorded calls
+
+The [contract reader](../../tools/required_gate_idempotence_containment_entry_loopback_contract_v0.py)
+expands the two request sites in `loopback_setup`, follows the selected
+helpers and checks the final descriptor cleanup. The successful lookup
+uses the first `AF_UNIX` socket. The glibc `recv` branch uses `recvfrom`
+with two null arguments. The reader looks up the syscall numbers in the
+archived x86-64 table and compares all 15 ordered occurrences with the
+interpreter. The PID check for the first reply immediately precedes the
+PID lookup for the next request. Each has its own position in the sequence.
+
+The reader checks five additional glibc headers and six Linux UAPI headers
+from the preserved `linux-libc-dev` package, version `6.12.94-1`. It checks
+structure declarations, alignment, interface identifiers and message flags
+without compiling code or consulting the replay machine's headers.
+The Debian patch check includes the five additional glibc members.
+
+| Observation | Required relation |
+| --- | --- |
+| Interface lookup | The positive index returned for `lo` supplies the index in both requests. |
+| Address request | 40 bytes, sequence 0, host-scope IPv4 `127.0.0.1/8`, `IFA_LOCAL` followed by `IFA_ADDRESS`. |
+| Link request | 32 bytes, sequence 1, `IFF_UP` in both the flags and change fields. |
+| Send buffer | Both calls use the same observed base. The mapped range covers the writable 1024-byte array at entry and return. Only the initialized message bytes are read. |
+| Reply | The authored profile selects a single 36-byte capped success with the corresponding echoed header for each request. |
+
+For example, moving the second send by 64 bytes and updating its register
+and memory observations preserves the message contents. It breaks the
+shared-buffer relation. Moving both sends together preserves that relation
+when the new range satisfies the mapping checks. The recorded mapping
+cannot establish the exact physical placement of compiler stack objects.
+
+### Selection, admission and reproduction
+
+The [loopback checker](../../tools/check_required_gate_idempotence_containment_entry_loopback_v0.py)
+preserves the section 10 `source_route` digest. The new `network_contract`
+in `selection.json` has canonical SHA-256
+`86405247d82d37a1c8d683eadbc3f42a8ae86a50c1b24f4d993aabb7996965d7`.
+The selection includes reference bytes for interface index 1. Packet
+reconstruction repeats the byte comparison using the actual recorded
+index whenever the lookup succeeded. The low-level `analyze` function
+alone checks a stream without performing source admission.
+
+The [original input checker](../../tools/check_required_gate_idempotence_containment_entry_admission_v0.py)
+checks the same contract and includes `loopback_contract_sha256` in its
+receipt. The section 6 request is unchanged from #3140. Use the existing
+commands in sections 10–12 with new output directories and fresh selection,
+record and receipt digests. Retain historical packets with their original
+source versions. Section 11 still supervises offline replay only.
+
+Run the additional regression cases with
+
+```sh
+python3 -B -m pytest -q tests/test_required_gate_idempotence_containment_v0.py -k entry_native_route
+```
+
+This is a static check of one selected successful route. The capped reply
+and the exclusion of retries and fallback sockets are profile restrictions.
+The check does not authenticate compiler header consumption, establish full
+source-to-binary equivalence or demonstrate live network configuration.
+Host qualification, original execution and the twelve paired applications
+remain open under [issue #2879](https://github.com/HKati/pulse-release-gates-0.1/issues/2879).
+The result keeps `b2_complete=false`, `metric_pass=null` and `authority_effect=none`.

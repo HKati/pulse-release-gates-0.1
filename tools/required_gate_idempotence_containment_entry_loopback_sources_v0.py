@@ -7,6 +7,7 @@ from functools import lru_cache
 
 import check_required_gate_idempotence_containment_entry_plan_v0 as plan
 import required_gate_idempotence_containment_entry_native_v0 as common
+import required_gate_idempotence_containment_entry_loopback_contract_v0 as contract
 
 _G = "glibc-2.41/"
 _L = _G + "sysdeps/unix/sysv/linux/"
@@ -42,7 +43,7 @@ def _patch_scope(bwrap, debian_bwrap, debian_glibc):
         common.need(len(tokens) == 5 and tokens[:2] == ["die", "("] and tokens[2].startswith('"')
                     and tokens[3:] == [")", ";"], "loopback_bwrap_diagnostic")
     _, patches = plan._sc_quilt(debian_glibc)
-    selected = {name.removeprefix(_G) for name in _G_NAMES}
+    selected = {name.removeprefix(_G) for name in _G_NAMES + contract.GLIBC_HEADERS}
     common.need(not any(section[key] in selected for patch in patches.values()
                         for section in patch for key in ("old_path", "new_path")), "loopback_glibc_patch")
 
@@ -103,13 +104,13 @@ def _route(bwrap, glibc):
 
 
 @lru_cache(maxsize=1)
-def _inspect(braw, bdeb, graw, gdeb):
+def _inspect(braw, bdeb, graw, gdeb, linux):
     # The cache key contains exact fresh bytes. Store only an immutable successful result.
     def unpack(raw, count, limit, names=None):
         return plan._tar_members(raw, count_limit=count, decoded_limit=limit,
                                  member_limit=2 * 1024**2, selected=names)
     b = unpack(braw, 128, 1024**2)
-    g = unpack(graw, 24576, 256 * 1024**2, set(_G_NAMES))
+    g = unpack(graw, 24576, 256 * 1024**2, set(_G_NAMES + contract.GLIBC_HEADERS))
     grows = plan._sc_member_bindings(g, _G_NAMES)
     common.need(common.binding(common.canonical(grows))["sha256"] == _G_MEMBERS, "loopback_glibc_members")
     bselect = {**common.REVIEWED_MEMBERS, _B + "utils.h": _UTILS}
@@ -117,10 +118,11 @@ def _inspect(braw, bdeb, graw, gdeb):
     common.need(all(common.binding(b[n]) == pin for n, pin in bselect.items()), "loopback_bwrap_members")
     _patch_scope(b, unpack(bdeb, 64, 256 * 1024), unpack(gdeb, 512, 4 * 1024**2))
     _route(b, g)
-    return common.canonical({"glibc_members": grows, "bubblewrap_members": brows})
+    return (common.canonical({"glibc_members": grows, "bubblewrap_members": brows}),
+            common.canonical(contract.derive(b, g, linux)))
 
 
-def verify_sources(arguments_raw):
+def verify_route(arguments_raw):
     """Select the original argument bytes and the first, AF_UNIX lookup success only."""
     exact = b"".join(v.encode("ascii") + b"\0" for v in plan._launch({})["arguments"])
     common.need(type(arguments_raw) is bytes and arguments_raw == exact
@@ -132,14 +134,23 @@ def verify_sources(arguments_raw):
     joined = b"".join(raw[2:-1])
     joined_binding = common.binding(joined)
     common.need(joined_binding == g["joined_original_archive"], "loopback_joined_glibc")
+    path = common.capability.HEADER_PACKAGE_PATH
+    linux = _read({"path": path, **common.capability.EVIDENCE_BINDINGS[path]})
     try:
-        witness = common.parse(_inspect(raw[0], raw[1], joined, raw[-1]))
+        witness_raw, contract_raw = _inspect(raw[0], raw[1], joined, raw[-1], linux)
+        witness = common.parse(witness_raw)
     except plan.PlanError as exc:
         raise common.NativeEntryError("loopback_source_contract") from exc
     keys = ("path", "size_bytes", "sha256")
-    return {**witness, "record_type": "required_gate_idempotence_containment_entry_loopback_sources_v0",
-            "arguments": common.binding(arguments_raw), "lookup_socket": "AF_UNIX",
-            "source_archives": [{k: row[k] for k in keys} for row in originals],
-            "joined_glibc": joined_binding, "fallback_supported": False,
-            "source_binary_equivalence_verified": False, "native_execution_observed": False,
-            "authority_effect": "none"}
+    original = {**witness, "record_type": "required_gate_idempotence_containment_entry_loopback_sources_v0",
+                "arguments": common.binding(arguments_raw), "lookup_socket": "AF_UNIX",
+                "source_archives": [{k: row[k] for k in keys} for row in originals],
+                "joined_glibc": joined_binding, "fallback_supported": False,
+                "source_binary_equivalence_verified": False, "native_execution_observed": False,
+                "authority_effect": "none"}
+    return original, common.parse(contract_raw)
+
+
+def verify_sources(arguments_raw):
+    """Preserve the historical six-archive witness and its canonical digest."""
+    return verify_route(arguments_raw)[0]
