@@ -626,3 +626,90 @@ is performed. The 12 paired idempotence checks and their applicability to
 The boundary retains `native_watchdog_qualified=false`, `native_cleanup_verified=false`,
 `execution_authorized=false`, `b2_complete=false`, `metric_pass=null` and
 `authority_effect=none`.
+
+## 12. Offline admission of original entry inputs
+
+The [entry input checker](../../tools/check_required_gate_idempotence_containment_entry_admission_v0.py)
+answers one question from section 7. Can a reviewer reconstruct the selected
+distribution and source-build evidence from the original bytes and match
+those bytes to this exact development request?
+
+### What is checked
+
+1. Reconstruct the complete section 6 request, including the recorded
+   compile-only startup helper. Compare all 14 files and check the loopback
+   source witness against the supplied arguments. Recheck the entry plan
+   from its source inventory and 14 fixed inputs.
+2. Reopen the original [launcher distribution](PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_LAUNCHER_DISTRIBUTION_v0.md)
+   archive. Check the 111 inputs and 43 historical source files, rerun the
+   Debian signature verifier and reconstruct the distribution report.
+   The signed Release, package index, package and extracted bubblewrap
+   must agree. Compare the launcher, dynamic loader, libc, libcap,
+   libpcre2-8 and libselinux byte for byte with the request. Both preserved
+   static entry builds must also match `entry.elf`.
+3. Recheck the [selected glibc rebuild evidence](PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_LOADER_REBUILD_ACCEPTANCE_v0.md)
+   for `libc6` and `libc6-dbg` under the exact policy selected by the caller.
+   Its trust assumptions and scope carry over. Supplying a policy digest
+   does not establish owner adoption or authenticate the entire build.
+
+The verifier runs now at the historical evaluation time
+`1794787200` (2026-11-16 00:00 UTC). A positive
+`distribution_signature_freshly_verified` records this repeat check.
+Current repository freshness and admission of a runtime for a new native
+attempt remain open. The plan retains its design-only report. The native
+boundary retains `original_signature_admitted=false` for original execution.
+
+### Record and verify
+
+Use a trusted checkout on Linux with the exact GPG executable selected by
+the archived distribution policy and the OpenSSL Ed25519 verifier required
+by the rebuild checker. A missing or mismatched verifier must stop the
+check. The portable tests use a scripted signature fixture and cannot
+supply an admission receipt for an actual request.
+
+Continue from section 6. Set `REQUEST_DIR` to the prepared request directory,
+`REQUEST_SHA256` to its separately retained request digest and `OUT` to a
+fresh directory outside the request. Review both policy digests below before
+selecting them. Keep the selection and receipt digests outside the packet.
+Use a trusted, stable checkout and private directories throughout.
+
+```bash
+set -euo pipefail
+checker=tools/check_required_gate_idempotence_containment_entry_admission_v0.py
+inputs=(--request-dir "$REQUEST_DIR" --request-sha256 "$REQUEST_SHA256"
+  --distribution-policy-sha256 a42134bbe9cc26a0ce5d41a37004342962aed5493d630a7a1994bd02f07bd997
+  --accepted-policy-sha256 1b1e4f414ffa7e56a8494f8a6d6051594c800cae978fa90585c4a02041bed953)
+python3 -I -B "$checker" select "${inputs[@]}" > "$OUT/selection.json"
+# Review the selection and retain its SHA-256 separately as SELECTION_SHA256.
+inputs+=(--selection-sha256 "$SELECTION_SHA256" --output-dir "$OUT/packet")
+python3 -I -B "$checker" record "${inputs[@]}" > "$OUT/receipt.json"
+# Retain the SHA-256 of receipt.json separately as RECEIPT_SHA256.
+python3 -I -B "$checker" verify "${inputs[@]}" --receipt-sha256 "$RECEIPT_SHA256" > "$OUT/verified.json"
+cmp "$OUT/receipt.json" "$OUT/verified.json"
+```
+
+`select` binds the request, policies and source files without issuing a verdict.
+`record` checks the originals and creates a new packet of at most 256 KiB
+containing exactly `selection.json`, `plan.json`, `distribution.json`,
+`rebuild.json` and `receipt.json`. Both checks require disjoint request and
+packet paths. `verify` checks the external receipt digest, repeats the
+original checks and compares all stable facts. It validates the allowed
+process diagnostics separately. A successful verification returns the
+original receipt bytes. Process IDs and timing can vary between recordings.
+The receipt cannot independently authenticate a past verification process.
+Exit 2 indicates rejected inputs or a failed check. Require exit 0 and
+the expected output for each command.
+
+The offline replay watchdog in section 11 supervises the authored reader
+only. This input check starts no native subject, helper or selected Python.
+The remaining source review, runtime decision, same-host qualification,
+launch and cleanup controls, owner decision and 12 paired sanitizer checks
+remain open under [issue #2879](https://github.com/HKati/pulse-release-gates-0.1/issues/2879).
+The receipt retains `execution_authorized=false`, `b2_complete=false`,
+`metric_pass=null` and `authority_effect=none`.
+
+Run the focused tests with
+
+```sh
+python3 -B -m pytest -q tests/test_required_gate_idempotence_containment_v0.py -k entry_native_admission
+```
