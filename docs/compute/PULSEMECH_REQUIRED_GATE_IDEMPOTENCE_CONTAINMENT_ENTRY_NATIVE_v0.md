@@ -531,3 +531,98 @@ for the full native route. All section 7 limits remain in force, including
 `native_execution_observed=false`, `b2_complete=false`, `metric_pass=null` and
 `authority_effect=none`. [Issue #2879](https://github.com/HKati/pulse-release-gates-0.1/issues/2879)
 remains open.
+
+## 11. Watchdog for offline loopback replay
+
+The [supervisor](../../tools/check_required_gate_idempotence_containment_entry_watchdog_v0.py)
+runs one [fixed Python worker](../../tools/required_gate_idempotence_containment_entry_watchdog_v0.py)
+on the authored section 10 packet. It measures the worker's elapsed time with
+the parent process's monotonic clock. The timestamps in the input events
+belong to the authored stream and cannot extend this deadline. The original
+request, selection, events and record keep their external SHA-256 bindings.
+
+### What the supervisor checks
+
+1. Bind both additional source files, the four input digests, the authored
+   observer PID and the fixed limits. Start the isolated reader with
+   `sys.executable -I -B`. The reader checks the selection and validates the
+   packet, request, sources and event schema before the first progress frame.
+2. Emit one acknowledgement after each outer event returns to the iterator.
+   The count includes rejected events and subsequent cleanup controls. Preserve
+   the first observed control failure with its outer index. Record the final
+   analysis failure separately, including failures discovered at end of input.
+3. Within the same attempt, call the original loopback verifier on the packet
+   and compare the complete analysis, loopback observations and original record
+   bytes. Only the original `selected_development_complete` result permits a
+   positive terminal frame. Check the additional source bindings again.
+4. Require the exact positive frame sequence, both pipe EOFs, a worker exit
+   observed before the deadline, a collected zero exit status, empty stderr
+   and complete cleanup. A terminal frame alone cannot complete the replay.
+
+The parent polls the two nonblocking pipes and the direct child's Linux pidfd.
+The 30 s budget starts immediately before process creation. It includes both
+checks. A stall, read error, overflow or interruption closes the attempt.
+The parent targets only its child and allows 5 s for cleanup with nonblocking
+`waitpid`. If opening the pidfd fails, it aborts and requests termination
+through the direct child handle. The observer PID in the packet is data only.
+The supervisor never signals an identifier taken from the packet.
+
+There is one attempt and no automatic retry. A blocked process creation call
+can only be checked when it returns. Supervisor startup, source selection in
+the parent and journal publication are outside the worker timeout. The
+supervisor cannot guarantee immediate termination of an uninterruptible task.
+A signal error, missed reap or expired cleanup window keeps the result
+incomplete. The CLI defers SIGINT and SIGTERM during supervision to allow
+cleanup. A forced parent exit or failed publication can leave no receipt.
+
+### Preserved journal and verification
+
+The create-only output directory has exactly three files.
+
+| File | Meaning |
+| --- | --- |
+| `progress.bin` | Up to 64 KiB of the received stdout prefix. Only complete, ordered frames count. |
+| `stderr.bin` | Up to 4 KiB of diagnostics. Any stderr precludes success. |
+| `receipt.json` | Canonical selection, stream bindings, progress, first failure, stop reason, exit status, elapsed times, cleanup errors and scope. |
+
+The journal binds the two readers and the original selection without changing
+the section 10 packet. Preserve its receipt digest externally. Verification
+recomputes the receipt from the bounded streams and recorded process facts.
+For a positive receipt it also requires a fresh supervised replay with the
+same progress bytes and a successful outcome. The fresh elapsed times can
+differ. The returned bytes are the original receipt. Verification cannot
+authenticate historical timing or process facts independently of the external
+receipt pin. For an incomplete receipt it checks the saved journal only,
+preserves the negative outcome and does not reopen or retry the input packet.
+
+Use Linux with pidfd support and the repository test dependencies installed in
+the selected Python environment. Continue from section 10 with the same Bash
+`args` array, external digests and a fresh journal path.
+
+```bash
+watch=tools/check_required_gate_idempotence_containment_entry_watchdog_v0.py
+inputs=("${args[@]}" --record-sha256 "$RECORD_SHA256" --output-dir "$OUT/journal")
+python3 -I -B "$watch" record "${inputs[@]}" > "$OUT/watchdog.json"
+# Retain the SHA-256 of watchdog.json outside the journal as RECEIPT_SHA256.
+python3 -I -B "$watch" verify "${inputs[@]}" --receipt-sha256 "$RECEIPT_SHA256" > "$OUT/verified.json"
+cmp "$OUT/watchdog.json" "$OUT/verified.json"
+```
+
+Exit 0 requires a complete offline replay. Exit 1 preserves an incomplete
+outcome. Exit 2 indicates a worker input error or a rejected command, binding,
+packet or receipt. A missing receipt is never a successful result.
+
+Run the regression cases with
+
+```sh
+python3 -B -m pytest -q tests/test_required_gate_idempotence_containment_v0.py -k entry_native_watchdog
+```
+
+This checks supervision of the offline reader only. It does not qualify the
+native acquisition watchdog or cleanup of L, R and T. No sanitizer application
+is performed. The 12 paired idempotence checks and their applicability to
+`psf_idempotence_ok` remain open under
+[issue #2879](https://github.com/HKati/pulse-release-gates-0.1/issues/2879).
+The boundary retains `native_watchdog_qualified=false`, `native_cleanup_verified=false`,
+`execution_authorized=false`, `b2_complete=false`, `metric_pass=null` and
+`authority_effect=none`.

@@ -6,11 +6,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Add a [watchdog for B2 offline loopback replay](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_NATIVE_v0.md#11-watchdog-for-offline-loopback-replay).
+  Bound one verification attempt to 30 s with a separate 5 s cleanup window.
+  Preserve partial progress and failures, and require a fresh replay for a
+  positive receipt. Native execution and release authority remain unchanged.
+
 - Add [B2 loopback replay](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_NATIVE_v0.md#10-strict-authored-loopback-replay)
   for the selected Linux x86-64 entry path. Check 15 ordered call pairs,
   process credentials, both netlink acknowledgements and the original snapshot
   and cleanup conditions. The separate authored profile requires a fresh
   request and grants no native execution or release authority.
+
+- Add [Anchor Integrity WP2L local format capture](docs/ANCHOR_INTEGRITY_v0_1_WP2L_FIXED_FORMAT_CAPTURE.md)
+  ([#3134](https://github.com/HKati/pulse-release-gates-0.1/pull/3134)).
+  Record the exit code, output bytes, elapsed time and termination state of
+  one local run of the pinned WP2K checker. The capture is `format_only` and
+  grants no release authority. `accepted_as_execution_evidence=false`,
+  `authority_effect=none`.
 
 - Preserve [Qwen Q1 and Q3 offline results](docs/compute/next_reference_q1_q3_result_v0/README.md)
   for run `50694277908/1`. Record all 204 owner-adopted judgments, both label
