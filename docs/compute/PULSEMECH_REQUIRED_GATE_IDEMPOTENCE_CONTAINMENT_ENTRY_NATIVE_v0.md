@@ -713,3 +713,82 @@ Run the focused tests with
 ```sh
 python3 -B -m pytest -q tests/test_required_gate_idempotence_containment_v0.py -k entry_native_admission
 ```
+
+## 13. Namespace identity across the complete trace
+
+The base and loopback development readers now follow each single-threaded
+task from its first identity sample through its last held stop. They also
+check any recorded adoption during cleanup. The input is an authored trace.
+This check does not create namespaces, launch the subject or qualify a host.
+
+### Why independent samples are insufficient
+
+Consider a trace in which the reaper R has inner PID 1 and the target T
+has inner PID 2 at birth. A coordinated edit can replace T's inner PID
+with 1 at the terminal exec stop and in every snapshot of that stop.
+Those final samples agree with one another. They contradict T's birth and
+assign R's PID to T. Similarly, changing both roles' map selections and
+raw maps can preserve agreement between R and T while contradicting the
+launcher's credentials.
+
+The [transition checker](../../tools/required_gate_idempotence_containment_entry_native_state_v0.py)
+binds the following facts before accepting later observations.
+
+| Role | Required PID vector in the selected observer view |
+| --- | --- |
+| L, the launcher and external monitor | L's outer PID only |
+| R, the reaper | R's outer PID followed by 1 |
+| T, the target | T's outer PID followed by its own positive inner PID distinct from 1 |
+
+The first sample binds role, parent, start time and PID vector. Either birth
+notification may arrive first. A pending sample grants no ownership. The
+existing birth, clone-return and child-TID checks still apply. The selected
+single-threaded profile requires matching `NSpid` and `NStgid`. The authored
+pidfd record may supply just the outer PID or the complete matching vector.
+Adoption permits the checked parent change while preserving the task's
+identity and observer-visible credentials.
+
+The selected arguments contain no UID or GID override and no devpts request.
+Each of the four observer-visible UID values must equal the initial nonzero
+launcher UID. The corresponding rule applies separately to the GID.
+The two numbers may differ. This rule leaves the selected capability
+transitions to their existing checks.
+
+### Terminal namespace relationships
+
+The [complete replay checker](../../tools/check_required_gate_idempotence_containment_entry_native_v0.py)
+joins both snapshot status samples to the consumed stop, including the thread
+group vector. At the joint checkpoint the namespace snapshots must refer to
+the same held stops as the terminal task snapshots for R and T.
+
+- Both final maps must consist of one identity mapping of length one for
+  the corresponding launcher ID. The existing `setgroups=deny` check remains.
+- The selected new namespaces have the first user namespace as their owner.
+  This includes the second, final user namespace. The optional time entries
+  occur together and retain the declared host owner.
+- The selected namespace and owner handles must have regular-file mode.
+  The namespace objects use one device. Distinct namespace types cannot
+  share an inode there. The PID and PID-for-children handles still agree.
+- The two roles must still agree on the complete checked namespace report.
+  Matching selections alone cannot satisfy these relations.
+
+The checks use the recorded handles, maps and declared host and first-user
+identities. They establish consistency within the authored trace. Physical
+namespace ownership, actual host support and live observation still require
+separate evidence. The checks grant no execution or release authority.
+The twelve paired applications remain open under
+[issue #2879](https://github.com/HKati/pulse-release-gates-0.1/issues/2879).
+
+### Reproduction and compatibility
+
+The request binds the source bytes of both changed readers. Prepare a fresh
+development request as in section 6 and derive new selections for sections
+10–12. Preserve historical packets and their original source pins.
+The scripted core, standalone snapshot format and stored input archives
+are unchanged. The watchdog retains the first inconsistent event on replay.
+
+Run the focused regressions with
+
+```sh
+python3 -B -m pytest -q tests/test_required_gate_idempotence_containment_v0.py -k entry_native_lineage
+```

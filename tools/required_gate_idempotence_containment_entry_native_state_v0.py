@@ -402,6 +402,10 @@ class NativeTransitionState(legacy.TraceState):
                   "capability_iteration_selection")
         except (ValueError, KeyError, TypeError) as exc:
             raise legacy.EntryError("native_capability_binary_selection") from exc
+        # A newborn stop may precede acquisition and the parent's birth event.
+        # Remember its first sample without granting task ownership.
+        self._namespace_samples = {}
+        self._launcher_ids = None
         self.native_progress = {}
         self._capability_last_exit = {}
         # A process-local read/write flag does not establish a handoff. This
@@ -448,6 +452,14 @@ class NativeTransitionState(legacy.TraceState):
                       and handoff["write_resume_seq"] is None and not handoff["write_failed"],
                       "child_barrier_write_resume_order")
                 writer_resume = True
+        if event["op"] == "adopt" and event["pid"] in self.tasks:
+            # Adoption changes the parent only. The inherited cleanup
+            # checker still validates the reparenting, start and wait order.
+            _, _, _, original_pids = self._namespace_samples[event["pid"]]
+            status = legacy.parse_status(legacy._unhex(event["raw"]["status"]))
+            _need(tuple(status.get("NSpid", "").split()) == original_pids
+                  and tuple(status.get("NStgid", "").split()) == original_pids
+                  and self._credentials(status) == self._launcher_ids, "namespace_adoption")
         super()._consume(event)
         if writer_resume:
             # Only a successfully validated control resume can permit kernel
@@ -513,6 +525,60 @@ class NativeTransitionState(legacy.TraceState):
             return "namespace_setup" if task["clone_result"] is None else "reaper_setup"
         _need(role == "T", "unjoined_role")
         return "target_setup"
+
+    @staticmethod
+    def _credentials(status):
+        ids = tuple(tuple(status.get(key, "").split()) for key in ("Uid", "Gid"))
+        _need(all(len(row) == 4 and len(set(row)) == 1
+                  and re.fullmatch(r"[1-9][0-9]{0,9}", row[0])
+                  and int(row[0]) < (1 << 32) - 1 for row in ids), "namespace_credentials")
+        return ids
+
+    def _identity(self, pid, raw, *, stopped=False, traced=False):
+        try:
+            info, status = super()._identity(pid, raw, stopped=stopped, traced=traced)
+        except legacy.EntryError:
+            raise
+        except ValueError:
+            # Oversized proc integers can fail conversion before the normal
+            # vector checks. Keep the first failure and outstanding cleanup.
+            raise legacy.EntryError("native_namespace_identity_number") from None
+        # One thread per role, one new PID namespace at L -> R. R -> T
+        # stays in that namespace. Resolve child-first stops from the parent
+        # already known to the trace, before a role has been assigned.
+        parent = info["ppid"]
+        if parent == self.observer_pid:
+            role = "L"
+        elif parent == self.roles.get("L"):
+            role = "R"
+        else:
+            _need(parent == self.roles.get("R"), "namespace_parent")
+            role = "T"
+        pids = status.get("NSpid", "").split()
+        _need(len(pids) == (1 if role == "L" else 2) and pids[0] == str(pid)
+              and status.get("NStgid", "").split() == pids
+              and all(re.fullmatch(r"[1-9][0-9]{0,9}", n) and int(n) <= 2147483647
+                      for n in pids), "namespace_pid_vector")
+        if role == "R":
+            _need(pids[1] == "1", "namespace_reaper_pid")
+        elif role == "T":
+            _need(pids[1] != "1", "namespace_target_pid")
+        # No --uid, --gid or devpts selection. The proc reader stays in
+        # the observer's namespace across both user namespace transitions.
+        ids = self._credentials(status)
+        if self._launcher_ids is None:
+            _need(role == "L" and not self.tasks, "namespace_launcher_missing")
+            self._launcher_ids = ids
+        _need(ids == self._launcher_ids, "namespace_credentials_changed")
+        if "pidfd_info" in raw:
+            # The existing authored pidfd samples carry the outer PID.
+            # If a suffix is present, bind the entire vector to proc status.
+            lines = legacy._unhex(raw["pidfd_info"]).decode("ascii").splitlines()
+            vectors = [line.partition(":")[2].split() for line in lines if line.startswith("NSpid:")]
+            _need(len(vectors) == 1 and vectors[0] in ([str(pid)], pids), "namespace_pidfd")
+        sample = (role, parent, info["starttime"], tuple(pids))
+        _need(self._namespace_samples.setdefault(pid, sample) == sample, "namespace_identity_changed")
+        return info, status
 
     def _own(self, event):
         super()._own(event)
