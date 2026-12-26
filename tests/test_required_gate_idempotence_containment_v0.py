@@ -34102,3 +34102,303 @@ def test_containment_entry_native_watchdog_complete_event_budget():
     assert len(raw) < w.C.LIMITS["stdout_bytes"]
     parsed = w._transcript(raw, selected)
     assert parsed["consumed"] == total and parsed["result_exit"] == 0
+
+
+# B2 original-input admission. The historical verifier is version-pinned.
+# The shared scripted GPG fixture exercises joins on other CI machines. Only
+# the unmodified command with the actual pinned verifier can produce evidence.
+def _q5adm():
+    return module("check_required_gate_idempotence_containment_entry_admission_v0",
+                  "tools/check_required_gate_idempotence_containment_entry_admission_v0.py")
+
+
+def _q5adm_pins(pack):
+    return dict(request_dir=pack.bindings["request_dir"], request_sha256=pack.bindings["request_sha256"],
+                distribution_policy_sha256="a42134bbe9cc26a0ce5d41a37004342962aed5493d630a7a1994bd02f07bd997",
+                accepted_policy_sha256=LOADER_RESOLUTION_POLICY_SHA)
+
+
+@pytest.fixture(scope="module")
+def _q5adm_case(_q5lo_packet, loader_resolution_scripted_signature_admission, tmp_path_factory):
+    m, pins = _q5adm(), _q5adm_pins(_q5lo_packet)
+    previous = loader_resolution_scripted_signature_admission
+    out = tmp_path_factory.mktemp("b2_admission") / "packet"
+    selected, files, payloads = m._controls(**pins)
+    calls = []
+
+    def distribution(raw):
+        import zipfile
+        calls.append("distribution")
+        assert bound(raw) == m.loader.entry_plan.ORIGINALS
+        with zipfile.ZipFile(io.BytesIO(raw)) as z:
+            originals = {k: z.read(k) for k in (m.TRUST_PATH, "entry-build/build-1/entry",
+                                                "entry-build/build-2/entry")}
+        return originals, previous["native_files"], previous["original_admission"]
+
+    def rebuild(**kwargs):
+        calls.append("rebuild")
+        assert set(kwargs) == {"record_bytes", "expected_record_sha256", "policy_bytes", "accepted_policy_sha256"}
+        assert bound(kwargs["record_bytes"]) == m.loader.ACCEPTANCE_RECORD
+        assert kwargs["expected_record_sha256"] == digest(kwargs["record_bytes"])
+        assert digest(kwargs["policy_bytes"]) == kwargs["accepted_policy_sha256"] == LOADER_RESOLUTION_POLICY_SHA
+        return previous["source_build_report"]
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(m.loader, "_admit_originals", distribution)
+        patch.setattr(m.loader.acceptance, "verify_acceptance", rebuild)
+        for obj, name in ((os, "fork"), (os, "execve"), (subprocess, "Popen"),
+                          (m.C, "collect_native"), (m.loader, "make_request")):
+            patch.setattr(obj, name, _cec_forbidden)
+        receipt = m.record(out, digest(selected), **pins)
+    assert calls == ["distribution", "rebuild"]
+    assert {p.name for p in out.iterdir()} == set(m.NAMES)
+    packet = {p.name: p.read_bytes() for p in out.iterdir()}
+    assert packet["selection.json"] == selected and packet["receipt.json"] == receipt
+    return SimpleNamespace(pins=pins, selected=selected, out=out, receipt=receipt, files=files,
+                           payloads=payloads, previous=previous, packet=packet)
+
+
+def test_containment_entry_native_admission_selection_and_scope(_q5adm_case):
+    m, case = _q5adm(), _q5adm_case
+    assert m.select(**case.pins) == case.selected
+    selected, receipt = m.C.parse(case.selected), m.C.parse(case.receipt)
+    assert selected["request_members"] == {p: bound(v) for p, v in case.files.items()}
+    for path in (m.SELF, m.plan.SCHEMA_REL, m.plan.TOOL_REL, *m.loader.SOURCE_PATHS):
+        assert selected["sources"][path] == bound((ROOT / path).read_bytes())
+    assert selected["signature_evaluation_epoch"] == 1794787200
+    assert receipt["matched_native_payloads"] == m.loader.cp0.NATIVE
+    assert receipt["input_checks_complete"] is True
+    assert receipt["members"] == {p: bound(v) for p, v in case.packet.items() if p != "receipt.json"}
+    for value in (selected, receipt):
+        boundary = value["boundary"]
+        assert boundary["authority_effect"] == "none" and boundary["metric_pass"] is None
+        for key in ("b2_complete", "native_retry_authorized", "selected_runtime_admitted",
+                    "owner_policy_adoption_verified", "native_execution_observed", "execution_authorized",
+                    "original_acquisition_authorized", "full_host_qualification_completed",
+                    "complete_build_provenance_authenticated", "release_authorized", "step5c_complete"):
+            assert boundary[key] is False
+    assert m.C.parse(case.packet["plan.json"])["boundary"]["fresh_signature_verification_performed"] is False
+    assert m.loader._admission_json(case.packet["distribution.json"])["distribution_signature_freshly_verified"]
+
+
+@pytest.mark.parametrize("name", ["native/bwrap", "native/ld-linux-x86-64.so.2", "native/libc.so.6",
+                                  "native/libcap.so.2", "native/libpcre2-8.so.0", "native/libselinux.so.1"])
+@pytest.mark.parametrize("side", ["request", "original", "both"])
+def test_containment_entry_native_admission_exact_native_join(_ned_case, name, side):
+    m = _q5adm()
+    payloads = dict(_ned_case.payloads)
+    native = {k: payloads[k] for k in m.loader.cp0.NATIVE}
+    altered = native[name][:-1] + bytes([native[name][-1] ^ 1])
+    if side != "original":
+        payloads[name] = altered
+    if side != "request":
+        native[name] = altered
+    with pytest.raises(ValueError, match="admission_native_bytes"):
+        m._match_native(native, payloads)
+
+
+@pytest.mark.parametrize("field", ["accepted_policy_sha256", "distribution_policy_sha256"])
+@pytest.mark.parametrize("bad", [None, True, "", "0" * 64, "a" * 63, "A" * 64])
+def test_containment_entry_native_admission_policy_before_input(field, bad, monkeypatch, tmp_path):
+    m = _q5adm()
+    pins = dict(accepted_policy_sha256=LOADER_RESOLUTION_POLICY_SHA, distribution_policy_sha256=m.TRUST_SHA,
+                request_dir=tmp_path / "input", request_sha256="0" * 64)
+    pins[field] = bad
+    monkeypatch.setattr(m, "_sources", _cec_forbidden)
+    monkeypatch.setattr(m, "_fresh", _cec_forbidden)
+    with pytest.raises(ValueError):
+        m.record(tmp_path / "out", "0" * 64, **pins)
+    assert not (tmp_path / "out").exists()
+
+
+@pytest.mark.parametrize("extra", ["original_admission", "admission_inputs", "source_build_report",
+                                    "policy_accepted", "execute", "observer_pid", "runtime", "command"])
+def test_containment_entry_native_admission_no_saved_approval_or_launch(extra, tmp_path, _q5adm_case):
+    with pytest.raises(TypeError, match="unexpected keyword argument"):
+        _q5adm().record(tmp_path / "out", digest(_q5adm_case.selected), **_q5adm_case.pins, **{extra: True})
+    assert not (tmp_path / "out").exists()
+
+
+@pytest.fixture
+def _q5adm_replay(_q5adm_case, monkeypatch):
+    m, case = _q5adm(), _q5adm_case
+    calls = []
+
+    def fresh(files, payloads, policy):
+        assert files == case.files and payloads == case.payloads and policy == LOADER_RESOLUTION_POLICY_SHA
+        calls.append(policy)
+        observed = _loader_resolution_changed_verifier_diagnostics(case.previous)
+        return case.packet["plan.json"], dict(m.loader.cp0.NATIVE), observed
+
+    monkeypatch.setattr(m, "_fresh", fresh)
+    monkeypatch.setattr(m, "_controls", lambda **kw: (case.selected, case.files, case.payloads))
+    return SimpleNamespace(case=case, calls=calls)
+
+
+def test_containment_entry_native_admission_replay_requires_fresh_facts_and_create_only(_q5adm_replay):
+    m, case = _q5adm(), _q5adm_replay.case
+    for _ in range(2):
+        assert m.verify(case.out, digest(case.selected), digest(case.receipt), **case.pins) == case.receipt
+    assert len(_q5adm_replay.calls) == 2
+    with pytest.raises((ValueError, OSError)):
+        m.record(case.out, digest(case.selected), **case.pins)
+    assert (case.out / "receipt.json").read_bytes() == case.receipt
+
+
+@pytest.mark.parametrize("fault", ["wrong_selection_pin", "wrong_receipt_pin", "missing", "extra", "symlink",
+                                    "duplicate_key", "rehashed_plan", "changed_selection", "rebuild_policy",
+                                    "signature_epoch", "missing_signature", "source_changed", "new_claim",
+                                    "owner_adoption", "native_promotion", "metric", "false_as_integer",
+                                    "release", "rebuild_removed", "rehashed_native", "unexpected_field"])
+def test_containment_entry_native_admission_receipt_mutation(_q5adm_replay, tmp_path, fault):
+    m, case = _q5adm(), _q5adm_replay.case
+    files = dict(case.packet)
+    receipt = m.C.parse(case.receipt)
+    if fault == "missing":
+        del files["plan.json"]
+    elif fault == "extra":
+        files["cached.json"] = b"{}"
+    elif fault == "symlink":
+        (tmp_path / "plan.json").symlink_to(case.out / "plan.json")
+        del files["plan.json"]
+    elif fault == "rehashed_plan":
+        files["plan.json"] += b" "
+    elif fault == "changed_selection":
+        files["selection.json"] += b" "
+    elif fault in ("rebuild_policy", "owner_adoption", "rebuild_removed"):
+        rebuild = m.C.parse(files["rebuild.json"])
+        if fault == "rebuild_policy":
+            rebuild["accepted_policy_sha256"] = "0" * 64
+        elif fault == "owner_adoption":
+            rebuild["owner_policy_adoption_verified"] = True
+        else:
+            del rebuild["prior_report"]
+        files["rebuild.json"] = m.loader.canonical(rebuild)
+    elif fault in ("signature_epoch", "missing_signature", "source_changed", "duplicate_key"):
+        original = m.loader._admission_json(files["distribution.json"])
+        if fault == "signature_epoch":
+            original["signature_evaluation_epoch"] += 1
+        elif fault == "missing_signature":
+            original["signature_evidence"] = []
+        elif fault == "source_changed":
+            original["historical_source_count"] = 42
+        files["distribution.json"] = m.loader.canonical(original)
+        if fault == "duplicate_key":
+            files["distribution.json"] = b'{"historical_source_count":43,' + files["distribution.json"][1:]
+    elif fault == "new_claim":
+        receipt["boundary"]["selected_runtime_admitted"] = True
+    elif fault == "native_promotion":
+        receipt["boundary"]["native_execution_observed"] = True
+    elif fault == "metric":
+        receipt["boundary"]["metric_pass"] = True
+    elif fault == "release":
+        receipt["boundary"]["authority_effect"] = "allow"
+    elif fault == "false_as_integer":
+        receipt["boundary"]["b2_complete"] = 0
+    elif fault == "rehashed_native":
+        receipt["matched_native_payloads"]["native/bwrap"]["sha256"] = "0" * 64
+    elif fault == "unexpected_field":
+        receipt["accepted"] = True
+    receipt["members"] = {p: bound(v) for p, v in files.items() if p != "receipt.json"}
+    files["receipt.json"] = m.C.canonical(receipt)
+    for name, value in files.items():
+        (tmp_path / name).write_bytes(value)
+    pin = "f" * 64 if fault == "wrong_receipt_pin" else digest(files["receipt.json"])
+    selection = "0" * 64 if fault == "wrong_selection_pin" else digest(case.selected)
+    with pytest.raises((ValueError, OSError)):
+        m.verify(tmp_path, selection, pin, **case.pins)
+    if fault in ("wrong_receipt_pin", "wrong_selection_pin", "missing", "extra", "symlink", "changed_selection"):
+        assert not _q5adm_replay.calls
+
+
+@pytest.mark.parametrize("where", ["same", "child", "parent", "dotdot"])
+def test_containment_entry_native_admission_disjoint_packets(tmp_path, monkeypatch, where):
+    m = _q5adm()
+    req = tmp_path / "input"
+    req.mkdir()
+    out = {"same": req, "child": req / "out", "parent": tmp_path, "dotdot": req / ".." / "out"}[where]
+    monkeypatch.setattr(m, "_check", _cec_forbidden)
+    monkeypatch.setattr(m.packets, "read_packet", _cec_forbidden)
+    with pytest.raises(ValueError):
+        m.record(out, "0" * 64, request_dir=req)
+    with pytest.raises(ValueError):
+        m.verify(out, "0" * 64, "0" * 64, request_dir=req)
+    assert not list(req.iterdir()) and not (tmp_path / "out").exists()
+
+
+@pytest.mark.parametrize("fault", ["report_missing", "positive_as_int", "false_consistency", "trust_backend",
+                                    "source_drift", "denial", "wrong_request", "cached_report"])
+def test_containment_entry_native_admission_no_publication_on_refusal(
+        _q5adm_replay, tmp_path, monkeypatch, fault):
+    m, case = _q5adm(), _q5adm_replay.case
+    out = tmp_path / "out"
+    monkeypatch.setattr(m.packets, "publish_packet", _cec_forbidden)
+    if fault == "source_drift":
+        replies = iter([case.selected, case.selected + b" "])
+        monkeypatch.setattr(m, "_controls", lambda **kw: (next(replies), case.files, case.payloads))
+    elif fault in ("denial", "wrong_request"):
+        def fail(*args, **kwargs):
+            raise ValueError("refused")
+        monkeypatch.setattr(m, "_fresh" if fault == "denial" else "_controls", fail)
+    elif fault == "cached_report":
+        monkeypatch.setattr(m, "_fresh", _cec_forbidden)
+    else:
+        result = dict(preserved_admission_summaries_consistent=True,
+                      fresh_original_and_rebuild_inputs_reconstructed=True,
+                      preserved_backend_execution_authenticated=False)
+        if fault == "report_missing":
+            result = None
+        elif fault == "positive_as_int":
+            result["fresh_original_and_rebuild_inputs_reconstructed"] = 1
+        elif fault == "false_consistency":
+            result["preserved_admission_summaries_consistent"] = False
+        else:
+            result["preserved_backend_execution_authenticated"] = True
+        monkeypatch.setattr(m.loader, "validate_preserved_admission", lambda **kwargs: result)
+    pin = digest(case.receipt if fault == "cached_report" else case.selected)
+    with pytest.raises(ValueError):
+        m.record(out, pin, **case.pins)
+    assert not out.exists()
+
+
+@pytest.mark.parametrize("fault", ["key", "trust", "first_entry", "second_entry", "signed", "epoch", "count"])
+def test_containment_entry_native_admission_rejects_unmatched_originals(
+        fault, _q5adm_case, monkeypatch):
+    m, case = _q5adm(), _q5adm_case
+    import zipfile
+    with zipfile.ZipFile(ROOT / m.loader.entry_plan.ORIGINALS_REL) as archive:
+        trust = archive.read(m.TRUST_PATH)
+    raw = b"fixture carrier"
+    original = copy.deepcopy(case.previous["original_admission"])
+    original["original_archive"] = bound(raw)
+    native = dict(case.previous["native_files"])
+    files = {m.TRUST_PATH: trust, "entry-build/build-1/entry": case.payloads["entry.elf"],
+             "entry-build/build-2/entry": case.payloads["entry.elf"]}
+    if fault == "key":
+        native["native/extra"] = b"extra"
+    elif fault == "trust":
+        files[m.TRUST_PATH] += b" "
+    elif fault in ("first_entry", "second_entry"):
+        files["entry-build/build-" + ("1" if fault == "first_entry" else "2") + "/entry"] += b"x"
+    elif fault == "signed":
+        original["distribution_signature_freshly_verified"] = 1
+    elif fault == "epoch":
+        original["signature_evaluation_epoch"] += 1
+    elif fault == "count":
+        original["original_input_count"] -= 1
+    monkeypatch.setattr(m.loader, "_admit_originals", lambda b: (files, native, original))
+    with pytest.raises(ValueError, match="admission_"):
+        m._distribution(raw, case.payloads)
+
+
+@pytest.mark.parametrize("key,bad", [("source_build_gate_satisfied_under_policy", 1),
+                                     ("policy_selection", "pending_external_selection"),
+                                     ("accepted_policy_sha256", None),
+                                     ("prior_chain_reconstructed", False), ("authority_effect", "allow")])
+def test_containment_entry_native_admission_rejects_incomplete_source_build(
+        key, bad, _q5adm_case, monkeypatch):
+    m = _q5adm()
+    modified = dict(_q5adm_case.previous["source_build_report"], **{key: bad})
+    monkeypatch.setattr(m.loader.acceptance, "verify_acceptance", lambda **kw: modified)
+    with pytest.raises(ValueError, match="admission_rebuild_refused"):
+        m._rebuild(LOADER_RESOLUTION_POLICY_SHA)

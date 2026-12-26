@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Add [offline input verification for B2 containment entry](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_NATIVE_v0.md#12-offline-admission-of-original-entry-inputs).
+  Recheck the archived distribution and selected glibc rebuild evidence against
+  the exact request. Verify the saved receipt from the original inputs.
+  Native execution and release authority remain unchanged.
+
 - Add a [watchdog for B2 offline loopback replay](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_NATIVE_v0.md#11-watchdog-for-offline-loopback-replay).
   Bound one verification attempt to 30 s with a separate 5 s cleanup window.
   Preserve partial progress and failures, and require a fresh replay for a
