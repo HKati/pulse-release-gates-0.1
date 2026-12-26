@@ -34402,3 +34402,271 @@ def test_containment_entry_native_admission_rejects_incomplete_source_build(
     monkeypatch.setattr(m.loader.acceptance, "verify_acceptance", lambda **kw: modified)
     with pytest.raises(ValueError, match="admission_rebuild_refused"):
         m._rebuild(LOADER_RESOLUTION_POLICY_SHA)
+
+
+# Q5 B2: bind each raw namespace observation to its role across the full
+# authored trace, including reports that agree only after coordinated edits.
+def _q5ns_status(raw, field, value):
+    prefix = field.encode() + b":"
+    lines = bytes.fromhex(raw).splitlines(keepends=True)
+    assert sum(line.startswith(prefix) for line in lines) == 1
+    replacement = b"" if value is None else prefix + b"\t" + value.encode() + b"\n"
+    return b"".join(replacement if line.startswith(prefix) else line for line in lines).hex()
+
+
+def _q5ns_stop(events, role, fields):
+    stop = next(e["stops"][role] for e in events if e["kind"] == "joint_checkpoint")
+    raw = events[stop]["control"]["raw"]
+    before = raw["status"]
+    for field, value in fields.items():
+        raw["status"] = _q5ns_status(raw["status"], field, value)
+    assert raw["status"] != before
+    for event in events:
+        snapshot = event.get("snapshot", {})
+        if snapshot.get("stop_seq") == stop:
+            snapshot["status_before"] = snapshot["status_after"] = raw["status"]
+    return stop
+
+
+@pytest.mark.parametrize("role,value", [
+    ("L", "4101 1"), ("R", "4102 3"), ("R", "4102 9 1"), ("R", "4102"),
+    ("T", "4103 1"), ("T", "4103 23"), ("T", "4103 2147483648"), ("T", "4103"),
+])
+@pytest.mark.parametrize("profile", ["base", "loopback"])
+def test_containment_entry_native_lineage_coordinated_stop(_cec_case, role, value, profile):
+    events = (_q5lo_events if profile == "loopback" else _ned_full_stream)(_cec_case)
+    stop = _q5ns_stop(events, role, {"NSpid": value, "NStgid": value})
+    if profile == "loopback":
+        report = _q5lo_rejected(_cec_case, events)["analysis"]
+    else:
+        report = _ned_checker().analyze_stream(events, request=_cec_case.request,
+            payloads=_cec_case.payloads, observer_pid=4000)
+    assert report["first_failure"]["seq"] == stop
+    assert "namespace_" in report["first_failure"]["code"]
+    assert not report["development_checks_complete"]
+    assert report["joint_development_checkpoint"] is None
+    assert not report["native_observation_accepted"] and not report["boundary"]["b2_complete"]
+
+
+@pytest.mark.parametrize("role", ["L", "R", "T"])
+@pytest.mark.parametrize("field,value", [
+    ("NStgid", None), ("NSpid", None), ("NStgid", "4103 1"),
+    ("Uid", "1010 1010 1010 1010"), ("Gid", "1000 1000 1000 1001"),
+])
+def test_containment_entry_native_lineage_credentials_and_group(_q5lo_case, role, field, value):
+    events = copy.deepcopy(_q5lo_case.events)
+    stop = _q5ns_stop(events, role, {field: value})
+    result = _q5lo_rejected(_q5lo_case.case, events)
+    assert result["analysis"]["first_failure"]["seq"] == stop
+
+
+@pytest.mark.parametrize("where", ["status_before", "status_after"])
+@pytest.mark.parametrize("kind", ["helper_fds", "native_maps", "filter_submission", "namespace_state",
+                                  "readonly_view", "terminal_task", "l_monitor"])
+def test_containment_entry_native_lineage_snapshot_only(_q5lo_case, where, kind):
+    events = copy.deepcopy(_q5lo_case.events)
+    row = next(e for e in events if e.get("snapshot", {}).get("kind") == kind)
+    s = row["snapshot"]
+    s[where] = _q5ns_status(s[where], "NStgid", str(s["pid"]) + " 37")
+    failure = _q5lo_rejected(_q5lo_case.case, events)["analysis"]["first_failure"]
+    assert failure["seq"] == row["seq"]
+    assert failure["code"].endswith("snapshot_namespace_thread_group")
+
+
+@pytest.mark.parametrize("child_first", [False, True])
+@pytest.mark.parametrize("pid,field,value", [
+    (4102, "NStgid", "4102 3"), (4103, "NStgid", "4103 5"),
+    (4103, "Uid", "0 0 0 0"), (4102, "Gid", "4294967295 4294967295 4294967295 4294967295"),
+    (4103, "both", "4103 5"),
+])
+def test_containment_entry_native_lineage_acquisition_must_match_first_stop(
+        _cec_case, child_first, pid, field, value):
+    events = _q5lo_events(_cec_case, child_first=child_first)
+    acq = next(e for e in events if e.get("control", {}).get("op") == "acquire"
+               and e["control"]["pid"] == pid)
+    raw = acq["control"]["raw"]
+    for label in (("NSpid", "NStgid") if field == "both" else (field,)):
+        raw["status"] = _q5ns_status(raw["status"], label, value)
+    report = _q5lo_rejected(_cec_case, events)["analysis"]
+    assert report["first_failure"]["seq"] == acq["seq"]
+    assert not report["control"]["cleanup_complete"]
+
+
+def _q5ns_handles(events, fault):
+    affected = []
+    for e in events:
+        if e.get("snapshot", {}).get("kind") != "namespace_state":
+            continue
+        affected.append(e["seq"])
+        data, sel = e["snapshot"]["data"], e["selection"]
+        seen = {n["name"]: n for n in data["namespaces"]}
+        expected = sel["namespace_expectations"]
+        if fault in ("uid_map", "gid_map", "inside", "outside", "extent", "extra"):
+            key = "gid_map" if fault == "gid_map" else "uid_map"
+            maps = {"inside": [[3000, 1000, 1]], "outside": [[1000, 3500, 1]],
+                    "extent": [[1000, 1000, 2]], "extra": [[1000, 1000, 1], [2000, 2000, 1]]}
+            sel[key] = maps.get(fault, [[3000, 3500, 1]])
+            data[key] = "".join("%d %d %d\n" % tuple(v) for v in sel[key]).encode().hex()
+        elif fault in ("type", "owner_type"):
+            field = "statx" if fault == "type" else "owner_statx"
+            raw = bytearray.fromhex(seen["net"][field])
+            struct.pack_into("<H", raw, 28, _nes_statmod.S_IFDIR | 0o555)
+            seen["net"][field] = raw.hex()
+        elif fault == "device":
+            raw = bytearray.fromhex(seen["net"]["statx"])
+            struct.pack_into("<I", raw, 140, 27)
+            seen["net"]["statx"] = raw.hex()
+            expected["net"]["identity"]["dev_minor"] = 27
+        elif fault.startswith("alias_"):
+            other = fault.split("_", 1)[1]
+            seen["net"]["statx"] = seen[other]["statx"]
+            expected["net"]["identity"] = dict(expected[other]["identity"])
+            seen["net"]["link"] = ("net:[%d]" % expected[other]["identity"]["inode"]).encode().hex()
+        elif fault in ("time_missing", "time_absent"):
+            remove = {"time"} if fault == "time_missing" else {"time", "time_for_children"}
+            for name in remove:
+                del expected[name]
+            data["namespaces"] = [v for k, v in seen.items() if k not in remove]
+            data["namespace_dirents"] = _nes_directory([(".", 100, 4), ("..", 101, 4)]
+                + [(name, 1000 + i, 10) for i, name in enumerate(expected)])
+        else:
+            other = "mnt" if fault.startswith("time") else "time"
+            seen[fault]["owner_statx"] = seen[other]["owner_statx"]
+            expected[fault]["owner_identity"] = dict(expected[other]["owner_identity"])
+    assert len(affected) == 2
+    return affected[0]
+
+
+@pytest.mark.parametrize("fault", ["net", "mnt", "pid", "pid_for_children", "uts", "ipc", "cgroup",
+    "time", "time_for_children", "alias_mnt", "alias_pid", "alias_user", "alias_time", "time_missing",
+    "device", "type", "owner_type", "uid_map", "gid_map", "inside", "outside", "extent", "extra"])
+def test_containment_entry_native_lineage_rejects_matching_false_selections(_q5lo_case, fault):
+    events = copy.deepcopy(_q5lo_case.events)
+    first = _q5ns_handles(events, fault)
+    failure = _q5lo_rejected(_q5lo_case.case, events)["analysis"]["first_failure"]
+    assert failure["seq"] == first and "namespace_" in failure["code"]
+
+
+@pytest.mark.parametrize("child_first", [False, True])
+def test_containment_entry_native_lineage_allows_consistent_nondefault_ids(_cec_case, child_first, monkeypatch):
+    make_statx = _nes_statx
+
+    def alternate_group(*args, **kwargs):
+        return make_statx(*args, **dict(kwargs, gid=1201))
+
+    monkeypatch.setitem(globals(), "_nes_statx", alternate_group)
+    events = _q5lo_events(_cec_case, child_first=child_first)
+    _q5ns_handles(events, "time_absent")
+    # Keep the actual T namespace PID, its two child-TID samples and R's
+    # clone return consistent. The fixture's original number 2 is not policy.
+    for e in events:
+        control = e.get("control", {})
+        raw = control.get("raw", {})
+        s = e.get("snapshot", {})
+        for item, name in ((raw, "status"), (s, "status_before"), (s, "status_after")):
+            if name in item:
+                v = bytes.fromhex(item[name]).replace(b"4103\t2\n", b"4103\t17\n")
+                item[name] = _q5ns_status(v.hex(), "Gid", "1201 1201 1201 1201")
+        if s.get("kind") == "namespace_state":
+            e["selection"]["gid_map"] = [[1201, 1201, 1]]
+            s["data"]["gid_map"] = b"1201 1201 1\n".hex()
+        if s.get("kind") == "terminal_task":
+            e["selection"]["credentials"]["Gid"] = [1201] * 4
+        if control.get("pid") == 4103:
+            for row in control.get("memory", []):
+                if row["address"] == _cec_Journal.ctid:
+                    assert row["hex"] == "02000000"
+                    row["hex"] = "11000000"
+        call = _nrev_syscall(e)
+        if call and call[:3] == (4102, 56, 2) and call[3][0] == 0x01200011:
+            _cec_set_syscall(control, 56, call[3], result=17)
+    result = _q5lo_replay(_cec_case, events)
+    assert result["selected_development_complete"], result["analysis"]["first_failure"]
+    assert result["analysis"]["control"]["cleanup_complete"]
+    assert result["analysis"]["boundary"]["authority_effect"] == "none"
+
+
+def test_containment_entry_native_lineage_watchdog_preserves_failure(_q5lo_packet, _q5lo_case, tmp_path):
+    q, w = _q5lo(), _q5wd()
+    events = copy.deepcopy(_q5lo_case.events)
+    seq = _q5ns_handles(events, "net")
+    raw = _cec_canonical(events)
+    pins = dict(_q5lo_packet.bindings, events_sha256=_cec_sha(raw))
+    packet = q.reconstruct(events_raw=raw, **pins)
+    report = q.C.parse(packet["record.json"])
+    assert report["analysis"]["first_failure"]["seq"] == seq
+    assert not report["selected_development_complete"]
+    q.packets.publish_packet(tmp_path / "packet", packet, expected_names=q.NAMES)
+    record = w.record(tmp_path / "packet", tmp_path / "out",
+                      record_sha256=_cec_sha(packet["record.json"]), **pins)
+    receipt = w.C.parse(record)
+    assert not receipt["offline_replay_complete"] and receipt["facts"]["exit_code"] == 1
+    assert receipt["trace"]["analysis_failure"] == report["analysis"]["first_failure"]
+    assert receipt["trace"]["first_observed_failure"]["seq"] == seq
+
+
+@pytest.mark.parametrize("value", [None, "", "4102", "4103 9", "4103 1 2", "4103 2"])
+def test_containment_entry_native_lineage_pidfd_vector(_q5lo_case, value):
+    events = copy.deepcopy(_q5lo_case.events)
+    row = next(e for e in events if e.get("control", {}).get("op") == "acquire"
+               and e["control"]["pid"] == 4103)
+    raw = row["control"]["raw"]
+    raw["pidfd_info"] = _q5ns_status(raw["pidfd_info"], "NSpid", value)
+    if value == "4103 2":
+        assert _q5lo_replay(_q5lo_case.case, events)["selected_development_complete"]
+    else:
+        failure = _q5lo_rejected(_q5lo_case.case, events)["analysis"]["first_failure"]
+        assert failure["seq"] == row["seq"] and failure["code"].endswith("namespace_pidfd")
+
+
+@pytest.mark.parametrize("field,value", [(None, None), ("NSpid", "4103 7"), ("NStgid", None),
+                                         ("Uid", "1010 1010 1010 1010")])
+def test_containment_entry_native_lineage_adoption(_cec_case, field, value):
+    journal = _nstate_Journal(_cec_case).lifecycle()
+    journal.events = journal.events[:journal.marks["cleanup_begin"]]
+    journal.add("cleanup_begin", reason="normal")
+    for pid in (journal.T, journal.R, journal.L):
+        journal.add("pidfd_signal", pid=pid, pidfd=journal.tasks[pid]["pidfd"],
+                    signal=9, result=0, errno=0)
+    journal.wait(journal.T, 9, raw={})
+    journal.wait(journal.R, 9, raw={})
+    journal.tasks[journal.T]["parent"] = journal.observer
+    raw = journal.identity(journal.T)
+    if field:
+        raw["status"] = _q5ns_status(raw["status"], field, value)
+    seq = len(journal.events)
+    journal.add("adopt", pid=journal.T, raw=raw)
+    journal.wait(journal.T, 9, raw={})
+    journal.wait(journal.L, 9, raw={})
+    for pid in (journal.T, journal.R, journal.L):
+        journal.add("pidfd_poll", pid=pid, pidfd=journal.tasks[pid]["pidfd"], revents=16)
+    journal.add("wait_drained", errno=10)
+    state = _nstate().NativeTransitionState(_cec_case.request, _cec_case.payloads, 4000)
+    for control in journal.events:
+        if field and control["seq"] == seq:
+            with pytest.raises(_nstate().legacy.EntryError, match="namespace_adoption"):
+                state.consume(control)
+            break
+        state.consume(control)
+    result = state.finish()
+    if field:
+        assert not result["complete"] and not result["cleanup_complete"]
+        assert result["first_failure"]["seq"] == seq
+    else:
+        assert result["cleanup_complete"] and result["native_transition_subset_complete"]
+        assert result["roles"]["T"]["termination_wait_count"] == 2
+
+
+@pytest.mark.parametrize("key", ["NSpid", "NStgid", "Pid", "Uid"])
+def test_containment_entry_native_lineage_oversized_decimal_preserves_failure(_cec_case, key):
+    journal = _cec_Journal(_cec_case)
+    spawn = journal.acquire(journal.L)
+    raw = spawn["raw"]
+    raw["status"] = _q5ns_status(raw["status"], key, "9" * 4500)
+    journal.add("cleanup_begin", reason="failure")
+    journal.add("wait_drained", errno=10)
+    report = _nstate().analyze_native_events(journal.events, request=_cec_case.request,
+        payloads=_cec_case.payloads, observer_pid=journal.observer)
+    assert report["first_failure"]["seq"] == 0
+    assert "containment_entry_unaccounted_birth_identity" in report["cleanup_failures"]
+    assert not report["cleanup_complete"] and not report["native_transition_subset_complete"]

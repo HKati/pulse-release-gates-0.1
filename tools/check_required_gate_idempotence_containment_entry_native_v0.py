@@ -11,6 +11,7 @@ import argparse
 from collections.abc import Mapping
 import json
 from pathlib import Path
+import stat
 import struct
 import sys
 
@@ -92,6 +93,35 @@ def _stop_kind(event):
     info = common.unhex(event["raw"]["syscall_info"])
     need(info[0] in (1, 2), "snapshot_syscall_stop")
     return "syscall_entry" if info[0] == 1 else "syscall_exit"
+
+
+def _namespace_relations(relations, status, rows):
+    """Join verified handles and maps to the selected clone and credential route."""
+    host = relations["host_userns_identity"]
+    first = relations["first_userns_identity"]
+    identities = relations["namespaces"]
+    owners = relations["namespace_owners"]
+    optional = set(identities) - snapshots.REQUIRED_NS
+    need(not optional or optional == {"time", "time_for_children"}, "namespace_time_pair")
+    # Namespace objects and user namespace owners must be regular nsfs
+    # handles. Pairs of the same namespace type can name the same object.
+    for row in rows:
+        for field in ("statx", "owner_statx"):
+            info = snapshots.parse_statx(common.unhex(row[field], size=256))
+            need(stat.S_ISREG(info["mode"]), "namespace_handle_type")
+    kinds = {}
+    for name, obj in (("host_user", host), ("first_user", first), *identities.items()):
+        need((obj["dev_major"], obj["dev_minor"]) == (first["dev_major"], first["dev_minor"]),
+             "namespace_device")
+        kind = name.removesuffix("_for_children")
+        need(kinds.setdefault(obj["inode"], kind) == kind, "namespace_handle_alias")
+    # CLONE_NEWUSER creates the first owner together with the other new
+    # namespaces. The later user namespace is its child. Time is inherited.
+    for name, owner in owners.items():
+        need(owner == (host if name in optional else first), "namespace_owner_graph")
+    for field, key in (("Uid", "uid_map"), ("Gid", "gid_map")):
+        selected = status[field][0]
+        need(relations[key] == [[selected, selected, 1]], "namespace_" + key + "_credentials")
 
 
 def _coverage_key(snapshot):
@@ -235,6 +265,9 @@ def _replay_stream(events, state, payloads, observer_pid, stdout_bytes, stderr_b
                     need(coverage["terminal_task:" + role]["stop_seq"] == stop, "joint_terminal_snapshot_stale")
                 need(coverage["l_monitor:L"]["stop_seq"] == event["stops"]["L"]
                      and coverage["readonly_view:T"]["stop_seq"] == event["stops"]["T"], "joint_relation_stale")
+                for role in ("R", "T"):
+                    need(coverage["namespace_state:" + role]["stop_seq"] == event["stops"][role],
+                         "joint_namespace_stale")
                 joint = {"seq": index, "stops": dict(event["stops"])}
                 continue
             snapshot, selection = event["snapshot"], event["selection"]
@@ -264,6 +297,13 @@ def _replay_stream(events, state, payloads, observer_pid, stdout_bytes, stderr_b
             sampled_status = snapshots.parse_status(common.unhex(snapshot["status_before"]))
             for field in snapshots.IDENTITY_STATUS_FIELDS:
                 need(stopped_status[field] == sampled_status[field], "snapshot_control_status_binding")
+            # NStgid is additional evidence in full traces. The standalone
+            # snapshot reader also supports older, partial status records.
+            group = [str(n) for n in stopped_status["NSpid"]]
+            after = snapshots.parse_status(common.unhex(snapshot["status_after"]))
+            need(all(sample.get("NStgid", "").split() == group
+                     for sample in (stopped_status, sampled_status, after)),
+                 "snapshot_namespace_thread_group")
             context["nspid"] = list(stopped_status["NSpid"])
             if name in ("native_maps", "l_monitor", "filter_submission"):
                 need(snapshot["data"]["maps"] == raw.get("maps"), "snapshot_control_maps_binding")
@@ -329,6 +369,7 @@ def _replay_stream(events, state, payloads, observer_pid, stdout_bytes, stderr_b
             elif name == "filter_submission" and snapshot["data"]["phase"] == "entry":
                 filter_entries[role] = result["relations"]["submission"]
             elif name == "namespace_state":
+                _namespace_relations(result["relations"], stopped_status, snapshot["data"]["namespaces"])
                 if namespaces is None:
                     namespaces = result["relations"]
                 _same(namespaces, result["relations"], "namespace_roles_disagree")

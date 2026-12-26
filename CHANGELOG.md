@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Fix [B2 namespace identity checks across replay](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_NATIVE_v0.md#13-namespace-identity-across-the-complete-trace).
+  Bind task and thread-group IDs across birth, held stops and cleanup.
+  Reject inconsistent ID maps, namespace ownership and cross-type aliases
+  even when both terminal snapshots and their selections agree.
+
 - Add [offline input verification for B2 containment entry](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_NATIVE_v0.md#12-offline-admission-of-original-entry-inputs).
   Recheck the archived distribution and selected glibc rebuild evidence against
   the exact request. Verify the saved receipt from the original inputs.
