@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Record [direct child events during a fresh offline B2 replay](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_NATIVE_v0.md#18-direct-child-events-during-offline-replay).
+  Bind each verifier invocation to its inputs, process identity, wait
+  result and pidfd retirement. Recheck all six against a retained digest.
+  Keep the original preflight evidence and release policy unchanged.
+
 - Preserve [the B2 observer preflight and offline replay](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_NATIVE_v0.md#17-preserved-observer-preflight-and-offline-replay)
   for run `52094174569/1`. Retain the original Actions ZIP and selected
   service metadata. Verify the input evidence, measurement endpoints and

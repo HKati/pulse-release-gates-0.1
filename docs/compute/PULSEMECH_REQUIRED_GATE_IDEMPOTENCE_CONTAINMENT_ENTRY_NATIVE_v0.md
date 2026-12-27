@@ -1111,3 +1111,114 @@ and the twelve paired operator checks remain open under
 [issue #2879](https://github.com/HKati/pulse-release-gates-0.1/issues/2879). The result carries
 `operator_application_count=0`, `b2_complete=false`, `metric_pass=null`
 and `authority_effect=none`.
+
+## 18. Direct child events during offline replay
+
+The two empty child lists in section 17 describe two instants. To see
+which direct children start and finish during a **fresh local replay**, the
+[recorder](../../tools/record_required_gate_idempotence_containment_entry_interval_v0.py)
+runs the unchanged section 17 verifier once. Its observations belong to
+that invocation. They cannot fill the historical interval of run
+`52094174569/1` or change the section 15 endpoint requirements.
+
+### What the recorder measures
+
+The recorder checks the selected archive, policy, source inventory and
+reference result against the section 17 baseline at
+`a15437f180536da5b53d13649b4b5d5f21084367`. It binds both new tools by
+content. The original verifier still has to regenerate the complete
+verification record byte for byte.
+
+| Order | Direct child operation | Expected exit |
+| --- | --- | --- |
+| 1 | GPG verifies the distribution signature with the selected historical evaluation time | 0 |
+| 2 | OpenSSL reports its version | 0 |
+| 3 | OpenSSL accepts the known valid signature | 0 |
+| 4 | OpenSSL rejects the deliberately altered signature | 1 |
+| 5 | OpenSSL verifies the libc6 attestation | 0 |
+| 6 | OpenSSL verifies the libc6-dbg attestation | 0 |
+
+A CPython audit hook records each `subprocess.Popen` request. It checks
+the sealed GPG descriptors without moving their offsets. It binds the
+OpenSSL key, message and signature bytes by digest, so identical argument
+lists cannot hide an exchange of the two attestation inputs. Only the
+normalized command binding is retained. The local OpenSSL executable
+digest must remain stable. It describes the local installation and does
+not authenticate the provider or the rest of the host.
+
+For each launch, a temporary profiling callback follows the same Popen
+object through construction, the actual `waitpid` calls and exit handling.
+A child may already be a zombie at the first observation. Its PID,
+parent PID, start tick and held pidfd must agree. An empty poll cannot
+supply an exit. The successful wait must return that PID and the expected
+raw status. The retained pidfd must then report both `POLLIN` and
+`POLLHUP`, retired PID fields and `ECHILD` on a non-consuming wait.
+The recorder uses boot time to order these observations. It sends no
+signals and consumes no wait on behalf of the original verifier.
+
+At each endpoint, the parent must have the same identity and one visible
+thread. A non-consuming `waitid(P_ALL)` must return `ECHILD`. This is a
+separate test from reading the procfs children file in section 15. Minor
+page faults in `RUSAGE_CHILDREN` must increase across each successful
+wait, major faults cannot decrease and both counters must agree across
+the gaps. These counters can include descendants. They serve as a
+consistency check only. The profile admits six sequential launches, at most
+1,024 wait calls per child and an interval of at most 480 seconds. The
+interval limit is checked after capture and does not interrupt the verifier.
+
+### Record and recheck
+
+Use a trusted checkout and the section 17 dependencies on Linux x86-64.
+The recorder targets isolated CPython 3.11–3.13 without another trace or
+profile hook, 100 clock ticks per second, procfs, distinct pidfd identities
+and post-reap `Pid` and `NSpid` values of `-1`. Older kernels exposing a
+shared anonymous inode for different pidfds cannot satisfy this profile.
+Run once in a dedicated process. Keep the output in a fresh private
+directory outside the checkout. The packet directory must be absent.
+
+```bash
+set -euo pipefail
+umask 077
+out=$(mktemp -d)
+args=(--packet-dir "$out/packet"
+  --artifact-sha256 9c1737ec085b0f66a289b6bd1089e36e704db532e756b0a960f209a989006b07
+  --accepted-policy-sha256 1b1e4f414ffa7e56a8494f8a6d6051594c800cae978fa90585c4a02041bed953)
+python3 -I -B tools/record_required_gate_idempotence_containment_entry_interval_v0.py \
+  "${args[@]}" > "$out/record.json"
+sha256sum "$out/record.json"
+```
+
+Review the result and retain its SHA-256 separately. For a later check,
+supply that value as `RECEIPT_SHA256` and use the same packet and explicit
+selections. Keep the receipt digest independent of the packet being checked.
+
+```bash
+python3 -I -B tools/check_required_gate_idempotence_containment_entry_interval_v0.py \
+  "${args[@]}" --receipt-sha256 "${RECEIPT_SHA256:?}" > "$out/verified.json"
+cmp "$out/record.json" "$out/verified.json"
+```
+
+The [data-only checker](../../tools/check_required_gate_idempotence_containment_entry_interval_v0.py)
+checks the section 17 inputs and the two tool bindings, reads exactly
+`interval.json` and `receipt.json`, reconstructs the six event sequences
+and compares the complete receipt with the external selection. It
+never acts on recorded PIDs or runs GPG or OpenSSL. Exit 0 emits the
+reconstructed receipt. Treat a nonzero exit, incomplete observation or
+publication failure as unusable. Never reuse an earlier output directory.
+
+### Evidence boundary
+
+The packet contains local process IDs, start ticks, boot-relative times,
+pidfd identities and fault counters. Review it before sharing. It excludes
+raw commands, environment values, temporary paths and signature material.
+The audit and profile hooks observe this trusted verifier's direct Popen
+calls. They cannot establish uninterrupted kernel coverage, identify all
+descendants, authenticate a host or detect a compromised recorder. The
+ordinary regression tests use authored observations. Live recording is
+a separate check on a compatible machine.
+
+The native L/R/T route, full host qualification and all twelve operator
+pairs remain open under [issue #2879](https://github.com/HKati/pulse-release-gates-0.1/issues/2879).
+The receipt retains `continuous_observation_established=false`,
+`operator_application_count=0`, `b2_complete=false`, `metric_pass=null`
+and `authority_effect=none`.

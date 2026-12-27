@@ -36060,3 +36060,406 @@ def test_q5_b2_preserved_cli_requires_fresh_check(tmp_path, monkeypatch, capsys,
         assert code == 0 and not stderr and stdout.encode() == reference.read_bytes()
     else:
         assert code == 2 and stderr and not stdout
+
+
+# Q5 B2 direct children. Authored process observations only. Keep the
+# machine-dependent, live six-child replay outside ordinary CI.
+def _b2_interval():
+    return module("check_required_gate_idempotence_containment_entry_interval_v0",
+                  "tools/check_required_gate_idempotence_containment_entry_interval_v0.py")
+
+
+def _b2_interval_recorder():
+    return module("record_required_gate_idempotence_containment_entry_interval_v0",
+                  "tools/record_required_gate_idempotence_containment_entry_interval_v0.py")
+
+
+@pytest.fixture(scope="module")
+def _interval_selection():
+    c = _b2_interval()
+    return c.selection(c.prior.ARTIFACT_SHA256, LOADER_RESOLUTION_POLICY_SHA)
+
+
+@pytest.fixture
+def b2_interval(_interval_selection):
+    # Independent command bindings for the pinned public verification inputs.
+    commands = [
+        (737, "46fbfa4a82fd26a9ad56fb57075eeb6285c770308d742bb3a89dcb4940e7da2b"),
+        (52, "8028badd9eb4aa4ac7aca1b6ff33ac99838f566b60a32b523b517c995fa524ef"),
+        (385, "b878f0003e39d7e04f7c6a01f7b8b5017ddd6718ff3212ea81dc95447c39badb"),
+        (385, "168fe12016b34d2b998d1957e2b694be077091a501bf4265680a833da524c51e"),
+        (385, "9ed18badea45a7799ed70d795eae1e8092dd5d6c3f53cb5711404ccc1f3ee0a5"),
+        (385, "9020d6bace789c5ebb3d2837bb50b32f9956f705e0b5d3c8b46276e961f8158a"),
+    ]
+    exe = "7c9d2f9416aabcd10199e2984439f49612644a948279ac56bdf70d69c8958ddf"
+    def proc(pid, ppid, ticks):
+        return dict(pid=pid, ppid=ppid, start_ticks=ticks,
+                    pidfd=dict(device=5, inode=1000 + pid, pid=pid, ns_pid=pid))
+    def usage(count):
+        return dict(minor=count * 10, major=0)
+    def endpoint(count):
+        return dict(process=proc(30, 1, 50), boottime_ns=(1 + count) * 10**9,
+                    child_faults=usage(count), wait_errno=10)
+    children = []
+    roles = ("distribution_signature", "openssl_version", "positive_control", "negative_control",
+             "libc6_attestation", "libc6_dbg_attestation")
+    for n, (size, sha) in enumerate(commands):
+        pid = 31 + n
+        start = (1 + n) * 10**9 + 1
+        process = proc(pid, 30, (1 + n) * 100)
+        rc = 1 if n == 3 else 0
+        children.append(dict(role=roles[n], command=dict(size_bytes=size, sha256=sha),
+                             executable_sha256=exe if n == 0 else "a"*64, process=process,
+                             launch_ns=start, bound_ns=start+1, wait_ns=start+2, reaped_ns=start+3,
+                             wait_pid=pid, wait_calls=2, wait_status=rc << 8, exit_code=rc,
+                             retired_pidfd=dict(process["pidfd"], pid=-1, ns_pid=-1), wait_errno=10,
+                             bound_poll=n % 2, retired_poll=17,
+                             faults_before_wait=usage(n), faults_after_wait=usage(n+1)))
+    return dict(profile="b2_entry_offline_direct_children_v0", selection=copy.deepcopy(_interval_selection),
+                runtime=dict(cpython=[3, 11, 16], ticks_per_second=100, openssl_sha256="a"*64),
+                before=endpoint(0), after=endpoint(6), children=children)
+
+
+def test_q5_b2_interval_data_only(monkeypatch, tmp_path, capsys, b2_interval):
+    c = _b2_interval()
+    def forbidden(*args, **kwargs):
+        pytest.fail("offline packet verification used a live process")
+    for owner, name in ((c.prior, "verify"), (subprocess, "Popen"), (os, "waitpid"),
+                        (os, "waitid"), (os, "pidfd_open")):
+        monkeypatch.setattr(owner, name, forbidden)
+    selected = b2_interval["selection"]
+    assert selected["replay_result"] == bound((c.prior.DIRECTORY / "verification_record_v0.json").read_bytes())
+    assert selected["roster_sha256"] == c.prior.ROSTER_SHA256
+    assert len(selected["tools"]) == 2
+    raw = encoded(b2_interval)
+    receipt = c.derive(raw, selected)
+    packet = tmp_path / "packet"
+    c.packets.publish_packet(packet, {"interval.json": raw, "receipt.json": receipt}, expected_names=c.NAMES)
+    assert c.cli(argv=["--packet-dir", str(packet), "--receipt-sha256", digest(receipt),
+                       "--artifact-sha256", c.prior.ARTIFACT_SHA256,
+                       "--accepted-policy-sha256", LOADER_RESOLUTION_POLICY_SHA]) == 0
+    stdout, stderr = capsys.readouterr()
+    assert not stderr and stdout.encode() == receipt
+    result = json.loads(receipt)
+    assert result["interval"] == bound(raw) and result["elapsed_ns"] == 6 * 10**9
+    assert result["reaped"] == 6 and result["exit_codes"] == [0, 0, 0, 1, 0, 0]
+    boundary = result["boundary"]
+    assert boundary["continuous_observation_established"] is False
+    assert boundary["native_execution_observed"] is boundary["b2_complete"] is False
+    assert boundary["operator_application_count"] == 0 and boundary["metric_pass"] is None
+    assert boundary["release_authorized"] is False and boundary["authority_effect"] == "none"
+
+
+@pytest.mark.parametrize("fault", [
+    "empty", "missing", "extra", "order", "reused", "input_swap", "role_swap", "argv",
+    "gpg", "backend", "runtime", "ticks", "parent", "ppid", "pid", "reuse_pid", "reuse_handle",
+    "ns_pid", "birth", "late_birth", "end_before_start", "bound", "overlap", "wait_time", "reap_time",
+    "wait_owner", "wait_zero", "wait_over", "signal", "status", "negative_accepted", "other_reject",
+    "wait_errno", "before_live", "after_live", "still_bound", "new_fd", "lost_child_usage",
+    "extra_usage", "poll_gap", "major_decrease", "final_usage", "boolean", "duration",
+    "unknown_field", "authority", "zombie", "premature_hangup", "poll_error", "prior_result", "policy", "tool", "profile",
+])
+def test_q5_b2_interval_rehashed_mutation(monkeypatch, tmp_path, b2_interval, fault):
+    c = _b2_interval()
+    selected = copy.deepcopy(b2_interval["selection"])
+    rows = b2_interval["children"]
+    a, b = rows[:2]
+    first, last = b2_interval["before"], b2_interval["after"]
+    result = json.loads(c.derive(encoded(b2_interval), selected))
+    if fault == "empty":
+        rows.clear()
+        last["child_faults"] = first["child_faults"]
+    elif fault == "missing":
+        rows.pop(2)
+    elif fault == "extra":
+        rows.append(rows[0])
+    elif fault == "order":
+        rows[1], rows[2] = rows[2], rows[1]
+    elif fault == "reused":
+        rows[5] = rows[4]
+    elif fault == "input_swap":
+        rows[4]["command"], rows[5]["command"] = rows[5]["command"], rows[4]["command"]
+    elif fault == "role_swap":
+        rows[2]["role"], rows[3]["role"] = rows[3]["role"], rows[2]["role"]
+    elif fault == "argv":
+        a["command"]["size_bytes"] += 1
+    elif fault == "gpg":
+        a["executable_sha256"] = b["executable_sha256"]
+    elif fault == "backend":
+        rows[-1]["executable_sha256"] = "b"*64
+    elif fault == "runtime":
+        b2_interval["runtime"]["cpython"] = [3, True, 0]
+    elif fault == "ticks":
+        b2_interval["runtime"]["ticks_per_second"] = 1
+    elif fault == "parent":
+        last["process"]["start_ticks"] += 1
+    elif fault == "ppid":
+        a["process"]["ppid"] = 1
+    elif fault == "pid":
+        a["process"]["pid"] += 5
+    elif fault == "reuse_pid":
+        b["wait_pid"] = b["process"]["pid"] = a["wait_pid"]
+        b["process"]["pidfd"].update(pid=a["wait_pid"], ns_pid=a["wait_pid"])
+    elif fault == "reuse_handle":
+        b["process"]["pidfd"]["inode"] = b["retired_pidfd"]["inode"] = a["retired_pidfd"]["inode"]
+    elif fault == "ns_pid":
+        a["process"]["pidfd"]["ns_pid"] = 1
+    elif fault in ("birth", "late_birth"):
+        a["process"]["start_ticks"] += -1 if fault == "birth" else 1
+    elif fault == "end_before_start":
+        last["boottime_ns"] = first["boottime_ns"]
+    elif fault == "bound":
+        a["bound_ns"] = a["launch_ns"]
+    elif fault == "overlap":
+        a["reaped_ns"] = b["launch_ns"]
+    elif fault == "wait_time":
+        a["wait_ns"] = a["bound_ns"] - 1
+    elif fault == "reap_time":
+        rows[-1]["reaped_ns"] = last["boottime_ns"]
+    elif fault == "wait_owner":
+        a["wait_pid"] = b["wait_pid"]
+    elif fault in ("wait_zero", "wait_over"):
+        a["wait_calls"] = 0 if fault == "wait_zero" else 1025
+    elif fault == "signal":
+        a["wait_status"] = 9
+    elif fault == "status":
+        rows[3]["wait_status"] = 0
+    elif fault == "negative_accepted":
+        rows[3].update(wait_status=0, exit_code=0)
+    elif fault == "other_reject":
+        rows[2].update(wait_status=256, exit_code=1)
+    elif fault == "wait_errno":
+        a["wait_errno"] = 0
+    elif fault in ("before_live", "after_live"):
+        (first if fault == "before_live" else last)["wait_errno"] = 0
+    elif fault == "still_bound":
+        a["retired_pidfd"]["pid"] = a["wait_pid"]
+    elif fault == "zombie":
+        a["retired_poll"] = 1
+    elif fault == "premature_hangup":
+        a["bound_poll"] = 17
+    elif fault == "poll_error":
+        a["retired_poll"] |= 8
+    elif fault == "new_fd":
+        a["retired_pidfd"]["inode"] += 1
+    elif fault == "lost_child_usage":
+        a["faults_after_wait"] = a["faults_before_wait"]
+    elif fault == "extra_usage":
+        a["faults_before_wait"]["minor"] += 2
+    elif fault == "poll_gap":
+        b["faults_before_wait"]["minor"] += 1
+    elif fault == "major_decrease":
+        first["child_faults"]["major"] = a["faults_before_wait"]["major"] = 1
+    elif fault == "final_usage":
+        last["child_faults"]["minor"] += 1
+    elif fault == "boolean":
+        a["exit_code"] = False
+    elif fault == "duration":
+        last["boottime_ns"] += c.MAX_NS
+    elif fault == "unknown_field":
+        a["argv"] = []
+    elif fault == "authority":
+        result["boundary"]["release_authorized"] = True
+    elif fault == "prior_result":
+        b2_interval["selection"]["replay_result"]["sha256"] = "f"*64
+    elif fault == "policy":
+        b2_interval["selection"]["accepted_policy_sha256"] = "f"*64
+    elif fault == "tool":
+        b2_interval["selection"]["tools"].clear()
+    else:
+        assert fault == "profile"
+        b2_interval["profile"] = "native"
+    raw = encoded(b2_interval)
+    result["interval"] = bound(raw)
+    result["selection"] = b2_interval["selection"]
+    receipt = encoded(result)
+    (tmp_path / "interval.json").write_bytes(raw)
+    (tmp_path / "receipt.json").write_bytes(receipt)
+    monkeypatch.setattr(c, "selection", lambda *_: selected)
+    with pytest.raises(ValueError):
+        c.check(tmp_path, c.prior.ARTIFACT_SHA256, LOADER_RESOLUTION_POLICY_SHA, digest(receipt))
+
+
+@pytest.mark.parametrize("fault", ["external", "missing", "extra", "symlink", "hardlink",
+                                   "duplicate", "spacing", "number", "too_large", "partial"])
+def test_q5_b2_interval_packet(tmp_path, monkeypatch, b2_interval, fault):
+    c = _b2_interval()
+    selected = b2_interval["selection"]
+    raw = encoded(b2_interval)
+    receipt = c.derive(raw, selected)
+    if fault == "duplicate":
+        raw = b'{"profile":"extra",' + raw[1:]
+    elif fault == "spacing":
+        raw += b"\n"
+    elif fault == "number":
+        raw = raw.replace(b'"exit_code":0', b'"exit_code":0.0', 1)
+    elif fault == "too_large":
+        raw += b" " * 32768
+    elif fault == "partial":
+        raw = raw[:-3]
+    packet = tmp_path / "packet"
+    packet.mkdir()
+    member = packet / "interval.json"
+    member.write_bytes(raw)
+    (packet / "receipt.json").write_bytes(receipt)
+    if fault == "extra":
+        (packet / "extra").write_bytes(b"extra")
+    elif fault == "missing":
+        member.unlink()
+    elif fault in ("symlink", "hardlink"):
+        outside = member.rename(tmp_path / "outside")
+        (member.symlink_to if fault == "symlink" else member.hardlink_to)(outside)
+    pin = "f"*64 if fault == "external" else digest(receipt)
+    monkeypatch.setattr(c, "selection", lambda *_: selected)
+    with pytest.raises((ValueError, OSError)) as caught:
+        c.check(packet, c.prior.ARTIFACT_SHA256, LOADER_RESOLUTION_POLICY_SHA, pin)
+    if fault == "external":
+        assert str(caught.value) == "native_entry_interval_external_receipt"
+
+
+@pytest.mark.parametrize("event", ["os.fork", "os.forkpty", "os.exec", "os.spawn",
+                                   "os.posix_spawn", "os.system", "subprocess.Popen"])
+def test_q5_b2_interval_extra_launch_sticks(event):
+    r = _b2_interval_recorder()
+    monitor = r.Recorder()
+    monitor.active = True
+    monitor.phase = "bound"
+    monitor.audit(event, ())
+    assert isinstance(monitor.failure, ValueError)
+    failure = monitor.failure
+    monitor.audit("subprocess.Popen", ())
+    assert monitor.failure is failure
+
+
+@pytest.mark.parametrize("fault", ["success", "wrong_object", "wait_error", "missing_call",
+                                   "wrong_pid", "signal", "poll_usage", "poll_limit", "no_exit"])
+def test_q5_b2_interval_profile_join(monkeypatch, fault):
+    r = _b2_interval_recorder()
+    monitor = r.Recorder()
+    closed, profiled = [], []
+    mock = SimpleNamespace(pid=87, returncode=0)
+    owner = SimpleNamespace(pid=87, returncode=0) if fault == "wrong_object" else mock
+    def frame(method, child):
+        return SimpleNamespace(f_code=method.__code__, f_locals={"self": child})
+    def wait_frame():
+        return frame(subprocess.Popen._try_wait, owner)
+    monkeypatch.setattr(r, "sys", SimpleNamespace(setprofile=profiled.append))
+    monkeypatch.setattr(r, "os", SimpleNamespace(pidfd_open=lambda pid: 39, close=closed.append,
+                                                 waitpid=os.waitpid, WIFEXITED=os.WIFEXITED,
+                                                 P_PIDFD=3))
+    monkeypatch.setattr(r, "process", lambda pid, fd: [pid, fd])
+    monkeypatch.setattr(r, "handle", lambda fd: -1)
+    monkeypatch.setattr(r, "poll_mask", lambda fd: 17)
+    monkeypatch.setattr(r, "no_child", lambda kind, fd: 10)
+    calls = iter((0, 7 if fault == "poll_usage" else 0, 0, 5))
+    monkeypatch.setattr(r, "faults", lambda: next(calls))
+    monitor.pending = {"wait_calls": 1024 if fault == "poll_limit" else 0}
+    monitor.phase = "launch"
+    monitor.profile(frame(subprocess.Popen.__init__, mock), "return", None)
+    if fault != "missing_call":
+        monitor.profile(wait_frame(), "c_call", os.waitpid)
+    monitor.profile(wait_frame(), "c_exception" if fault == "wait_error" else "c_return", os.waitpid)
+    monitor.profile(wait_frame(), "return", (0, 0))
+    monitor.profile(wait_frame(), "c_call", os.waitpid)
+    monitor.profile(wait_frame(), "c_return", os.waitpid)
+    monitor.profile(wait_frame(), "return", (88 if fault == "wrong_pid" else 87, 9 if fault == "signal" else 0))
+    if fault != "no_exit":
+        monitor.profile(frame(subprocess.Popen._handle_exitstatus, mock), "return", None)
+    if fault == "success":
+        assert monitor.failure is None and monitor.phase == "idle"
+        row, = monitor.rows
+        assert row["wait_calls"] == 2 and row["process"] == [87, 39]
+        assert row["wait_pid"] == 87 and row["exit_code"] == row["wait_status"] == 0
+        assert row["faults_before_wait"] == 0 and row["faults_after_wait"] == 5
+        assert profiled == [None] and closed == [39]
+    else:
+        assert not monitor.rows
+        assert monitor.phase != "idle" if fault == "no_exit" else isinstance(monitor.failure, ValueError)
+    monitor.close_child()
+    assert closed == [39]
+
+
+@pytest.mark.parametrize("answer", ["running", "pending", "no_child", "unexpected_errno"])
+def test_q5_b2_interval_waitid_never_consumes(monkeypatch, answer):
+    r = _b2_interval_recorder()
+    def observe(kind, pid, flags):
+        assert (kind, pid) == (os.P_ALL, 0)
+        assert flags == os.WNOHANG | os.WNOWAIT | os.WEXITED
+        if answer == "running":
+            return None
+        if answer == "pending":
+            return object()
+        raise ChildProcessError(errno.ECHILD if answer == "no_child" else errno.EPERM, "fixture")
+    monkeypatch.setattr(os, "waitid", observe)
+    if answer == "no_child":
+        assert r.no_child(os.P_ALL, 0) == 10
+    else:
+        with pytest.raises(ValueError):
+            r.no_child(os.P_ALL, 0)
+
+
+def test_q5_b2_interval_observe_sealed_input_without_seek(monkeypatch):
+    r = _b2_interval_recorder()
+    raw = b"authored public input"
+    calls = []
+    def query(fd, op):
+        assert op == 1034
+        calls.append(fd)
+        return 15 if fd == 9 else 7
+    monkeypatch.setattr(r, "fcntl", SimpleNamespace(fcntl=query))
+    monkeypatch.setattr(r, "os", SimpleNamespace(fstat=lambda fd: SimpleNamespace(st_size=len(raw)),
+                                                 pread=lambda fd, size, offset: raw[offset:offset+size]))
+    assert r.sealed("/proc/self/fd/9", bound(raw)) == bound(raw)
+    for path, data in (("/proc/self/fd/9", raw.upper()), ("/proc/self/fd/10", raw), ("file", raw)):
+        with pytest.raises(ValueError):
+            r.sealed(path, bound(data))
+    assert calls == [9, 9, 10]
+
+
+@pytest.mark.parametrize("fault", ["success", "policy", "archive", "incomplete", "exception",
+                                   "source_change", "backend_change", "exists"])
+def test_q5_b2_interval_publication(monkeypatch, tmp_path, b2_interval, capsys, fault):
+    r = _b2_interval_recorder()
+    c = r.check
+    runs = []
+    packet = tmp_path / "packet"
+    selected = b2_interval["selection"]
+    backend = iter(["a"*64, ("b" if fault == "backend_change" else "a")*64])
+    def choose(artifact, policy):
+        c.prior.inputs(c.prior.DIRECTORY, artifact, policy)
+        return dict(selected, tools={}) if fault == "source_change" and runs else selected
+    def measure(self, artifact, policy):
+        runs.append((artifact, policy))
+        if fault == "exception":
+            raise ValueError("fixture")
+        if fault == "incomplete":
+            b2_interval["children"].pop()
+        return {key: b2_interval[key] for key in ("before", "after", "children")}
+    monkeypatch.setattr(r, "sys", SimpleNamespace(flags=SimpleNamespace(isolated=1, dont_write_bytecode=1),
+                                                  implementation=SimpleNamespace(name="cpython"),
+                                                  version_info=(3, 11, 16), platform="linux"))
+    monkeypatch.setattr(r, "os", SimpleNamespace(uname=lambda: SimpleNamespace(machine="x86_64"),
+                                                 sysconf=lambda _: 100))
+    monkeypatch.setattr(c, "selection", choose)
+    monkeypatch.setattr(r, "openssl", lambda: next(backend))
+    monkeypatch.setattr(r.Recorder, "measure", measure)
+    if fault == "exists":
+        packet.mkdir()
+        (packet / "original").write_bytes(b"keep")
+    cmd = ["--packet-dir", str(packet), "--artifact-sha256",
+           "0"*64 if fault == "archive" else c.prior.ARTIFACT_SHA256, "--accepted-policy-sha256",
+           "f"*64 if fault == "policy" else LOADER_RESOLUTION_POLICY_SHA]
+    code = c.cli(r.record, cmd)
+    stdout, stderr = capsys.readouterr()
+    assert len(runs) == (0 if fault in ("policy", "archive") else 1)
+    if fault == "success":
+        assert code == 0 and not stderr
+        assert (packet / "receipt.json").read_bytes() == stdout.encode()
+        assert (packet / "interval.json").read_bytes() == encoded(b2_interval)
+    else:
+        assert code == 2 and not stdout and stderr
+        if fault == "exists":
+            assert list(packet.iterdir()) == [packet / "original"]
+            assert (packet / "original").read_bytes() == b"keep"
+        else:
+            assert not packet.exists()
