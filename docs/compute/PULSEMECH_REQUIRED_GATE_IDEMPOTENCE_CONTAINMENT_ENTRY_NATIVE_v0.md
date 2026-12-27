@@ -1035,3 +1035,79 @@ remain. Endpoint agreement in this offline verifier does not establish
 continuous observation, outer policy authenticity, native containment
 or any of the twelve paired operator checks. The workflow has read-only
 repository permissions and no release or attestation role.
+
+## 17. Preserved observer preflight and offline replay
+
+[Run 52094174569, attempt 1](https://github.com/HKati/pulse-release-gates-0.1/actions/runs/52094174569)
+completed on 2026-12-27 at [the source merged in #3143](https://github.com/HKati/pulse-release-gates-0.1/commit/2b2ae4dddad6e6d876fbb408a6454c18fb280d84).
+The [preflight job](https://github.com/HKati/pulse-release-gates-0.1/actions/runs/52094174569/job/161079736728)
+recorded two distinct container IDs for the same image. Both phase records
+report exit 0 and bind the same 2,358-byte observer receipt. The ZIP retains
+one copy of that receipt and the three observations used to reconstruct it.
+
+| Recorded check | Result |
+| --- | --- |
+| Runner and verifier | Ubuntu 24.04 image `20261129.29.1`, Linux x86-64, Python 3.11.16 |
+| Selected sources | 201 reviewed inputs plus the workflow and controller |
+| Admission | Request reconstructed, distribution signature checked at the section 12 epoch and selected glibc policy satisfied |
+| Process identity | PID 13, parent PID 1, same pidfd identity at both endpoints |
+| Children | Read succeeded at both endpoints, each list was empty |
+| Rooted receipt read | `openat2` returned errno 0 and the admission receipt binding matched |
+| Observed interval | 26,354,868,471 ns on the recording process's boot clock |
+| Preflight | Complete, with no incomplete reasons |
+
+### Preserved inputs and result
+
+- [Original ZIP](../../preservation/required_gate_idempotence_containment_entry_preflight_v0/run_52094174569_attempt_1/b2-observer-preflight-52094174569-1.zip) from
+  Actions artifact `17970410358`.
+  The 37,590 bytes are preserved without repacking. The service and upload
+  log reported SHA-256 `9c1737ec085b0f66a289b6bd1089e36e704db532e756b0a960f209a989006b07`.
+- [GitHub record](../../preservation/required_gate_idempotence_containment_entry_preflight_v0/run_52094174569_attempt_1/github_record_v0.json).
+  This is a projection of the run, job, artifact and log fields used for
+  checking. The summary digest covers the JSON line with its final LF
+  and excludes the log timestamp. The metadata is an archival snapshot.
+- [Offline verification record](../../preservation/required_gate_idempotence_containment_entry_preflight_v0/run_52094174569_attempt_1/verification_record_v0.json).
+  This is the deterministic output of a separate local check. It binds
+  all 16 members and the recorded interval. Its SHA-256 is
+  `b6c914dd1ec5912b1fc364e764f350a784621d4321d3ee752ad0c1c4b35b1701`.
+
+### Recheck from a trusted checkout
+
+Use the revision containing this preservation change with the 203 selected
+files unchanged. Use Linux x86-64 with `jsonschema`, the section 12 GPG
+binary and the required OpenSSL 3 Ed25519 verifier. The GPG SHA-256 is
+`7c9d2f9416aabcd10199e2984439f49612644a948279ac56bdf70d69c8958ddf`.
+Review the [rebuild policy](PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_LOADER_REBUILD_ACCEPTANCE_v0.md)
+and the service digest before supplying both explicit selections.
+
+```bash
+python3 -I -B tools/check_required_gate_idempotence_containment_entry_preflight_result_v0.py \
+  --artifact-sha256 9c1737ec085b0f66a289b6bd1089e36e704db532e756b0a960f209a989006b07 \
+  --accepted-policy-sha256 1b1e4f414ffa7e56a8494f8a6d6051594c800cae978fa90585c4a02041bed953
+```
+
+The [offline checker](../../tools/check_required_gate_idempotence_containment_entry_preflight_result_v0.py) checks
+the external selections before decoding the ZIP, bounds the member set
+and reads it in memory. It connects the run metadata to the logged summary,
+build record, source inventory, handoff and two phase reports. It reconstructs
+the observer receipt from the two endpoint samples and the rooted read.
+
+The checker then prepares the request in a private temporary directory and
+runs the section 15 verifier. This repeats section 12 admission from the
+original inputs, including the signature checks at the historical evaluation
+time. It rechecks the sources and archive and compares the regenerated
+record byte for byte with the preserved reference. Exit 0 emits the verified
+record. A mismatch or unavailable prerequisite stops verification. The
+ordinary CI tests use a scripted boundary for the machine-specific call.
+They cannot substitute for the full command above.
+
+### Scope of the result
+
+The replay uses recorded observations and performs no sampling of the
+replay host. It does not rebuild the image, start containers, authenticate
+the physical runner or prove uninterrupted observation between the samples.
+Empty child lists describe only the two sampled instants. Native containment
+and the twelve paired operator checks remain open under
+[issue #2879](https://github.com/HKati/pulse-release-gates-0.1/issues/2879). The result carries
+`operator_application_count=0`, `b2_complete=false`, `metric_pass=null`
+and `authority_effect=none`.

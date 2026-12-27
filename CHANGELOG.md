@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Preserve [the B2 observer preflight and offline replay](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_NATIVE_v0.md#17-preserved-observer-preflight-and-offline-replay)
+  for run `52094174569/1`. Retain the original Actions ZIP and selected
+  service metadata. Verify the input evidence, measurement endpoints and
+  both phase reports against a separately regenerated record.
+
 - Run the [offline B2 observer preflight on the selected GitHub runner](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_NATIVE_v0.md#16-hosted-offline-observer-preflight).
   Add a manual workflow that records and replays the check in separate
   restricted containers. Bind the original packets to the selected source,
