@@ -35802,3 +35802,261 @@ def test_containment_entry_native_hosted_preflight_bounded_diagnostic(tmp_path, 
     log.write_bytes(raw)
     with pytest.raises(ValueError, match="^observer_hosted_child_exit$"):
         _b2hp().diagnostic(log, "child_exit")
+
+
+# Q5 B2: the service ZIP and the recorded phases can be checked on the CI
+# runner. Fresh Debian admission is a separate, unmodified offline CLI run
+# on a machine with the selected GPG. CI never substitutes a policy or key.
+def _b2_preserved():
+    return module("check_required_gate_idempotence_containment_entry_preflight_result_v0",
+                  "tools/check_required_gate_idempotence_containment_entry_preflight_result_v0.py")
+
+
+def _b2_saved():
+    c = _b2_preserved()
+    raw, service = c.inputs(c.DIRECTORY, c.ARTIFACT_SHA256, LOADER_RESOLUTION_POLICY_SHA)
+    return c, c.contents(raw), c.decode(service)
+
+
+def _b2_saved_documents(c, raw):
+    return {key.removesuffix(".json"): c.decode(value) for key, value in raw.items()}
+
+
+def test_q5_b2_preserved_original_and_report(monkeypatch):
+    c, raw, service = _b2_saved()
+    monkeypatch.setattr(c.observer, "_sample", lambda *_: pytest.fail("live observer"))
+    monkeypatch.setattr(c.observer, "_probe", lambda *_: pytest.fail("live probe"))
+    monkeypatch.setattr(subprocess, "Popen", lambda *_a, **_kw: pytest.fail("unexpected process"))
+    sources = c.inspect(raw, service)
+    assert c.ARTIFACT_SHA256 == "9c1737ec085b0f66a289b6bd1089e36e704db532e756b0a960f209a989006b07"
+    assert c.COMMIT == "2b2ae4dddad6e6d876fbb408a6454c18fb280d84"
+    assert c.OBSERVER_SHA256 == "6d4ba64ca10d05796aaf44b7fe7b1e2930b9ffec37925161d1eb2058cba092ca"
+    assert len(sources) == 203 and len(raw) == 16
+    assert service["workflow_run"]["head_sha"] == c.COMMIT
+    assert len(c.PACKET_NAMES) == 9
+    report = c.decode((c.DIRECTORY / "verification_record_v0.json").read_bytes())
+    assert report["members"] == {k: bound(v) for k, v in raw.items()}
+    assert report["sources"] == bound(c.data.canonical(sources))
+    assert report["archive"] == bound((c.DIRECTORY / c.ARCHIVE).read_bytes())
+    assert report["github_record"] == bound(c.data.canonical(service))
+    assert report["recorded_interval_ns"] == 26354868471
+    assert report["boundary"]["operator_application_count"] == 0
+    assert report["boundary"]["continuous_observation_established"] is False
+    assert report["boundary"]["physical_execution_authenticated"] is False
+    assert report["boundary"]["b2_complete"] is False
+    assert report["boundary"]["metric_pass"] is None
+    assert report["boundary"]["authority_effect"] == "none"
+
+
+@pytest.mark.parametrize("kind", ["archive", "policy", "digest", "service", "link", "hardlink", "missing"])
+def test_q5_b2_preserved_selection_precedes_decoding(tmp_path, monkeypatch, kind):
+    c = _b2_preserved()
+    monkeypatch.setattr(c, "contents", lambda *_: pytest.fail("unselected archive"))
+    for name in (c.ARCHIVE, "github_record_v0.json"):
+        shutil.copyfile(c.DIRECTORY / name, tmp_path / name)
+    archive = tmp_path / c.ARCHIVE
+    if kind == "archive":
+        data = bytearray(archive.read_bytes())
+        data[len(data) // 2] ^= 1
+        archive.write_bytes(data)
+    if kind == "service":
+        meta = tmp_path / "github_record_v0.json"
+        meta.write_bytes(meta.read_bytes().replace(b"52094174569", b"52094174568"))
+    if kind == "hardlink":
+        os.link(archive, tmp_path / "alias")
+    if kind in ("missing", "link"):
+        archive.unlink()
+        if kind == "link":
+            archive.symlink_to(c.DIRECTORY / c.ARCHIVE)
+    with pytest.raises((ValueError, OSError)):
+        c.replay(tmp_path, "0"*64 if kind == "digest" else c.ARTIFACT_SHA256,
+                 "0"*64 if kind == "policy" else LOADER_RESOLUTION_POLICY_SHA)
+
+
+@pytest.mark.parametrize("kind", ["missing", "extra", "alias", "duplicate", "link", "oversize", "comment"])
+def test_q5_b2_preserved_closed_zip(kind):
+    import zipfile
+    c, raw, _ = _b2_saved()
+    if kind == "missing":
+        del raw["record.json"]
+    if kind == "extra":
+        raw["extra.json"] = b"{}"
+    if kind == "alias":
+        raw["observer/../record.json"] = raw.pop("record.json")
+    if kind == "oversize":
+        raw["record.json"] = b"x"*65537
+    # A non-seekable writer emits the same data-descriptor flags as Actions.
+    class Stream(io.BytesIO):
+        def seek(self, *args):
+            raise io.UnsupportedOperation()
+    out = Stream()
+    with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_DEFLATED) as z:
+        for name, value in sorted(raw.items()):
+            item = zipfile.ZipInfo(name)
+            item.create_system = 3
+            mode = 0o120777 if kind == "link" and name == "record.json" else 0o100600
+            item.external_attr = mode << 16
+            z.writestr(item, value, compress_type=zipfile.ZIP_DEFLATED)
+        if kind == "duplicate":
+            with pytest.warns(UserWarning):
+                z.writestr("record.json", b"duplicate")
+        if kind == "comment":
+            z.comment = b"extra"
+    with pytest.raises(ValueError, match="preserved_preflight_(inventory|zip_entry)"):
+        c.contents(out.getvalue())
+
+
+@pytest.mark.parametrize("raw", [b'{"v":1,"v":1}\n', b'{"a":NaN}\n', b'{"a": 1}\n', b'[]\n', b'{}'])
+def test_q5_b2_preserved_strict_json(raw):
+    with pytest.raises(ValueError):
+        _b2_preserved().decode(raw)
+
+
+@pytest.mark.parametrize("key,field,value", [
+    ("workflow_run", "head_sha", "0"*40), ("workflow_run", "run_attempt", 2),
+    ("workflow_run", "actor", "other"), ("workflow_run", "event", "push"),
+    ("workflow_run", "head_branch", "other"), ("job", "conclusion", "failure"),
+    ("job", "run_id", 1), ("job", "steps", []), ("repository", "id", 1),
+    ("artifact", "digest", "sha256:" + "0"*64), ("artifact", "id", 1),
+    ("artifact", "name", "replacement"), ("artifact", "size_in_bytes", 0),
+    ("log_observations", "summary_sha256", "0"*64), ("log_observations", "runner_image_version", "other"),
+])
+def test_q5_b2_preserved_service_join(key, field, value):
+    c, raw, service = _b2_saved()
+    service[key][field] = value
+    with pytest.raises(ValueError):
+        c.check_run(service, _b2_saved_documents(c, raw), raw)
+
+
+@pytest.mark.parametrize("key,field,value", [
+    ("record", "phase", "verify"), ("verify", "phase", "record"), ("verify", "preflight_exit", False),
+    ("record", "preflight_exit", 1), ("record", "files", {}), ("verify", "receipt", {}),
+    ("verify", "build", {}), ("handoff", "selection", {}), ("handoff", "files", {}),
+    ("summary", "containers", ["a"*64]*2), ("summary", "containers", ["b"*64]),
+    ("summary", "incomplete_reasons", ["observer_children_unavailable"]),
+    ("summary", "receipts_identical", 1), ("summary", "preflight_complete", False),
+    ("summary", "image_id", "sha256:"+"0"*64), ("summary", "verify", {}),
+])
+def test_q5_b2_preserved_phase_join(key, field, value):
+    c, raw, _ = _b2_saved()
+    doc = _b2_saved_documents(c, raw)
+    doc[key][field] = value
+    with pytest.raises(ValueError):
+        c.check_phases(doc, raw)
+
+
+@pytest.mark.parametrize("key", ["record", "verify", "handoff", "summary"])
+@pytest.mark.parametrize("field,value", [("authority_effect", "allow"), ("operator_application_count", 1),
+                                         ("b2_complete", True), ("metric_pass", True)])
+def test_q5_b2_preserved_no_promotion(key, field, value):
+    c, raw, _ = _b2_saved()
+    doc = _b2_saved_documents(c, raw)
+    doc[key]["boundary"][field] = value
+    with pytest.raises(ValueError):
+        c.check_phases(doc, raw)
+
+
+@pytest.mark.parametrize("key,path,value", [
+    ("build", ("offline_install",), False), ("selection", ("image", "constructed_image_id"), "sha256:"+"0"*64),
+    ("observer/before", ("interpreter", "version"), [3, 11, 15]),
+    ("observer/before", ("interpreter", "sha256"), "0"*64),
+    ("admission/rebuild", ("backend_observation", "binary_sha256"), "0"*64),
+    ("admission/distribution", ("signature_evidence", 0, "stdout_hex"), "00"),
+    ("admission/distribution", ("signature_evidence", 0, "process_record", "verifier", "size_bytes"), 1),
+])
+def test_q5_b2_preserved_build_join(key, path, value):
+    c, raw, _ = _b2_saved()
+    doc = _b2_saved_documents(c, raw)
+    row = doc[key]
+    for part in path[:-1]:
+        row = row[part]
+    row[path[-1]] = value
+    with pytest.raises(ValueError):
+        c.check_build(doc)
+
+
+@pytest.mark.parametrize("name", ["admission/plan", "admission/rebuild", "admission/distribution",
+                                  "admission/selection", "admission/receipt", "observer/before",
+                                  "observer/after", "observer/openat2", "observer/receipt"])
+def test_q5_b2_preserved_packet_reconstruction(name):
+    c, raw, _ = _b2_saved()
+    doc = _b2_saved_documents(c, raw)
+    native = c.check_build(doc)
+    doc[name]["extra"] = True
+    raw[name + ".json"] = c.data.canonical(doc[name])
+    with pytest.raises(ValueError):
+        c.check_packets(doc, raw, native)
+
+
+@pytest.mark.parametrize("kind", ["reversed", "unavailable", "different", "readback", "payload"])
+def test_q5_b2_preserved_rehashed_observation(kind):
+    c, raw, _ = _b2_saved()
+    doc = _b2_saved_documents(c, raw)
+    if kind == "reversed":
+        doc["observer/after"]["boottime_ns"] = doc["observer/before"]["boottime_ns"]
+    if kind == "unavailable":
+        for key in ("observer/before", "observer/after"):
+            doc[key]["children"] = {"errno": errno.ENOENT, "value": None}
+    if kind == "different":
+        doc["observer/after"]["process"][1] += 1
+    if kind == "readback":
+        doc["observer/openat2"]["receipt"]["sha256"] = "0"*64
+    if kind == "payload":
+        doc["admission/selection"]["request_members"]["payloads/native/bwrap"]["size_bytes"] += 1
+    for name in c.observer.NAMES[:-1]:
+        path = "observer/" + name
+        raw[path] = c.data.canonical(doc[path[:-5]])
+        doc["observer/receipt"]["members"][name] = bound(raw[path])
+    raw["observer/receipt.json"] = c.data.canonical(doc["observer/receipt"])
+    with pytest.raises(ValueError):
+        c.check_packets(doc, raw, c.check_build(doc))
+
+
+def test_q5_b2_preserved_source_roster_before_paths(monkeypatch):
+    c, raw, _ = _b2_saved()
+    sources = c.decode(raw["selection.json"])["sources"]
+    sources["../other"] = sources.pop(c.WORKFLOW)
+    monkeypatch.setattr(c.C, "read_regular", lambda *_: pytest.fail("unselected source read"))
+    with pytest.raises(ValueError, match="roster"):
+        c.check_sources(sources)
+
+
+@pytest.mark.parametrize("fault", ["success", "admission", "changed", "drift", "reference"])
+def test_q5_b2_preserved_cli_requires_fresh_check(tmp_path, monkeypatch, capsys, fault):
+    c, raw, _ = _b2_saved()
+    directory = tmp_path / "evidence"
+    shutil.copytree(c.DIRECTORY, directory)
+    monkeypatch.setattr(c, "DIRECTORY", directory)
+    # Script the unportable parts only. A matching saved report must not
+    # release stdout before the request, admission and final checks.
+    calls = []
+    def source_check(sources):
+        calls.append("sources")
+        assert len(sources) == 203
+        if fault == "drift" and len(calls) > 1:
+            raise ValueError("fixture_drift")
+    def prepare(path):
+        calls.append("prepare")
+        path.mkdir()
+    def replay(output, expected, *, request_dir, admission_dir, **pins):
+        calls.append("verify")
+        assert request_dir.is_dir() and pins == c.PINS and expected == c.OBSERVER_SHA256
+        for part, folder in (("admission", admission_dir), ("observer", output)):
+            assert c.observer.packets.read_packet(folder, expected_names=c.PACKETS[part]) == c.members(raw, part)
+        if fault == "admission":
+            raise ValueError("fixture_refusal")
+        return b"other" if fault == "changed" else raw["observer/receipt.json"]
+    monkeypatch.setattr(c, "check_sources", source_check)
+    monkeypatch.setattr(c.prepare, "prepare_directory", prepare)
+    monkeypatch.setattr(c.observer, "verify", replay)
+    reference = directory / "verification_record_v0.json"
+    if fault == "reference":
+        reference.write_bytes(b"{}\n")
+    code = c.main(["--artifact-sha256", c.ARTIFACT_SHA256, "--accepted-policy-sha256", LOADER_RESOLUTION_POLICY_SHA])
+    stdout, stderr = capsys.readouterr()
+    assert calls[:3] == ["sources", "prepare", "verify"]
+    if fault == "success":
+        assert calls == ["sources", "prepare", "verify", "sources"]
+        assert code == 0 and not stderr and stdout.encode() == reference.read_bytes()
+    else:
+        assert code == 2 and stderr and not stdout
