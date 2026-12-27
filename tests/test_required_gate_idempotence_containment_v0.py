@@ -35375,3 +35375,430 @@ def test_containment_entry_native_preflight_joins_section_12(_q5adm_replay, tmp_
         with pytest.raises(ValueError):
             p.verify(**dict(pins, **{name: digest(b"unrelated")}), preflight_sha256=digest(raw))
     assert len(_q5adm_replay.calls) == 2
+
+
+# B2 hosted observer preflight. Keep the existing registered module and use
+# authored Docker responses only. Never invoke Docker or a selected program.
+def _b2hp():
+    return module("run_required_gate_idempotence_containment_entry_preflight_v0",
+                  "tools/run_required_gate_idempotence_containment_entry_preflight_v0.py")
+
+
+def _b2hp_env():
+    h = _b2hp()
+    return dict(GITHUB_REPOSITORY=h.REPO, GITHUB_REPOSITORY_ID="1061766508", GITHUB_REF="refs/heads/main",
+                GITHUB_EVENT_NAME="workflow_dispatch", GITHUB_ACTOR="HKati", GITHUB_TRIGGERING_ACTOR="HKati",
+                GITHUB_RUN_ATTEMPT="1", GITHUB_WORKFLOW_REF=h.REPO + "/" + h.WORKFLOW + "@refs/heads/main",
+                RUNNER_OS="Linux", RUNNER_ARCH="X64", ImageOS="ubuntu24", ImageVersion="20261122.23.1",
+                PULSE_ACCEPTED_POLICY_SHA256=LOADER_RESOLUTION_POLICY_SHA, PULSE_ACKNOWLEDGEMENT=h.ACK,
+                GITHUB_SHA="a"*40, GITHUB_WORKFLOW_SHA="a"*40, PULSE_SOURCE_COMMIT="a"*40,
+                GITHUB_RUN_ID="124", GITHUB_RUN_NUMBER="2")
+
+
+def _b2hp_workflow():
+    import yaml
+    return yaml.load((ROOT / _b2hp().WORKFLOW).read_text(), Loader=yaml.BaseLoader)
+
+
+def test_containment_entry_native_hosted_preflight_manual_workflow():
+    h, wf = _b2hp(), _b2hp_workflow()
+    assert wf["name"] == "B2 offline observer preflight v0" and set(wf["on"]) == {"workflow_dispatch"}
+    inputs = wf["on"]["workflow_dispatch"]["inputs"]
+    assert set(inputs) == {"expected_source_commit", "accepted_policy_sha256", "acknowledgement"}
+    assert all(v["type"] == "string" and v["required"] == "true" and "default" not in v for v in inputs.values())
+    assert wf["permissions"] == {"contents": "read"} and set(wf["jobs"]) == {"preflight"}
+    job = wf["jobs"]["preflight"]
+    assert "permissions" not in job and job["runs-on"] == "ubuntu-24.04" and job["timeout-minutes"] == "60"
+    gate, checkout, run, export = job["steps"]
+    assert checkout["with"]["persist-credentials"] == "false" and checkout["with"]["ref"] == "${{ github.sha }}"
+    assert checkout["uses"] == "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
+    assert export["uses"] == "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9"
+    assert "always()" in export["if"] and "failure" in export["if"] and export["with"]["overwrite"] == "false"
+    assert export["with"]["path"] == "${{ runner.temp }}/b2-observer-${{ github.run_id }}-1/evidence/"
+    assert run["run"].splitlines() == ["set -euo pipefail", "/usr/bin/python3 -I -B " + h.SELF + " host"]
+    assert all("continue-on-error" not in step for step in job["steps"])
+    for step in (gate, run):
+        assert "${{" not in step["run"]
+        subprocess.run(["bash", "-n"], input=step["run"], text=True, check=True)
+    env = dict(_b2hp_env(), TEST_SECRET="do-not-preserve")
+    assert "TEST_SECRET" not in h.context(env)
+    subprocess.run(["bash", "-c", gate["run"]], env=env, check=True)
+    item = hosted_exec_stop_classifier().classify_workflow(ROOT / h.WORKFLOW, repo_root=ROOT)
+    assert item["carrier_class"] == "audit_preservation" and item["authority_impacting"] == "no"
+    for key in ("required_gate_participation", "attestation_participation", "release_path_participation"):
+        assert item[key] is False
+
+
+@pytest.mark.parametrize("key,bad", [
+    ("GITHUB_RUN_ATTEMPT", "2"), ("GITHUB_REF", "refs/heads/test"), ("GITHUB_ACTOR", "other"),
+    ("GITHUB_TRIGGERING_ACTOR", "other"), ("GITHUB_EVENT_NAME", "push"), ("GITHUB_SHA", "b"*40),
+    ("GITHUB_WORKFLOW_SHA", "b"*40), ("GITHUB_WORKFLOW_REF", "another.yml"), ("PULSE_SOURCE_COMMIT", "A"*40),
+    ("GITHUB_REPOSITORY", "other/repo"), ("GITHUB_REPOSITORY_ID", "0"), ("GITHUB_RUN_NUMBER", "0"),
+    ("GITHUB_RUN_ID", "001"), ("PULSE_ACKNOWLEDGEMENT", "execute"), ("PULSE_ACCEPTED_POLICY_SHA256", "e"*64),
+    ("ImageOS", "ubuntu22"), ("ImageVersion", ""), ("RUNNER_ARCH", "ARM64"), ("RUNNER_OS", "other"),
+])
+def test_containment_entry_native_hosted_preflight_dispatch_scope(key, bad):
+    env = dict(_b2hp_env(), **{key: bad})
+    with pytest.raises(ValueError):
+        _b2hp().context(env)
+    if not key.startswith(("Image", "RUNNER_")):
+        script = _b2hp_workflow()["jobs"]["preflight"]["steps"][0]["run"]
+        assert subprocess.run(["bash", "-c", script], env=env).returncode != 0
+
+
+@pytest.mark.parametrize("fault", ["copy", "changed", "symlink", "write_permission", "trigger"])
+def test_containment_entry_native_hosted_preflight_no_inherited_authority(fault, tmp_path):
+    h = _b2hp()
+    path = tmp_path / h.WORKFLOW
+    path.parent.mkdir(parents=True)
+    original = ROOT / h.WORKFLOW
+    raw = original.read_bytes()
+    if fault == "symlink":
+        path.symlink_to(original)
+    elif fault == "copy":
+        path = path.with_name("another_b2_observer.yml")
+        path.write_bytes(raw)
+    else:
+        new = {"changed": raw + b"\n", "write_permission": raw.replace(b"contents: read", b"contents: write"),
+               "trigger": raw.replace(b"workflow_dispatch:", b"push:")}[fault]
+        assert new != raw
+        path.write_bytes(new)
+    inv = hosted_exec_stop_classifier()
+    item = inv.classify_workflow(path, repo_root=tmp_path)
+    assert item["carrier_class"] != "audit_preservation"
+    assert inv.drift_findings([item])[0]["finding"] == "workflow requires explicit carrier-role classification"
+
+
+def test_containment_entry_native_hosted_preflight_reviewed_inputs(_q5adm_case):
+    h, p = _b2hp(), _q5pf()
+    files = h.sources(ROOT)
+    assert len(files) == 203 and {h.SELF, h.WORKFLOW, *p.admission.SOURCES} <= set(files)
+    assert {h.CHECKER, *p.admission.plan.INPUT_BINDINGS} <= set(files)
+    assert files[h.CHECKER]["sha256"] == h.PINS["source_sha256"]
+    assert h.PINS["request_sha256"] == _q5adm_case.pins["request_sha256"]
+    assert h.PINS["selection_sha256"] == digest(_q5adm_case.selected)
+    assert h.PINS["distribution_policy_sha256"] == p.admission.TRUST_SHA
+    assert h.host.environment()["python"]["version"] == "3.11.16"
+    assert h.POLICY == LOADER_RESOLUTION_POLICY_SHA
+    assert not any(n.startswith(".git/") for n in files)
+
+
+@pytest.mark.parametrize("change", ["baseline", "mode", "hash", "absent", "duplicate", "not_closed", "bytes"])
+def test_containment_entry_native_hosted_preflight_git_selection(change):
+    h = _b2hp()
+    data = (ROOT / h.WORKFLOW).read_bytes()
+    blob = hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
+    row = f"100644 blob {blob}\t{h.WORKFLOW}\0".encode()
+    files = {h.WORKFLOW: bound(data)}
+    if change == "baseline":
+        h.check_tree(row, files)
+        return
+    if change == "bytes":
+        files[h.WORKFLOW] = bound(b"x" * len(data))
+    raw = {"mode": row.replace(b"100644", b"120000"), "hash": row.replace(blob.encode(), b"0"*40),
+           "absent": row.replace(b".yml", b".yaml"), "duplicate": row * 2, "not_closed": row[:-1]}.get(change, row)
+    with pytest.raises(ValueError):
+        h.check_tree(raw, files)
+
+
+@pytest.fixture(scope="module")
+def _b2hp_fixture():
+    # Historical Docker inspection and build records supply the data format.
+    # No earlier process or success receipt can qualify this invocation.
+    import zipfile
+    archive = (ROOT / "preservation/required_gate_idempotence_loader_resolution_v0"
+               / "run_45881405789_attempt_1/control_evidence_v0.zip").read_bytes()
+    assert digest(archive) == "7f67a1f6dc816ae382d140d91e9f95b754d766cee6645d8607a4b2398ce1ad9c"
+    with zipfile.ZipFile(io.BytesIO(archive)) as z:
+        old = json.loads(z.read("acquisition/host-commands/container-inspect.stdout.bin"))[0]
+        image = json.loads(z.read("acquisition/host-commands/image-inspect.stdout.bin"))[0]
+        build = z.read("acquisition/observation/build-environment-record.json")
+    return SimpleNamespace(old=old, image=image, build=build)
+
+
+def _b2hp_spec(root, fixture, phase):
+    h = _b2hp()
+    selection = {"image_id": fixture.image["Id"], "context": h.context(_b2hp_env())}
+    spec = h.plan(root, selection, phase, 1001, 1001)
+    item = copy.deepcopy(fixture.old)
+    item["Name"] = "/" + spec["name"]
+    item["Config"].update(Env=fixture.image["Config"]["Env"], Cmd=spec["command"], User="1001:1001",
+                          Labels={"org.pulsemech.b2.preflight": spec["owner"]})
+    item["Mounts"] = [{"Type": "bind", "Destination": dest, "RW": rw, "Source": src}
+                      for dest, (src, rw) in spec["mounts"].items()]
+    item["HostConfig"]["Mounts"] = [{"Type": "bind", "Target": dest, "ReadOnly": not rw, "Source": src}
+                                    for dest, (src, rw) in spec["mounts"].items()]
+    return selection, spec, item
+
+
+@pytest.mark.parametrize("phase", ["record", "verify"])
+def test_containment_entry_native_hosted_preflight_container_profile(phase, _b2hp_fixture, tmp_path):
+    h = _b2hp()
+    selection, spec, item = _b2hp_spec(tmp_path, _b2hp_fixture, phase)
+    h.prestart(h.owned([item], spec), spec, _b2hp_fixture.image["Config"]["Env"])
+    cmd = h.create_args(spec, tmp_path / "cid")
+    assert cmd[-5:] == [spec["image"], "-I", "-B", "/repo/" + h.SELF, phase]
+    assert cmd[cmd.index("--network") + 1] == "none" and "--read-only" in cmd
+    assert cmd[cmd.index("--cap-drop") + 1] == "ALL" and "apparmor=docker-default" in cmd
+    assert "no-new-privileges" in cmd and "--privileged" not in cmd
+    assert {k for k, v in spec["mounts"].items() if v[1]} == {"/output"}
+    assert ("/input" in spec["mounts"]) == (phase == "verify")
+    assert not any("docker.sock" in x or "GITHUB_TOKEN" in x or "collect_" in x for x in cmd)
+    assert not any(x.endswith("/run.py") for x in cmd)
+    for uid, gid in ((0, 1001), (1001, 0)):
+        with pytest.raises(ValueError):
+            h.plan(tmp_path, selection, phase, uid, gid)
+
+
+@pytest.mark.parametrize("field,value", [
+    ("Privileged", True), ("NetworkMode", "host"), ("ReadonlyRootfs", False), ("PidsLimit", 0),
+    ("Memory", 0), ("NanoCpus", 0), ("SecurityOpt", ["apparmor=unconfined"]), ("IpcMode", "host"),
+    ("PidMode", "host"), ("CgroupnsMode", "host"), ("UsernsMode", "host"), ("CapAdd", ["SYS_ADMIN"]),
+    ("CapDrop", []), ("Devices", [{}]), ("DeviceRequests", [{}]), ("DeviceCgroupRules", ["a"]),
+    ("Sysctls", {"kernel": "changed"}), ("GroupAdd", ["docker"]), ("Binds", ["/:/host"]),
+    ("Init", True), ("RestartPolicy", {"Name": "always"}), ("Mounts", []), ("Tmpfs", {}),
+    ("Config.User", "0:0"), ("Config.Cmd", ["acquire"]), ("Config.Entrypoint", ["/bin/sh"]),
+    ("Config.OpenStdin", True), ("Config.Tty", True), ("Config.Env", ["X=1"]),
+    ("Config.Healthcheck", {"Test": ["CMD", "true"]}), ("Config.Labels", {}),
+    ("Image", "sha256:" + "1"*64), ("Name", "/elsewhere"), ("Id", "bad"), ("AppArmorProfile", "other"),
+    ("input_rw", True), ("wrong_path", "/tmp"), ("duplicate", True), ("removed", True),
+])
+def test_containment_entry_native_hosted_preflight_isolation_drift(_b2hp_fixture, tmp_path, field, value):
+    h = _b2hp()
+    _, spec, item = _b2hp_spec(tmp_path, _b2hp_fixture, "verify")
+    if field.startswith("Config."):
+        item["Config"][field.split(".")[1]] = value
+    elif field in ("Image", "Id", "Name", "AppArmorProfile"):
+        item[field] = value
+    elif field == "duplicate":
+        item["Mounts"].append(item["Mounts"][0])
+    elif field == "removed":
+        item["Mounts"].pop()
+    elif field in ("input_rw", "wrong_path"):
+        dest = next(m for m in item["Mounts"] if m["Destination"] == "/input")
+        dest["RW" if field == "input_rw" else "Source"] = value
+    else:
+        item["HostConfig"][field] = value
+    with pytest.raises((ValueError, KeyError)):
+        h.prestart(h.owned([item], spec), spec, _b2hp_fixture.image["Config"]["Env"])
+
+
+def _b2hp_evidence(unavailable=False):
+    h = _b2hp()
+    original = {"admission/" + k: encoded({"authored": k}) for k in h.ADMISSION[:-1]}
+    admitted = encoded({"input_checks_complete": True, "boundary": h.BOUNDARY,
+                        "members": {k.split("/")[1]: bound(v) for k, v in original.items()}})
+    original["admission/receipt.json"] = admitted
+    pair = _q5pf_pair()
+    if unavailable:
+        for sample in pair:
+            sample["children"] = {"errno": errno.ENOENT, "value": None}
+    outputs = {"before.json": encoded(pair[0]), "after.json": encoded(pair[1]),
+               "openat2.json": encoded({"errno": 0, "receipt": bound(admitted)})}
+    outputs["receipt.json"] = _q5pf()._derive(outputs, dict(h.PINS, receipt_sha256=digest(admitted)), admitted)
+    return {**original, **{"observer/" + name: raw for name, raw in outputs.items()}}
+
+
+@pytest.fixture
+def _b2hp_authored(monkeypatch):
+    h = _b2hp()
+    monkeypatch.setattr(h, "PINS", dict(h.PINS, selection_sha256=digest(encoded({"authored": "selection.json"}))))
+    return h
+
+
+@pytest.mark.parametrize("fault", ["wrong_selection", "policy", "readback", "input_status", "observation_status",
+                                   "missing_member", "promotion", "operator", "false_as_zero", "no_input",
+                                   "oracle", "noncanonical", "duplicate_key", "incomplete"])
+def test_containment_entry_native_hosted_preflight_result_join(_b2hp_authored, fault):
+    h = _b2hp_authored
+    files = _b2hp_evidence(fault == "incomplete")
+    key = "admission/receipt.json" if fault in ("input_status", "promotion", "no_input") else "observer/receipt.json"
+    receipt = json.loads(files[key])
+    if fault == "wrong_selection":
+        files["admission/selection.json"] = b"{}"
+    elif fault == "policy":
+        receipt["inputs"]["accepted_policy_sha256"] = "0"*64
+    elif fault == "readback":
+        files["observer/openat2.json"] = b"{}"
+    elif fault == "missing_member":
+        del files["observer/before.json"]
+    elif fault == "promotion":
+        receipt["boundary"]["release_authorized"] = True
+    elif fault == "operator":
+        receipt["boundary"]["operator_application_count"] = 1
+    elif fault == "false_as_zero":
+        receipt["boundary"]["b2_complete"] = 0
+    elif fault == "no_input":
+        del files["admission/plan.json"]
+    elif fault in ("input_status", "observation_status"):
+        receipt["input_checks_complete"] = 1
+    elif fault == "oracle":
+        receipt["observer_endpoints_match"] = False
+    elif fault == "incomplete":
+        receipt["preflight_complete"] = True
+    files[key] = encoded(receipt)
+    if fault == "noncanonical":
+        files[key] += b" "
+    if fault == "duplicate_key":
+        files[key] = b'{"boundary":{},' + files[key][1:]
+    with pytest.raises(ValueError):
+        h.checked_receipt(files)
+
+
+@pytest.mark.parametrize("fault", ["valid", "incomplete", "verify_denied", "repeat_container", "modified_observer",
+                                   "modified_export", "extra_export", "modified_report", "modified_handoff",
+                                   "different_replay", "changed_selection", "wrong_exit", "changed_build"])
+def test_containment_entry_native_hosted_preflight_controller(tmp_path, _b2hp_authored, _b2hp_fixture,
+                                                             monkeypatch, fault):
+    h = _b2hp_authored
+    ctx = h.context(_b2hp_env())
+    frozen = _b2hp_evidence(fault == "incomplete")
+    image = _b2hp_fixture.image["Id"]
+    calls = []
+
+    def builder(root, selected, materials):
+        (root / "environment").mkdir()
+        h.write(root / "environment" / "selection.json", {"constructed_image_id": image})
+        return image
+
+    def fake_container(root, selected, phase):
+        calls.append(phase)
+        output = root / phase
+        output.mkdir()
+        if phase == "record":
+            for name, raw in frozen.items():
+                target = output / name
+                target.parent.mkdir(exist_ok=True)
+                target.write_bytes(raw)
+        else:
+            assert h.parse(h.read(root / "control/handoff.json")) == h.handoff(frozen, selected)
+            if fault == "verify_denied":
+                raise ValueError("observer_hosted_rejected")
+            edits = {"modified_observer": "record/observer/after.json",
+                     "modified_export": "staging/observer/before.json", "extra_export": "staging/other",
+                     "modified_handoff": "control/handoff.json", "changed_selection": "control/selection.json",
+                     "modified_report": "record/phase.json"}
+            if fault in edits:
+                (root / edits[fault]).write_bytes(b"changed")
+        receipt = frozen["observer/receipt.json"]
+        build = _b2hp_fixture.build
+        if phase == "verify" and fault == "changed_build":
+            build = b"{}\n"
+        (output / "build.json").write_bytes(build)
+        raw = b"other" if phase == "verify" and fault == "different_replay" else receipt
+        (output / "receipt.json").write_bytes(raw)
+        h.write(output / "phase.json", {"phase": phase, "receipt": bound(receipt), "boundary": h.BOUNDARY,
+                "files": h.bindings(frozen), "build": bound(build), "selection": bound(encoded(selected)),
+                "preflight_exit": int(fault in ("incomplete", "wrong_exit"))})
+        return "a"*64 if phase == "record" or fault == "repeat_container" else "b"*64
+
+    monkeypatch.setattr(h, "snapshot", lambda *_: {})
+    monkeypatch.setattr(h, "sources", lambda *_: {})
+    monkeypatch.setattr(h.host, "_materials", lambda *_: {})
+    monkeypatch.setattr(h.host, "_build_image", builder)
+    monkeypatch.setattr(h, "container", fake_container)
+    monkeypatch.setattr(h.host, "_command", _cec_forbidden)
+    rc = h.run(tmp_path, ctx)
+    exported = tmp_path / "evidence"
+    if fault in ("valid", "incomplete"):
+        assert calls == ["record", "verify"]
+        assert rc == int(fault == "incomplete")
+        summary = json.loads((exported / "summary.json").read_bytes())
+        assert summary["receipts_identical"] is True and summary["preflight_complete"] is (rc == 0)
+        assert summary["boundary"] == h.BOUNDARY and summary["boundary"]["authority_effect"] == "none"
+        assert set(p.relative_to(exported).as_posix() for p in exported.rglob("*") if p.is_file()) == {
+            *frozen, "record.json", "verify.json", "summary.json", "context.json", "selection.json",
+            "handoff.json", "build.json"}
+    else:
+        assert rc == 2 and (exported / "failure.json").is_file() and not (exported / "summary.json").exists()
+        assert not (exported / "other").exists() and not (exported / "verify.json").exists()
+        if fault in ("modified_export", "extra_export", "verify_denied"):
+            assert h.evidence(exported) == frozen
+
+
+@pytest.mark.parametrize("fault", ["extra", "modified", "symlink", "missing", "extra_directory", "hardlink"])
+def test_containment_entry_native_hosted_preflight_export_tree(tmp_path, fault):
+    root, h = tmp_path / "export", _b2hp()
+    root.mkdir()
+    target = root / "observation.json"
+    other = tmp_path / "other.json"
+    other.write_bytes(b"ok")
+    if fault == "symlink":
+        target.symlink_to(other)
+    elif fault == "hardlink":
+        os.link(other, target)
+    elif fault != "missing":
+        target.write_bytes(b"no" if fault == "modified" else b"ok")
+    if fault == "extra_directory":
+        (root / "unused").mkdir()
+    if fault == "extra":
+        (root / "more").write_bytes(b"")
+    with pytest.raises(ValueError):
+        h.verify_export(root, {target.name: b"ok"})
+
+
+@pytest.mark.parametrize("fault", ["create_failed", "mismatched_label", "mismatched_id", "success",
+                                   "refused", "still_present", "isolation_changed"])
+def test_containment_entry_native_hosted_preflight_bound_cleanup(_b2hp_fixture, tmp_path, monkeypatch, fault):
+    h = _b2hp()
+    selected, spec, item = _b2hp_spec(tmp_path, _b2hp_fixture, "record")
+    logs = tmp_path / "host-commands"
+    logs.mkdir()
+    h.write(logs / "image-inspect.stdout.bin", [_b2hp_fixture.image])
+    cid, calls = item["Id"], []
+
+    def command(root, label, args, *rest, **kwargs):
+        calls.append(label)
+        out = logs / (label + ".stdout.bin")
+        if label == "record-create":
+            if fault == "create_failed":
+                return False
+            Path(args[args.index("--cidfile")+1]).write_text(cid)
+            out.write_text(cid)
+        if label == "record-run" and fault == "refused":
+            (logs / "record-run.stderr.bin").write_bytes(b"native_entry_preflight_invalid\n")
+            return False
+        if label == "record-remove":
+            assert args == ["docker", "rm", "--force", cid]
+        if label == "record-absence":
+            out.write_bytes(b"remaining" if fault == "still_present" else b"")
+        return True
+
+    def inspect(root, label, args, **kwargs):
+        calls.append(label)
+        assert args[-1] == cid
+        data = copy.deepcopy(item)
+        if fault == "mismatched_label":
+            data["Config"]["Labels"] = {}
+        if fault == "mismatched_id":
+            data["Id"] = "f"*64
+        if fault == "isolation_changed":
+            data["HostConfig"]["NetworkMode"] = "bridge"
+        if label == "record-end":
+            data["State"].update(Status="exited", ExitCode=int(fault == "refused"), OOMKilled=False, Error="")
+        return [data]
+
+    for name in ("getuid", "getgid"):
+        monkeypatch.setattr(h.os, name, lambda: 1001)
+    for name in ("getresuid", "getresgid"):
+        monkeypatch.setattr(h.os, name, lambda: (1001,)*3)
+    monkeypatch.setattr(h.host, "_command", command)
+    monkeypatch.setattr(h.host, "_command_json", inspect)
+    monkeypatch.setattr(h.host, "_success", bool)
+    if fault == "success":
+        assert h.container(tmp_path, selected, "record") == cid
+    else:
+        with pytest.raises((ValueError, KeyError)) as caught:
+            h.container(tmp_path, selected, "record")
+        if fault == "refused":
+            assert str(caught.value) == "native_entry_preflight_invalid"
+    assert ("record-remove" in calls) is (fault not in ("create_failed", "mismatched_label", "mismatched_id"))
+    assert calls.count("record-run") == int(fault in ("success", "refused", "still_present"))
+
+
+@pytest.mark.parametrize("raw", [b"private/path", b"secret=123", b"native_entry_code\nextra", b"a"*161, b"\xff"])
+def test_containment_entry_native_hosted_preflight_bounded_diagnostic(tmp_path, raw):
+    log = tmp_path / "stderr"
+    log.write_bytes(raw)
+    with pytest.raises(ValueError, match="^observer_hosted_child_exit$"):
+        _b2hp().diagnostic(log, "child_exit")

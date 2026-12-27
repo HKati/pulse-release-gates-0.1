@@ -89,6 +89,32 @@ def classify_workflow(path: Path, *, repo_root: Path) -> dict[str, Any]:
     name_l = name.lower()
     identity_l = f"{rel_l}\n{file_l}\n{stem_l}\n{name_l}"
 
+    if rel == ".github/workflows/required_gate_idempotence_containment_entry_preflight_v0.yml":
+        expected_sha256 = "67a90966588c3c2d8ced3c7819963336b7e5ae40179b54b202f83e97235833bf"
+        if (name != "B2 offline observer preflight v0"
+                or path.is_symlink() or not path.is_file()
+                or hashlib.sha256(path.read_bytes()).hexdigest() != expected_sha256):
+            return entry(
+                name=name, path=rel, surface_type="workflow",
+                primary_role="unclassified workflow", carrier_class="advisory",
+                authority_impacting="conditional",
+                authority_boundary="Changed B2 preflight workflow requires exact source review",
+            )
+        return entry(
+            name=name, path=rel, surface_type="workflow",
+            primary_role="offline B2 observer preflight and evidence replay",
+            carrier_class="audit_preservation", authority_impacting="no",
+            authority_boundary=(
+                "Owner-selected offline verification on the first attempt at an exact main commit. "
+                "No native acquisition, release decision, policy activation or attestation."
+            ),
+            reads_artifacts=["reviewed source, original inputs, pinned build materials and acceptance policy"],
+            writes_artifacts=["original admission, observer endpoints, rooted receipt read and replay result"],
+            publishes_artifacts=["bounded preflight evidence or failure prefix for 30 days"],
+            required_gate_participation=False, attestation_participation=False, release_path_participation=False,
+            notes="The selected runtime stays closed. B2 remains open with authority_effect=none.",
+        )
+
     if rel == ".github/workflows/next_reference_family_acquisition_v0.yml":
         expected_sha256 = "d8bbc3d6dc5316b207e50a6ba466e6b054fd768701c9c94459053a43f1beaf45"
         if (name != "Next reference family and Q4 acquisition v0"

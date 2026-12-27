@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Run the [offline B2 observer preflight on the selected GitHub runner](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_NATIVE_v0.md#16-hosted-offline-observer-preflight).
+  Add a manual workflow that records and replays the check in separate
+  restricted containers. Bind the original packets to the selected source,
+  retain incomplete results and keep native execution closed.
+
 - Add [B2 observer preflight for offline input checks](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_NATIVE_v0.md#15-observer-preflight-for-offline-input-checks).
   Compare the verifier before and after fresh input verification. Check the
   verified receipt with one rooted `openat2` read and preserve incomplete

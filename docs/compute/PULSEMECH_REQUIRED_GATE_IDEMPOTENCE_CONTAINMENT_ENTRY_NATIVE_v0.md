@@ -945,3 +945,93 @@ transport, cleanup and 12 paired operator checks remain open under
 [issue #2879](https://github.com/HKati/pulse-release-gates-0.1/issues/2879).
 This step retains `operator_application_count=0`, `b2_complete=false`,
 `metric_pass=null` and `authority_effect=none`.
+
+## 16. Hosted offline observer preflight
+
+The [manual workflow](../../.github/workflows/required_gate_idempotence_containment_entry_preflight_v0.yml)
+runs the section 15 check on the existing `ubuntu-24.04` runner. The
+[controller](../../tools/run_required_gate_idempotence_containment_entry_preflight_v0.py)
+uses the [selected loader build environment](PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_LOADER_RESOLUTION_HOSTED_v0.md)
+for the verifier. It never dispatches the original loader workflow.
+Only the offline verifier observes its own process. This step cannot
+authorize an original attempt or qualify the future native observer.
+
+### Dispatch after merge
+
+Select **B2 offline observer preflight v0** on `main`. Review the
+[scoped rebuild policy](PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_LOADER_REBUILD_ACCEPTANCE_v0.md)
+and the section 12 distribution selection before dispatch. The workflow
+requires HKati as both actor and triggering actor in repository 1061766508.
+The selected commit must equal both the event SHA and the workflow SHA.
+Only attempt 1 of a fresh manual dispatch is eligible.
+
+| Required input | Value |
+| --- | --- |
+| `expected_source_commit` | Full 40-character lowercase SHA of the reviewed main commit containing the workflow |
+| `accepted_policy_sha256` | `1b1e4f414ffa7e56a8494f8a6d6051594c800cae978fa90585c4a02041bed953` |
+| `acknowledgement` | `CHECK_B2_OBSERVER_ONLY` |
+
+### Source and process checks
+
+1. Compare 201 existing input files against the selection reviewed at
+   [#3142](https://github.com/HKati/pulse-release-gates-0.1/pull/3142).
+   Bind these files and the two new carrier files to the exact Git tree.
+   The controller checks the private copy before use and rechecks both
+   inventories before reporting success.
+2. Obtain the pinned base image and hash-checked package inputs. Build
+   without network access using the existing lock, builder and environment
+   selection. The hosted runner's system Python coordinates the job.
+   Inside the image, check Python 3.11.16, the selected GPG and OpenSSL
+   files, package versions, loader cache absence and build record.
+3. Start one nonroot recording container with a read-only root, read-only
+   sources and controls, no network, all capabilities dropped and the
+   selected AppArmor profile. The supervisor prepares the section 6 request
+   in temporary storage and reconstructs the section 12 admission packet.
+   A separate child performs the section 15 measurement. Its PID must be
+   greater than one. The supervisor and child have distinct roles.
+4. Bind every retained admission and observer member to the run selection
+   before starting a second container from the same image ID. Mount the
+   recording read-only. Reconstruct the request, rerun admission and replay
+   the observations using the externally retained receipt digests. The
+   replay process does not substitute its own endpoints.
+5. Check both exit codes, byte-identical receipts, unchanged input files,
+   distinct container IDs and the exact output tree. For each container
+   inspect ownership, remove only its verified ID and check absence.
+   A rejected phase stops the job without a new attempt or weaker profile.
+
+The source inventory SHA-256 for the 201 existing files is
+`37516393dd40e174d949bbe59291959e692ac9415ecffd9d21910034aa61378d`.
+The request SHA-256 is
+`cfe9e91c8c9b84fcbd8ea8e27c7c724043d860dcec50aab5e53c50edd658b339`.
+The section 12 selection SHA-256 is
+`ebf3562fa99f8ca0bcfba12740489346acc92ab890ee0b6f9b76fdd83fb13bc8`.
+A changed input set requires review before updating these selections.
+
+### Reading a result
+
+Preserve the original `b2-observer-preflight-<run_id>-1` ZIP and the
+service artifact digest separately. The retention period is 30 days.
+A completed comparison retains 16 files. The nine packet members are
+under `admission/` and `observer/`. The remaining files are
+`context.json`, `selection.json`, `build.json`, `handoff.json`,
+`record.json`, `verify.json` and `summary.json`. The output excludes
+the original executables, Docker images, credentials, package cache and
+temporary request. Recreate that request from the selected source for
+offline review under sections 6, 12 and 15.
+
+| Controller exit | Meaning |
+| --- | --- |
+| 0 | Both commands returned 0 and the selected endpoint and readback checks completed. |
+| 1 | Both commands returned 1 and reproduced the same incomplete observation. Review `summary.json` and the packet errno values. |
+| 2 | Rejection. If available, inspect `failure.json` and the previously checked evidence prefix. |
+
+The upload step also runs after controller failure. An interrupted or
+rejected job can leave no artifact. A successful upload alone carries
+no verdict. Local tests use authored Docker responses and cannot verify
+package availability, actual Docker behavior or the hosted kernel.
+
+The existing limitations under [issue #2879](https://github.com/HKati/pulse-release-gates-0.1/issues/2879)
+remain. Endpoint agreement in this offline verifier does not establish
+continuous observation, outer policy authenticity, native containment
+or any of the twelve paired operator checks. The workflow has read-only
+repository permissions and no release or attestation role.
