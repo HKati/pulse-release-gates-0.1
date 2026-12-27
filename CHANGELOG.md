@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Add a [Linux child adoption control for B2](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_NATIVE_v0.md#19-native-child-adoption-and-final-removal).
+  Distinguish zombie visibility, adoption and final removal across three
+  fixed test processes. Check the observer's restored subreaper setting
+  and replay the recorded events locally or after an owner dispatch.
+
 - Record [direct child events during a fresh offline B2 replay](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_NATIVE_v0.md#18-direct-child-events-during-offline-replay).
   Bind each verifier invocation to its inputs, process identity, wait
   result and pidfd retirement. Recheck all six against a retained digest.

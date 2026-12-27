@@ -89,6 +89,31 @@ def classify_workflow(path: Path, *, repo_root: Path) -> dict[str, Any]:
     name_l = name.lower()
     identity_l = f"{rel_l}\n{file_l}\n{stem_l}\n{name_l}"
 
+    if (rel == ".github/workflows/required_gate_idempotence_containment_entry_subreaper_v0.yml"
+            or name == "B2 child adoption control v0"
+            or file_l == "required_gate_idempotence_containment_entry_subreaper_v0.yml"):
+        expected_sha256 = "f4792a1ee737971536d79fd333fd20acaf4b16e7645397fa31448a1e371fcd95"
+        if (rel != ".github/workflows/required_gate_idempotence_containment_entry_subreaper_v0.yml"
+                or name != "B2 child adoption control v0" or path.is_symlink() or not path.is_file()
+                or hashlib.sha256(path.read_bytes()).hexdigest() != expected_sha256):
+            return entry(
+                name=name, path=rel, surface_type="workflow",
+                primary_role="unclassified workflow", carrier_class="advisory",
+                authority_impacting="conditional",
+                authority_boundary="Changed B2 child adoption control requires exact source review",
+            )
+        return entry(
+            name=name, path=rel, surface_type="workflow",
+            primary_role="authored B2 child adoption and final removal control",
+            carrier_class="audit_preservation", authority_impacting="no",
+            authority_boundary="Owner-selected diagnostic on three fixed test processes only.",
+            reads_artifacts=["reviewed source selection and exact main dispatch context"],
+            writes_artifacts=["child adoption observations and offline replay receipt"],
+            publishes_artifacts=["bounded control evidence or failure prefix for 30 days"],
+            required_gate_participation=False, attestation_participation=False, release_path_participation=False,
+            notes="No original acquisition, host qualification, policy activation or release authority.",
+        )
+
     if rel == ".github/workflows/required_gate_idempotence_containment_entry_preflight_v0.yml":
         expected_sha256 = "67a90966588c3c2d8ced3c7819963336b7e5ae40179b54b202f83e97235833bf"
         if (name != "B2 offline observer preflight v0"

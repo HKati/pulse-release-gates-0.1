@@ -36463,3 +36463,470 @@ def test_q5_b2_interval_publication(monkeypatch, tmp_path, b2_interval, capsys, 
             assert (packet / "original").read_bytes() == b"keep"
         else:
             assert not packet.exists()
+
+
+# Independent, authored observations. Replaying a transcript must never use a recorded PID.
+def _b2_sub_checker():
+    return module("check_required_gate_idempotence_containment_entry_subreaper_v0",
+                  "tools/check_required_gate_idempotence_containment_entry_subreaper_v0.py")
+
+
+def _b2_sub_document(pin, original=0, order="ABC"):
+    initial = dict(pid=400, ppid=7, start_ticks=490, uid=1001, gid=1010, subreaper=original,
+                   sigchld_flags=0, sigchld_handler=0, threads=1, wait_errno=10)
+    armed = dict(initial, subreaper=1)
+    events = []
+
+    def add(kind, value):
+        n = len(events)
+        events.append(dict(seq=n, ns=(500+n)*10_000_000, kind=kind, value=copy.deepcopy(value)))
+
+    add("before", initial)
+    add("armed", armed)
+    samples, offers = {}, {}
+    for role, child, tick, code in (("A", 401, 502, 41), ("B", 402, 505, 42), ("C", 403, 508, 43)):
+        parent = child - 1
+        if role != "A":
+            add("allow_" + role, parent)
+        add("fork_" + role, dict(pid=child, sender=None if role == "A" else [parent, 1001, 1010]))
+        fd = dict(device=5, inode=child+9000, pid=child, ns_pid=child)
+        samples[role] = dict(pid=child, ppid=parent, start_ticks=tick, state="R" if role == "A" else "S",
+                             pidfd=fd, poll=0, peek=None if role == "A" else {"errno": 10})
+        offers[role] = dict(pid=child, uid=1001, signo=17, code=1, status=code)
+        add("ready_" + role, dict(sender=[child, 1001, 1010], sample=samples[role]))
+    for role, orphan in (("C", None), ("B", "C"), ("A", "B")):
+        add("finish_" + role, samples[role]["pid"])
+        add("zombie_" + role, dict(samples[role], state="Z", poll=1,
+                                   peek=offers[role] if role == "A" else {"errno": 10}))
+        if orphan:
+            add("adopt_" + orphan, dict(samples[orphan], state="Z", poll=1, ppid=400, peek=offers[orphan]))
+    for role in order:
+        add("reap", dict(role=role, offered=offers[role], waited_pid=samples[role]["pid"],
+                         status=offers[role]["status"] << 8, poll=17, peek={"errno": 10},
+                         pidfd=dict(samples[role]["pidfd"], pid=-1, ns_pid=-1)))
+    add("drained", armed)
+    add("restored", initial)
+    host = dict(kernel="6.12.0-test", glibc="2.41", python="3.11.16", machine="x86_64", ticks_per_second=100)
+    return dict(profile="b2_authored_subreaper_v0", source_sha256=pin, host=host, events=events, run=None)
+
+
+@pytest.mark.parametrize("original", [0, 1])
+@pytest.mark.parametrize("order", ["ABC", "ACB", "BAC", "BCA", "CAB", "CBA"])
+def test_q5_b2_subreaper_data_only(tmp_path, monkeypatch, capsys, original, order):
+    c = _b2_sub_checker()
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("live operation in data-only check")
+
+    for name in ("fork", "kill", "waitid", "waitpid", "wait4", "pidfd_open"):
+        monkeypatch.setattr(os, name, forbidden, raising=False)
+    monkeypatch.setattr(subprocess, "Popen", forbidden)
+    assert c.main(["source"]) == 0
+    pin = capsys.readouterr().out.strip()
+    files = {path: bound((ROOT / path).read_bytes()) for path in (*c.PINS, *c.TOOLS)}
+    assert len(files) == 7 and all(files[k]["sha256"] == v for k, v in c.PINS.items())
+    assert pin == digest(encoded(dict(profile=c.PROFILE, baseline=c.BASE, files=files)))
+    raw = encoded(_b2_sub_document(pin, original, order))
+    receipt = c.derive(raw, pin)
+    result = json.loads(receipt)
+    assert result["authored_control_complete"] is True and result["original_subreaper"] == original
+    assert result["adoptions"] == ["C", "B"] and result["reaped"] == list(order)
+    assert result["events"] == bound(raw) and (result["setup_ns"], result["cleanup_ns"]) == (100000000, 120000000)
+    boundary = result["boundary"]
+    for field in ("execution_authorized", "native_execution_observed", "native_cleanup_verified",
+                  "continuous_observation_established", "b2_complete", "step5c_complete", "release_authorized"):
+        assert boundary[field] is False
+    assert boundary["operator_application_count"] == 0 and boundary["authority_effect"] == "none"
+    (tmp_path / "events.json").write_bytes(raw)
+    (tmp_path / "receipt.json").write_bytes(receipt)
+    assert c.main(["verify", "--packet-dir", str(tmp_path), "--source-sha256", pin,
+                   "--receipt-sha256", digest(receipt)]) == 0
+    stdout, stderr = capsys.readouterr()
+    assert stdout.encode() == receipt and not stderr
+
+
+@pytest.mark.parametrize("index,path,replacement", [
+    (0, "ppid", 400), (0, "uid", 0), (0, "gid", 2**32-1), (0, "start_ticks", 501),
+    (0, "subreaper", False), (0, "threads", True), (0, "sigchld_flags", 2), (0, "sigchld_handler", 1),
+    (0, "wait_errno", 0), (1, "subreaper", 0), (1, "pid", 999), (2, "sender", [400, 1001, 1010]),
+    (2, "pid", 7), (3, "sample.peek", {"errno": 10}), (3, "sample.poll", False), (4, "", 402),
+    (5, "sender", [400, 1001, 1010]), (5, "pid", 401), (6, "sender", [402, 1002, 1010]),
+    (6, "sample.ppid", 400), (6, "sample.pidfd.inode", 9401), (6, "sample.pidfd.device", 4),
+    (7, "", 401), (8, "sender", [402, 1001, 0]), (9, "sample.peek", None), (9, "sample.state", "Z"),
+    (9, "sample.start_ticks", 506), (9, "sample.start_ticks", 510), (9, "sample.pidfd.ns_pid", 401),
+    (10, "", 402), (11, "peek", None), (11, "ppid", 400), (11, "poll", True), (12, "", 401),
+    (13, "peek.errno", 0), (14, "ppid", 402), (14, "start_ticks", 507), (14, "pidfd.inode", 9402),
+    (14, "peek.status", 42), (14, "peek.uid", 0), (14, "peek.code", 2), (14, "peek.signo", 9),
+    (15, "", 403), (16, "peek.pid", 402), (17, "peek", {"errno": 10}), (17, "ppid", 401),
+    (18, "offered.pid", 403), (18, "waited_pid", 402), (18, "status", 41), (18, "poll", 1),
+    (19, "pidfd.pid", 402), (19, "peek.errno", 0), (20, "pidfd.inode", 9401), (20, "role", "D"),
+    (21, "wait_errno", 0), (21, "subreaper", 0), (22, "subreaper", 1), (22, "threads", 2),
+])
+def test_q5_b2_subreaper_reject_event_change(index, path, replacement):
+    c = _b2_sub_checker()
+    doc = _b2_sub_document("a"*64)
+    row = doc["events"][index]
+    keys = ["value", *path.split(".")] if path else ["value"]
+    for key in keys[:-1]:
+        row = row[key]
+    row[keys[-1]] = replacement
+    with pytest.raises(ValueError):
+        c.derive(encoded(doc), "a"*64)
+
+
+@pytest.mark.parametrize("fault", ["missing", "extra", "order", "seq", "clock", "setup", "cleanup", "duplicate",
+                                   "field", "host", "profile", "selection", "claim", "recorded_order"])
+def test_q5_b2_subreaper_reject_rehashed(tmp_path, fault):
+    c = _b2_sub_checker()
+    pin = c.source()
+    doc = _b2_sub_document(pin)
+    receipt = json.loads(c.derive(encoded(doc), pin))
+    rows = doc["events"]
+    if fault == "missing":
+        rows.pop(14)
+    elif fault == "extra":
+        rows.append(rows[-1])
+    elif fault == "order":
+        rows[13]["kind"], rows[14]["kind"] = rows[14]["kind"], rows[13]["kind"]
+    elif fault == "seq":
+        rows[1]["seq"] = True
+    elif fault == "clock":
+        rows[11]["ns"] = rows[10]["ns"]
+    elif fault in ("setup", "cleanup"):
+        for row in rows[10 if fault == "setup" else 11:]:
+            row["ns"] += 30_000_000_000 if fault == "setup" else 5_000_000_000
+        receipt["setup_ns"] = rows[10]["ns"] - rows[0]["ns"]
+        receipt["cleanup_ns"] = rows[-1]["ns"] - rows[10]["ns"]
+    elif fault == "duplicate":
+        rows[20]["value"] = rows[18]["value"]
+        receipt["reaped"] = ["A", "B", "A"]
+    elif fault == "field":
+        rows[0]["command"] = []
+    elif fault == "host":
+        doc["host"]["ticks_per_second"] = 1000
+    elif fault == "profile":
+        doc["profile"] = receipt["profile"] = "native"
+    elif fault == "selection":
+        doc["source_sha256"] = receipt["source_sha256"] = "c"*64
+    elif fault == "claim":
+        receipt["boundary"]["native_cleanup_verified"] = True
+    else:
+        assert fault == "recorded_order"
+        receipt["reaped"].reverse()
+    raw = encoded(doc)
+    receipt["events"] = bound(raw)
+    (tmp_path / "events.json").write_bytes(raw)
+    (tmp_path / "receipt.json").write_bytes(encoded(receipt))
+    with pytest.raises(ValueError):
+        c.verify(tmp_path, pin, digest(encoded(receipt)))
+
+
+@pytest.mark.parametrize("fault", ["source", "drift", "external", "absent", "extra", "symlink", "hardlink",
+                                   "duplicate_key", "float", "oversize", "spacing", "trailing"])
+def test_q5_b2_subreaper_packet_checks(tmp_path, monkeypatch, fault):
+    c = _b2_sub_checker()
+    pin = c.source()
+    raw = encoded(_b2_sub_document(pin))
+    receipt = c.derive(raw, pin)
+    if fault in ("duplicate_key", "float", "oversize", "spacing", "trailing"):
+        bad = {"duplicate_key": b'{"events":[],' + raw[1:], "float": raw.replace(b'"seq":0', b'"seq":0.0', 1),
+               "oversize": raw + b" "*32768, "spacing": raw+b"\n", "trailing": raw+b"{}"}[fault]
+        with pytest.raises(ValueError):
+            c.derive(bad, pin)
+        return
+    packet = tmp_path / "packet"
+    packet.mkdir()
+    member = packet / "events.json"
+    member.write_bytes(raw)
+    (packet / "receipt.json").write_bytes(receipt)
+    if fault == "source":
+        pin = "f"*64
+    elif fault == "drift":
+        answers = iter([pin, "f"*64])
+        monkeypatch.setattr(c, "source", lambda: next(answers))
+    elif fault == "absent":
+        member.unlink()
+    elif fault == "extra":
+        (packet / "extra").write_bytes(b"")
+    elif fault in ("symlink", "hardlink"):
+        outside = member.rename(tmp_path / "outside")
+        (member.symlink_to if fault == "symlink" else member.hardlink_to)(outside)
+    with pytest.raises((OSError, ValueError)):
+        c.verify(packet, pin, "0"*64 if fault == "external" else digest(receipt))
+
+
+def _b2_sub_recorder():
+    return module("record_required_gate_idempotence_containment_entry_subreaper_v0",
+                  "tools/record_required_gate_idempotence_containment_entry_subreaper_v0.py")
+
+
+def _b2_sub_env(c, pin):
+    return dict(GITHUB_REPOSITORY="HKati/pulse-release-gates-0.1", GITHUB_REPOSITORY_ID="1061766508",
+                GITHUB_REF="refs/heads/main", GITHUB_EVENT_NAME="workflow_dispatch",
+                GITHUB_ACTOR="HKati", GITHUB_TRIGGERING_ACTOR="HKati", GITHUB_RUN_ATTEMPT="1",
+                GITHUB_WORKFLOW_REF="HKati/pulse-release-gates-0.1/" + c.WORKFLOW + "@refs/heads/main",
+                GITHUB_SHA="a"*40, GITHUB_WORKFLOW_SHA="a"*40, PULSE_SOURCE_COMMIT="a"*40,
+                PULSE_SOURCE_SHA256=pin, PULSE_ACKNOWLEDGEMENT="CHECK_B2_SUBREAPER_ONLY",
+                GITHUB_RUN_ID="438", GITHUB_RUN_NUMBER="1", RUNNER_ARCH="X64", RUNNER_OS="Linux",
+                ImageOS="ubuntu24", ImageVersion="20260101.1.0")
+
+
+@pytest.mark.parametrize("field,bad", [
+    ("GITHUB_RUN_ID", "0"), ("GITHUB_RUN_NUMBER", "01"), ("GITHUB_RUN_ATTEMPT", "2"),
+    ("GITHUB_WORKFLOW_SHA", "b"*40), ("GITHUB_SHA", "A"*40), ("GITHUB_REF", "refs/heads/other"),
+    ("GITHUB_ACTOR", "other"), ("GITHUB_TRIGGERING_ACTOR", "other"), ("GITHUB_REPOSITORY", "copy"),
+    ("GITHUB_REPOSITORY_ID", "0"), ("GITHUB_WORKFLOW_REF", "other"), ("GITHUB_EVENT_NAME", "push"),
+    ("PULSE_ACKNOWLEDGEMENT", "yes"), ("PULSE_SOURCE_COMMIT", "abc"), ("PULSE_SOURCE_SHA256", "0"*64),
+    ("ImageOS", "other"), ("ImageVersion", "x\n"), ("RUNNER_OS", "other"), ("RUNNER_ARCH", "ARM64"),
+])
+def test_q5_b2_subreaper_context_before_fork(monkeypatch, tmp_path, field, bad):
+    r = _b2_sub_recorder()
+    c = r.check
+    pin = c.source()
+    env = _b2_sub_env(c, pin)
+    expected = digest(encoded(env))
+    env[field] = bad
+    monkeypatch.setattr(r, "os", SimpleNamespace(environ=env))
+    monkeypatch.setattr(r, "host", lambda: pytest.fail("invalid selection reached host"))
+    with pytest.raises(ValueError):
+        r.record(tmp_path / "packet", pin, r.Attempt(), expected)
+    assert not list(tmp_path.iterdir())
+
+
+@pytest.mark.parametrize("fault", ["ok", "missing", "extra", "cross_run", "wrong_commit", "local"])
+def test_q5_b2_subreaper_run_binding(tmp_path, fault):
+    c = _b2_sub_checker()
+    pin = c.source()
+    run = _b2_sub_env(c, pin)
+    assert c.context(dict(run, PRIVATE="omit"), pin) == run
+    doc = _b2_sub_document(pin)
+    doc["run"] = run
+    run_pin = digest(encoded(run))
+    receipt = json.loads(c.derive(encoded(doc), pin, run_pin))
+    if fault == "missing":
+        run_pin = None
+    elif fault == "extra":
+        run["private"] = "reject"
+        run_pin = digest(encoded(run))
+    elif fault == "cross_run":
+        run["GITHUB_RUN_ID"] = "439"
+    elif fault == "wrong_commit":
+        run["PULSE_SOURCE_COMMIT"] = "c"*40
+        run_pin = digest(encoded(run))
+    elif fault == "local":
+        doc["run"] = None
+    raw = encoded(doc)
+    receipt.update(events=bound(raw), run_sha256=run_pin)
+    (tmp_path / "events.json").write_bytes(raw)
+    (tmp_path / "receipt.json").write_bytes(encoded(receipt))
+    args = (tmp_path, pin, digest(encoded(receipt)), run_pin)
+    if fault == "ok":
+        assert c.verify(*args) == encoded(receipt)
+    else:
+        with pytest.raises(ValueError):
+            c.verify(*args)
+
+
+@pytest.mark.parametrize("fault", ["ok", "renamed", "permission", "trigger", "source", "symlink", "newline"])
+def test_q5_b2_subreaper_exact_workflow(tmp_path, fault):
+    import yaml
+    c = _b2_sub_checker()
+    original = (ROOT / c.WORKFLOW).read_bytes()
+    path = tmp_path / c.WORKFLOW
+    path.parent.mkdir(parents=True)
+    if fault == "renamed":
+        path = path.with_name("copy.yml")
+    if fault == "symlink":
+        path.symlink_to(ROOT / c.WORKFLOW)
+    else:
+        raw = {"permission": original.replace(b"contents: read", b"contents: write"),
+               "trigger": original.replace(b"workflow_dispatch:", b"push:"),
+               "source": original.replace(b" -I -S -B", b" -I -B"),
+               "newline": original + b"\n"}.get(fault, original)
+        path.write_bytes(raw)
+    item = hosted_exec_stop_classifier().classify_workflow(path, repo_root=tmp_path)
+    if fault != "ok":
+        assert item["primary_role"] == "unclassified workflow"
+        assert item["authority_impacting"] == "conditional"
+        return
+    assert digest(original) == c.PINS[c.WORKFLOW]
+    assert item["carrier_class"] == "audit_preservation" and item["authority_impacting"] == "no"
+    assert not any(item[key] for key in ("required_gate_participation", "attestation_participation",
+                                         "release_path_participation"))
+    spec = yaml.load(original, Loader=yaml.BaseLoader)
+    assert set(spec["on"]) == {"workflow_dispatch"} and spec["permissions"] == {"contents": "read"}
+    job, = spec["jobs"].values()
+    assert job["runs-on"] == "ubuntu-24.04" and job["timeout-minutes"] == "5"
+    guard, checkout, measurement, upload = job["steps"]
+    assert checkout["with"]["persist-credentials"] == "false"
+    assert upload["with"]["overwrite"] == "false" and upload["with"]["retention-days"] == "30"
+    assert 'test "$GITHUB_RUN_ATTEMPT" = 1' in guard["run"]
+    assert 'cmp "$out/record.json" "$out/verified.json"' in measurement["run"]
+
+
+@pytest.mark.parametrize("role,token,expected", [
+    (0, b"", 125), (0, b"wrong", 125), (0, b"finish", 125), (0, b"spawn\n", 125),
+    (1, b"", 125), (1, b"spawn\0", 125), (2, b"spawn", 125), (2, b"finish", 43),
+])
+def test_q5_b2_subreaper_private_barrier(monkeypatch, role, token, expected):
+    r = _b2_sub_recorder()
+    sent = []
+    peer = SimpleNamespace(settimeout=lambda _: None, sendall=sent.append, recv=lambda _: token)
+    monkeypatch.setattr(r, "os", SimpleNamespace(fork=lambda: pytest.fail("unexpected fork")))
+    assert r.node(role, [peer]*3) == expected
+    assert sent == [b"ready"]
+
+
+@pytest.mark.parametrize("fault", ["ok", "pid", "uid", "gid", "truncated", "absent", "duplicate", "eof"])
+def test_q5_b2_subreaper_kernel_sender(monkeypatch, fault):
+    r = _b2_sub_recorder()
+    sender = [401, os.getuid(), os.getgid()]
+    if fault in ("pid", "uid", "gid"):
+        sender[("pid", "uid", "gid").index(fault)] += 1
+    ancillary = [(r.socket.SOL_SOCKET, r.socket.SCM_CREDENTIALS, r.CREDS.pack(*sender))]
+    count = {"absent": 0, "duplicate": 2}.get(fault, 1)
+    reply = (b"" if fault == "eof" else b"ready", ancillary*count, int(fault == "truncated"), None)
+    channel = SimpleNamespace(fileno=lambda: 51, recvmsg=lambda *_: reply)
+    monkeypatch.setattr(r, "poll", lambda *_: select.POLLIN)
+    if fault == "ok":
+        assert r.receive(channel, 401, 100) == (b"ready", sender)
+    else:
+        with pytest.raises(ValueError):
+            r.receive(channel, 401, 100)
+
+
+@pytest.mark.parametrize("original", [0, 1])
+@pytest.mark.parametrize("fault", ["ok", "observer_changed", "not_retired", "drain_failed"])
+def test_q5_b2_subreaper_restore_only_after_drain(monkeypatch, original, fault):
+    r = _b2_sub_recorder()
+    attempt = r.Attempt()
+    before = _b2_sub_document("f"*64, original)["events"][0]["value"]
+    armed = dict(before, subreaper=1)
+    last = dict(armed)
+    if fault == "observer_changed":
+        last["pid"] += 1
+    if fault == "drain_failed":
+        last["wait_errno"] = 0
+    endpoints = iter([before, armed, last, before])
+    actions = []
+    monkeypatch.setattr(r, "now", lambda: 10**10)
+    monkeypatch.setattr(r, "endpoint", lambda: next(endpoints))
+    monkeypatch.setattr(r, "set_subreaper", actions.append)
+    monkeypatch.setattr(attempt, "chain", lambda: actions.append("start"))
+    monkeypatch.setattr(attempt, "retire", lambda _: actions.append("wait"))
+    monkeypatch.setattr(attempt, "add", lambda *_: None)
+    def confirm():
+        if fault == "not_retired":
+            raise ValueError("incomplete")
+        actions.append("retired")
+    monkeypatch.setattr(attempt, "confirm_retired", confirm)
+    if fault == "ok":
+        attempt.run()
+        assert actions == [1, "start", "wait", "retired", original] and not attempt.changed
+    else:
+        with pytest.raises(ValueError):
+            attempt.run()
+        assert actions == [1, "start", "wait"] and attempt.changed
+
+
+@pytest.mark.parametrize("cleanup", [False, True])
+def test_q5_b2_subreaper_first_failure(monkeypatch, tmp_path, capsys, cleanup):
+    r = _b2_sub_recorder()
+    def fail(_directory, _pin, attempt, _run):
+        attempt.events.append({"seq": 0})
+        r.need(False, "first")
+    def abort(self):
+        if cleanup:
+            r.need(False, "secondary")
+    monkeypatch.setattr(r, "record", fail)
+    monkeypatch.setattr(r.Attempt, "abort", abort)
+    packet = tmp_path / "packet"
+    assert r.main(["--source-sha256", "a"*64, "--packet-dir", str(packet)]) == 2
+    stdout, stderr = capsys.readouterr()
+    assert not stdout and not packet.exists()
+    diag = json.loads(stderr)
+    assert diag["first_failure"] == "native_entry_subreaper_first"
+    assert diag["cleanup_failure"] == ("native_entry_subreaper_secondary" if cleanup else None)
+    assert diag["event_prefix"] == [{"seq": 0}]
+
+
+@pytest.mark.parametrize("phase,limit", [(10, 30_000_000_000), (11, 5_000_000_000)])
+def test_q5_b2_subreaper_deadline_is_exclusive(phase, limit):
+    c = _b2_sub_checker()
+    doc = _b2_sub_document("b"*64)
+    events = doc["events"]
+    left, right = (0, 10) if phase == 10 else (10, 22)
+    shift = limit - (events[right]["ns"] - events[left]["ns"])
+    for row in events[phase:]:
+        row["ns"] += shift - 1
+    assert c.derive(encoded(doc), "b"*64)
+    for row in events[phase:]:
+        row["ns"] += 1
+    with pytest.raises(ValueError, match="subreaper_deadline"):
+        c.derive(encoded(doc), "b"*64)
+
+
+@pytest.mark.parametrize("kind", ["file", "dir", "symlink", "missing_parent"])
+def test_q5_b2_subreaper_existing_output_before_start(tmp_path, monkeypatch, kind):
+    r = _b2_sub_recorder()
+    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
+    monkeypatch.setattr(r, "host", lambda: pytest.fail("output collision started observation"))
+    path = tmp_path / "packet"
+    if kind == "file":
+        path.write_bytes(b"keep")
+    elif kind == "dir":
+        path.mkdir()
+    elif kind == "symlink":
+        path.symlink_to(tmp_path / "absent")
+    else:
+        path = tmp_path / "absent" / "packet"
+    with pytest.raises((OSError, ValueError)):
+        r.record(path, r.check.source(), r.Attempt())
+    assert not path.exists() or path.is_dir() or path.read_bytes() == b"keep"
+
+
+@pytest.mark.parametrize("failure", ["interrupted", "drain_timeout", "retirement", "restore"])
+def test_q5_b2_subreaper_unannounced_birth(monkeypatch, failure):
+    r = _b2_sub_recorder()
+    attempt = r.Attempt()
+    attempt.original, attempt.changed, attempt.deadline = 0, True, 1000
+    actions = []
+    class Channel:
+        def __enter__(self):
+            return self
+        def __exit__(self, *_):
+            actions.append("EOF")
+        def setsockopt(self, *_):
+            pass
+        def setblocking(self, *_):
+            pass
+    def interrupted(*args):
+        raise InterruptedError()
+    def wait(pid, flags):
+        assert pid == -1 and flags == os.WNOHANG and actions.count("EOF") == 6
+        if not attempt.fallback_waits:
+            return 479, 125 << 8
+        raise ChildProcessError(errno.ECHILD, "test")
+    def restore(bit):
+        actions.append(bit)
+        r.need(failure != "restore", "restore")
+    monkeypatch.setattr(r, "os", SimpleNamespace(waitpid=wait, P_ALL=0, WNOHANG=os.WNOHANG))
+    monkeypatch.setattr(r, "now", lambda: 10)
+    monkeypatch.setattr(r.socket, "socketpair", lambda *_: (Channel(), Channel()))
+    monkeypatch.setattr(r, "start", interrupted)
+    monkeypatch.setattr(r, "peek", lambda *_: {"errno": 10})
+    monkeypatch.setattr(r, "set_subreaper", restore)
+    monkeypatch.setattr(attempt, "confirm_retired", lambda: r.need(failure != "retirement", "retire"))
+    with pytest.raises(InterruptedError):
+        attempt.chain()
+    assert attempt.may_have_children
+    if failure == "interrupted":
+        attempt.abort()
+        assert not attempt.changed and actions[-1] == 0
+        assert attempt.fallback_waits == [[479, 125 << 8]]
+    else:
+        if failure == "drain_timeout":
+            attempt.cleanup_deadline = 10
+        with pytest.raises(ValueError):
+            attempt.abort()
+        assert attempt.changed and (0 in actions) == (failure == "restore")
