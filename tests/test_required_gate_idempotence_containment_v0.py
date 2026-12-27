@@ -34969,3 +34969,409 @@ def test_containment_entry_native_route_watchdog_preserves_send_failure(_q5lo_pa
     assert receipt["trace"]["analysis_failure"] == {
         "seq": seq, "code": "containment_entry_native_loopback_send_buffer_changed"}
     assert receipt["trace"]["first_observed_failure"]["seq"] == seq
+
+
+# Q5 B2 verifier preflight. Authored proc observations do not qualify a host.
+def _q5pf():
+    return module("check_required_gate_idempotence_containment_entry_preflight_v0",
+                  "tools/check_required_gate_idempotence_containment_entry_preflight_v0.py")
+
+
+def _q5pf_sample():
+    ns = {n: [f"{n}:[{i}]", 4, i] for i, n in enumerate(("cgroup", "ipc", "mnt", "net", "pid", "user", "uts", "time"), 70)}
+    for k in ("pid", "time"):
+        ns[k + "_for_children"] = list(ns[k])
+    status = {name: "0" * 16 for name in ("CapInh", "CapPrm", "CapEff", "CapBnd", "CapAmb")}
+    status.update(Pid="27", PPid="2", Tgid="27", NStgid="27", NSpid="27", Threads="1", TracerPid="0",
+                  Uid="123\t123\t123\t123", Gid="456\t456\t456\t456", NoNewPrivs="1",
+                  Seccomp="2", Seccomp_filters="1", CapBnd="0000000000000001")
+    return {"stat": [27, 2, 60], "process": [1, 299], "boottime_ns": 10**9, "status": status,
+            "pidfd": {"fields": {"Pid": "27", "NSpid": "27"}, "object": [6, 51]},
+            "os_ids": [27, 2, 123, 123, 123, 456, 456, 456],
+            "interpreter": {**bound(b"python"), "object": [11, 72], "version": [3, 11, 16]},
+            "boot_sha256": digest(b"boot"), "kernel_sha256": digest(b"kernel"), "release": "6.8.0-test",
+            "uid_map": bound(b"uid"), "gid_map": bound(b"gid"), "namespaces": ns,
+            "lsm": {"errno": 0, "value": bound(b"label")}, "children": {"errno": 0, "value": ""},
+            "sigchld_default": True, "stdio_valid": [True, True, True]}
+
+
+def _q5pf_pair():
+    a, b = _q5pf_sample(), _q5pf_sample()
+    b["boottime_ns"] += 50
+    return a, b
+
+
+def _q5pf_derive(a, b, probe=None):
+    p = _q5pf()
+    if probe is None:
+        probe = {"errno": 0, "receipt": bound(b"admitted")}
+    files = {k: p.C.canonical(v) for k, v in zip(p.NAMES, (a, b, probe))}
+    return p.C.parse(p._derive(files, {"receipt_sha256": digest(b"admitted")}, b"admitted"))
+
+
+@pytest.mark.parametrize("path,value", [
+    (("stat", 0), 28), (("stat", 1), 27), (("stat", 2), 101), (("stat", 2), True),
+    (("status", "Pid"), "28"), (("status", "Tgid"), "29"), (("status", "PPid"), "1"),
+    (("status", "NSpid"), "27\t1"), (("status", "NStgid"), "1"), (("status", "TracerPid"), "4"),
+    (("status", "Threads"), "2"), (("status", "Uid"), "123\t123\t123\t0"),
+    (("status", "Gid"), "456\t456\t1\t456"), (("os_ids", 2), 0), (("os_ids", 7), 3),
+    (("status", "CapInh"), "0000000000000001"), (("status", "CapPrm"), "0000000000000001"),
+    (("status", "CapEff"), "0000000000000001"), (("status", "CapAmb"), "0000000000000001"),
+    (("status", "CapBnd"), "0"), (("status", "Seccomp"), "0"), (("status", "Seccomp_filters"), "0"),
+    (("status", "NoNewPrivs"), "2"), (("status", "unselected"), "1"), (("stdio_valid", 1), 1),
+    (("pidfd", "fields", "Pid"), "3"), (("pidfd", "fields", "NSpid"), "7"),
+    (("pidfd", "object", 1), False), (("namespaces", "pid_for_children"), ["pid:[2]", 4, 2]),
+    (("namespaces", "ipc"), ["ipc:[70]", 4, 70]), (("namespaces", "mnt", 0), "mnt:[1]"),
+    (("namespaces", "time_for_children"), ["time:[8]", 4, 8]), (("sigchld_default",), 1),
+    (("interpreter", "version", 0), 2), (("kernel_sha256",), "bad"), (("release",), ""),
+    (("process", 1), -1), (("uid_map", "size_bytes"), 0), (("gid_map", "sha256"), ""),
+    (("children", "errno"), False), (("children", "value"), None), (("children", "value"), " "),
+    (("children", "value"), "x"), (("children", "value"), "0"), (("lsm", "errno"), 2),
+    (("lsm", "value"), {"label": "unverified"}), (("preflight_complete",), True),
+])
+def test_containment_entry_native_preflight_consistent_but_invalid_endpoints(path, value):
+    pair = _q5pf_pair()
+    for sample in pair:
+        dest = sample
+        for key in path[:-1]:
+            dest = dest[key]
+        dest[path[-1]] = value
+    with pytest.raises(ValueError):
+        _q5pf_derive(*pair)
+
+
+@pytest.mark.parametrize("change", ["order", "same_time", "task_birth", "pidfd", "process", "boot", "kernel",
+                                    "mount", "label", "filter_count", "exe", "uid_map", "children", "time_pair"])
+def test_containment_entry_native_preflight_changed_observer(change):
+    a, b = _q5pf_pair()
+    if change == "order":
+        a, b = b, a
+    elif change == "same_time":
+        b["boottime_ns"] = a["boottime_ns"]
+    elif change == "task_birth":
+        b["stat"][2] += 1
+    elif change == "pidfd":
+        b["pidfd"]["object"][1] += 1
+    elif change == "process":
+        b["process"][1] += 1
+    elif change in ("boot", "kernel"):
+        b[change + "_sha256"] = digest(b"other")
+    elif change == "mount":
+        b["namespaces"]["mnt"] = ["mnt:[101]", 4, 101]
+    elif change == "label":
+        b["lsm"]["value"] = bound(b"other")
+    elif change == "filter_count":
+        b["status"]["Seccomp_filters"] = "2"
+    elif change == "exe":
+        b["interpreter"]["sha256"] = digest(b"other")
+    elif change == "uid_map":
+        b["uid_map"] = bound(b"other")
+    elif change == "children":
+        b["children"] = {"errno": errno.ENOENT, "value": None}
+    else:
+        for key in ("time", "time_for_children"):
+            del b["namespaces"][key]
+    with pytest.raises(ValueError, match="order|observer_changed"):
+        _q5pf_derive(a, b)
+
+
+@pytest.mark.parametrize("code", [errno.EACCES, errno.ENOENT, errno.EPERM, errno.ENOSYS,
+                                 errno.EOPNOTSUPP, errno.EINVAL])
+def test_containment_entry_native_preflight_unavailable_or_present_is_incomplete(code):
+    pair = _q5pf_pair()
+    for sample in pair:
+        for key in ("time", "time_for_children"):
+            del sample["namespaces"][key]
+    assert _q5pf_derive(*pair)["preflight_complete"] is True
+    for sample in pair:
+        sample["children"]["value"] = "33 37 "
+    assert _q5pf_derive(*pair)["incomplete_reasons"] == ["observer_children_present"]
+    for sample in pair:
+        for key in ("lsm", "children"):
+            sample[key] = {"errno": code, "value": None}
+    record = _q5pf_derive(*pair, probe={"errno": code, "receipt": None})
+    assert record["preflight_complete"] is False and record["openat2_receipt_matched"] is False
+    assert record["incomplete_reasons"] == ["observer_lsm_unavailable", "observer_children_unavailable",
+                                             "openat2_receipt_unavailable"]
+
+
+@pytest.mark.parametrize("probe", [
+    {"errno": 0, "receipt": None}, {"errno": 0, "receipt": bound(b"other")},
+    {"errno": 0, "receipt": bound(b"admitted"), "fallback": True},
+    {"errno": errno.EACCES, "receipt": bound(b"admitted")}, {"errno": errno.EIO, "receipt": None},
+    {"errno": True, "receipt": None},
+])
+def test_containment_entry_native_preflight_readback_rejects_bad_outcome(probe):
+    with pytest.raises(ValueError):
+        _q5pf_derive(*_q5pf_pair(), probe=probe)
+
+
+@pytest.fixture
+def _q5pf_case(monkeypatch, tmp_path):
+    p = _q5pf()
+    pair, calls, descriptors = _q5pf_pair(), [], []
+    original = {key: key.encode() for key in p.admission.NAMES}
+    root, out = tmp_path / "input", tmp_path / "observer"
+    p.packets.publish_packet(root, original, expected_names=p.admission.NAMES)
+    pins = dict(request_dir=tmp_path / "request", admission_dir=root, output_dir=out,
+                source_sha256=digest((ROOT / p.SELF).read_bytes()), selection_sha256=digest(b"selection"),
+                receipt_sha256=digest(original["receipt.json"]), request_sha256=digest(b"request"),
+                distribution_policy_sha256=p.admission.TRUST_SHA, accepted_policy_sha256=LOADER_RESOLUTION_POLICY_SHA)
+
+    def opened(pid):
+        assert pid == os.getpid()
+        descriptors.append(os.open(os.devnull, os.O_RDONLY))
+        return descriptors[-1]
+
+    def sample(fd):
+        assert fd == descriptors[-1] and os.fstat(fd)
+        row = pair[calls.count("sample") % 2]
+        calls.append("sample")
+        return row
+
+    def admit(path, **kw):
+        assert path == root
+        assert kw == {k: v for k, v in pins.items() if k not in ("source_sha256", "admission_dir", "output_dir")}
+        calls.append("admit")
+        return original["receipt.json"]
+
+    def readback(fd):
+        calls.append("probe")
+        return os.open("receipt.json", os.O_RDONLY | os.O_NOFOLLOW, dir_fd=fd)
+
+    monkeypatch.setattr(p.os, "pidfd_open", opened, raising=False)
+    monkeypatch.setattr(p, "_sample", sample)
+    monkeypatch.setattr(p.admission, "verify", admit)
+    monkeypatch.setattr(p, "_open_receipt", readback)
+    return SimpleNamespace(p=p, pair=pair, calls=calls, descriptors=descriptors, pins=pins, root=root, out=out)
+
+
+@pytest.mark.parametrize("block", ["none", "children", "lsm", "openat2"])
+def test_containment_entry_native_preflight_cli_rechecks_inputs_without_resampling(_q5pf_case, block,
+                                                                                 monkeypatch, capsysbinary):
+    c, p = _q5pf_case, _q5pf()
+    if block == "openat2":
+        def denied(fd):
+            c.calls.append("probe")
+            raise OSError(errno.ENOSYS, "unavailable")
+
+        monkeypatch.setattr(p, "_open_receipt", denied)
+    elif block != "none":
+        for sample in c.pair:
+            sample[block] = {"errno": errno.ENOENT, "value": None}
+    argv = [v for k, x in c.pins.items() for v in ("--" + k.replace("_", "-"), str(x))]
+    expected = 0 if block == "none" else 1
+    assert p.main(["record", *argv]) == expected
+    raw = capsysbinary.readouterr().out
+    assert c.calls == ["sample", "admit", "probe", "sample"]
+    assert {x.name for x in c.out.iterdir()} == set(p.NAMES)
+    assert raw == (c.out / "receipt.json").read_bytes()
+    receipt = p.C.parse(raw)
+    assert receipt["inputs"] == {k: v for k, v in c.pins.items() if k.endswith("_sha256")}
+    assert receipt["members"] == {k: bound((c.out / k).read_bytes()) for k in p.NAMES[:-1]}
+    assert receipt["preflight_complete"] is (expected == 0)
+    assert receipt["openat2_receipt_matched"] is (block != "openat2")
+    assert receipt["input_checks_complete"] is True and receipt["observer_endpoints_match"] is True
+    b = receipt["boundary"]
+    assert b["authority_effect"] == "none" and b["metric_pass"] is None and b["operator_application_count"] == 0
+    for key in ("native_execution_observed", "execution_authorized", "b2_complete", "full_host_qualification_completed",
+                "observer_at_acquisition_verified", "outer_policy_authenticated", "runner_image_authenticated",
+                "continuous_observation_established", "release_authorized", "native_transport_qualified"):
+        assert b[key] is False
+    monkeypatch.setattr(p, "_sample", _cec_forbidden)
+    monkeypatch.setattr(p, "_probe", _cec_forbidden)
+    monkeypatch.setattr(p.os, "pidfd_open", _cec_forbidden)
+    assert p.main(["verify", *argv, "--preflight-sha256", digest(raw)]) == expected
+    assert capsysbinary.readouterr().out == raw
+    assert c.calls == ["sample", "admit", "probe", "sample", "admit"]
+    assert p.main(["verify", *argv, "--preflight-sha256", digest(b"wrong")]) == 2
+    assert capsysbinary.readouterr().out == b"" and c.calls.count("admit") == 2
+
+
+@pytest.mark.parametrize("fault", ["flag", "boundary", "inputs", "unavailable", "duplicate_key", "reordered",
+                                   "extra", "removed", "symlink", "after", "readback", "unknown", "receipt_type",
+                                   "resample", "replay_drift", "fresh_failure"])
+def test_containment_entry_native_preflight_rejects_rehashed_claim_or_drift(_q5pf_case, monkeypatch, fault):
+    c, p = _q5pf_case, _q5pf()
+    if fault == "unavailable":
+        for sample in c.pair:
+            sample["children"] = {"errno": errno.EACCES, "value": None}
+    raw = p.record(**c.pins)
+    receipt = p.C.parse(raw)
+    saved = c.out / "receipt.json"
+    after = c.out / "after.json"
+    if fault == "flag":
+        receipt["preflight_complete"] = False
+    elif fault == "boundary":
+        receipt["boundary"]["release_authorized"] = True
+    elif fault == "inputs":
+        receipt["inputs"]["source_sha256"] = digest(b"other")
+    elif fault == "unavailable":
+        receipt.update(preflight_complete=True, incomplete_reasons=[])
+    elif fault == "receipt_type":
+        receipt["input_checks_complete"] = 1
+    elif fault == "unknown":
+        receipt["promote"] = True
+    elif fault == "extra":
+        (c.out / "extra.json").write_bytes(b"{}")
+    elif fault == "removed":
+        after.unlink()
+    elif fault == "symlink":
+        after.unlink()
+        after.symlink_to(c.out / "before.json")
+    elif fault in ("replay_drift", "fresh_failure"):
+        original = p.admission.verify
+
+        def changed(*args, **kw):
+            if fault == "fresh_failure":
+                raise ValueError("admission_failed")
+            after.write_bytes(b"{}")
+            return original(*args, **kw)
+
+        monkeypatch.setattr(p.admission, "verify", changed)
+    else:
+        member = c.out / "openat2.json" if fault == "readback" else after
+        row = p.C.parse(member.read_bytes())
+        if fault == "readback":
+            row["receipt"] = bound(b"another")
+        elif fault == "after":
+            row["stat"][2] += 1
+        elif fault == "resample":
+            row = c.pair[0]
+        changed = p.C.canonical(row)
+        if fault == "duplicate_key":
+            changed = b'{"stat":[],' + changed[1:]
+        elif fault == "reordered":
+            changed = json.dumps(row, indent=2).encode()
+        member.write_bytes(changed)
+        receipt["members"][member.name] = bound(changed)
+    saved.write_bytes(p.C.canonical(receipt))
+    with pytest.raises((ValueError, OSError)):
+        p.verify(**c.pins, preflight_sha256=digest(saved.read_bytes()))
+
+
+@pytest.mark.parametrize("fault", ["admission", "changed_packet", "changed_file", "open_error",
+                                   "changed_observer", "source_drift", "low_fd"])
+def test_containment_entry_native_preflight_closes_handle_on_refusal(_q5pf_case, monkeypatch, fault):
+    c, p = _q5pf_case, _q5pf()
+    if fault == "low_fd":
+        closed, close = [], os.close
+        with monkeypatch.context() as patch:
+            patch.setattr(p.os, "pidfd_open", lambda pid: 0)
+            patch.setattr(p.os, "close", lambda fd: closed.append(fd) if fd == 0 else close(fd))
+            patch.setattr(p, "_sample", _cec_forbidden)
+            with pytest.raises(ValueError, match="missing_standard_descriptor"):
+                p.record(**c.pins)
+        assert closed == [0] and not c.out.exists()
+        return
+    if fault == "admission":
+        def denied(*a, **k):
+            raise ValueError("rejected")
+
+        monkeypatch.setattr(p.admission, "verify", denied)
+    elif fault == "changed_observer":
+        c.pair[1]["process"][1] += 1
+    elif fault == "source_drift":
+        checks = []
+
+        def check(value):
+            if checks:
+                raise ValueError("changed")
+            checks.append(value)
+
+        monkeypatch.setattr(p, "_source", check)
+    else:
+        old = p._open_receipt
+
+        def changed(fd):
+            if fault == "open_error":
+                raise OSError(errno.EIO, "io")
+            target = "receipt.json" if fault == "changed_file" else "selection.json"
+            (c.root / target).write_bytes(b"mutated")
+            return old(fd)
+
+        monkeypatch.setattr(p, "_open_receipt", changed)
+    with pytest.raises((ValueError, OSError)):
+        p.record(**c.pins)
+    assert not c.out.exists()
+    with pytest.raises(OSError) as exc:
+        os.fstat(c.descriptors[-1])
+    assert exc.value.errno == errno.EBADF
+
+
+@pytest.mark.parametrize("key", ["source_sha256", "request_dir", "admission_dir", "output_dir", "extra"])
+def test_containment_entry_native_preflight_bad_selection_before_observation(_q5pf_case, key):
+    c = _q5pf_case
+    changes = {"source_sha256": digest(b"other"), "request_dir": c.out / "request",
+               "admission_dir": c.out, "output_dir": c.root / "output", "extra": True}
+    with pytest.raises(ValueError):
+        c.p.record(**dict(c.pins, **{key: changes[key]}))
+    assert not c.descriptors and not c.calls and not c.out.exists()
+
+
+def test_containment_entry_native_preflight_create_only(_q5pf_case):
+    c = _q5pf_case
+    raw = c.p.record(**c.pins)
+    with pytest.raises((OSError, ValueError)):
+        c.p.record(**c.pins)
+    assert (c.out / "receipt.json").read_bytes() == raw
+
+
+def test_containment_entry_native_preflight_fixed_openat2_contract(monkeypatch):
+    p = _q5pf()
+    calls = []
+
+    def syscall(*args):
+        calls.append(args)
+        return 17
+
+    monkeypatch.setattr(p.ctypes, "CDLL", lambda name, use_errno: SimpleNamespace(syscall=syscall))
+    assert p._open_receipt(8) == 17
+    flags = os.O_RDONLY | os.O_CLOEXEC | os.O_NOFOLLOW | os.O_NONBLOCK
+    assert calls == [(437, 8, b"/receipt.json", struct.pack("<QQQ", flags, 0, 0x12), 24)]
+
+
+@pytest.mark.parametrize("outcome", [b"", b"27 ", errno.ENOENT, errno.EPERM, errno.EIO])
+def test_containment_entry_native_preflight_children_read(monkeypatch, outcome):
+    p = _q5pf()
+
+    def read(path, size):
+        assert size == 4096
+        if type(outcome) is int:
+            raise OSError(outcome, "read")
+        return outcome
+
+    monkeypatch.setattr(p, "_proc", read)
+    if outcome == errno.EIO:
+        with pytest.raises(OSError):
+            p._optional(None, bytes.decode)
+    else:
+        expected = ({"errno": outcome, "value": None} if type(outcome) is int
+                    else {"errno": 0, "value": outcome.decode()})
+        assert p._optional(None, bytes.decode) == expected
+
+
+def test_containment_entry_native_preflight_selected_fields():
+    p = _q5pf()
+    assert p._fields(b"Name:\tignored\nPid:\t27\n", ("Pid",)) == {"Pid": "27"}
+    for raw in (b"Name:\tx\n", b"Pid\n", b"Pid: 27\nPid: 27\n"):
+        with pytest.raises(ValueError):
+            p._fields(raw, ("Pid",))
+
+
+def test_containment_entry_native_preflight_joins_section_12(_q5adm_replay, tmp_path, monkeypatch):
+    p, case = _q5pf(), _q5adm_replay.case
+    pair = iter(_q5pf_pair())
+    monkeypatch.setattr(p.os, "pidfd_open", lambda pid: os.open(os.devnull, os.O_RDONLY), raising=False)
+    monkeypatch.setattr(p, "_sample", lambda fd: next(pair))
+    monkeypatch.setattr(p, "_open_receipt", lambda d: os.open("receipt.json", os.O_RDONLY, dir_fd=d))
+    pins = dict(case.pins, source_sha256=digest((ROOT / p.SELF).read_bytes()), admission_dir=case.out,
+                selection_sha256=digest(case.selected), receipt_sha256=digest(case.receipt),
+                output_dir=tmp_path / "observer")
+    raw = p.record(**pins)
+    assert p.verify(**pins, preflight_sha256=digest(raw)) == raw
+    assert len(_q5adm_replay.calls) == 2
+    for name in ("selection_sha256", "receipt_sha256"):
+        with pytest.raises(ValueError):
+            p.verify(**dict(pins, **{name: digest(b"unrelated")}), preflight_sha256=digest(raw))
+    assert len(_q5adm_replay.calls) == 2
