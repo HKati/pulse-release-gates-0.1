@@ -1222,3 +1222,121 @@ pairs remain open under [issue #2879](https://github.com/HKati/pulse-release-gat
 The receipt retains `continuous_observation_established=false`,
 `operator_application_count=0`, `b2_complete=false`, `metric_pass=null`
 and `authority_effect=none`.
+
+## 19. Native child adoption and final removal
+
+The [child adoption control](../../tools/record_required_gate_idempotence_containment_entry_subreaper_v0.py) tests a Linux
+observer prerequisite from the entry plan. Section 18 measured direct
+children during verification. Here the observer must also take responsibility
+for two indirect descendants when their respective parents exit.
+
+This is a fixed test process tree. A, B and C are inert test roles, separate
+from the selected launcher, reaper and terminal task. No helper, worker,
+model or original acquisition runs. The control installs no tracing or
+filters and sends no signals. It changes only the dedicated observer's
+child subreaper setting and checks its restoration after cleanup.
+
+### What distinguishes the three states
+
+The observer requires one thread, equal nonzero real, effective and saved
+user IDs, equal nonzero group IDs, default SIGCHLD handling with zero flags
+and an initial empty wait set. It reads the original subreaper bit, sets it
+and checks it before starting A. A may create B only after the observer
+confirms A's identity. B follows the same rule for C. Private Unix socket
+pairs carry the fixed permissions to proceed. Kernel sender credentials
+must match the announced process and observer credentials. EOF or an
+unexpected message stops that branch.
+
+| Observation | Evidence required |
+| --- | --- |
+| Live A, B and C | Parent chain observer → A → B → C, distinct pidfds, matched PIDs and start ticks, no readable exit |
+| C exits before B | C is a zombie with B as parent. Its pidfd is readable. The observer still receives `ECHILD` for C. |
+| B exits before A | B is a zombie with A as parent. C now has the observer as parent. A non-consuming wait reports C's exact exit. |
+| A exits | A is waitable. B now has the observer as parent and its exit can be inspected without consuming it. |
+| Final removal | Each offered PID is consumed once with its own status. The retained pidfd reports `POLLIN` and `POLLHUP`, retired PID fields and `ECHILD`. |
+| Observer restoration | The global wait set returns `ECHILD` before the original subreaper bit is restored and checked. |
+
+The fixture exits with distinct codes 41, 42 and 43 for A, B and C.
+A readable pidfd alone can describe a zombie. The checker tracks the
+same process across reparenting and requires all three removals. It
+allows all six orders for consuming the pending statuses. Only the
+order of the exit requests is fixed, C then B then A.
+
+The observer uses a setup window of 30 seconds and a cleanup window of
+5 seconds. These are elapsed-time checks around returning operations.
+They do not supply a watchdog for a blocked kernel operation. On failure,
+the recorder closes its channels, attempts a bounded drain even for
+unannounced children and keeps the first failure separate from cleanup
+errors. Treat a nonzero exit, missing result or nonempty diagnostic as
+incomplete. Never infer success from the existence of output files.
+
+### Local recording and data-only verification
+
+Use a trusted checkout on Linux x86-64 with glibc and CPython 3.11–3.14.
+The host needs procfs, 100 clock ticks per second, Unix sequenced-packet
+sockets with sender credentials, child subreaper support and distinct
+pidfd identities with post-reap hangup and retired PID fields. Use a
+dedicated nonroot process. No additional Python packages are needed.
+
+The [offline checker](../../tools/check_required_gate_idempotence_containment_entry_subreaper_v0.py) binds the reviewed
+[entry plan](required_gate_idempotence_containment_entry_plan_v0/plan_v0.json),
+three existing modules, the workflow and both new tools. Its baseline
+is `82ba64c18d96a89254cfb4632936700f83247b71` after #3145. Review the
+selection before recording. Keep the printed receipt digest separately.
+
+```bash
+set -euo pipefail
+umask 077
+out=$(mktemp -d)
+check=tools/check_required_gate_idempotence_containment_entry_subreaper_v0.py
+record=tools/record_required_gate_idempotence_containment_entry_subreaper_v0.py
+pin=77784894105dc61cdb939a5da774a4b197d31a329258bd7bff2732dcebd5f1cd
+test "$(python3 -I -S -B "$check" source)" = "$pin"
+args=(--packet-dir "$out/packet" --source-sha256 "$pin")
+python3 -I -S -B "$record" "${args[@]}" > "$out/record.json" 2> "$out/diagnostic.json"
+test ! -s "$out/diagnostic.json"
+receipt=$(sha256sum "$out/record.json" | cut -d ' ' -f1)
+printf '%s\n' "$receipt"
+python3 -I -S -B "$check" verify "${args[@]}" --receipt-sha256 "$receipt" > "$out/verified.json"
+cmp "$out/record.json" "$out/verified.json"
+```
+
+The packet directory must be absent at recording time. Successful
+publication creates exactly `events.json` and `receipt.json`. The latter
+binds the 23 ordered events through the digest of the complete record.
+Verification reads data only and never performs a wait on a recorded PID.
+
+### Optional owner dispatch on the existing runner
+
+Choose [B2 child adoption control v0](../../.github/workflows/required_gate_idempotence_containment_entry_subreaper_v0.yml)
+on `main` after merge. Use a fresh manual dispatch with the owner account.
+The job requires the first attempt and a five-minute job limit. It runs
+the fixed control on `ubuntu-24.04` using the host's system Python.
+
+| Input | Value |
+| --- | --- |
+| `expected_source_commit` | Exact 40-character main commit containing the reviewed change |
+| `source_sha256` | `77784894105dc61cdb939a5da774a4b197d31a329258bd7bff2732dcebd5f1cd` |
+| `acknowledgement` | `CHECK_B2_SUBREAPER_ONLY` |
+
+The workflow compares both GitHub commit fields and the checkout with the
+selected main commit. It writes the allowlisted run context to `run.json`
+and checks the recorded packet in a separate process. On success retain
+the logged `run_sha256` and `receipt_sha256` outside the artifact. Preserve
+the original `b2-subreaper-<run_id>-1` download before its 30-day expiry.
+After checking the run metadata against GitHub, supply the retained context
+digest with `--run-sha256` in addition to the packet directory, source and
+receipt digest for hosted replay. A local packet cannot satisfy this check.
+
+### Evidence boundary
+
+The packet contains numeric process and user identifiers, start ticks,
+pidfd identities and host version information. The manual workflow
+publishes these observations or an available diagnostic prefix. A local
+run has no GitHub context. The tests do not authenticate the physical
+machine or cover a traced process tree or a PID namespace transition.
+
+The outcome is specific to the authored process chain. It grants no
+native retry, host qualification, execution permission or release
+authority. The original L/R/T route and all twelve operator pairs remain
+open under [issue #2879](https://github.com/HKati/pulse-release-gates-0.1/issues/2879).
