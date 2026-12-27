@@ -1340,3 +1340,71 @@ The outcome is specific to the authored process chain. It grants no
 native retry, host qualification, execution permission or release
 authority. The original L/R/T route and all twelve operator pairs remain
 open under [issue #2879](https://github.com/HKati/pulse-release-gates-0.1/issues/2879).
+
+## 20. Preserved child adoption control and offline replay
+
+[Run 52184150746, attempt 1](https://github.com/HKati/pulse-release-gates-0.1/actions/runs/52184150746)
+completed on 2026-12-27 UTC at [the source merged in #3146](https://github.com/HKati/pulse-release-gates-0.1/commit/7e1b3a62f1eed58890fba16a98534a6a95a32a48).
+The [control job](https://github.com/HKati/pulse-release-gates-0.1/actions/runs/52184150746/job/161368372529)
+recorded the three test processes from section 19. A separate process
+replayed the 23 events on the runner. The diagnostic stream was empty.
+
+| Recorded observation | Result |
+| --- | --- |
+| Runner | Ubuntu 24.04 image `20261129.29.1`, Linux `7.0.0-1020-azure`, x86-64, Python 3.12.3, glibc 2.39 |
+| Original parent chain | Observer 2139 → A 2140 → B 2141 → C 2142 |
+| Exit requests | C, B, A with respective exit codes 43, 42, 41 |
+| Adoption | C moved from B to the observer, then B moved from A to the observer. Both retained their start ticks and pidfd identities. |
+| Final removal | A, C, B each yielded one exit status. All three pidfds reported hangup and retired PID fields. |
+| Observer | The final wait returned `ECHILD`. The subreaper bit returned from 1 to its original value of 0. |
+| Recorded intervals | 4,754,063 ns for setup and 3,201,397 ns for cleanup |
+
+The observed order A, C, B describes this run. Section 19 permits all
+six orders for consuming the pending exit statuses.
+
+### Archived evidence
+
+- [Original Actions ZIP](../../preservation/required_gate_idempotence_containment_entry_subreaper_v0/run_52184150746_attempt_1/b2-subreaper-52184150746-1.zip)
+  retains all 4,383 bytes of artifact `18003989859`. The upload log and
+  GitHub artifact metadata agree on the SHA-256 used below.
+- [GitHub record](../../preservation/required_gate_idempotence_containment_entry_subreaper_v0/run_52184150746_attempt_1/github_record_v0.json)
+  preserves selected workflow, job, artifact and log fields separately
+  from the ZIP. The job logged `run_sha256` as
+  `bdd48861602898f8ba91b88c82c1e4fe0f86bccb2afdc5f8e50bfe685d06629f`
+  and `receipt_sha256` as
+  `d9d7866f388126a736218ef68dd42d76702994bca0d1ce7a9f91624a13311a6d`.
+- [Offline verification record](../../preservation/required_gate_idempotence_containment_entry_subreaper_v0/run_52184150746_attempt_1/verification_record_v0.json)
+  binds the archive, GitHub record and six members to the reconstructed
+  result. Its SHA-256 is
+  `eb32c5ec137a58a2cf97793be29a42b65ade37e782fbe63a86a2b8a636d468ee`.
+
+### Recheck the preserved result
+
+Use a trusted Linux checkout containing this record and the seven
+unchanged files selected in section 19. Review the service digest before
+running the [offline checker](../../tools/check_required_gate_idempotence_containment_entry_subreaper_result_v0.py).
+
+```bash
+python3 -I -S -B tools/check_required_gate_idempotence_containment_entry_subreaper_result_v0.py \
+  --artifact-sha256 a913a8590098c04b34cfceabae5ed641dc28f24b26150806236002fd4358fb88
+```
+
+The checker verifies the compressed bytes before reading the six members
+in memory. It checks the standalone and embedded run contexts against the
+logged digest and reconstructs the receipt from `packet/events.json`.
+The reconstructed bytes must match the logged receipt digest and all
+three copies in `packet/receipt.json`, `record.json` and `verified.json`.
+The checker rechecks its inputs and emits the verification record only
+on an exact match. Replay requires no network or new process observation.
+
+### Scope of the control
+
+The two adoptions and three removals apply to this untraced test tree.
+The [entry plan](PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_PLAN_v0.md#terminal-cleanup-and-incomplete-attempts)
+requires separate accounting for tracing notifications, parent reaping
+and final removal during PID namespace teardown. A fixed count of waits
+cannot establish that result. The original L/R/T route, full host
+qualification and twelve operator pairs remain open under
+[issue #2879](https://github.com/HKati/pulse-release-gates-0.1/issues/2879).
+The result retains `native_cleanup_verified=false`, `b2_complete=false`,
+`operator_application_count=0`, `metric_pass=null` and `authority_effect=none`.
