@@ -1,0 +1,78 @@
+name: B2 offline observer preflight v0
+
+on:
+  workflow_dispatch:
+    inputs:
+      expected_source_commit:
+        description: Exact reviewed main commit containing the preflight workflow
+        required: true
+        type: string
+      accepted_policy_sha256:
+        description: Reviewed SHA-256 of the scoped glibc rebuild acceptance policy
+        required: true
+        type: string
+      acknowledgement:
+        description: Enter CHECK_B2_OBSERVER_ONLY for offline input checks and replay
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pulsemech-b2-offline-observer-preflight-v0
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      PULSE_SOURCE_COMMIT: ${{ inputs.expected_source_commit }}
+      PULSE_ACCEPTED_POLICY_SHA256: ${{ inputs.accepted_policy_sha256 }}
+      PULSE_ACKNOWLEDGEMENT: ${{ inputs.acknowledgement }}
+    steps:
+      - name: Require owner and exact first-attempt dispatch on main
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = HKati/pulse-release-gates-0.1
+          test "$GITHUB_REPOSITORY_ID" = 1061766508
+          test "$GITHUB_EVENT_NAME" = workflow_dispatch
+          test "$GITHUB_ACTOR" = HKati
+          test "$GITHUB_TRIGGERING_ACTOR" = HKati
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_REF" = refs/heads/main
+          test "$GITHUB_WORKFLOW_REF" = HKati/pulse-release-gates-0.1/.github/workflows/required_gate_idempotence_containment_entry_preflight_v0.yml@refs/heads/main
+          [[ "$GITHUB_RUN_ID" =~ ^[1-9][0-9]{0,18}$ ]]
+          [[ "$GITHUB_RUN_NUMBER" =~ ^[1-9][0-9]{0,18}$ ]]
+          [[ "$PULSE_SOURCE_COMMIT" =~ ^[0-9a-f]{40}$ ]]
+          test "$GITHUB_SHA" = "$PULSE_SOURCE_COMMIT"
+          test "$GITHUB_WORKFLOW_SHA" = "$PULSE_SOURCE_COMMIT"
+          test "$PULSE_ACCEPTED_POLICY_SHA256" = 1b1e4f414ffa7e56a8494f8a6d6051594c800cae978fa90585c4a02041bed953
+          test "$PULSE_ACKNOWLEDGEMENT" = CHECK_B2_OBSERVER_ONLY
+
+      - name: Check out the selected source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Record and replay the offline verifier in separate containers
+        id: observer
+        shell: bash
+        run: |
+          set -euo pipefail
+          /usr/bin/python3 -I -B tools/run_required_gate_idempotence_containment_entry_preflight_v0.py host
+
+      - name: Preserve the checked result or available diagnostic prefix
+        if: always() && (steps.observer.outcome == 'success' || steps.observer.outcome == 'failure')
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: b2-observer-preflight-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/b2-observer-${{ github.run_id }}-1/evidence/
+          retention-days: 30
+          if-no-files-found: error
+          overwrite: false
+          include-hidden-files: false
