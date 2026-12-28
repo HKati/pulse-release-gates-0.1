@@ -549,6 +549,11 @@ snapshot.
   184 errors after context changes. Specified extra observations resolve
   them on this sample. Includes the original archive, an offline checker
   and tests. Authority effect is `none`.
+- [Nonblocking active diagnosis in the two-sheet model](experiments/PULSEMECH_RVE_ACTIVE_DIAGNOSIS_v2.md).
+  **Supporting research.** Determine when temporary exclusions can resolve
+  B availability while keeping every compatible state active. Includes
+  the original study, offline replay and two local measurement protocols.
+  Authority effect is `none`.
 - Extraparadoxon relations and time — research checkpoint:
   [PULSEMECH_EXTRAPARADOX_RELATIONS_AND_TIME_RESEARCH_STATUS_v0.md](PULSEMECH_EXTRAPARADOX_RELATIONS_AND_TIME_RESEARCH_STATUS_v0.md)
   **Reader / audit surface; supporting research note.** Preserves the declared
