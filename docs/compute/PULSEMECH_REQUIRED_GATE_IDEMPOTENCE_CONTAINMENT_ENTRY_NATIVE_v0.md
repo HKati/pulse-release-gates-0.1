@@ -1536,3 +1536,75 @@ L/R/T acquisition and twelve operator pairs remain open under
 The receipt keeps `native_cleanup_verified=false`,
 `pid_namespace_teardown_verified=false`, `operator_application_count=0`,
 `b2_complete=false`, `metric_pass=null` and `authority_effect=none`.
+
+## 22. Preserved traced cleanup and offline replay
+
+[Run 52278846971, attempt 1](https://github.com/HKati/pulse-release-gates-0.1/actions/runs/52278846971)
+executed the [section 21 control](#21-traced-child-cleanup-control) on
+2026-12-28 UTC at [the source merged in #3148](https://github.com/HKati/pulse-release-gates-0.1/commit/18b224b0f635c9cf7956db45afea4834117c45ae).
+The [control job](https://github.com/HKati/pulse-release-gates-0.1/actions/runs/52278846971/job/161673782079)
+recorded 23 events on Ubuntu 24.04 image `20261129.29.1`, x86-64,
+Linux `7.0.0-1020-azure`, CPython 3.12.3 and glibc 2.39. A second
+process reproduced the recorder's receipt on that runner.
+
+### What the five waits established
+
+Observer 2161 retained handles for A (2162), B (2163) and C (2164).
+The parent reported the fork first at B's birth. The child's stop
+arrived first at C's birth. Both pairs matched the corresponding kernel
+event-message PID. The joint sample showed all three tasks stopped.
+
+| Event index | Wait consumed | Evidence after consumption |
+| --- | --- | --- |
+| 14 | C, tracer | C remained a zombie under B. The tracer had detached and C's pidfd was readable without hangup. |
+| 16 | C, adopting parent | The observer was C's parent before this wait. C's pidfd then showed hangup and retired PID fields. |
+| 17 | B, tracer | B remained a zombie under A with a readable pidfd and no tracer. |
+| 19 | A, direct parent | A's pidfd showed hangup and retired PID fields. |
+| 20 | B, adopting parent | The observer was B's parent before this wait. B's pidfd then showed hangup and retired PID fields. |
+
+C and B each retained their start ticks and pidfd identity across the
+change of parent. The first wait for each left an outstanding obligation
+to reap that task. All three final waits yielded `POLLIN | POLLHUP`,
+both PID fields at `-1` and `ECHILD` for the retained handle. Event 21
+recorded global `ECHILD` and event 22 showed restoration of the original
+subreaper bit to 0. The measured intervals were 5,395,886 ns for setup
+and 4,633,881 ns for cleanup.
+
+### Preserved inputs and verification
+
+- [Original ZIP](../../preservation/required_gate_idempotence_containment_entry_traced_cleanup_v0/run_52278846971_attempt_1/b2-traced-cleanup-52278846971-1.zip)
+  contains the original 4,757 bytes of artifact `18042769657`. The
+  service metadata and upload log agree on the archive digest below.
+- [GitHub record](../../preservation/required_gate_idempotence_containment_entry_traced_cleanup_v0/run_52278846971_attempt_1/github_record_v0.json)
+  contains a projection of the API responses and job log. The job logged
+  `run_sha256` as `5f7a002fa51d735c77aeca82615fc74a32853fa98474fa1897369796eaf90c73`
+  and `receipt_sha256` as `152165fc4942ed607b8c84daecf69812de1f52c85ef0e9d237a5d4dc9add187c`.
+- [Verification record](../../preservation/required_gate_idempotence_containment_entry_traced_cleanup_v0/run_52278846971_attempt_1/verification_record_v0.json)
+  binds all six members to the archive and reconstructed result. Its
+  SHA-256 is `2c3bd8749ee8e42dd67d7986fed929c092ee4ad6479f74a4c623bde2c11b4894`.
+
+Run the [offline checker](../../tools/check_required_gate_idempotence_containment_entry_traced_cleanup_result_v0.py)
+in a trusted Linux checkout with the ten unchanged section 21 source files.
+
+```bash
+python3 -I -S -B tools/check_required_gate_idempotence_containment_entry_traced_cleanup_result_v0.py \
+  --artifact-sha256 b50f3fa792687f4da46e317955f40b549116f9c7916c2b1cdfe264723d6e7e3b
+```
+
+The checker selects the compressed bytes before decoding any member.
+It validates the original ZIP order, the empty diagnostic and both
+copies of the run context. It derives the receipt from the events and
+checks the logged digest and all three receipt copies. It rechecks the
+inputs before emitting the exact verification record. All checks use
+recorded bytes. Replay needs no network and never operates on a live PID.
+
+### Remaining scope
+
+The observed order and five waits describe this particular staged tree.
+The [entry plan](PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_PLAN_v0.md#terminal-cleanup-and-incomplete-attempts)
+still requires identity-bound accounting during PID namespace teardown.
+Complete host qualification, the original L/R/T route and twelve
+operator pairs remain open under [issue #2879](https://github.com/HKati/pulse-release-gates-0.1/issues/2879).
+This control retains `native_cleanup_verified=false`,
+`pid_namespace_teardown_verified=false`, `operator_application_count=0`,
+`b2_complete=false`, `metric_pass=null` and `authority_effect=none`.
