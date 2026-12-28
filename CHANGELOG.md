@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Preserve the [RVE active diagnosis study](docs/experiments/PULSEMECH_RVE_ACTIVE_DIAGNOSIS_v2.md)
+  with its original archive and SHA-256 inventory. Record the condition
+  for nonblocking diagnosis, minimum exclusion costs and replay results
+  for the two-sheet model, SQLite and filesystem probes.
+
 - Quantify [decision loss under ambiguous observations](docs/experiments/PULSEMECH_RVE_DECISION_LOSS_v0.md).
   Derive sharp bounds on binary errors, missed permissions and abstentions.
   Compare two equally accurate rules and replay two same-process witness
