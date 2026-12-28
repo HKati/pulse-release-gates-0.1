@@ -1,0 +1,149 @@
+{
+  "all_operations": 28548,
+  "archive_sha256": "196b8e0fe72f64c2a36596161ac5039007da26d6363f332340d45faac51f09d4",
+  "authority_effect": "none",
+  "challenge": {
+    "Budapest_fall": {
+      "alphabet": 2,
+      "extension_errors": 0,
+      "minimal_sensors": [
+        [
+          "dst"
+        ],
+        [
+          "offset"
+        ]
+      ],
+      "mixed": 168,
+      "repaired_errors": 0,
+      "shared": 240,
+      "trials": 1440
+    },
+    "Budapest_spring": {
+      "alphabet": 1,
+      "extension_errors": 0,
+      "minimal_sensors": [
+        []
+      ],
+      "mixed": 0,
+      "repaired_errors": 0,
+      "shared": 0,
+      "trials": 1440
+    },
+    "Lord_Howe_fall": {
+      "alphabet": 2,
+      "extension_errors": 0,
+      "minimal_sensors": [
+        [
+          "dst"
+        ],
+        [
+          "offset"
+        ]
+      ],
+      "mixed": 101,
+      "repaired_errors": 0,
+      "shared": 120,
+      "trials": 1440
+    },
+    "Moscow_fall": {
+      "alphabet": 2,
+      "extension_errors": 168,
+      "minimal_sensors": [
+        [
+          "offset"
+        ]
+      ],
+      "mixed": 168,
+      "repaired_errors": 0,
+      "shared": 240,
+      "trials": 1440
+    },
+    "UTC_control": {
+      "alphabet": 1,
+      "extension_errors": 0,
+      "minimal_sensors": [
+        []
+      ],
+      "mixed": 0,
+      "repaired_errors": 0,
+      "shared": 0,
+      "trials": 1440
+    },
+    "pipe": {
+      "alphabet": 2,
+      "extension_errors": 12,
+      "minimal_sensors": [
+        [
+          "hup"
+        ],
+        [
+          "duplicate",
+          "original"
+        ]
+      ],
+      "mixed": 1,
+      "repaired_errors": 0,
+      "shared": 500,
+      "trials": 10812
+    },
+    "sql": {
+      "alphabet": 3,
+      "extension_errors": 4,
+      "minimal_sensors": [
+        [
+          "nocase",
+          "rtrim"
+        ]
+      ],
+      "mixed": 8,
+      "repaired_errors": 0,
+      "shared": 784,
+      "trials": 2352
+    }
+  },
+  "challenge_totals": {
+    "agree_on_shared": 1438,
+    "extended_scope": 9247,
+    "extension_errors": 184,
+    "mixed": 446,
+    "mixed_new": 445,
+    "new_readings": 7851,
+    "old_errors": 0,
+    "old_scope": 11117,
+    "readings": 7884,
+    "repaired_errors": 0,
+    "shared": 1884,
+    "trials": 20364,
+    "trials_new_readings": 19041,
+    "unavoidable_base_errors": 457
+  },
+  "forecast_sha256": "f7a39dd825c7af75c3b8e659c65b48a29a4c5dcbac5ad2d78ad1f411c5f2e6ed",
+  "freeze_sha256": "d90e06a3f0dea5f4803f41fdb0ca0accf7402310b795e3f828393558d7fc211a",
+  "metric_pass": null,
+  "observations_sha256": "149fc3fbc3d4fd869feea848482ddd235766c4cd367d22d10b07e779979a36d7",
+  "record_type": "rve_three_system_transfer_v0",
+  "result_sha256": "bb69f43e3f01509ba0f82b6bcfc50d3428ed988f6f88f1463e09e7ba4f45bd02",
+  "retrospective": {
+    "active_states": 167600,
+    "contexts": [
+      0,
+      1
+    ],
+    "cross": [
+      [
+        0,
+        3960
+      ],
+      [
+        3960,
+        0
+      ]
+    ],
+    "decoder_errors": 0,
+    "minimum_context_bits": 1,
+    "mixed_readings": 3960,
+    "readings": 18260,
+    "scope": "Retrospective bridge to #3151, excluded from held-out scoring"
+  }
+}
