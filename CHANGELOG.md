@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Add an [offline study of decision rules across contexts](docs/experiments/PULSEMECH_RVE_SCOPE_TRANSFER_v0.md).
+  Check all 3,200,000 labeled states and compare the results within and
+  across 76,520 active components. Verify the one-bit extension for B
+  availability and count false positives when the degree condition is
+  omitted. Include the reference output, SHA-256 inventory and tests.
+
 - Document [six cases from Link check #5291](docs/experiments/PULSEMECH_RVE_LINK_CHECK_5291_v0.md).
   Preserve the B2 archive and both Pages builds. Replay the two paired
   counterexamples and reconcile the 54 error locations offline. Record

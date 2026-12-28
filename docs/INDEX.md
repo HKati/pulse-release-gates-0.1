@@ -531,6 +531,12 @@ snapshot.
   shows how identical observations can leave a named operation's availability
   undecided. Its checker enumerates all 30 directed transitions and all 20
   ordered choices of distinct labels. Authority effect is `none`.
+- [When a decision rule transfers across contexts](experiments/PULSEMECH_RVE_SCOPE_TRANSFER_v0.md).
+  **Supporting research.** Given the first-sheet matrix, column A and its
+  availability, the A/B overlap determines B availability within each of
+  76,520 active components. Pooling them yields 3,960 ambiguous readings.
+  A different one-bit observation suffices across all 3,200,000 states.
+  Includes proofs, an offline checker and tests. Authority effect is `none`.
 - Extraparadoxon relations and time — research checkpoint:
   [PULSEMECH_EXTRAPARADOX_RELATIONS_AND_TIME_RESEARCH_STATUS_v0.md](PULSEMECH_EXTRAPARADOX_RELATIONS_AND_TIME_RESEARCH_STATUS_v0.md)
   **Reader / audit surface; supporting research note.** Preserves the declared
