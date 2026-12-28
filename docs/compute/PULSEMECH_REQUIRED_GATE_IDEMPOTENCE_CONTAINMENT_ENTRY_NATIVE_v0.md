@@ -1408,3 +1408,131 @@ qualification and twelve operator pairs remain open under
 [issue #2879](https://github.com/HKati/pulse-release-gates-0.1/issues/2879).
 The result retains `native_cleanup_verified=false`, `b2_complete=false`,
 `operator_application_count=0`, `metric_pass=null` and `authority_effect=none`.
+
+## 21. Traced child cleanup control
+
+The [preserved untraced control](#20-preserved-child-adoption-control-and-offline-replay)
+established two adoptions and three removals on its fixed tree. The new
+control tests what remains after a tracer consumes a termination status
+while the real parent is still stopped. A successful run must show the
+same task as a zombie, then as an adopted child, then as a removed task.
+
+The [recorder](../../tools/record_required_gate_idempotence_containment_entry_traced_cleanup_v0.py)
+creates only its own three test processes A, B and C. It accepts no PID,
+program, signal, command or trace option from the caller. It uses no
+external executable, namespace creation, memory writes, register changes
+or privilege elevation. The [checker](../../tools/check_required_gate_idempotence_containment_entry_traced_cleanup_v0.py)
+reconstructs the observations using data only. It never uses the recorded
+PIDs to operate on running processes.
+
+### Fixed stops and owned identities
+
+A dedicated, single-threaded observer verifies its credentials, SIGCHLD
+disposition and empty wait set, saves its child subreaper bit and arms
+the subreaper before creating A. A waits on a private socket. Its kernel
+sender credentials and live sample must identify the direct child.
+
+The observer seizes A with the entry plan's option mask `0x0010001f`,
+interrupts it and consumes its stop before releasing the barrier. A and
+then B each receive one zero-signal continuation to reach a fork. Both
+newborns inherit tracing. For each birth the observer joins the parent's
+fork event and kernel event-message PID to the newborn's stop, in either
+notification order. A and B remain at their respective fork events. C
+stays at its initial stop and receives no continuation. A joint sample
+must confirm all three stopped identities and their retained pidfds.
+
+This fixture uses two ordinary forks and two `PTRACE_CONT` operations.
+The original L/R/T route has its own syscall, namespace, guard and
+terminal exec-stop requirements. See the [entry plan](PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_PLAN_v0.md#terminal-cleanup-and-incomplete-attempts).
+
+### Staged termination and global waits
+
+The recorder sends SIGKILL only through retained pidfds after rechecking
+each held identity. Staging keeps the real parent alive long enough to
+make the intermediate zombie observable. A global non-consuming wait
+selects a pending task. The single consumer takes its exact offered
+status. Both the sender identity and the exit cause are checked.
+
+| Stage | Required observations before advancing |
+| --- | --- |
+| Signal C | Consume C's tracer status. C remains a zombie under B with no tracer. Its pidfd is readable without hangup. The observer has no parent wait for C yet. |
+| Signal B | Consume B's tracer status and reap adopted C in either order. B remains a zombie under A. The observer must be C's new parent before the final wait for C. |
+| Signal A | Reap direct child A and adopted B in either order. The observer must be B's new parent before the final wait for B. |
+| Drain | Each retained pidfd shows readability and hangup, retired PID fields and `ECHILD`. The global wait set must return `ECHILD` before the observer restores its original setting. |
+
+For this staged tree, a complete record contains **two tracer-only
+notifications and three final waits**. The check binds each one to its
+role, PID, start ticks, parent transition and pidfd identity. The two
+birth pairs and two cleanup pairs give 16 allowed delivery orders.
+A wait count alone cannot identify the five transitions. This count
+applies only to the fixture. The checker rejects an untraced section 19
+record, even when its three final waits and outer digests are consistent.
+
+### Reproduce the control
+
+Use a trusted Linux x86-64 checkout with CPython 3.11–3.14, glibc,
+procfs and the section 19 pidfd facilities. The host must allow the
+unprivileged observer to trace its own direct child and inherit tracing
+across the two forks. Run the recorder in a dedicated process. A denied
+operation leaves the attempt incomplete. Keep the existing host policy.
+
+The source selection binds the seven files used by section 19, the
+new workflow and both new tools against the baseline after #3147.
+The setup budget is 30 seconds. Cleanup has a separate five-second
+budget. These checks bound returning operations. The hosted job adds a
+five-minute outer limit.
+
+```bash
+set -euo pipefail
+umask 077
+out=$(mktemp -d)
+check=tools/check_required_gate_idempotence_containment_entry_traced_cleanup_v0.py
+record=tools/record_required_gate_idempotence_containment_entry_traced_cleanup_v0.py
+pin=689d8e3bbbea3a6aef64d4f6751f69234ce6588690a2bbb2e02e2822148ebf29
+test "$(python3 -I -S -B "$check" source)" = "$pin"
+args=(--packet-dir "$out/packet" --source-sha256 "$pin")
+python3 -I -S -B "$record" "${args[@]}" > "$out/record.json" 2> "$out/diagnostic.json"
+test ! -s "$out/diagnostic.json"
+receipt=$(sha256sum "$out/record.json" | cut -d ' ' -f1)
+printf 'receipt_sha256=%s\n' "$receipt"
+python3 -I -S -B "$check" verify "${args[@]}" --receipt-sha256 "$receipt" > "$out/verified.json"
+cmp "$out/record.json" "$out/verified.json"
+cmp "$out/record.json" "$out/packet/receipt.json"
+```
+
+The packet directory must be absent. Preserve the receipt digest
+separately. A failed attempt reports the first error, operation, event
+prefix, consumed waits, unjoined stops, cleanup errors and pending
+restoration or removal. A consumed newborn stop remains a cleanup
+obligation if its matching notification or event-message read fails.
+A diagnostic prefix, timeout or incomplete packet cannot establish success.
+
+### Manual GitHub control
+
+After merge, use [B2 traced cleanup control v0](../../.github/workflows/required_gate_idempotence_containment_entry_traced_cleanup_v0.yml)
+on `main` with a fresh owner dispatch. Only the first attempt is eligible.
+
+| Input | Value |
+| --- | --- |
+| `expected_source_commit` | Exact reviewed 40-character main commit containing this workflow |
+| `source_sha256` | `689d8e3bbbea3a6aef64d4f6751f69234ce6588690a2bbb2e02e2822148ebf29` |
+| `acknowledgement` | `CHECK_B2_TRACED_CLEANUP_ONLY` |
+
+The read-only workflow records and checks in separate processes on
+`ubuntu-24.04`. Preserve the original `b2-traced-cleanup-<run_id>-1` ZIP
+before its 30-day expiry. Check the run against GitHub and retain both
+`run_sha256` and `receipt_sha256` from the job log outside the ZIP.
+Hosted replay additionally requires `--run-sha256` with that logged run
+digest. The packet includes process and user identifiers, start ticks,
+host versions, pidfd identities and the selected run context.
+
+### Evidence boundary
+
+This is an owner-dispatched development control. Offline fixtures and
+regression tests cannot establish a successful hosted measurement.
+PID namespace teardown, complete same-host qualification, the original
+L/R/T acquisition and twelve operator pairs remain open under
+[issue #2879](https://github.com/HKati/pulse-release-gates-0.1/issues/2879).
+The receipt keeps `native_cleanup_verified=false`,
+`pid_namespace_teardown_verified=false`, `operator_application_count=0`,
+`b2_complete=false`, `metric_pass=null` and `authority_effect=none`.

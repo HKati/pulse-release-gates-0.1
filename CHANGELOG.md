@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Add a [traced child cleanup control for B2](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_NATIVE_v0.md#21-traced-child-cleanup-control).
+  Track two tracer notifications and three final waits on a fixed test
+  tree. Verify parent changes, retained pidfds and global drain offline.
+  Include a manual owner workflow with read-only repository access.
+
 - Preserve the [B2 child adoption control](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_NATIVE_v0.md#20-preserved-child-adoption-control-and-offline-replay)
   from run `52184150746/1`. Reconstruct both adoptions and all three
   removals from the original Actions ZIP. Check the recorded run and
