@@ -37110,3 +37110,600 @@ def test_q5_b2_subreaper_result_source_selection(monkeypatch, when):
         monkeypatch.setattr(c, "contents", lambda *_: pytest.fail("unselected source"))
     with pytest.raises(ValueError, match="subreaper_source"):
         c.verify(c.DIRECTORY, c.ARTIFACT_SHA256)
+
+
+# Q5 B2 traced cleanup. All process and wait observations below are authored data.
+def _b2_trace_checker():
+    name = "check_required_gate_idempotence_containment_entry_traced_cleanup_v0"
+    return module(name, f"tools/{name}.py")
+
+
+def _b2_trace_env(c, pin):
+    return dict(_b2_sub_env(c, pin), PULSE_ACKNOWLEDGEMENT="CHECK_B2_TRACED_CLEANUP_ONLY")
+
+
+@pytest.mark.parametrize("fault", ["exact", "renamed", "permission", "trigger", "source", "symlink", "newline"])
+def test_q5_b2_traced_cleanup_workflow(tmp_path, fault):
+    import yaml
+    c = _b2_trace_checker()
+    path = tmp_path / c.WORKFLOW
+    path.parent.mkdir(parents=True)
+    raw = (ROOT / c.WORKFLOW).read_bytes()
+    if fault == "renamed":
+        path = path.with_name("copy.yml")
+    if fault == "symlink":
+        path.symlink_to(ROOT / c.WORKFLOW)
+    else:
+        path.write_bytes({"permission": raw.replace(b"contents: read", b"contents: write"),
+                          "trigger": raw.replace(b"workflow_dispatch:", b"push:"),
+                          "source": raw.replace(b" -I -S -B", b" -I -B"),
+                          "newline": raw + b"\n"}.get(fault, raw))
+    item = hosted_exec_stop_classifier().classify_workflow(path, repo_root=tmp_path)
+    if fault != "exact":
+        assert item["primary_role"] == "unclassified workflow" and item["authority_impacting"] == "conditional"
+        return
+    assert digest(raw) == c.PINS[c.WORKFLOW]
+    assert item["carrier_class"] == "audit_preservation" and item["authority_impacting"] == "no"
+    assert not any(item[key] for key in ("required_gate_participation", "attestation_participation",
+                                         "release_path_participation"))
+    spec = yaml.load(raw, Loader=yaml.BaseLoader)
+    assert set(spec["on"]) == {"workflow_dispatch"} and spec["permissions"] == {"contents": "read"}
+    inputs = spec["on"]["workflow_dispatch"]["inputs"]
+    assert set(inputs) == {"expected_source_commit", "source_sha256", "acknowledgement"}
+    assert all(v["required"] == "true" and v["type"] == "string" for v in inputs.values())
+    job, = spec["jobs"].values()
+    assert job["runs-on"] == "ubuntu-24.04" and job["timeout-minutes"] == "5"
+    guard, checkout, measure, upload = job["steps"]
+    assert 'test "$GITHUB_RUN_ATTEMPT" = 1' in guard["run"]
+    assert 'test "$PULSE_ACKNOWLEDGEMENT" = CHECK_B2_TRACED_CLEANUP_ONLY' in guard["run"]
+    assert checkout["with"]["persist-credentials"] == "false"
+    assert upload["with"]["overwrite"] == "false" and upload["with"]["retention-days"] == "30"
+    assert 'cmp "$out/record.json" "$out/verified.json"' in measure["run"]
+    assert 'test ! -s "$out/diagnostic.json"' in measure["run"]
+
+
+@pytest.mark.parametrize("field,bad", [
+    ("GITHUB_RUN_ID", "0"), ("GITHUB_RUN_NUMBER", "01"), ("GITHUB_RUN_ATTEMPT", "2"),
+    ("GITHUB_WORKFLOW_SHA", "b"*40), ("GITHUB_SHA", "A"*40), ("GITHUB_REF", "refs/heads/other"),
+    ("GITHUB_ACTOR", "other"), ("GITHUB_TRIGGERING_ACTOR", "other"), ("GITHUB_REPOSITORY", "copy"),
+    ("GITHUB_REPOSITORY_ID", "0"), ("GITHUB_WORKFLOW_REF", "other"), ("GITHUB_EVENT_NAME", "push"),
+    ("PULSE_ACKNOWLEDGEMENT", "CHECK_B2_SUBREAPER_ONLY"), ("PULSE_SOURCE_COMMIT", "abc"),
+    ("PULSE_SOURCE_SHA256", "0"*64), ("ImageOS", "other"), ("ImageVersion", "bad\n"),
+    ("RUNNER_OS", "other"), ("RUNNER_ARCH", "ARM64"),
+])
+def test_q5_b2_traced_cleanup_context(field, bad):
+    c = _b2_trace_checker()
+    pin = "f"*64
+    env = _b2_trace_env(c, pin)
+    assert c.context(dict(env, OTHER="omit"), pin) == env
+    with pytest.raises(ValueError):
+        c.context(dict(env, **{field: bad}), pin)
+
+
+def _b2_traced_doc(pin, order=0, original=0):
+    before = dict(pid=400, ppid=7, start_ticks=490, uid=1001, gid=1010, subreaper=original,
+                  sigchld_flags=0, sigchld_handler=0, threads=1, wait_errno=10)
+    armed = dict(before, subreaper=1)
+    events = []
+
+    def add(kind, value):
+        n = len(events)
+        events.append(dict(seq=n, ns=(500+n)*10_000_000, kind=kind, value=copy.deepcopy(value)))
+
+    held = {}
+    for role, pid, tick in (("A", 401, 502), ("B", 402, 508), ("C", 403, 510)):
+        fd = dict(device=5, inode=pid+9000, pid=pid, ns_pid=pid)
+        held[role] = dict(pid=pid, ppid=pid-1, start_ticks=tick, state="t", tracer=400, pidfd=fd, poll=0)
+    add("before", before)
+    add("armed", armed)
+    add("ready_A", dict(sender=[401, 1001, 1010], sample=dict(held["A"], state="S", tracer=0)))
+    add("seize", dict(pid=401, options=0x10001f, result=0))
+    add("interrupt", dict(pid=401, result=0))
+    add("stop_A", dict(pid=401, status=0x80057f, sample=held["A"]))
+    add("release", 401)
+    for parent, child, flag in (("A", "B", 1), ("B", "C", 2)):
+        pid, newborn = held[parent]["pid"], held[child]["pid"]
+        add("resume_" + parent, dict(pid=pid, signal=0, result=0))
+        pair = [[pid, 0x1057f], [newborn, 0x80057f]]
+        add("birth_" + child, dict(waits=pair[::-1] if order & flag else pair, child=newborn,
+                                  parent=held[parent], newborn=held[child]))
+    add("joint", held)
+    add("cleanup", ["C", "B", "A"])
+
+    def request(role):
+        sample = held[role]
+        add("signal_" + role, dict(pid=sample["pid"], pidfd=sample["pidfd"], signal=9, result=0))
+
+    def observe(role, traced):
+        task = held[role]
+        offer = dict(pid=task["pid"], uid=1001, signo=17, code=2, status=9)
+        zombie = dict(task, state="Z", tracer=0, poll=1)
+        prior = None
+        if traced:
+            after = dict(zombie, peek={"errno": 10})
+        else:
+            if role != "A":
+                prior = dict(zombie, ppid=400, peek=offer)
+            after = dict(pidfd=dict(task["pidfd"], pid=-1, ns_pid=-1), poll=17, peek={"errno": 10})
+        add("wait", dict(offered=offer, waited_pid=task["pid"], status=9, prior=prior, after=after))
+
+    request("C")
+    observe("C", True)
+    for parent, adopted, flag in (("B", "C", 4), ("A", "B", 8)):
+        request(parent)
+        if order & flag:
+            observe(adopted, False)
+        observe(parent, parent == "B")
+        if not order & flag:
+            observe(adopted, False)
+    add("drained", armed)
+    add("restored", before)
+    host = dict(kernel="6.12.0-test", glibc="2.41", python="3.11.16", machine="x86_64", ticks_per_second=100)
+    return dict(profile=_b2_trace_checker().PROFILE, source_sha256=pin, host=host, events=events, run=None)
+
+
+@pytest.mark.parametrize("order", range(16))
+@pytest.mark.parametrize("original", [0, 1])
+def test_q5_b2_traced_cleanup_data_only(order, original, monkeypatch, tmp_path, capsys):
+    import signal
+    c = _b2_trace_checker()
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("live operation in data-only check")
+
+    for name in ("fork", "kill", "waitid", "waitpid", "wait4", "pidfd_open"):
+        monkeypatch.setattr(os, name, forbidden, raising=False)
+    monkeypatch.setattr(signal, "pidfd_send_signal", forbidden, raising=False)
+    monkeypatch.setattr(subprocess, "Popen", forbidden)
+    assert c.main(["source"]) == 0
+    pin = capsys.readouterr().out.strip()
+    files = {path: bound((ROOT / path).read_bytes()) for path in (*c.PINS, *c.TOOLS)}
+    assert len(files) == 10 and all(files[k]["sha256"] == v for k, v in c.PINS.items())
+    assert pin == digest(encoded(dict(profile=c.PROFILE, baseline=c.BASE, files=files)))
+    raw = encoded(_b2_traced_doc(pin, order, original))
+    receipt = c.derive(raw, pin)
+    result = json.loads(receipt)
+    assert result["authored_control_complete"] is True and result["original_subreaper"] == original
+    assert (result["event_count"], result["terminal_wait_count"]) == (23, 5)
+    assert result["tracer_notifications"] == result["adoptions"] == ["C", "B"]
+    assert result["reaped"] == (["C", "B", "A"] if order & 8 else ["C", "A", "B"])
+    assert result["events"] == bound(raw)
+    assert (result["setup_ns"], result["cleanup_ns"]) == (120000000, 100000000)
+    boundary = result["boundary"]
+    for field in ("execution_authorized", "native_execution_observed", "native_cleanup_verified",
+                  "continuous_observation_established", "b2_complete", "step5c_complete", "release_authorized",
+                  "pid_namespace_teardown_verified", "original_acquisition_authorized",
+                  "traced_subject_qualification_complete", "runner_image_authenticated"):
+        assert boundary[field] is False
+    assert boundary["operator_application_count"] == 0 and boundary["authority_effect"] == "none"
+    (tmp_path / "events.json").write_bytes(raw)
+    (tmp_path / "receipt.json").write_bytes(receipt)
+    assert c.main(["verify", "--packet-dir", str(tmp_path), "--source-sha256", pin,
+                   "--receipt-sha256", digest(receipt)]) == 0
+    stdout, stderr = capsys.readouterr()
+    assert stdout.encode() == receipt and not stderr
+
+
+@pytest.mark.parametrize("fault", ["exact", "omit_pin", "omit_context", "previous_ack", "previous_workflow",
+                                   "wrong_id", "extra", "wrong_workflow_sha"])
+def test_q5_b2_traced_cleanup_hosted_binding(fault, monkeypatch, tmp_path, capsys):
+    c = _b2_trace_checker()
+    pin = c.source()
+    run = _b2_trace_env(c, pin)
+    for k, v in run.items():
+        monkeypatch.setenv(k, v)
+    assert c.main(["context"]) == 0
+    assert capsys.readouterr().out.encode() == encoded(run)
+    doc = dict(_b2_traced_doc(pin), run=run)
+    run_pin = digest(encoded(run))
+    receipt = json.loads(c.derive(encoded(doc), pin, run_pin))
+    if fault == "omit_context":
+        doc["run"] = None
+    elif fault == "omit_pin":
+        run_pin = None
+    elif fault == "wrong_id":
+        run["GITHUB_RUN_ID"] = "439"
+    elif fault != "exact":
+        previous = _b2_sub_env(_b2_sub_checker(), pin)
+        run.update({"previous_ack": {"PULSE_ACKNOWLEDGEMENT": previous["PULSE_ACKNOWLEDGEMENT"]},
+                    "previous_workflow": {"GITHUB_WORKFLOW_REF": previous["GITHUB_WORKFLOW_REF"]},
+                    "extra": {"other": "unexpected"}, "wrong_workflow_sha": {"GITHUB_WORKFLOW_SHA": "c"*40}}[fault])
+        run_pin = digest(encoded(run))
+    raw = encoded(doc)
+    receipt.update(events=bound(raw), run_sha256=run_pin)
+    (tmp_path / "events.json").write_bytes(raw)
+    (tmp_path / "receipt.json").write_bytes(encoded(receipt))
+    args = (tmp_path, pin, digest(encoded(receipt)), run_pin)
+    if fault == "exact":
+        assert c.verify(*args) == encoded(receipt)
+    else:
+        with pytest.raises(ValueError):
+            c.verify(*args)
+
+
+@pytest.mark.parametrize("index,path,replacement", [
+    (0, "ppid", 400), (0, "uid", 0), (0, "threads", True), (0, "sigchld_flags", 2),
+    (0, "wait_errno", 0), (1, "subreaper", 0), (2, "sender", [400, 1001, 1010]),
+    (2, "sample.start_ticks", 499), (2, "sample.tracer", 400), (3, "options", 0x10005f),
+    (3, "result", False), (4, "pid", 402), (5, "status", 0x1057f), (5, "sample.state", "S"),
+    (5, "sample.tracer", 399), (6, "", 402), (7, "signal", 9), (8, "waits", [[401, 0x1057f]]),
+    (8, "waits", [[401, 0x1057f], [403, 0x80057f]]), (8, "child", 401), (8, "parent.start_ticks", 500),
+    (8, "newborn.ppid", 400), (8, "newborn.pidfd.inode", 9401), (9, "pid", 403),
+    (10, "newborn.start_ticks", 511), (10, "newborn.pidfd.ns_pid", 401), (10, "newborn.tracer", 0),
+    (11, "A.pidfd.inode", 9403), (11, "B.state", "Z"), (11, "C.poll", 1),
+    (12, "", ["A", "B", "C"]), (13, "pid", 402), (13, "pidfd.inode", 9401), (13, "signal", 15),
+    (14, "offered.code", 1), (14, "offered.uid", 0), (14, "waited_pid", 402), (14, "status", 0),
+    (14, "after.poll", 17), (14, "after.peek.errno", 0), (14, "after.ppid", 400),
+    (14, "after.tracer", 400), (14, "after.state", "t"), (15, "result", -1),
+    (16, "after.pidfd.pid", -1), (16, "after.start_ticks", 507), (17, "prior", None),
+    (17, "prior.ppid", 402), (17, "prior.tracer", 400), (17, "prior.pidfd.inode", 9402),
+    (17, "prior.peek.status", 15), (17, "prior.start_ticks", 509), (17, "after.poll", 1),
+    (17, "after.pidfd.ns_pid", 403), (18, "pidfd.pid", 402), (19, "after.peek", None),
+    (20, "after.pidfd.inode", 9403), (21, "wait_errno", 0), (22, "subreaper", 1),
+])
+def test_q5_b2_traced_cleanup_reject_event_change(index, path, replacement):
+    c = _b2_trace_checker()
+    doc = json.loads(encoded(_b2_traced_doc("a"*64)))
+    row = doc["events"][index]
+    keys = ["value", *path.split(".")] if path else ["value"]
+    for key in keys[:-1]:
+        row = row[key]
+    assert encoded(row[keys[-1]]) != encoded(replacement)
+    row[keys[-1]] = replacement
+    with pytest.raises(ValueError):
+        c.derive(encoded(doc), "a"*64)
+
+
+@pytest.mark.parametrize("fault", ["three_waits", "duplicate", "restart", "role", "early_drain", "fake_hup",
+                                   "missing", "extra", "seq", "clock", "setup", "cleanup", "field", "host",
+                                   "profile", "selection", "boundary", "claim", "order", "untraced"])
+def test_q5_b2_traced_cleanup_rehashed_replacement(tmp_path, fault):
+    c = _b2_trace_checker()
+    pin = c.source()
+    doc = _b2_traced_doc(pin)
+    receipt = json.loads(c.derive(encoded(doc), pin))
+    rows = doc["events"]
+    if fault == "three_waits":
+        for i in (20, 17):
+            rows.pop(i)
+        for i, row in enumerate(rows):
+            row["seq"] = i
+        receipt.update(event_count=len(rows), terminal_wait_count=3, adoptions=[])
+    elif fault == "duplicate":
+        rows[20]["value"] = rows[19]["value"]
+        receipt["reaped"][-1] = "A"
+    elif fault == "restart":
+        rows[13].update(kind="resume_C", value=dict(pid=403, signal=0, result=0))
+    elif fault == "role":
+        rows[18]["value"], rows[15]["value"] = rows[15]["value"], rows[18]["value"]
+    elif fault == "early_drain":
+        rows[20].update(kind="drained", value=rows[21]["value"])
+    elif fault == "fake_hup":
+        rows[14]["value"] = dict(rows[17]["value"], prior=None)
+    elif fault == "missing":
+        rows.pop(14)
+    elif fault == "extra":
+        rows.append(rows[-1])
+    elif fault == "seq":
+        rows[1]["seq"] = True
+    elif fault == "clock":
+        rows[14]["ns"] = rows[13]["ns"]
+    elif fault in ("setup", "cleanup"):
+        boundary = 12 if fault == "setup" else 22
+        rows[boundary]["ns"] = rows[0 if fault == "setup" else 12]["ns"] + (30 if fault == "setup" else 5)*10**9
+        if fault == "setup":
+            for i, row in enumerate(rows[13:], 1):
+                row["ns"] = rows[12]["ns"] + i*10_000_000
+        receipt["setup_ns"] = rows[12]["ns"] - rows[0]["ns"]
+        receipt["cleanup_ns"] = rows[-1]["ns"] - rows[12]["ns"]
+    elif fault == "field":
+        rows[11]["value"]["command"] = []
+    elif fault == "host":
+        doc["host"]["ticks_per_second"] = 1000
+    elif fault == "profile":
+        doc["profile"] = receipt["profile"] = "native"
+    elif fault == "selection":
+        doc["source_sha256"] = receipt["source_sha256"] = "c"*64
+    elif fault == "boundary":
+        receipt["boundary"]["native_cleanup_verified"] = True
+    elif fault == "claim":
+        receipt["terminal_wait_count"] = 3
+    elif fault == "order":
+        receipt["reaped"].reverse()
+    else:
+        assert fault == "untraced"
+        doc["events"] = _b2_sub_document(pin)["events"]
+    raw = encoded(doc)
+    receipt["events"] = bound(raw)
+    (tmp_path / "events.json").write_bytes(raw)
+    (tmp_path / "receipt.json").write_bytes(encoded(receipt))
+    with pytest.raises(ValueError):
+        c.verify(tmp_path, pin, digest(encoded(receipt)))
+
+
+@pytest.mark.parametrize("fault", ["absent", "extra", "link", "hardlink", "duplicated", "oversize", "float",
+                                   "trailing", "spacing", "source", "drift", "external"])
+def test_q5_b2_traced_cleanup_packet(tmp_path, monkeypatch, capsys, fault):
+    c = _b2_trace_checker()
+    pin = c.source()
+    raw = encoded(_b2_traced_doc(pin))
+    receipt = c.derive(raw, pin)
+    if fault in ("duplicated", "oversize", "float", "trailing", "spacing"):
+        bad = {"duplicated": b'{"events":[],' + raw[1:], "float": raw.replace(b'"seq":0', b'"seq":0.0', 1),
+               "oversize": raw + b" "*32768, "trailing": raw+b"{}", "spacing": raw+b"\n"}[fault]
+        with pytest.raises(ValueError):
+            c.derive(bad, pin)
+        return
+    packet = tmp_path / "packet"
+    packet.mkdir()
+    member = packet / "events.json"
+    member.write_bytes(raw)
+    (packet / "receipt.json").write_bytes(receipt)
+    if fault == "source":
+        pin = "f"*64
+    elif fault == "drift":
+        answers = iter([pin, "f"*64])
+        monkeypatch.setattr(c, "source", lambda: next(answers))
+    elif fault == "absent":
+        member.unlink()
+    elif fault == "extra":
+        (packet / "extra").write_bytes(b"")
+    elif fault in ("link", "hardlink"):
+        outside = member.rename(tmp_path / "outside")
+        (member.symlink_to if fault == "link" else member.hardlink_to)(outside)
+    assert c.main(["verify", "--packet-dir", str(packet), "--source-sha256", pin,
+                   "--receipt-sha256", "0"*64 if fault == "external" else digest(receipt)]) == 2
+    stdout, stderr = capsys.readouterr()
+    assert not stdout and stderr
+
+
+def _b2_trace_recorder():
+    name = "record_required_gate_idempotence_containment_entry_traced_cleanup_v0"
+    return module(name, f"tools/{name}.py")
+
+
+@pytest.mark.parametrize("order", range(16))
+def test_q5_b2_traced_cleanup_scripted_recorder(monkeypatch, tmp_path, order):
+    # Drive the actual recorder state machine. Only the OS-facing operations
+    # are scripted. No fork, ptrace, signal or access to a real PID occurs.
+    r = _b2_trace_recorder()
+    c = r.check
+    pin = c.source()
+    doc = _b2_traced_doc(pin, order, original=order % 2)
+    v = [row["value"] for row in doc["events"]]
+    endpoints = iter([v[0], v[1], v[21], v[22]])
+    stops = iter([[401, c.STOP], *v[8]["waits"], *v[10]["waits"]])
+    actions, signals, settings, consumed = [], [], [], []
+    closed = []
+    pending = [v[i] for i in (14, 16, 17, 19, 20)]
+    held = v[11]
+
+    class Channel:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            pass
+
+        def close(self):
+            pass
+
+        def setsockopt(self, *args):
+            pass
+
+        def setblocking(self, flag):
+            assert flag is False
+
+    def trace(op, pid, address, data):
+        assert address == 0
+        if op == r.GETEVENTMSG:
+            data._obj.value = pid+1
+        else:
+            assert data == (c.OPTIONS if op == r.SEIZE else 0)
+        actions.append((op, pid))
+        return 0
+
+    def wait(pid, flags):
+        assert flags == os.WNOHANG | 0x40000000
+        if pid == -1:
+            return next(stops)
+        row = pending.pop(0)
+        assert pid == row["offered"]["pid"]
+        consumed.append(pid)
+        return pid, row["status"]
+
+    def sample(pid, fd, *, zombie=False):
+        assert fd == pid+100
+        if not zombie:
+            if not actions:
+                return v[2]["sample"]
+            return held["ABC"[pid-401]]
+        if consumed.count(pid) == 1 and pid == consumed[-1] and pid-1 not in signals:
+            return dict(held["ABC"[pid-401]], tracer=0, state="Z", poll=1, peek={"errno": 10})
+        assert pending[0]["waited_pid"] == pid
+        return pending[0]["prior"]
+
+    def send(fd, sig):
+        assert sig == 9
+        signals.append(fd-100)
+
+    def removed(fd):
+        pid = fd-100
+        assert consumed.count(pid) == (1 if pid == 401 else 2)
+        return dict(pidfd=dict(held["ABC"[pid-401]]["pidfd"], pid=-1, ns_pid=-1),
+                    poll=17, peek={"errno": 10})
+
+    def peek(kind, number):
+        assert kind == os.P_ALL and number == 0
+        return pending[0]["offered"] if pending else {"errno": 10}
+
+    monkeypatch.setattr(r, "os", SimpleNamespace(getpid=lambda: 400, getuid=lambda: 1001, environ={},
+        WNOHANG=os.WNOHANG, P_ALL=os.P_ALL, WIFSTOPPED=os.WIFSTOPPED, waitpid=wait,
+        pidfd_open=lambda pid: pid+100, close=closed.append))
+    monkeypatch.setattr(r.socket, "socketpair", lambda *_: (Channel(), Channel()))
+    monkeypatch.setattr(r, "signal", SimpleNamespace(SIGKILL=9, pidfd_send_signal=send))
+    monkeypatch.setattr(r, "start", lambda *_: 401)
+    monkeypatch.setattr(r, "sample", sample)
+    monkeypatch.setattr(r, "removal", removed)
+    monkeypatch.setattr(r.R, "LIBC", SimpleNamespace(ptrace=trace))
+    monkeypatch.setattr(r.R, "host", lambda: doc["host"])
+    monkeypatch.setattr(r.R, "endpoint", lambda: next(endpoints))
+    monkeypatch.setattr(r.R, "set_subreaper", settings.append)
+    monkeypatch.setattr(r.R, "receive", lambda *_: (b"ready", [401, 1001, 1010]))
+    monkeypatch.setattr(r.R, "release", lambda _c, token, _d: actions.append(token))
+    monkeypatch.setattr(r.R, "peek", peek)
+    attempt = r.Attempt()
+    monkeypatch.setattr(r.R, "now", lambda: (500+len(attempt.events))*10_000_000)
+    out = tmp_path / "packet"
+    receipt = r.record(out, pin, attempt)
+    assert (out / "events.json").read_bytes() == encoded(doc)
+    assert c.verify(out, pin, digest(receipt)) == receipt
+    assert actions == [(r.SEIZE, 401), (r.INTERRUPT, 401), b"spawn", (r.CONT, 401),
+                       (r.GETEVENTMSG, 401), (r.CONT, 402), (r.GETEVENTMSG, 402)]
+    assert signals == [403, 402, 401] and closed == [503, 502, 501]
+    assert not pending and not attempt.started and not attempt.changed
+    assert not attempt.unjoined and not attempt.cleanup_errors and settings == [1, order % 2]
+
+
+@pytest.mark.parametrize("fault", ["child_first", "event_pid", "lost_identity", "late_stop", "timeout"])
+def test_q5_b2_traced_cleanup_partial_birth(monkeypatch, fault):
+    r = _b2_trace_recorder()
+    attempt = r.Attempt()
+    attempt.owner, attempt.original, attempt.deadline = 400, 0, 100
+    attempt.changed = attempt.started = True
+    attempt.handles[401] = 501
+    attempt.tasks["A"] = dict(pid=401)
+    calls = []
+    queue = [[402, r.check.STOP], [401, r.check.FORK]]
+    if fault == "late_stop":
+        queue.reverse()
+    if fault != "event_pid":
+        queue.insert(1, InterruptedError())
+    queue.extend([[402, 9], [402, 9], [401, 9]])
+
+    def wait(pid, flags):
+        assert pid == -1
+        if not queue:
+            raise ChildProcessError(errno.ECHILD, "empty")
+        result = queue.pop(0)
+        if isinstance(result, BaseException):
+            raise result
+        return result
+
+    def trace(op, pid):
+        if op == r.GETEVENTMSG:
+            raise InterruptedError()
+        assert op == r.CONT and pid == 401
+        return 0
+
+    def send(fd, sig):
+        calls.append((fd, sig))
+
+    monkeypatch.setattr(r, "os", SimpleNamespace(waitpid=wait, WNOHANG=os.WNOHANG, P_ALL=os.P_ALL,
+        WIFSTOPPED=os.WIFSTOPPED, pidfd_open=lambda pid: pid+100, close=lambda fd: None))
+    monkeypatch.setattr(r, "signal", SimpleNamespace(SIGKILL=9, pidfd_send_signal=send))
+    monkeypatch.setattr(r.R, "now", lambda: 10)
+    monkeypatch.setattr(r.R, "peek", lambda *_: {"errno": 10})
+    monkeypatch.setattr(r.R, "set_subreaper", lambda value: calls.append(value))
+    monkeypatch.setattr(r, "fields", lambda _: dict(ppid=401, state="t",
+                                                     tracer=399 if fault == "lost_identity" else 400))
+    monkeypatch.setattr(r, "removal", lambda _: dict(poll=17, pidfd=dict(pid=-1, ns_pid=-1), peek={"errno": 10}))
+    monkeypatch.setattr(attempt, "trace", trace)
+    attempt.events = [None]*7
+    with pytest.raises(InterruptedError):
+        attempt.birth("A", "B")
+    assert attempt.unjoined == (set() if fault == "late_stop" else {402})
+    if fault == "timeout":
+        attempt.cleanup_deadline = 10
+    if fault in ("lost_identity", "timeout"):
+        with pytest.raises(ValueError):
+            attempt.abort()
+        assert attempt.started and attempt.changed and 0 not in calls
+        if fault == "lost_identity":
+            assert (502, 9) not in calls and attempt.unjoined == {402}
+    else:
+        attempt.abort()
+        assert not attempt.started and not attempt.changed and not attempt.unjoined
+        assert calls == ([(501, 9), (502, 9), 0] if fault == "late_stop" else [(502, 9), (501, 9), 0])
+    attempt.descriptors.close()
+
+
+@pytest.mark.parametrize("failure", ["first", "drain", "close"])
+def test_q5_b2_traced_cleanup_no_promotion(tmp_path, monkeypatch, capsys, failure):
+    r = _b2_trace_recorder()
+
+    def rejected(directory, pin, attempt, run_pin):
+        attempt.step = "seize"
+        attempt.terminal_waits.append([401, 9])
+        attempt.changed = True
+        if failure == "close":
+            attempt.descriptors.callback(r.need, False, "close")
+        raise PermissionError(errno.EPERM, "restricted")
+
+    def abort(self):
+        r.need(failure != "drain", "drain")
+        self.changed = False
+
+    monkeypatch.setattr(r, "record", rejected)
+    monkeypatch.setattr(r.Attempt, "abort", abort)
+    directory = tmp_path / "packet"
+    assert r.main(["--source-sha256", "a"*64, "--packet-dir", str(directory)]) == 2
+    stdout, stderr = capsys.readouterr()
+    assert not stdout and not directory.exists()
+    diag = json.loads(stderr)
+    assert diag["first_failure"] == "os_errno_1" and diag["operation"] == "seize"
+    assert diag["terminal_waits"] == [[401, 9]] and diag["authored_control_complete"] is False
+    assert diag["cleanup_failures"] == ([] if failure == "first" else ["native_entry_traced_cleanup_"+failure])
+    assert diag["restoration_pending"] == (failure == "drain")
+
+
+@pytest.mark.parametrize("fault", ["pin", "output", "hosted", "run_pin"])
+def test_q5_b2_traced_cleanup_reject_before_start(tmp_path, monkeypatch, fault):
+    r = _b2_trace_recorder()
+    monkeypatch.setattr(r.Attempt, "run", lambda *_: pytest.fail("unselected live attempt"))
+    directory = tmp_path / "packet"
+    pin = r.check.source()
+    if fault == "output":
+        directory.mkdir()
+    monkeypatch.setenv("GITHUB_ACTIONS", "true" if fault in ("hosted", "run_pin") else "false")
+    if fault == "run_pin":
+        for key, value in _b2_trace_env(r.check, pin).items():
+            monkeypatch.setenv(key, value)
+    with pytest.raises(ValueError):
+        r.record(directory, "0"*64 if fault == "pin" else pin, r.Attempt(), "0"*64 if fault == "run_pin" else None)
+    assert directory.exists() == (fault == "output")
+
+
+@pytest.mark.parametrize("role,operation,size", [
+    ("A", "other", 1), ("B", "SEIZE", 2), ("A", "INTERRUPT", 2), ("B", "CONT", 1),
+    ("A", "CONT", 2), ("C", "CONT", 3), ("C", "GETEVENTMSG", 3), ("A", "CONT", 3),
+])
+def test_q5_b2_traced_cleanup_fixed_scope(monkeypatch, role, operation, size):
+    r = _b2_trace_recorder()
+    attempt = r.Attempt()
+    attempt.deadline = 100
+    attempt.tasks = _b2_traced_doc("a"*64)["events"][11]["value"]
+    attempt.handles = {pid: pid+100 for pid in range(401, 401+size)}
+    monkeypatch.setattr(r.R, "now", lambda: 10)
+    monkeypatch.setattr(r.R, "LIBC", SimpleNamespace(ptrace=lambda *_: pytest.fail("unexpected control")))
+    with pytest.raises(ValueError):
+        attempt.trace(getattr(r, operation, -1), attempt.tasks[role]["pid"])
+
+
+@pytest.mark.parametrize("fault", ["start_ticks", "pidfd", "tracer", "ppid", "state"])
+def test_q5_b2_traced_cleanup_changed_before_signal(monkeypatch, fault):
+    r = _b2_trace_recorder()
+    attempt = r.Attempt()
+    attempt.deadline = 100
+    attempt.tasks = _b2_traced_doc("a"*64)["events"][11]["value"]
+    attempt.events = [None]*12
+    attempt.handles = {403: 503}
+    changed = copy.deepcopy(attempt.tasks["C"])
+    changed[fault] = None
+    monkeypatch.setattr(r, "sample", lambda *_: changed)
+    monkeypatch.setattr(r.R, "now", lambda: 10)
+    monkeypatch.setattr(r, "signal", SimpleNamespace(SIGKILL=9,
+        pidfd_send_signal=lambda *_: pytest.fail("changed task")))
+    with pytest.raises(ValueError, match="pre_signal"):
+        attempt.retire()
+    assert not attempt.sent

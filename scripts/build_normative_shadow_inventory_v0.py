@@ -89,6 +89,31 @@ def classify_workflow(path: Path, *, repo_root: Path) -> dict[str, Any]:
     name_l = name.lower()
     identity_l = f"{rel_l}\n{file_l}\n{stem_l}\n{name_l}"
 
+    if (rel == ".github/workflows/required_gate_idempotence_containment_entry_traced_cleanup_v0.yml"
+            or name == "B2 traced cleanup control v0"
+            or file_l == "required_gate_idempotence_containment_entry_traced_cleanup_v0.yml"):
+        expected_sha256 = "3a81a6aa6b9d2e4d718594296df2e711d9ca9a544e3d6b89bd82094bb3bf9775"
+        if (rel != ".github/workflows/required_gate_idempotence_containment_entry_traced_cleanup_v0.yml"
+                or name != "B2 traced cleanup control v0" or path.is_symlink() or not path.is_file()
+                or hashlib.sha256(path.read_bytes()).hexdigest() != expected_sha256):
+            return entry(
+                name=name, path=rel, surface_type="workflow",
+                primary_role="unclassified workflow", carrier_class="advisory",
+                authority_impacting="conditional",
+                authority_boundary="Changed B2 traced cleanup control requires exact source review",
+            )
+        return entry(
+            name=name, path=rel, surface_type="workflow",
+            primary_role="authored B2 traced cleanup and final removal control",
+            carrier_class="audit_preservation", authority_impacting="no",
+            authority_boundary="Owner-selected tracing and cleanup of three fixed test processes only.",
+            reads_artifacts=["reviewed source selection and exact main dispatch context"],
+            writes_artifacts=["traced cleanup observations and offline replay receipt"],
+            publishes_artifacts=["bounded control evidence or failure prefix for 30 days"],
+            required_gate_participation=False, attestation_participation=False, release_path_participation=False,
+            notes="No original acquisition, host qualification, policy activation or release authority.",
+        )
+
     if (rel == ".github/workflows/required_gate_idempotence_containment_entry_subreaper_v0.yml"
             or name == "B2 child adoption control v0"
             or file_l == "required_gate_idempotence_containment_entry_subreaper_v0.yml"):
