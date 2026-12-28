@@ -1,0 +1,51 @@
+{
+  "active_component_size_histogram": {
+    "2": 67500,
+    "3": 7200,
+    "6": 1800,
+    "10": 20
+  },
+  "authority_effect": "none",
+  "by_observation": {
+    "R": {
+      "ambiguous_readouts": 6400,
+      "ambiguous_states": 140600,
+      "readouts": 176800,
+      "unordered_pairs": 610440
+    },
+    "R_B_sum_bit": {
+      "ambiguous_readouts": 0,
+      "ambiguous_states": 0,
+      "readouts": 289280,
+      "unordered_pairs": 0
+    },
+    "R_equal_AB": {
+      "ambiguous_readouts": 6060,
+      "ambiguous_states": 129240,
+      "readouts": 207580,
+      "unordered_pairs": 557280
+    },
+    "R_overlap_AB": {
+      "ambiguous_readouts": 3960,
+      "ambiguous_states": 56160,
+      "readouts": 375400,
+      "unordered_pairs": 194400
+    }
+  },
+  "counts": {
+    "H_values": 42204,
+    "active_components": 76520,
+    "active_states": 167600,
+    "degrees_2_or_3": 297200,
+    "directed_transitions": 186000,
+    "isolated_states": 3032400,
+    "mixed_R_overlap_AB_active_only": 3960,
+    "mixed_R_overlap_AB_within_components": 0,
+    "q_true": 37200,
+    "states": 3200000,
+    "sum_9": 942960,
+    "sum_9_false_positive": 905760,
+    "ten_state_unordered_pairs": 12
+  },
+  "scope": "six rows, five labeled triples, omit B"
+}
