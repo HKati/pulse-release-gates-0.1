@@ -1,0 +1,66 @@
+{
+  "attempt": 1,
+  "authority_effect": "none",
+  "cases": {
+    "E01": {
+      "cached_repeats": 3,
+      "distinct_addresses": 40,
+      "locations": 43
+    },
+    "E02": {
+      "cached_repeats": 4,
+      "distinct_addresses": 1,
+      "locations": 5
+    },
+    "E03": {
+      "cached_repeats": 1,
+      "distinct_addresses": 1,
+      "locations": 2
+    },
+    "E04": {
+      "cached_repeats": 0,
+      "distinct_addresses": 1,
+      "locations": 1
+    },
+    "E05": {
+      "cached_repeats": 0,
+      "distinct_addresses": 1,
+      "locations": 1
+    },
+    "E06": {
+      "cached_repeats": 0,
+      "distinct_addresses": 2,
+      "locations": 2
+    }
+  },
+  "follow_up_scope": "recorded_fields_only_in_default_replay",
+  "historical_public_http_response": "unestablished",
+  "later_observations": [
+    "E02",
+    "E03",
+    "E04",
+    "E05"
+  ],
+  "live_network_state": "not_tested",
+  "paired_cases": {
+    "E01": {
+      "representation": "uncached_http_status_sequence",
+      "sufficient": false,
+      "target": "artifact_id_in_later_captured_run_listing"
+    },
+    "E06": {
+      "representation": "document_bytes_and_relative_href",
+      "sufficient": false,
+      "target": "regular_index_html_at_relative_directory_in_given_tree"
+    }
+  },
+  "recorded_conclusion": "failure",
+  "run": 52276542604,
+  "schema": "rve_link_check_5291_verification_v0",
+  "source_commit": "18b224b0f635c9cf7956db45afea4834117c45ae",
+  "totals": {
+    "cached_repeats": 8,
+    "distinct_addresses": 46,
+    "locations": 54
+  }
+}

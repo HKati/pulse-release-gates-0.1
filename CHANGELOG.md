@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Document [six cases from Link check #5291](docs/experiments/PULSEMECH_RVE_LINK_CHECK_5291_v0.md).
+  Preserve the B2 archive and both Pages builds. Replay the two paired
+  counterexamples and reconcile the 54 error locations offline. Record
+  separate observations for the other four cases. Add a reproducible
+  [ten-state proof](docs/experiments/PULSEMECH_RVE_TEN_STATE_v0.md) of 12
+  indistinguishable state pairs with different target values for each of
+  20 ordered label choices. The original failure, link policy and release
+  authority remain unchanged.
+
 - Preserve the [B2 traced cleanup result](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_NATIVE_v0.md#22-preserved-traced-cleanup-and-offline-replay)
   from run `52278846971/1`. Reconstruct the two tracer notifications
   and three final waits from the original ZIP. Verify the recorded

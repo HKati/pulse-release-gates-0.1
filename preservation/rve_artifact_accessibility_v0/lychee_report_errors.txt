@@ -1,0 +1,124 @@
+# Summary
+
+| Status         | Count |
+|----------------|-------|
+| 🔍 Total       | 3042  |
+| 🔗 Unique      | 1719  |
+| ✅ Successful  | 2978  |
+| ⏳ Timeouts    | 0     |
+| 🔀 Redirected  | 60    |
+| 👻 Excluded    | 10    |
+| ❓ Unknown     | 0     |
+| 🚫 Errors      | 54    |
+| ⛔ Unsupported | 0     |
+
+## Errors per input
+
+### Errors in CITATION.cff
+
+* [403] <https://orcid.org/0009-0001-9745-3764> (at 54:15) | Error (cached)
+* [403] <https://orcid.org/0009-0001-9745-3764> (at 68:17) | Error (cached)
+* [403] <https://orcid.org/0009-0001-9745-3764> (at 79:17) | Error (cached)
+* [403] <https://orcid.org/0009-0001-9745-3764> (at 8:13) | Rejected status code: 403 Forbidden
+* [403] <https://orcid.org/0009-0001-9745-3764> (at 90:17) | Error (cached)
+
+### Errors in docs/compute/next_reference_family_v0/README.md
+
+* [404] <https://github.com/HKati/pulse-release-gates-0.1/actions/runs/50694277908/artifacts/17397751272> (at 175:14) | Rejected status code: 404 Not Found
+* [404] <https://github.com/HKati/pulse-release-gates-0.1/actions/runs/51045287530/artifacts/17541224065> (at 33:14) | Rejected status code: 404 Not Found
+
+### Errors in docs/compute/PULSEMECH_B2_HOSTED_AUDIT_OBSERVATION_ROUTE_REVIEW_v0.md
+
+* [404] <https://github.com/HKati/pulse-release-gates-0.1/actions/runs/47524205703/artifacts/15934378082> (at 206:1) | Rejected status code: 404 Not Found
+* [404] <https://github.com/HKati/pulse-release-gates-0.1/actions/runs/47524205703/artifacts/15934872075> (at 189:1) | Rejected status code: 404 Not Found
+
+### Errors in docs/compute/PULSEMECH_COMPUTE_REFERENCE_READINESS_v0.md
+
+* [404] <https://github.com/HKati/pulse-release-gates-0.1/actions/runs/39057898256/artifacts/12110163479> (at 2092:29) | Error (cached)
+
+### Errors in docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_B2_EXIT_STATUS_v1.md
+
+* [404] <https://github.com/HKati/pulse-release-gates-0.1/actions/runs/47545605275/artifacts/15943218446> (at 153:1) | Rejected status code: 404 Not Found
+
+### Errors in docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_GUARD_ACQUISITION_HOSTED_v1.md
+
+* [404] <https://github.com/HKati/pulse-release-gates-0.1/actions/runs/47163044209/artifacts/15753978147> (at 78:3) | Rejected status code: 404 Not Found
+* [404] <https://github.com/HKati/pulse-release-gates-0.1/actions/runs/47163044209/artifacts/15758114544> (at 77:3) | Rejected status code: 404 Not Found
+* [404] <https://github.com/HKati/pulse-release-gates-0.1/actions/runs/47163044209/artifacts/15760511011> (at 80:3) | Rejected status code: 404 Not Found
+* [404] <https://github.com/HKati/pulse-release-gates-0.1/actions/runs/47174031093/artifacts/15759103670> (at 79:3) | Rejected status code: 404 Not Found
+* [404] <https://github.com/HKati/pulse-release-gates-0.1/actions/runs/47454476879/artifacts/15904582067> (at 390:13) | Rejected status code: 404 Not Found
+* [404] <https://github.com/HKati/pulse-release-gates-0.1/actions/runs/47524205703/artifacts/15934378082> (at 446:42) | Error (cached)
+* [404] <https://github.com/HKati/pulse-release-gates-0.1/actions/runs/47545605275/artifacts/15943218446> (at 499:1) | Error (cached)
+
+### Errors in docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_GUARD_HOST_SURVEY_RUN_46313538130_v0.md
+
+* [404] <https://github.com/HKati/pulse-release-gates-0.1/actions/runs/46313538130/artifacts/15331040597> (at 37:5) | Rejected status code: 404 Not Found
+
+### Errors in docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_PROBE_BUILD_RUN_46632758372_v0.md
+
+* [404] <https://github.com/HKati/pulse-release-gates-0.1/actions/runs/46632758372/artifacts/15480146114> (at 34:5) | Rejected status code: 404 Not Found
+
+### Errors in docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_ENTRY_STOP_GITHUB_v0.md
+
+* [404] <https://github.com/HKati/pulse-release-gates-0.1/actions/runs/44740993943/artifacts/14630776595> (at 315:3) | Rejected status code: 404 Not Found
+* [404] <https://github.com/HKati/pulse-release-gates-0.1/actions/runs/44740993943/artifacts/14631066127> (at 314:3) | Rejected status code: 404 Not Found
+
+### Errors in docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_EXEC_STOP_GITHUB_v0.md
+
+* [404] <https://github.com/HKati/pulse-release-gates-0.1/actions/runs/44318024733/artifacts/14433133494> (at 344:27) | Rejected status code: 404 Not Found
+* [404] <https://github.com/HKati/pulse-release-gates-0.1/actions/runs/44318024733/artifacts/14433985923> (at 342:26) | Rejected status code: 404 Not Found
+* [404] <https://github.com/HKati/pulse-release-gates-0.1/actions/runs/44375052171/artifacts/14460412647> (at 426:3) | Rejected status code: 404 Not Found
+* [404] <https://github.com/HKati/pulse-release-gates-0.1/actions/runs/44375052171/artifacts/14460567554> (at 427:3) | Rejected status code: 404 Not Found
+
+### Errors in docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_LOADER_REBUILD_ACCEPTANCE_v0.md
+
+* [404] <https://sources.debian.org/data/main/d/devscripts/2.26.15/scripts/debrebuild.pl> (at 137:1) | Rejected status code: 404 Not Found
+
+### Errors in docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_LOADER_RESOLUTION_HOSTED_v0.md
+
+* [404] <https://github.com/HKati/pulse-release-gates-0.1/actions/runs/45836176266/artifacts/15125821404> (at 339:3) | Rejected status code: 404 Not Found
+* [404] <https://github.com/HKati/pulse-release-gates-0.1/actions/runs/45836176266/artifacts/15126560334> (at 338:3) | Rejected status code: 404 Not Found
+* [404] <https://github.com/HKati/pulse-release-gates-0.1/actions/runs/45881405789/artifacts/15147282024> (at 442:3) | Rejected status code: 404 Not Found
+* [404] <https://github.com/HKati/pulse-release-gates-0.1/actions/runs/45881405789/artifacts/15147471320> (at 441:3) | Rejected status code: 404 Not Found
+
+### Errors in docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_LOADER_TWO_SLOT_HOSTED_v0.md
+
+* [404] <https://github.com/HKati/pulse-release-gates-0.1/actions/runs/45253188286/artifacts/14855273661> (at 283:3) | Rejected status code: 404 Not Found
+* [404] <https://github.com/HKati/pulse-release-gates-0.1/actions/runs/45253188286/artifacts/14856708803> (at 284:3) | Rejected status code: 404 Not Found
+
+### Errors in docs/index.html
+
+* [404] <https://doi.org/badge/DOI/10.5281/zenodo.17373002.svg> (at 135:21) | Error (cached)
+
+### Errors in docs/PULSEMECH_PARADOX_RELATIONS_AND_COMPATIBLE_CHANGE_v0_2.md
+
+* [ERROR] <https://www.cs.virginia.edu/~robins/Turing_Paper_1936.pdf> (at 539:1) | SSL certificate expired. Site needs to renew certificate
+
+### Errors in docs/pulsemech_root_landing.html
+
+* [ERROR] <file:///home/runner/work/pulse-release-gates-0.1/pulse-release-gates-0.1/docs/diagnostics> (at 234:19) | File not found. Check if file exists and path is correct
+* [ERROR] <file:///home/runner/work/pulse-release-gates-0.1/pulse-release-gates-0.1/docs/paradox/core/v0> (at 235:19) | File not found. Check if file exists and path is correct
+
+### Errors in docs/RELEASE_GRADE_REFERENCE_RUN_NOTE_v0.md
+
+* [404] <https://github.com/HKati/pulse-release-gates-0.1/actions/runs/29249887581/artifacts/8278917113> (at 854:3) | Rejected status code: 404 Not Found
+* [404] <https://github.com/HKati/pulse-release-gates-0.1/actions/runs/29249887581/artifacts/8278917642> (at 855:3) | Rejected status code: 404 Not Found
+* [404] <https://github.com/HKati/pulse-release-gates-0.1/actions/runs/29249887581/artifacts/8278952488> (at 856:3) | Rejected status code: 404 Not Found
+* [404] <https://github.com/HKati/pulse-release-gates-0.1/actions/runs/29249887581/artifacts/8278952993> (at 857:3) | Rejected status code: 404 Not Found
+* [404] <https://github.com/HKati/pulse-release-gates-0.1/actions/runs/29249887581/artifacts/8278961640> (at 858:3) | Rejected status code: 404 Not Found
+* [404] <https://github.com/HKati/pulse-release-gates-0.1/actions/runs/29249887581/artifacts/8278974045> (at 859:3) | Rejected status code: 404 Not Found
+* [404] <https://github.com/HKati/pulse-release-gates-0.1/actions/runs/29249887581/artifacts/8278974502> (at 860:3) | Rejected status code: 404 Not Found
+* [404] <https://github.com/HKati/pulse-release-gates-0.1/actions/runs/29249887581/artifacts/8278974976> (at 861:3) | Rejected status code: 404 Not Found
+* [404] <https://github.com/HKati/pulse-release-gates-0.1/actions/runs/29249887581/artifacts/8278975490> (at 862:3) | Rejected status code: 404 Not Found
+* [404] <https://github.com/HKati/pulse-release-gates-0.1/actions/runs/29249887581/artifacts/8278976061> (at 863:3) | Rejected status code: 404 Not Found
+* [404] <https://github.com/HKati/pulse-release-gates-0.1/actions/runs/29249887581/artifacts/8278976608> (at 864:3) | Rejected status code: 404 Not Found
+* [404] <https://github.com/HKati/pulse-release-gates-0.1/actions/runs/29249887581/artifacts/8278977174> (at 865:3) | Rejected status code: 404 Not Found
+* [404] <https://github.com/HKati/pulse-release-gates-0.1/actions/runs/29249887581/artifacts/8278987946> (at 866:3) | Rejected status code: 404 Not Found
+* [404] <https://github.com/HKati/pulse-release-gates-0.1/actions/runs/29249887581/artifacts/8278994595> (at 867:3) | Rejected status code: 404 Not Found
+* [404] <https://github.com/HKati/pulse-release-gates-0.1/actions/runs/29249887581/artifacts/8278995165> (at 868:3) | Rejected status code: 404 Not Found
+
+### Errors in README.md
+
+* [404] <https://doi.org/badge/DOI/10.5281/zenodo.17373002.svg> (at 1584:2) | Rejected status code: 404 Not Found
+* [404] <https://github.com/HKati/pulse-release-gates-0.1/actions/runs/39057898256/artifacts/12110163479> (at 926:14) | Rejected status code: 404 Not Found
+

@@ -1,0 +1,62 @@
+{
+  "authority_effect": "none",
+  "historical_public_http_response": "unestablished",
+  "html": {
+    "./diagnostics/index.html": {
+      "sha256": "1f19012a80460ac8115cd5cc7ffa726d048e73adaa8cd1bf0b898371cc66e60a",
+      "size_bytes": 1406
+    },
+    "./index.html": {
+      "sha256": "a8e9e7ce030e38a8ac349127bfc5c9145623ebbad82d2b33f0b0b9628fb0fcd3",
+      "size_bytes": 8260
+    },
+    "./paradox/core/v0/index.html": {
+      "sha256": "ce7ef4fcd0d0fb5bfcd967bcd169a78a8d170f4e321207cbe5f4645bda77e13c",
+      "size_bytes": 481
+    }
+  },
+  "html_identical_across_builds": true,
+  "link_check_run": 52276542604,
+  "publications": [
+    {
+      "artifact_id": 18019645823,
+      "job_id": 161477004044,
+      "run_id": 52217989466,
+      "source_commit": "fe0dd22ccd3ff99aa152dbd01b8197fa23b61a41",
+      "source_tree": "215ae2874d9af2bdfc6d4445168b2eb5a7bc2fc9",
+      "zip_sha256": "1076c24173ab94245af0b51e6f019309655adeb87e63fd54f0e7d7ca2c46880d"
+    },
+    {
+      "artifact_id": 18046817927,
+      "job_id": 161707609315,
+      "run_id": 52289007296,
+      "source_commit": "18b224b0f635c9cf7956db45afea4834117c45ae",
+      "source_tree": "393ae1135e18e8a71cd749d39ba4cba767ab0df7",
+      "zip_sha256": "997cd97d5d317f363823b16b827ecda16c57f5133efa73c681ccdd3cb398286f"
+    }
+  ],
+  "representation": "document_bytes_and_relative_href",
+  "representation_sufficient_for_target": false,
+  "schema": "rve_pages_layout_verification_v0",
+  "source_and_published_landing_identical": true,
+  "source_commit": "18b224b0f635c9cf7956db45afea4834117c45ae",
+  "source_file": "docs/pulsemech_root_landing.html",
+  "source_tree": "393ae1135e18e8a71cd749d39ba4cba767ab0df7",
+  "target": "regular_index_html_at_relative_directory_in_given_tree",
+  "witnesses": [
+    {
+      "href": "diagnostics/",
+      "published_exists": true,
+      "published_path": "diagnostics/index.html",
+      "source_exists": false,
+      "source_path": "docs/diagnostics/index.html"
+    },
+    {
+      "href": "paradox/core/v0/",
+      "published_exists": true,
+      "published_path": "paradox/core/v0/index.html",
+      "source_exists": false,
+      "source_path": "docs/paradox/core/v0/index.html"
+    }
+  ]
+}

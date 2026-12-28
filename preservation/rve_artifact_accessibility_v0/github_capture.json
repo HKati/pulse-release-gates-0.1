@@ -1,0 +1,870 @@
+{
+  "artifact_lists": [
+    {
+      "endpoint": "actions/runs/29249887581/artifacts?per_page=100",
+      "response": {
+        "artifacts": [],
+        "total_count": 0
+      },
+      "returned_utc": "2026-12-28T14:10:50.753Z",
+      "run_id": 29249887581,
+      "started_utc": "2026-12-28T14:10:50.415Z"
+    },
+    {
+      "endpoint": "actions/runs/39057898256/artifacts?per_page=100",
+      "response": {
+        "artifacts": [],
+        "total_count": 0
+      },
+      "returned_utc": "2026-12-28T14:10:00.725Z",
+      "run_id": 39057898256,
+      "started_utc": "2026-12-28T14:10:00.453Z"
+    },
+    {
+      "endpoint": "actions/runs/44318024733/artifacts?per_page=100",
+      "response": {
+        "artifacts": [
+          {
+            "archive_download_url": "https://api.github.com/repos/HKati/pulse-release-gates-0.1/actions/artifacts/14433985923/zip",
+            "created_at": "2026-11-18T13:52:08Z",
+            "digest": "sha256:7cbbfd7f9001339f54daa3161f4e786714e752341330f1c79e13992e3caf1a64",
+            "expired": false,
+            "expires_at": "2027-02-16T13:51:39Z",
+            "id": 14433985923,
+            "name": "required-gate-idempotence-exec-stop-44318024733-1",
+            "node_id": "MDg6QXJ0aWZhY3QxNDQzMzk4NTkyMw==",
+            "size_in_bytes": 159992157,
+            "updated_at": "2026-11-18T13:52:08Z",
+            "url": "https://api.github.com/repos/HKati/pulse-release-gates-0.1/actions/artifacts/14433985923",
+            "workflow_run": {
+              "head_branch": "main",
+              "head_repository_id": 1061766508,
+              "head_sha": "179868e6f3948dba99bf31bffdadeeda0898f1c6",
+              "id": 44318024733,
+              "repository_id": 1061766508
+            }
+          },
+          {
+            "archive_download_url": "https://api.github.com/repos/HKati/pulse-release-gates-0.1/actions/artifacts/14433133494/zip",
+            "created_at": "2026-11-18T13:52:38Z",
+            "digest": "sha256:bcb77f596128a95ecd147268e0861bb083d5d5c4a52524c0ad32c985fbc86f65",
+            "expired": false,
+            "expires_at": "2027-02-16T13:51:39Z",
+            "id": 14433133494,
+            "name": "required-gate-idempotence-exec-stop-verification-44318024733-1",
+            "node_id": "MDg6QXJ0aWZhY3QxNDQzMzEzMzQ5NA==",
+            "size_in_bytes": 319992180,
+            "updated_at": "2026-11-18T13:52:38Z",
+            "url": "https://api.github.com/repos/HKati/pulse-release-gates-0.1/actions/artifacts/14433133494",
+            "workflow_run": {
+              "head_branch": "main",
+              "head_repository_id": 1061766508,
+              "head_sha": "179868e6f3948dba99bf31bffdadeeda0898f1c6",
+              "id": 44318024733,
+              "repository_id": 1061766508
+            }
+          }
+        ],
+        "total_count": 2
+      },
+      "returned_utc": "2026-12-28T14:10:50.777Z",
+      "run_id": 44318024733,
+      "started_utc": "2026-12-28T14:10:50.415Z"
+    },
+    {
+      "endpoint": "actions/runs/44375052171/artifacts?per_page=100",
+      "response": {
+        "artifacts": [
+          {
+            "archive_download_url": "https://api.github.com/repos/HKati/pulse-release-gates-0.1/actions/artifacts/14460567554/zip",
+            "created_at": "2026-11-18T18:58:08Z",
+            "digest": "sha256:9b9f95e2ab9a04691a8aaba6aad78874aa70e4dc1c1bb24f63f473eb36f71155",
+            "expired": false,
+            "expires_at": "2027-02-16T18:56:05Z",
+            "id": 14460567554,
+            "name": "required-gate-idempotence-exec-stop-verification-44375052171-1",
+            "node_id": "MDg6QXJ0aWZhY3QxNDQ2MDU2NzU1NA==",
+            "size_in_bytes": 329299985,
+            "updated_at": "2026-11-18T18:58:08Z",
+            "url": "https://api.github.com/repos/HKati/pulse-release-gates-0.1/actions/artifacts/14460567554",
+            "workflow_run": {
+              "head_branch": "main",
+              "head_repository_id": 1061766508,
+              "head_sha": "84b78ff1758ed3db73fbb1db1b37451ca6620373",
+              "id": 44375052171,
+              "repository_id": 1061766508
+            }
+          },
+          {
+            "archive_download_url": "https://api.github.com/repos/HKati/pulse-release-gates-0.1/actions/artifacts/14460412647/zip",
+            "created_at": "2026-11-18T18:57:02Z",
+            "digest": "sha256:50e3f48ee11937b880770985ec8a72b8eb668af8c50f52614490c46c6c354b4e",
+            "expired": false,
+            "expires_at": "2027-02-16T18:56:05Z",
+            "id": 14460412647,
+            "name": "required-gate-idempotence-exec-stop-44375052171-1",
+            "node_id": "MDg6QXJ0aWZhY3QxNDQ2MDQxMjY0Nw==",
+            "size_in_bytes": 161254756,
+            "updated_at": "2026-11-18T18:57:02Z",
+            "url": "https://api.github.com/repos/HKati/pulse-release-gates-0.1/actions/artifacts/14460412647",
+            "workflow_run": {
+              "head_branch": "main",
+              "head_repository_id": 1061766508,
+              "head_sha": "84b78ff1758ed3db73fbb1db1b37451ca6620373",
+              "id": 44375052171,
+              "repository_id": 1061766508
+            }
+          }
+        ],
+        "total_count": 2
+      },
+      "returned_utc": "2026-12-28T14:10:50.748Z",
+      "run_id": 44375052171,
+      "started_utc": "2026-12-28T14:10:50.415Z"
+    },
+    {
+      "endpoint": "actions/runs/44740993943/artifacts?per_page=100",
+      "response": {
+        "artifacts": [
+          {
+            "archive_download_url": "https://api.github.com/repos/HKati/pulse-release-gates-0.1/actions/artifacts/14631066127/zip",
+            "created_at": "2026-11-20T13:04:43Z",
+            "digest": "sha256:6b393cc38fd04cf1c21012e02cd599d3c4712cf6fb6f55761bbc11270a1b143a",
+            "expired": false,
+            "expires_at": "2027-02-18T13:03:43Z",
+            "id": 14631066127,
+            "name": "required-gate-idempotence-entry-stop-44740993943-1",
+            "node_id": "MDg6QXJ0aWZhY3QxNDYzMTA2NjEyNw==",
+            "size_in_bytes": 201576137,
+            "updated_at": "2026-11-20T13:04:43Z",
+            "url": "https://api.github.com/repos/HKati/pulse-release-gates-0.1/actions/artifacts/14631066127",
+            "workflow_run": {
+              "head_branch": "main",
+              "head_repository_id": 1061766508,
+              "head_sha": "03d2c76e06d1f4efaf3a9e7e78dcf16a8be62081",
+              "id": 44740993943,
+              "repository_id": 1061766508
+            }
+          },
+          {
+            "archive_download_url": "https://api.github.com/repos/HKati/pulse-release-gates-0.1/actions/artifacts/14630776595/zip",
+            "created_at": "2026-11-20T13:05:38Z",
+            "digest": "sha256:a7e00f90b2b23312ef44d139545c9277443cc627d7b1b2ffad6630f41fee2688",
+            "expired": false,
+            "expires_at": "2027-02-18T13:03:43Z",
+            "id": 14630776595,
+            "name": "required-gate-idempotence-entry-stop-verification-44740993943-1",
+            "node_id": "MDg6QXJ0aWZhY3QxNDYzMDc3NjU5NQ==",
+            "size_in_bytes": 450280763,
+            "updated_at": "2026-11-20T13:05:38Z",
+            "url": "https://api.github.com/repos/HKati/pulse-release-gates-0.1/actions/artifacts/14630776595",
+            "workflow_run": {
+              "head_branch": "main",
+              "head_repository_id": 1061766508,
+              "head_sha": "03d2c76e06d1f4efaf3a9e7e78dcf16a8be62081",
+              "id": 44740993943,
+              "repository_id": 1061766508
+            }
+          }
+        ],
+        "total_count": 2
+      },
+      "returned_utc": "2026-12-28T14:10:50.695Z",
+      "run_id": 44740993943,
+      "started_utc": "2026-12-28T14:10:50.415Z"
+    },
+    {
+      "endpoint": "actions/runs/45253188286/artifacts?per_page=100",
+      "response": {
+        "artifacts": [
+          {
+            "archive_download_url": "https://api.github.com/repos/HKati/pulse-release-gates-0.1/actions/artifacts/14856708803/zip",
+            "created_at": "2026-11-23T19:52:13Z",
+            "digest": "sha256:a46d8bee7504f112ee9469559ed684dd25fa463f4449ec59c0cb37531846c48e",
+            "expired": false,
+            "expires_at": "2027-02-21T19:51:03Z",
+            "id": 14856708803,
+            "name": "required-gate-idempotence-loader-two-slot-verification-45253188286-1",
+            "node_id": "MDg6QXJ0aWZhY3QxNDg1NjcwODgwMw==",
+            "size_in_bytes": 1276240,
+            "updated_at": "2026-11-23T19:52:13Z",
+            "url": "https://api.github.com/repos/HKati/pulse-release-gates-0.1/actions/artifacts/14856708803",
+            "workflow_run": {
+              "head_branch": "main",
+              "head_repository_id": 1061766508,
+              "head_sha": "624713608bcf5467c6d4be44cd026f906c45f274",
+              "id": 45253188286,
+              "repository_id": 1061766508
+            }
+          },
+          {
+            "archive_download_url": "https://api.github.com/repos/HKati/pulse-release-gates-0.1/actions/artifacts/14855273661/zip",
+            "created_at": "2026-11-23T19:51:39Z",
+            "digest": "sha256:0e2c4fb0b15ba66913014959a8eaceb1fc9d2cfe4b4702b35a6103a22977226e",
+            "expired": false,
+            "expires_at": "2027-02-21T19:51:03Z",
+            "id": 14855273661,
+            "name": "required-gate-idempotence-loader-two-slot-45253188286-1",
+            "node_id": "MDg6QXJ0aWZhY3QxNDg1NTI3MzY2MQ==",
+            "size_in_bytes": 131031858,
+            "updated_at": "2026-11-23T19:51:39Z",
+            "url": "https://api.github.com/repos/HKati/pulse-release-gates-0.1/actions/artifacts/14855273661",
+            "workflow_run": {
+              "head_branch": "main",
+              "head_repository_id": 1061766508,
+              "head_sha": "624713608bcf5467c6d4be44cd026f906c45f274",
+              "id": 45253188286,
+              "repository_id": 1061766508
+            }
+          }
+        ],
+        "total_count": 2
+      },
+      "returned_utc": "2026-12-28T14:10:50.808Z",
+      "run_id": 45253188286,
+      "started_utc": "2026-12-28T14:10:50.415Z"
+    },
+    {
+      "endpoint": "actions/runs/45836176266/artifacts?per_page=100",
+      "response": {
+        "artifacts": [
+          {
+            "archive_download_url": "https://api.github.com/repos/HKati/pulse-release-gates-0.1/actions/artifacts/15126560334/zip",
+            "created_at": "2026-11-26T14:11:01Z",
+            "digest": "sha256:a8d7930cfc17e0adaad619569a91cd7c67f1cb7c93b4be13b30540c088988f0c",
+            "expired": false,
+            "expires_at": "2027-02-24T14:09:37Z",
+            "id": 15126560334,
+            "name": "required-gate-idempotence-loader-resolution-45836176266-1",
+            "node_id": "MDg6QXJ0aWZhY3QxNTEyNjU2MDMzNA==",
+            "size_in_bytes": 220047130,
+            "updated_at": "2026-11-26T14:11:01Z",
+            "url": "https://api.github.com/repos/HKati/pulse-release-gates-0.1/actions/artifacts/15126560334",
+            "workflow_run": {
+              "head_branch": "main",
+              "head_repository_id": 1061766508,
+              "head_sha": "b88f3a4df2aabd1e9c39c98eeae9b09147c06f07",
+              "id": 45836176266,
+              "repository_id": 1061766508
+            }
+          },
+          {
+            "archive_download_url": "https://api.github.com/repos/HKati/pulse-release-gates-0.1/actions/artifacts/15125821404/zip",
+            "created_at": "2026-11-26T14:11:37Z",
+            "digest": "sha256:6204c162e436663b377be4953854d2788e537fbc024e99416d5554eb208b1f4f",
+            "expired": false,
+            "expires_at": "2027-02-24T14:09:37Z",
+            "id": 15125821404,
+            "name": "required-gate-idempotence-loader-resolution-verification-45836176266-1",
+            "node_id": "MDg6QXJ0aWZhY3QxNTEyNTgyMTQwNA==",
+            "size_in_bytes": 6773,
+            "updated_at": "2026-11-26T14:11:37Z",
+            "url": "https://api.github.com/repos/HKati/pulse-release-gates-0.1/actions/artifacts/15125821404",
+            "workflow_run": {
+              "head_branch": "main",
+              "head_repository_id": 1061766508,
+              "head_sha": "b88f3a4df2aabd1e9c39c98eeae9b09147c06f07",
+              "id": 45836176266,
+              "repository_id": 1061766508
+            }
+          }
+        ],
+        "total_count": 2
+      },
+      "returned_utc": "2026-12-28T14:10:51.478Z",
+      "run_id": 45836176266,
+      "started_utc": "2026-12-28T14:10:51.140Z"
+    },
+    {
+      "endpoint": "actions/runs/45881405789/artifacts?per_page=100",
+      "response": {
+        "artifacts": [
+          {
+            "archive_download_url": "https://api.github.com/repos/HKati/pulse-release-gates-0.1/actions/artifacts/15147471320/zip",
+            "created_at": "2026-11-26T19:11:16Z",
+            "digest": "sha256:5c1477e4051d62871bb130ef8aee0e2718f1c738be3b130cfe8c258b57b8f5c8",
+            "expired": false,
+            "expires_at": "2027-02-24T19:08:45Z",
+            "id": 15147471320,
+            "name": "required-gate-idempotence-loader-resolution-45881405789-1",
+            "node_id": "MDg6QXJ0aWZhY3QxNTE0NzQ3MTMyMA==",
+            "size_in_bytes": 227871854,
+            "updated_at": "2026-11-26T19:11:16Z",
+            "url": "https://api.github.com/repos/HKati/pulse-release-gates-0.1/actions/artifacts/15147471320",
+            "workflow_run": {
+              "head_branch": "main",
+              "head_repository_id": 1061766508,
+              "head_sha": "f2854184ebb069ed6407874a68a4aaa1c84fea5c",
+              "id": 45881405789,
+              "repository_id": 1061766508
+            }
+          },
+          {
+            "archive_download_url": "https://api.github.com/repos/HKati/pulse-release-gates-0.1/actions/artifacts/15147282024/zip",
+            "created_at": "2026-11-26T19:12:44Z",
+            "digest": "sha256:d6b2c0b987fd61f97e68bd5c779a5eaa603551c66b7dd0fa5eeb6c3d11ff8fbe",
+            "expired": false,
+            "expires_at": "2027-02-24T19:08:45Z",
+            "id": 15147282024,
+            "name": "required-gate-idempotence-loader-resolution-verification-45881405789-1",
+            "node_id": "MDg6QXJ0aWZhY3QxNTE0NzI4MjAyNA==",
+            "size_in_bytes": 86371424,
+            "updated_at": "2026-11-26T19:12:44Z",
+            "url": "https://api.github.com/repos/HKati/pulse-release-gates-0.1/actions/artifacts/15147282024",
+            "workflow_run": {
+              "head_branch": "main",
+              "head_repository_id": 1061766508,
+              "head_sha": "f2854184ebb069ed6407874a68a4aaa1c84fea5c",
+              "id": 45881405789,
+              "repository_id": 1061766508
+            }
+          }
+        ],
+        "total_count": 2
+      },
+      "returned_utc": "2026-12-28T14:10:51.558Z",
+      "run_id": 45881405789,
+      "started_utc": "2026-12-28T14:10:51.140Z"
+    },
+    {
+      "endpoint": "actions/runs/46313538130/artifacts?per_page=100",
+      "response": {
+        "artifacts": [
+          {
+            "archive_download_url": "https://api.github.com/repos/HKati/pulse-release-gates-0.1/actions/artifacts/15331040597/zip",
+            "created_at": "2026-11-29T21:41:38Z",
+            "digest": "sha256:8693b455231808b4e55167b2e246d07e1d1814ef472a51446eb884050aaf205a",
+            "expired": false,
+            "expires_at": "2027-02-27T21:41:22Z",
+            "id": 15331040597,
+            "name": "required-gate-containment-task-guard-host-survey-46313538130-1",
+            "node_id": "MDg6QXJ0aWZhY3QxNTMzMTA0MDU5Nw==",
+            "size_in_bytes": 9058827,
+            "updated_at": "2026-11-29T21:41:38Z",
+            "url": "https://api.github.com/repos/HKati/pulse-release-gates-0.1/actions/artifacts/15331040597",
+            "workflow_run": {
+              "head_branch": "main",
+              "head_repository_id": 1061766508,
+              "head_sha": "5a447cde8cb23a2a24a6f050b1cf7dc765eb3ed9",
+              "id": 46313538130,
+              "repository_id": 1061766508
+            }
+          }
+        ],
+        "total_count": 1
+      },
+      "returned_utc": "2026-12-28T14:10:51.547Z",
+      "run_id": 46313538130,
+      "started_utc": "2026-12-28T14:10:51.140Z"
+    },
+    {
+      "endpoint": "actions/runs/46632758372/artifacts?per_page=100",
+      "response": {
+        "artifacts": [
+          {
+            "archive_download_url": "https://api.github.com/repos/HKati/pulse-release-gates-0.1/actions/artifacts/15480146114/zip",
+            "created_at": "2026-12-01T11:04:34Z",
+            "digest": "sha256:abd4d799f13b7360379f2849bb716ab1c98cd043281dc8db00b2c12637fd61e9",
+            "expired": false,
+            "expires_at": "2027-03-01T11:03:47Z",
+            "id": 15480146114,
+            "name": "required-gate-containment-task-probe-build-46632758372-1",
+            "node_id": "MDg6QXJ0aWZhY3QxNTQ4MDE0NjExNA==",
+            "size_in_bytes": 18432062,
+            "updated_at": "2026-12-01T11:04:34Z",
+            "url": "https://api.github.com/repos/HKati/pulse-release-gates-0.1/actions/artifacts/15480146114",
+            "workflow_run": {
+              "head_branch": "main",
+              "head_repository_id": 1061766508,
+              "head_sha": "623207c1eee4a8bd60bf54c9972787136e61dc4c",
+              "id": 46632758372,
+              "repository_id": 1061766508
+            }
+          }
+        ],
+        "total_count": 1
+      },
+      "returned_utc": "2026-12-28T14:10:51.440Z",
+      "run_id": 46632758372,
+      "started_utc": "2026-12-28T14:10:51.140Z"
+    },
+    {
+      "endpoint": "actions/runs/47163044209/artifacts?per_page=100",
+      "response": {
+        "artifacts": [
+          {
+            "archive_download_url": "https://api.github.com/repos/HKati/pulse-release-gates-0.1/actions/artifacts/15760511011/zip",
+            "created_at": "2026-12-03T18:29:51Z",
+            "digest": "sha256:a1f9958812941deb50593a8a2ced3bc124c51ced79e96ba84a4a64c45825bd24",
+            "expired": false,
+            "expires_at": "2027-03-03T17:29:54Z",
+            "id": 15760511011,
+            "name": "required-gate-containment-task-guard-verification-v1-47163044209-1",
+            "node_id": "MDg6QXJ0aWZhY3QxNTc2MDUxMTAxMQ==",
+            "size_in_bytes": 1618,
+            "updated_at": "2026-12-03T18:29:51Z",
+            "url": "https://api.github.com/repos/HKati/pulse-release-gates-0.1/actions/artifacts/15760511011",
+            "workflow_run": {
+              "head_branch": "main",
+              "head_repository_id": 1061766508,
+              "head_sha": "02b1013da73e15e106885be4d21456b74d82d80f",
+              "id": 47163044209,
+              "repository_id": 1061766508
+            }
+          },
+          {
+            "archive_download_url": "https://api.github.com/repos/HKati/pulse-release-gates-0.1/actions/artifacts/15758114544/zip",
+            "created_at": "2026-12-03T18:29:50Z",
+            "digest": "sha256:5b7e7b7ae3eeb61156d0b3457e24ac8f76e45bff815985f9efb6fdbd73197b53",
+            "expired": false,
+            "expires_at": "2027-03-03T17:29:54Z",
+            "id": 15758114544,
+            "name": "required-gate-containment-task-guard-acquisition-v1-47163044209-1",
+            "node_id": "MDg6QXJ0aWZhY3QxNTc1ODExNDU0NA==",
+            "size_in_bytes": 26066186,
+            "updated_at": "2026-12-03T18:29:50Z",
+            "url": "https://api.github.com/repos/HKati/pulse-release-gates-0.1/actions/artifacts/15758114544",
+            "workflow_run": {
+              "head_branch": "main",
+              "head_repository_id": 1061766508,
+              "head_sha": "02b1013da73e15e106885be4d21456b74d82d80f",
+              "id": 47163044209,
+              "repository_id": 1061766508
+            }
+          },
+          {
+            "archive_download_url": "https://api.github.com/repos/HKati/pulse-release-gates-0.1/actions/artifacts/15753978147/zip",
+            "created_at": "2026-12-03T17:31:45Z",
+            "digest": "sha256:93e2953a65a49eea0a96718ba695676ce0657b4a01e13f553e1052300ab37956",
+            "expired": false,
+            "expires_at": "2027-03-03T17:29:54Z",
+            "id": 15753978147,
+            "name": "required-gate-containment-task-guard-review-v1-47163044209-1",
+            "node_id": "MDg6QXJ0aWZhY3QxNTc1Mzk3ODE0Nw==",
+            "size_in_bytes": 287577,
+            "updated_at": "2026-12-03T17:31:45Z",
+            "url": "https://api.github.com/repos/HKati/pulse-release-gates-0.1/actions/artifacts/15753978147",
+            "workflow_run": {
+              "head_branch": "main",
+              "head_repository_id": 1061766508,
+              "head_sha": "02b1013da73e15e106885be4d21456b74d82d80f",
+              "id": 47163044209,
+              "repository_id": 1061766508
+            }
+          }
+        ],
+        "total_count": 3
+      },
+      "returned_utc": "2026-12-28T14:10:51.422Z",
+      "run_id": 47163044209,
+      "started_utc": "2026-12-28T14:10:51.140Z"
+    },
+    {
+      "endpoint": "actions/runs/47174031093/artifacts?per_page=100",
+      "response": {
+        "artifacts": [
+          {
+            "archive_download_url": "https://api.github.com/repos/HKati/pulse-release-gates-0.1/actions/artifacts/15759103670/zip",
+            "created_at": "2026-12-03T18:28:01Z",
+            "digest": "sha256:3f7177064053594542679f8103bc1d80c22f523cb4c152481351c70070586e5a",
+            "expired": false,
+            "expires_at": "2027-03-03T18:27:41Z",
+            "id": 15759103670,
+            "name": "required-gate-containment-task-guard-decision-v1-47174031093-1",
+            "node_id": "MDg6QXJ0aWZhY3QxNTc1OTEwMzY3MA==",
+            "size_in_bytes": 1149,
+            "updated_at": "2026-12-03T18:28:01Z",
+            "url": "https://api.github.com/repos/HKati/pulse-release-gates-0.1/actions/artifacts/15759103670",
+            "workflow_run": {
+              "head_branch": "main",
+              "head_repository_id": 1061766508,
+              "head_sha": "02b1013da73e15e106885be4d21456b74d82d80f",
+              "id": 47174031093,
+              "repository_id": 1061766508
+            }
+          }
+        ],
+        "total_count": 1
+      },
+      "returned_utc": "2026-12-28T14:10:52.211Z",
+      "run_id": 47174031093,
+      "started_utc": "2026-12-28T14:10:51.840Z"
+    },
+    {
+      "endpoint": "actions/runs/47454476879/artifacts?per_page=100",
+      "response": {
+        "artifacts": [
+          {
+            "archive_download_url": "https://api.github.com/repos/HKati/pulse-release-gates-0.1/actions/artifacts/15904795159/zip",
+            "created_at": "2026-12-05T00:32:52Z",
+            "digest": "sha256:c22390893e62a959d6690abcca2d13f2a0e47856e93dd2a5f557f84661f9e993",
+            "expired": false,
+            "expires_at": "2027-03-05T00:27:19Z",
+            "id": 15904795159,
+            "name": "required-gate-containment-task-guard-acquisition-v1-47454476879-1",
+            "node_id": "MDg6QXJ0aWZhY3QxNTkwNDc5NTE1OQ==",
+            "size_in_bytes": 26081671,
+            "updated_at": "2026-12-05T00:32:52Z",
+            "url": "https://api.github.com/repos/HKati/pulse-release-gates-0.1/actions/artifacts/15904795159",
+            "workflow_run": {
+              "head_branch": "main",
+              "head_repository_id": 1061766508,
+              "head_sha": "ac3904aa6ac579b36faf319ca26386757e37663f",
+              "id": 47454476879,
+              "repository_id": 1061766508
+            }
+          },
+          {
+            "archive_download_url": "https://api.github.com/repos/HKati/pulse-release-gates-0.1/actions/artifacts/15904582067/zip",
+            "created_at": "2026-12-05T00:32:54Z",
+            "digest": "sha256:9f9fc07732877d8b9b4e20e14c09844cda2666da366a6ff71b5105a40d386c11",
+            "expired": false,
+            "expires_at": "2027-03-05T00:27:19Z",
+            "id": 15904582067,
+            "name": "required-gate-containment-task-guard-exec-audit-v1-47454476879-1",
+            "node_id": "MDg6QXJ0aWZhY3QxNTkwNDU4MjA2Nw==",
+            "size_in_bytes": 890,
+            "updated_at": "2026-12-05T00:32:54Z",
+            "url": "https://api.github.com/repos/HKati/pulse-release-gates-0.1/actions/artifacts/15904582067",
+            "workflow_run": {
+              "head_branch": "main",
+              "head_repository_id": 1061766508,
+              "head_sha": "ac3904aa6ac579b36faf319ca26386757e37663f",
+              "id": 47454476879,
+              "repository_id": 1061766508
+            }
+          },
+          {
+            "archive_download_url": "https://api.github.com/repos/HKati/pulse-release-gates-0.1/actions/artifacts/15904322427/zip",
+            "created_at": "2026-12-05T00:32:53Z",
+            "digest": "sha256:376e18d9c310addae8eb8a848868ff3b32bdb0acb91566abe978d0e2929a0cc4",
+            "expired": false,
+            "expires_at": "2027-03-05T00:27:19Z",
+            "id": 15904322427,
+            "name": "required-gate-containment-task-guard-verification-v1-47454476879-1",
+            "node_id": "MDg6QXJ0aWZhY3QxNTkwNDMyMjQyNw==",
+            "size_in_bytes": 1618,
+            "updated_at": "2026-12-05T00:32:53Z",
+            "url": "https://api.github.com/repos/HKati/pulse-release-gates-0.1/actions/artifacts/15904322427",
+            "workflow_run": {
+              "head_branch": "main",
+              "head_repository_id": 1061766508,
+              "head_sha": "ac3904aa6ac579b36faf319ca26386757e37663f",
+              "id": 47454476879,
+              "repository_id": 1061766508
+            }
+          },
+          {
+            "archive_download_url": "https://api.github.com/repos/HKati/pulse-release-gates-0.1/actions/artifacts/15903557178/zip",
+            "created_at": "2026-12-05T00:28:46Z",
+            "digest": "sha256:5db10dd5fc1f1f609919489f2c608590bf1c05f34a7e574cc2d280f888e52553",
+            "expired": false,
+            "expires_at": "2027-03-05T00:27:19Z",
+            "id": 15903557178,
+            "name": "required-gate-containment-task-guard-review-v1-47454476879-1",
+            "node_id": "MDg6QXJ0aWZhY3QxNTkwMzU1NzE3OA==",
+            "size_in_bytes": 287575,
+            "updated_at": "2026-12-05T00:28:46Z",
+            "url": "https://api.github.com/repos/HKati/pulse-release-gates-0.1/actions/artifacts/15903557178",
+            "workflow_run": {
+              "head_branch": "main",
+              "head_repository_id": 1061766508,
+              "head_sha": "ac3904aa6ac579b36faf319ca26386757e37663f",
+              "id": 47454476879,
+              "repository_id": 1061766508
+            }
+          }
+        ],
+        "total_count": 4
+      },
+      "returned_utc": "2026-12-28T14:10:52.316Z",
+      "run_id": 47454476879,
+      "started_utc": "2026-12-28T14:10:51.840Z"
+    },
+    {
+      "endpoint": "actions/runs/47524205703/artifacts?per_page=100",
+      "response": {
+        "artifacts": [
+          {
+            "archive_download_url": "https://api.github.com/repos/HKati/pulse-release-gates-0.1/actions/artifacts/15935130249/zip",
+            "created_at": "2026-12-05T13:19:05Z",
+            "digest": "sha256:b379f05b0b3de40a0dc7aba3a1a1a6e72b3576ec756599a4391727d0885e8bd7",
+            "expired": false,
+            "expires_at": "2027-03-05T13:17:40Z",
+            "id": 15935130249,
+            "name": "required-gate-containment-task-guard-review-v1-47524205703-1",
+            "node_id": "MDg6QXJ0aWZhY3QxNTkzNTEzMDI0OQ==",
+            "size_in_bytes": 287575,
+            "updated_at": "2026-12-05T13:19:05Z",
+            "url": "https://api.github.com/repos/HKati/pulse-release-gates-0.1/actions/artifacts/15935130249",
+            "workflow_run": {
+              "head_branch": "main",
+              "head_repository_id": 1061766508,
+              "head_sha": "b0d66e11c63dd96befcf5164079521188892a92a",
+              "id": 47524205703,
+              "repository_id": 1061766508
+            }
+          },
+          {
+            "archive_download_url": "https://api.github.com/repos/HKati/pulse-release-gates-0.1/actions/artifacts/15935046214/zip",
+            "created_at": "2026-12-05T13:22:41Z",
+            "digest": "sha256:c0a1c652f5e706fa3b225e36caa095ba2550fe6fea26188d576c83f788fd5cb4",
+            "expired": false,
+            "expires_at": "2027-03-05T13:17:40Z",
+            "id": 15935046214,
+            "name": "required-gate-containment-task-guard-verification-v1-47524205703-1",
+            "node_id": "MDg6QXJ0aWZhY3QxNTkzNTA0NjIxNA==",
+            "size_in_bytes": 1618,
+            "updated_at": "2026-12-05T13:22:41Z",
+            "url": "https://api.github.com/repos/HKati/pulse-release-gates-0.1/actions/artifacts/15935046214",
+            "workflow_run": {
+              "head_branch": "main",
+              "head_repository_id": 1061766508,
+              "head_sha": "b0d66e11c63dd96befcf5164079521188892a92a",
+              "id": 47524205703,
+              "repository_id": 1061766508
+            }
+          },
+          {
+            "archive_download_url": "https://api.github.com/repos/HKati/pulse-release-gates-0.1/actions/artifacts/15934872075/zip",
+            "created_at": "2026-12-05T13:22:40Z",
+            "digest": "sha256:99651707e06595a071c3ddbee601c66cb0b7abc194a49eda3cc1f04824352515",
+            "expired": false,
+            "expires_at": "2027-03-05T13:17:40Z",
+            "id": 15934872075,
+            "name": "required-gate-containment-task-guard-acquisition-v1-47524205703-1",
+            "node_id": "MDg6QXJ0aWZhY3QxNTkzNDg3MjA3NQ==",
+            "size_in_bytes": 26085262,
+            "updated_at": "2026-12-05T13:22:40Z",
+            "url": "https://api.github.com/repos/HKati/pulse-release-gates-0.1/actions/artifacts/15934872075",
+            "workflow_run": {
+              "head_branch": "main",
+              "head_repository_id": 1061766508,
+              "head_sha": "b0d66e11c63dd96befcf5164079521188892a92a",
+              "id": 47524205703,
+              "repository_id": 1061766508
+            }
+          },
+          {
+            "archive_download_url": "https://api.github.com/repos/HKati/pulse-release-gates-0.1/actions/artifacts/15934378082/zip",
+            "created_at": "2026-12-05T13:22:42Z",
+            "digest": "sha256:5113ff19cf6b57d45e76365f8a930a97646580dd5718d9a96597ed3a855ea340",
+            "expired": false,
+            "expires_at": "2027-03-05T13:17:40Z",
+            "id": 15934378082,
+            "name": "required-gate-containment-task-guard-exec-audit-v1-47524205703-1",
+            "node_id": "MDg6QXJ0aWZhY3QxNTkzNDM3ODA4Mg==",
+            "size_in_bytes": 918,
+            "updated_at": "2026-12-05T13:22:42Z",
+            "url": "https://api.github.com/repos/HKati/pulse-release-gates-0.1/actions/artifacts/15934378082",
+            "workflow_run": {
+              "head_branch": "main",
+              "head_repository_id": 1061766508,
+              "head_sha": "b0d66e11c63dd96befcf5164079521188892a92a",
+              "id": 47524205703,
+              "repository_id": 1061766508
+            }
+          }
+        ],
+        "total_count": 4
+      },
+      "returned_utc": "2026-12-28T14:10:52.163Z",
+      "run_id": 47524205703,
+      "started_utc": "2026-12-28T14:10:51.840Z"
+    },
+    {
+      "endpoint": "actions/runs/47545605275/artifacts?per_page=100",
+      "response": {
+        "artifacts": [
+          {
+            "archive_download_url": "https://api.github.com/repos/HKati/pulse-release-gates-0.1/actions/artifacts/15943218446/zip",
+            "created_at": "2026-12-05T17:04:01Z",
+            "digest": "sha256:a5bcead7d27a24e73ad05441aa719167138b40ff5c67416b0cc30bdb6e5f3fc4",
+            "expired": false,
+            "expires_at": "2027-01-04T17:04:01Z",
+            "id": 15943218446,
+            "name": "b2-runner-audit-source-survey-v0-47545605275-1",
+            "node_id": "MDg6QXJ0aWZhY3QxNTk0MzIxODQ0Ng==",
+            "size_in_bytes": 659,
+            "updated_at": "2026-12-05T17:04:01Z",
+            "url": "https://api.github.com/repos/HKati/pulse-release-gates-0.1/actions/artifacts/15943218446",
+            "workflow_run": {
+              "head_branch": "main",
+              "head_repository_id": 1061766508,
+              "head_sha": "875254e7d653cf49b65f844ac84c1d25e7192e4d",
+              "id": 47545605275,
+              "repository_id": 1061766508
+            }
+          }
+        ],
+        "total_count": 1
+      },
+      "returned_utc": "2026-12-28T14:10:00.832Z",
+      "run_id": 47545605275,
+      "started_utc": "2026-12-28T14:10:00.453Z"
+    },
+    {
+      "endpoint": "actions/runs/50694277908/artifacts?per_page=100",
+      "response": {
+        "artifacts": [
+          {
+            "archive_download_url": "https://api.github.com/repos/HKati/pulse-release-gates-0.1/actions/artifacts/17397751272/zip",
+            "created_at": "2026-12-21T00:55:25Z",
+            "digest": "sha256:1099f3a0d2987d2740256bcce17f425d9f74289e0ce3d8480646208acb1ad7dc",
+            "expired": false,
+            "expires_at": "2027-01-20T00:55:23Z",
+            "id": 17397751272,
+            "name": "next-reference-full-workload-50694277908-1",
+            "node_id": "MDg6QXJ0aWZhY3QxNzM5Nzc1MTI3Mg==",
+            "size_in_bytes": 3822386,
+            "updated_at": "2026-12-21T00:55:25Z",
+            "url": "https://api.github.com/repos/HKati/pulse-release-gates-0.1/actions/artifacts/17397751272",
+            "workflow_run": {
+              "head_branch": "main",
+              "head_repository_id": 1061766508,
+              "head_sha": "a12982cadcd9287faeea4e8619eb92ccad544e1d",
+              "id": 50694277908,
+              "repository_id": 1061766508
+            }
+          }
+        ],
+        "total_count": 1
+      },
+      "returned_utc": "2026-12-28T14:10:52.312Z",
+      "run_id": 50694277908,
+      "started_utc": "2026-12-28T14:10:51.840Z"
+    },
+    {
+      "endpoint": "actions/runs/51045287530/artifacts?per_page=100",
+      "response": {
+        "artifacts": [
+          {
+            "archive_download_url": "https://api.github.com/repos/HKati/pulse-release-gates-0.1/actions/artifacts/17541224065/zip",
+            "created_at": "2026-12-22T11:38:53Z",
+            "digest": "sha256:613a48731e4dc142fb8f0064f289d779b0a1ed6cab0c251ffa5d29348a9a6652",
+            "expired": false,
+            "expires_at": "2027-01-21T11:38:52Z",
+            "id": 17541224065,
+            "name": "next-reference-family-acquisition-51045287530-1",
+            "node_id": "MDg6QXJ0aWZhY3QxNzU0MTIyNDA2NQ==",
+            "size_in_bytes": 7099648,
+            "updated_at": "2026-12-22T11:38:53Z",
+            "url": "https://api.github.com/repos/HKati/pulse-release-gates-0.1/actions/artifacts/17541224065",
+            "workflow_run": {
+              "head_branch": "main",
+              "head_repository_id": 1061766508,
+              "head_sha": "190e4368a8fab42aab6b68be07b3982c9355dceb",
+              "id": 51045287530,
+              "repository_id": 1061766508
+            }
+          }
+        ],
+        "total_count": 1
+      },
+      "returned_utc": "2026-12-28T14:10:52.183Z",
+      "run_id": 51045287530,
+      "started_utc": "2026-12-28T14:10:51.840Z"
+    },
+    {
+      "endpoint": "actions/runs/52276542604/artifacts?per_page=100",
+      "response": {
+        "artifacts": [
+          {
+            "archive_download_url": "https://api.github.com/repos/HKati/pulse-release-gates-0.1/actions/artifacts/18041782771/zip",
+            "created_at": "2026-12-28T10:36:08Z",
+            "digest": "sha256:0d635d2dbb442a72f332a24661f9ee38e27d04d83cb9c6e5429bcc13a7a3216b",
+            "expired": false,
+            "expires_at": "2027-03-28T10:32:10Z",
+            "id": 18041782771,
+            "name": "lychee-report",
+            "node_id": "MDg6QXJ0aWZhY3QxODA0MTc4Mjc3MQ==",
+            "size_in_bytes": 3747,
+            "updated_at": "2026-12-28T10:36:08Z",
+            "url": "https://api.github.com/repos/HKati/pulse-release-gates-0.1/actions/artifacts/18041782771",
+            "workflow_run": {
+              "head_branch": "main",
+              "head_repository_id": 1061766508,
+              "head_sha": "18b224b0f635c9cf7956db45afea4834117c45ae",
+              "id": 52276542604,
+              "repository_id": 1061766508
+            }
+          }
+        ],
+        "total_count": 1
+      },
+      "returned_utc": "2026-12-28T14:10:00.827Z",
+      "run_id": 52276542604,
+      "started_utc": "2026-12-28T14:10:00.453Z"
+    }
+  ],
+  "downloads": [
+    {
+      "artifact_id": 15943218446,
+      "start": "2026-12-28T14:10:18.175Z",
+      "stop": "2026-12-28T14:10:18.970Z",
+      "verified_by": "2026-12-28T14:10:19.355Z"
+    },
+    {
+      "artifact_id": 18041782771,
+      "start": "2026-12-28T14:10:18.174Z",
+      "stop": "2026-12-28T14:10:19.037Z",
+      "verified_by": "2026-12-28T14:10:19.455Z"
+    }
+  ],
+  "jobs": [
+    {
+      "excerpt": "b2_upload_excerpt.txt",
+      "id": 145753417024,
+      "run_id": 47545605275
+    },
+    {
+      "excerpt": "lychee_job_excerpt.txt",
+      "id": 161666099493,
+      "run_id": 52276542604
+    }
+  ],
+  "repository": "HKati/pulse-release-gates-0.1",
+  "repository_id": 1061766508,
+  "runs": [
+    {
+      "conclusion": "success",
+      "event": "workflow_dispatch",
+      "head_sha": "875254e7d653cf49b65f844ac84c1d25e7192e4d",
+      "html_url": "https://github.com/HKati/pulse-release-gates-0.1/actions/runs/47545605275",
+      "id": 47545605275,
+      "name": "B2 runner audit source survey v0",
+      "path": ".github/workflows/b2_runner_audit_source_survey_v0.yml",
+      "run_attempt": 1,
+      "run_number": 1,
+      "run_started_at": "2026-12-05T17:03:45Z",
+      "updated_at": "2026-12-05T17:04:03Z"
+    },
+    {
+      "conclusion": "success",
+      "event": "workflow_dispatch",
+      "head_sha": "8f86ac9e787914e0b3b41228c56e866a115bea16",
+      "html_url": "https://github.com/HKati/pulse-release-gates-0.1/actions/runs/39057898256",
+      "id": 39057898256,
+      "name": "Q2 native release-host worker verification v0",
+      "path": ".github/workflows/q2_release_host_worker_verification_v0.yml",
+      "run_attempt": 1,
+      "run_number": 1,
+      "run_started_at": "2026-10-17T18:23:48Z",
+      "updated_at": "2026-10-17T18:29:33Z"
+    },
+    {
+      "conclusion": "failure",
+      "event": "schedule",
+      "head_sha": "18b224b0f635c9cf7956db45afea4834117c45ae",
+      "html_url": "https://github.com/HKati/pulse-release-gates-0.1/actions/runs/52276542604",
+      "id": 52276542604,
+      "name": "Link check",
+      "path": ".github/workflows/link-check.yml",
+      "run_attempt": 1,
+      "run_number": 5291,
+      "run_started_at": "2026-12-28T10:32:10Z",
+      "updated_at": "2026-12-28T10:36:10Z"
+    }
+  ],
+  "schema": "rve_github_capture_v0"
+}
