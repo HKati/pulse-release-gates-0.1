@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Quantify [decision loss under ambiguous observations](docs/experiments/PULSEMECH_RVE_DECISION_LOSS_v0.md).
+  Derive sharp bounds on binary errors, missed permissions and abstentions.
+  Compare two equally accurate rules and replay two same-process witness
+  pairs from the preserved Q5 B2 control. Include an offline checker,
+  independent enumeration, regression tests and a pinned result.
+
+- Preserve a [three-system transfer pilot](docs/experiments/PULSEMECH_RVE_THREE_SYSTEM_TRANSFER_v0.md)
+  with its original inputs, forecast and observations. Reconstruct the
+  28,548 recorded operations offline and check the conflict matrices,
+  minimum context alphabets and revised decisions. Include regression
+  tests and a separate comparison with the two-sheet model.
+
 - Add an [offline study of decision rules across contexts](docs/experiments/PULSEMECH_RVE_SCOPE_TRANSFER_v0.md).
   Check all 3,200,000 labeled states and compare the results within and
   across 76,520 active components. Verify the one-bit extension for B

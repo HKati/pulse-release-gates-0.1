@@ -1,0 +1,362 @@
+{
+  "authority_effect": "none",
+  "metric_pass": null,
+  "model": {
+    "active_only_R_overlap_AB": {
+      "ambiguous_readouts": 3960,
+      "ambiguous_states": 56160,
+      "binary_zero_false_yes": {
+        "maximum_true_yes": 13440,
+        "minimum_false_no": 23760
+      },
+      "exact_partial": {
+        "minimum_unknown": 56160,
+        "no": 98000,
+        "unknown_true_no": 32400,
+        "unknown_true_yes": 23760,
+        "yes": 13440
+      },
+      "majority_ties_no": {
+        "false_no": 23760,
+        "false_yes": 0
+      },
+      "majority_ties_yes": {
+        "false_no": 4320,
+        "false_yes": 19440
+      },
+      "maximum_binary_correct": 143840,
+      "minimum_binary_errors": 23760,
+      "mixed_groups": [
+        {
+          "no": 6,
+          "readouts": 3240,
+          "yes": 6
+        },
+        {
+          "no": 18,
+          "readouts": 720,
+          "yes": 6
+        }
+      ],
+      "readouts": 18260,
+      "states": 167600,
+      "true_yes": 37200,
+      "unordered_pairs": 194400
+    },
+    "all": {
+      "R": {
+        "ambiguous_readouts": 6400,
+        "ambiguous_states": 140600,
+        "binary_zero_false_yes": {
+          "maximum_true_yes": 0,
+          "minimum_false_no": 37200
+        },
+        "exact_partial": {
+          "minimum_unknown": 140600,
+          "no": 3059400,
+          "unknown_true_no": 103400,
+          "unknown_true_yes": 37200,
+          "yes": 0
+        },
+        "majority_ties_no": {
+          "false_no": 37140,
+          "false_yes": 20
+        },
+        "majority_ties_yes": {
+          "false_no": 31680,
+          "false_yes": 5480
+        },
+        "maximum_binary_correct": 3162840,
+        "minimum_binary_errors": 37160,
+        "mixed_groups": [
+          {
+            "no": 1,
+            "readouts": 20,
+            "yes": 3
+          },
+          {
+            "no": 3,
+            "readouts": 20,
+            "yes": 3
+          },
+          {
+            "no": 9,
+            "readouts": 360,
+            "yes": 3
+          },
+          {
+            "no": 6,
+            "readouts": 900,
+            "yes": 6
+          },
+          {
+            "no": 18,
+            "readouts": 4980,
+            "yes": 6
+          },
+          {
+            "no": 42,
+            "readouts": 120,
+            "yes": 6
+          }
+        ],
+        "readouts": 176800,
+        "states": 3200000,
+        "true_yes": 37200,
+        "unordered_pairs": 610440
+      },
+      "R_B_sum_bit": {
+        "ambiguous_readouts": 0,
+        "ambiguous_states": 0,
+        "binary_zero_false_yes": {
+          "maximum_true_yes": 37200,
+          "minimum_false_no": 0
+        },
+        "exact_partial": {
+          "minimum_unknown": 0,
+          "no": 3162800,
+          "unknown_true_no": 0,
+          "unknown_true_yes": 0,
+          "yes": 37200
+        },
+        "majority_ties_no": {
+          "false_no": 0,
+          "false_yes": 0
+        },
+        "majority_ties_yes": {
+          "false_no": 0,
+          "false_yes": 0
+        },
+        "maximum_binary_correct": 3200000,
+        "minimum_binary_errors": 0,
+        "mixed_groups": [],
+        "readouts": 289280,
+        "states": 3200000,
+        "true_yes": 37200,
+        "unordered_pairs": 0
+      },
+      "R_equal_AB": {
+        "ambiguous_readouts": 6060,
+        "ambiguous_states": 129240,
+        "binary_zero_false_yes": {
+          "maximum_true_yes": 1920,
+          "minimum_false_no": 35280
+        },
+        "exact_partial": {
+          "minimum_unknown": 129240,
+          "no": 3068840,
+          "unknown_true_no": 93960,
+          "unknown_true_yes": 35280,
+          "yes": 1920
+        },
+        "majority_ties_no": {
+          "false_no": 35280,
+          "false_yes": 0
+        },
+        "majority_ties_yes": {
+          "false_no": 29880,
+          "false_yes": 5400
+        },
+        "maximum_binary_correct": 3164720,
+        "minimum_binary_errors": 35280,
+        "mixed_groups": [
+          {
+            "no": 6,
+            "readouts": 360,
+            "yes": 3
+          },
+          {
+            "no": 6,
+            "readouts": 900,
+            "yes": 6
+          },
+          {
+            "no": 18,
+            "readouts": 4800,
+            "yes": 6
+          }
+        ],
+        "readouts": 207580,
+        "states": 3200000,
+        "true_yes": 37200,
+        "unordered_pairs": 557280
+      },
+      "R_overlap_AB": {
+        "ambiguous_readouts": 3960,
+        "ambiguous_states": 56160,
+        "binary_zero_false_yes": {
+          "maximum_true_yes": 13440,
+          "minimum_false_no": 23760
+        },
+        "exact_partial": {
+          "minimum_unknown": 56160,
+          "no": 3130400,
+          "unknown_true_no": 32400,
+          "unknown_true_yes": 23760,
+          "yes": 13440
+        },
+        "majority_ties_no": {
+          "false_no": 23760,
+          "false_yes": 0
+        },
+        "majority_ties_yes": {
+          "false_no": 4320,
+          "false_yes": 19440
+        },
+        "maximum_binary_correct": 3176240,
+        "minimum_binary_errors": 23760,
+        "mixed_groups": [
+          {
+            "no": 6,
+            "readouts": 3240,
+            "yes": 6
+          },
+          {
+            "no": 18,
+            "readouts": 720,
+            "yes": 6
+          }
+        ],
+        "readouts": 375400,
+        "states": 3200000,
+        "true_yes": 37200,
+        "unordered_pairs": 194400
+      }
+    },
+    "target": "omitting B leaves two incidences in every row",
+    "weight": "one per labeled state"
+  },
+  "q5_control": {
+    "archive": "preservation/required_gate_idempotence_containment_entry_traced_cleanup_v0/run_52278846971_attempt_1/b2-traced-cleanup-52278846971-1.zip",
+    "archive_sha256": "b50f3fa792687f4da46e317955f40b549116f9c7916c2b1cdfe264723d6e7e3b",
+    "event_count": 23,
+    "events_sha256": "b4ffd7588d01c8de7620b21a8fec606b736aded8d8901690cd3ab4c5871e3538",
+    "groups_by_seq": {
+      "narrow": [
+        [
+          14,
+          16,
+          17,
+          19,
+          20
+        ]
+      ],
+      "narrow_with_poll_bit": [
+        [
+          14,
+          17
+        ],
+        [
+          16,
+          19,
+          20
+        ]
+      ],
+      "rich": [
+        [
+          14,
+          16
+        ],
+        [
+          17,
+          20
+        ],
+        [
+          19
+        ]
+      ]
+    },
+    "opposite_target_pairs": {
+      "narrow": [
+        [
+          14,
+          16
+        ],
+        [
+          14,
+          19
+        ],
+        [
+          14,
+          20
+        ],
+        [
+          16,
+          17
+        ],
+        [
+          17,
+          19
+        ],
+        [
+          17,
+          20
+        ]
+      ],
+      "narrow_with_poll_bit": [],
+      "rich": [
+        [
+          14,
+          16
+        ],
+        [
+          17,
+          20
+        ]
+      ]
+    },
+    "receipt_sha256": "152165fc4942ed607b8c84daecf69812de1f52c85ef0e9d237a5d4dc9add187c",
+    "run": "52278846971/1",
+    "scope": "one preserved Q5 B2 control, post hoc",
+    "source_commit": "18b224b0f635c9cf7956db45afea4834117c45ae",
+    "target": "after.pidfd.pid == after.pidfd.ns_pid == -1",
+    "waits": [
+      {
+        "after_peek_errno": 10,
+        "after_poll": 1,
+        "after_state": "Z",
+        "pid_fields_retired": false,
+        "seq": 14,
+        "status": 9,
+        "waited_pid": 2164
+      },
+      {
+        "after_peek_errno": 10,
+        "after_poll": 17,
+        "after_state": null,
+        "pid_fields_retired": true,
+        "seq": 16,
+        "status": 9,
+        "waited_pid": 2164
+      },
+      {
+        "after_peek_errno": 10,
+        "after_poll": 1,
+        "after_state": "Z",
+        "pid_fields_retired": false,
+        "seq": 17,
+        "status": 9,
+        "waited_pid": 2163
+      },
+      {
+        "after_peek_errno": 10,
+        "after_poll": 17,
+        "after_state": null,
+        "pid_fields_retired": true,
+        "seq": 19,
+        "status": 9,
+        "waited_pid": 2162
+      },
+      {
+        "after_peek_errno": 10,
+        "after_poll": 17,
+        "after_state": null,
+        "pid_fields_retired": true,
+        "seq": 20,
+        "status": 9,
+        "waited_pid": 2163
+      }
+    ]
+  },
+  "record_type": "rve_decision_loss_v0"
+}

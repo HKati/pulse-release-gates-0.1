@@ -537,6 +537,18 @@ snapshot.
   76,520 active components. Pooling them yields 3,960 ambiguous readings.
   A different one-bit observation suffices across all 3,200,000 states.
   Includes proofs, an offline checker and tests. Authority effect is `none`.
+- [How much an ambiguous measurement costs](experiments/PULSEMECH_RVE_DECISION_LOSS_v0.md).
+  **Supporting research.** Using only R and the exact A/B overlap, a common
+  binary rule makes at least 23,760 errors across 3,200,000 equally weighted
+  states. Exact partial decisions require at least 56,160 abstentions.
+  Compare equally accurate rules and replay two same-process pairs from
+  Q5 B2 run `52278846971/1`. Authority effect is `none`.
+- [Predicting when a decision rule stops transferring](experiments/PULSEMECH_RVE_THREE_SYSTEM_TRANSFER_v0.md).
+  **Supporting research.** Replay 28,548 operations on pipes, SQLite text
+  constraints and civil time windows. The challenge forecast identifies
+  184 errors after context changes. Specified extra observations resolve
+  them on this sample. Includes the original archive, an offline checker
+  and tests. Authority effect is `none`.
 - Extraparadoxon relations and time — research checkpoint:
   [PULSEMECH_EXTRAPARADOX_RELATIONS_AND_TIME_RESEARCH_STATUS_v0.md](PULSEMECH_EXTRAPARADOX_RELATIONS_AND_TIME_RESEARCH_STATUS_v0.md)
   **Reader / audit surface; supporting research note.** Preserves the declared
