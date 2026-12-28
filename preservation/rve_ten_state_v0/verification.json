@@ -1,0 +1,401 @@
+{
+  "ab_unordered_witnesses": [
+    [
+      "ABC",
+      "ACD"
+    ],
+    [
+      "ABC",
+      "ACE"
+    ],
+    [
+      "ABC",
+      "ADE"
+    ],
+    [
+      "ABD",
+      "ACD"
+    ],
+    [
+      "ABD",
+      "ACE"
+    ],
+    [
+      "ABD",
+      "ADE"
+    ],
+    [
+      "ABE",
+      "ACD"
+    ],
+    [
+      "ABE",
+      "ACE"
+    ],
+    [
+      "ABE",
+      "ADE"
+    ],
+    [
+      "BCD",
+      "CDE"
+    ],
+    [
+      "BCE",
+      "CDE"
+    ],
+    [
+      "BDE",
+      "CDE"
+    ]
+  ],
+  "ab_zero_implies_zero_counterexamples": [
+    "BCD",
+    "BCE",
+    "BDE"
+  ],
+  "authority_effect": "none",
+  "directed_edges": 30,
+  "gram": [
+    [
+      3,
+      3,
+      3,
+      0,
+      0,
+      0
+    ],
+    [
+      3,
+      3,
+      3,
+      0,
+      0,
+      0
+    ],
+    [
+      3,
+      3,
+      3,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      2,
+      2,
+      2
+    ],
+    [
+      0,
+      0,
+      0,
+      2,
+      2,
+      2
+    ],
+    [
+      0,
+      0,
+      0,
+      2,
+      2,
+      2
+    ]
+  ],
+  "label_order": "ABCDE",
+  "m_label": "A",
+  "ordered_label_pairs": {
+    "AB": {
+      "at_m_one": 9,
+      "at_m_zero": 3,
+      "different_q_pairs": 12
+    },
+    "AC": {
+      "at_m_one": 9,
+      "at_m_zero": 3,
+      "different_q_pairs": 12
+    },
+    "AD": {
+      "at_m_one": 9,
+      "at_m_zero": 3,
+      "different_q_pairs": 12
+    },
+    "AE": {
+      "at_m_one": 9,
+      "at_m_zero": 3,
+      "different_q_pairs": 12
+    },
+    "BA": {
+      "at_m_one": 9,
+      "at_m_zero": 3,
+      "different_q_pairs": 12
+    },
+    "BC": {
+      "at_m_one": 9,
+      "at_m_zero": 3,
+      "different_q_pairs": 12
+    },
+    "BD": {
+      "at_m_one": 9,
+      "at_m_zero": 3,
+      "different_q_pairs": 12
+    },
+    "BE": {
+      "at_m_one": 9,
+      "at_m_zero": 3,
+      "different_q_pairs": 12
+    },
+    "CA": {
+      "at_m_one": 9,
+      "at_m_zero": 3,
+      "different_q_pairs": 12
+    },
+    "CB": {
+      "at_m_one": 9,
+      "at_m_zero": 3,
+      "different_q_pairs": 12
+    },
+    "CD": {
+      "at_m_one": 9,
+      "at_m_zero": 3,
+      "different_q_pairs": 12
+    },
+    "CE": {
+      "at_m_one": 9,
+      "at_m_zero": 3,
+      "different_q_pairs": 12
+    },
+    "DA": {
+      "at_m_one": 9,
+      "at_m_zero": 3,
+      "different_q_pairs": 12
+    },
+    "DB": {
+      "at_m_one": 9,
+      "at_m_zero": 3,
+      "different_q_pairs": 12
+    },
+    "DC": {
+      "at_m_one": 9,
+      "at_m_zero": 3,
+      "different_q_pairs": 12
+    },
+    "DE": {
+      "at_m_one": 9,
+      "at_m_zero": 3,
+      "different_q_pairs": 12
+    },
+    "EA": {
+      "at_m_one": 9,
+      "at_m_zero": 3,
+      "different_q_pairs": 12
+    },
+    "EB": {
+      "at_m_one": 9,
+      "at_m_zero": 3,
+      "different_q_pairs": 12
+    },
+    "EC": {
+      "at_m_one": 9,
+      "at_m_zero": 3,
+      "different_q_pairs": 12
+    },
+    "ED": {
+      "at_m_one": 9,
+      "at_m_zero": 3,
+      "different_q_pairs": 12
+    }
+  },
+  "paths": {
+    "B": [
+      "ABC",
+      "BDE"
+    ],
+    "C": [
+      "ABC",
+      "CDE"
+    ],
+    "CEB": [
+      "ABC",
+      "CDE",
+      "ABE",
+      "BCD"
+    ],
+    "CEE": [
+      "ABC",
+      "CDE",
+      "ABE",
+      "CDE"
+    ]
+  },
+  "q_label": "B",
+  "schema": "rve_ten_state_v0",
+  "scope": "finite_component_only",
+  "start": "ABC",
+  "states": {
+    "ABC": {
+      "columns": [
+        "123",
+        "123",
+        "123",
+        "456",
+        "456"
+      ],
+      "m": 1,
+      "moves": {
+        "A": "ADE",
+        "B": "BDE",
+        "C": "CDE"
+      },
+      "q": 1
+    },
+    "ABD": {
+      "columns": [
+        "123",
+        "123",
+        "456",
+        "123",
+        "456"
+      ],
+      "m": 1,
+      "moves": {
+        "A": "ACE",
+        "B": "BCE",
+        "D": "CDE"
+      },
+      "q": 1
+    },
+    "ABE": {
+      "columns": [
+        "123",
+        "123",
+        "456",
+        "456",
+        "123"
+      ],
+      "m": 1,
+      "moves": {
+        "A": "ACD",
+        "B": "BCD",
+        "E": "CDE"
+      },
+      "q": 1
+    },
+    "ACD": {
+      "columns": [
+        "123",
+        "456",
+        "123",
+        "123",
+        "456"
+      ],
+      "m": 1,
+      "moves": {
+        "A": "ABE",
+        "C": "BCE",
+        "D": "BDE"
+      },
+      "q": 0
+    },
+    "ACE": {
+      "columns": [
+        "123",
+        "456",
+        "123",
+        "456",
+        "123"
+      ],
+      "m": 1,
+      "moves": {
+        "A": "ABD",
+        "C": "BCD",
+        "E": "BDE"
+      },
+      "q": 0
+    },
+    "ADE": {
+      "columns": [
+        "123",
+        "456",
+        "456",
+        "123",
+        "123"
+      ],
+      "m": 1,
+      "moves": {
+        "A": "ABC",
+        "D": "BCD",
+        "E": "BCE"
+      },
+      "q": 0
+    },
+    "BCD": {
+      "columns": [
+        "456",
+        "123",
+        "123",
+        "123",
+        "456"
+      ],
+      "m": 0,
+      "moves": {
+        "B": "ABE",
+        "C": "ACE",
+        "D": "ADE"
+      },
+      "q": 1
+    },
+    "BCE": {
+      "columns": [
+        "456",
+        "123",
+        "123",
+        "456",
+        "123"
+      ],
+      "m": 0,
+      "moves": {
+        "B": "ABD",
+        "C": "ACD",
+        "E": "ADE"
+      },
+      "q": 1
+    },
+    "BDE": {
+      "columns": [
+        "456",
+        "123",
+        "456",
+        "123",
+        "123"
+      ],
+      "m": 0,
+      "moves": {
+        "B": "ABC",
+        "D": "ACD",
+        "E": "ACE"
+      },
+      "q": 1
+    },
+    "CDE": {
+      "columns": [
+        "456",
+        "456",
+        "123",
+        "123",
+        "123"
+      ],
+      "m": 0,
+      "moves": {
+        "C": "ABC",
+        "D": "ABD",
+        "E": "ABE"
+      },
+      "q": 0
+    }
+  }
+}

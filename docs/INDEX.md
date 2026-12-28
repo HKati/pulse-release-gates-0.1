@@ -520,6 +520,17 @@ snapshot.
   of a named operation and proves second-sheet sufficiency for the validity
   of every finite named operation sequence. The executable probe reports all
   four question-specific comparisons. Its authority effect is `none`.
+- [What a failed link check can establish](experiments/PULSEMECH_RVE_LINK_CHECK_5291_v0.md).
+  **Reader / audit surface.** Reconciles all 54 error locations in Link
+  check #5291. Two paired counterexamples concern artifact listings and
+  the placement of identical HTML in different trees. Separate observations
+  cover ORCID, a DOI badge, Debian source and Turing's paper.
+  The [artifact case record](experiments/PULSEMECH_RVE_ARTIFACT_ACCESSIBILITY_v0.md) gives the
+  40-ID comparison and original B2 archive. Both paired cases can be
+  checked offline. The [ten-state supplement](experiments/PULSEMECH_RVE_TEN_STATE_v0.md)
+  shows how identical observations can leave a named operation's availability
+  undecided. Its checker enumerates all 30 directed transitions and all 20
+  ordered choices of distinct labels. Authority effect is `none`.
 - Extraparadoxon relations and time — research checkpoint:
   [PULSEMECH_EXTRAPARADOX_RELATIONS_AND_TIME_RESEARCH_STATUS_v0.md](PULSEMECH_EXTRAPARADOX_RELATIONS_AND_TIME_RESEARCH_STATUS_v0.md)
   **Reader / audit surface; supporting research note.** Preserves the declared

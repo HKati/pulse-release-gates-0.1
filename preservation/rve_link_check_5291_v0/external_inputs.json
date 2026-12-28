@@ -1,0 +1,62 @@
+{
+  "repository": "HKati/pulse-release-gates-0.1",
+  "commit": "18b224b0f635c9cf7956db45afea4834117c45ae",
+  "job_id": 161666099493,
+  "run_id": 52276542604,
+  "source_excerpts": [
+    {
+      "path": "CITATION.cff",
+      "blob": "288aaccec13736bac6bdcfb147e9bb1ea69d89ef",
+      "lines": {
+        "8": "    orcid: \"https://orcid.org/0009-0001-9745-3764\"",
+        "54": "      orcid: \"https://orcid.org/0009-0001-9745-3764\"",
+        "68": "        orcid: \"https://orcid.org/0009-0001-9745-3764\"",
+        "79": "        orcid: \"https://orcid.org/0009-0001-9745-3764\"",
+        "90": "        orcid: \"https://orcid.org/0009-0001-9745-3764\""
+      }
+    },
+    {
+      "path": "README.md",
+      "blob": "64b99c257283617b9915aa41e9ee19d0cdebb9a8",
+      "lines": {
+        "1584": "[![DOI](https://doi.org/badge/DOI/10.5281/zenodo.17373002.svg)](https://doi.org/10.5281/zenodo.17373002)"
+      }
+    },
+    {
+      "path": "docs/index.html",
+      "blob": "51e64662f8c2a2c68d6e5e3376f14cc4c9e3f885",
+      "lines": {
+        "134": "         <a href=\"https://doi.org/10.5281/zenodo.17373002\">",
+        "135": "          <img src=\"https://doi.org/badge/DOI/10.5281/zenodo.17373002.svg\" alt=\"DOI\">",
+        "136": "        </a>"
+      }
+    },
+    {
+      "path": "docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_LOADER_REBUILD_ACCEPTANCE_v0.md",
+      "blob": "a54fa085d0153c30fd1aa3b198e8478392e3001b",
+      "lines": {
+        "137": "[debrebuild source](https://sources.debian.org/data/main/d/devscripts/2.26.15/scripts/debrebuild.pl)"
+      }
+    },
+    {
+      "path": "docs/PULSEMECH_PARADOX_RELATIONS_AND_COMPATIBLE_CHANGE_v0_2.md",
+      "blob": "0b7a41bf5b4aa597bcc8f20b148f808c0e8a7283",
+      "lines": {
+        "537": "**[E2]** A. M. Turing, *On Computable Numbers, with an Application to the",
+        "538": "Entscheidungsproblem*, 1936–1937,",
+        "539": "[primary paper](https://www.cs.virginia.edu/~robins/Turing_Paper_1936.pdf)."
+      }
+    }
+  ],
+  "log_lines": [
+    "2026-12-28T10:32:30.6661510Z [404] https://doi.org/badge/DOI/10.5281/zenodo.17373002.svg (at 1584:2) | Rejected status code: 404 Not Found | Followed 1 redirect. Redirects: https://doi.org/badge/DOI/10.5281/zenodo.17373002.svg --[301]--> https://www.doi.org/badge/DOI/10.5281/zenodo.17373002.svg",
+    "2026-12-28T10:35:38.6591083Z [404] https://doi.org/badge/DOI/10.5281/zenodo.17373002.svg (at 135:21) | Error (cached)",
+    "2026-12-28T10:35:44.2490324Z [ERROR] https://www.cs.virginia.edu/~robins/Turing_Paper_1936.pdf (at 539:1) | SSL certificate expired. Site needs to renew certificate",
+    "2026-12-28T10:35:56.2189482Z [404] https://sources.debian.org/data/main/d/devscripts/2.26.15/scripts/debrebuild.pl (at 137:1) | Rejected status code: 404 Not Found",
+    "2026-12-28T10:36:07.1464376Z [403] https://orcid.org/0009-0001-9745-3764 (at 8:13) | Rejected status code: 403 Forbidden",
+    "2026-12-28T10:36:07.2859349Z [403] https://orcid.org/0009-0001-9745-3764 (at 54:15) | Error (cached)",
+    "2026-12-28T10:36:07.2860318Z [403] https://orcid.org/0009-0001-9745-3764 (at 68:17) | Error (cached)",
+    "2026-12-28T10:36:07.2860852Z [403] https://orcid.org/0009-0001-9745-3764 (at 79:17) | Error (cached)",
+    "2026-12-28T10:36:07.2862208Z [403] https://orcid.org/0009-0001-9745-3764 (at 90:17) | Error (cached)"
+  ]
+}

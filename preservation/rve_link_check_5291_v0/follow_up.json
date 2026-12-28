@@ -1,0 +1,56 @@
+{
+  "schema": "rve_link_check_5291_follow_up_v0",
+  "date_utc": "2026-12-28",
+  "scope": "Selected fields from later public observations. No original HTTP responses or browser snapshots are supplied.",
+  "E02": {
+    "method": "Rendered public ORCID profile",
+    "url": "https://orcid.org/0009-0001-9745-3764",
+    "display_name": "Katalin Horvat",
+    "works_shown": 8
+  },
+  "E03": {
+    "method": "Followed DOI in a browser and inspected the landing page",
+    "doi_url": "https://doi.org/10.5281/zenodo.17373002",
+    "landing_url": "https://zenodo.org/records/17373002",
+    "title": "PULSE: Deterministic Release Gates for Safe & Useful AI",
+    "resource_type": "Software",
+    "displayed_version": "1.0.2",
+    "published": "2025-10-16",
+    "displayed_file_name": "HKati/pulse-release-gates-0.1-v1.0.3.zip",
+    "file_download_checked": false
+  },
+  "E04": {
+    "method": "Read the archived source package and one regular member in memory. No Debian code was executed.",
+    "snapshot": "https://snapshot.debian.org/package/devscripts/2.26.15/",
+    "archive_url": "https://snapshot.debian.org/archive/debian/20261107T205437Z/pool/main/d/devscripts/devscripts_2.26.15.tar.xz",
+    "debian_ftp_masters": "https://tracker.debian.org/news/1820817/accepted-devscripts-22615-source-into-unstable/",
+    "reference_date": "2026-11-07",
+    "archive": {
+      "size_bytes": 1128540,
+      "sha1": "1f2adc117b6b8a0f09cc58f82b2e58ee88288557",
+      "sha256": "8eb4b5074d998fbdfb4c2b8912d073e8308d1b9628b12b0dbb59af0ec189159c"
+    },
+    "member": {
+      "name": "devscripts/scripts/debrebuild.pl",
+      "size_bytes": 28931,
+      "sha256": "53a98e5ed34575fc3cb54b1d8506cba9a4782f66315d60936a3003caf5622390"
+    }
+  },
+  "E05": {
+    "method": "Read publisher metadata",
+    "publisher_url": "https://londmathsoc.onlinelibrary.wiley.com/doi/10.1112/plms/s2-42.1.230",
+    "title": "On Computable Numbers, with an Application to the Entscheidungsproblem",
+    "author": "A. M. Turing",
+    "journal": "Proceedings of the London Mathematical Society",
+    "publisher_citation": "1937, s2-42(1), 230-265",
+    "university_pdf_bytes_checked": false
+  },
+  "E06": {
+    "method": "Read page headings after the job in a browser. Public HTTP status at the time of the job is unknown.",
+    "pages": {
+      "https://hkati.github.io/pulse-release-gates-0.1/diagnostics/": "PULSE diagnostics",
+      "https://hkati.github.io/pulse-release-gates-0.1/paradox/core/v0/": "Paradox Core Reviewer Card v0"
+    }
+  },
+  "authority_effect": "none"
+}

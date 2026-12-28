@@ -1,0 +1,510 @@
+{
+  "authority_effect": "none",
+  "counts": {
+    "listed_ids": 24,
+    "listed_locations": 26,
+    "unlisted_ids": 16,
+    "unlisted_locations": 17
+  },
+  "http_failure_cause": "undetermined",
+  "link_check_run": 52276542604,
+  "observations": [
+    {
+      "artifact_id": 8278917113,
+      "cached_locations": [],
+      "listed": false,
+      "location": "docs/RELEASE_GRADE_REFERENCE_RUN_NOTE_v0.md:854:3",
+      "log_utc": "2026-12-28T10:35:39.7271058Z",
+      "run_id": 29249887581,
+      "status_sequence": [
+        307,
+        404
+      ]
+    },
+    {
+      "artifact_id": 8278917642,
+      "cached_locations": [],
+      "listed": false,
+      "location": "docs/RELEASE_GRADE_REFERENCE_RUN_NOTE_v0.md:855:3",
+      "log_utc": "2026-12-28T10:35:39.7609221Z",
+      "run_id": 29249887581,
+      "status_sequence": [
+        307,
+        404
+      ]
+    },
+    {
+      "artifact_id": 8278952488,
+      "cached_locations": [],
+      "listed": false,
+      "location": "docs/RELEASE_GRADE_REFERENCE_RUN_NOTE_v0.md:856:3",
+      "log_utc": "2026-12-28T10:35:39.9486651Z",
+      "run_id": 29249887581,
+      "status_sequence": [
+        307,
+        404
+      ]
+    },
+    {
+      "artifact_id": 8278952993,
+      "cached_locations": [],
+      "listed": false,
+      "location": "docs/RELEASE_GRADE_REFERENCE_RUN_NOTE_v0.md:857:3",
+      "log_utc": "2026-12-28T10:35:40.0161626Z",
+      "run_id": 29249887581,
+      "status_sequence": [
+        307,
+        404
+      ]
+    },
+    {
+      "artifact_id": 8278961640,
+      "cached_locations": [],
+      "listed": false,
+      "location": "docs/RELEASE_GRADE_REFERENCE_RUN_NOTE_v0.md:858:3",
+      "log_utc": "2026-12-28T10:35:40.1417953Z",
+      "run_id": 29249887581,
+      "status_sequence": [
+        307,
+        404
+      ]
+    },
+    {
+      "artifact_id": 8278974045,
+      "cached_locations": [],
+      "listed": false,
+      "location": "docs/RELEASE_GRADE_REFERENCE_RUN_NOTE_v0.md:859:3",
+      "log_utc": "2026-12-28T10:35:40.1981951Z",
+      "run_id": 29249887581,
+      "status_sequence": [
+        307,
+        404
+      ]
+    },
+    {
+      "artifact_id": 8278974502,
+      "cached_locations": [],
+      "listed": false,
+      "location": "docs/RELEASE_GRADE_REFERENCE_RUN_NOTE_v0.md:860:3",
+      "log_utc": "2026-12-28T10:35:40.3442269Z",
+      "run_id": 29249887581,
+      "status_sequence": [
+        307,
+        404
+      ]
+    },
+    {
+      "artifact_id": 8278974976,
+      "cached_locations": [],
+      "listed": false,
+      "location": "docs/RELEASE_GRADE_REFERENCE_RUN_NOTE_v0.md:861:3",
+      "log_utc": "2026-12-28T10:35:40.4279277Z",
+      "run_id": 29249887581,
+      "status_sequence": [
+        307,
+        404
+      ]
+    },
+    {
+      "artifact_id": 8278975490,
+      "cached_locations": [],
+      "listed": false,
+      "location": "docs/RELEASE_GRADE_REFERENCE_RUN_NOTE_v0.md:862:3",
+      "log_utc": "2026-12-28T10:35:40.4632473Z",
+      "run_id": 29249887581,
+      "status_sequence": [
+        307,
+        404
+      ]
+    },
+    {
+      "artifact_id": 8278976061,
+      "cached_locations": [],
+      "listed": false,
+      "location": "docs/RELEASE_GRADE_REFERENCE_RUN_NOTE_v0.md:863:3",
+      "log_utc": "2026-12-28T10:35:40.6189329Z",
+      "run_id": 29249887581,
+      "status_sequence": [
+        307,
+        404
+      ]
+    },
+    {
+      "artifact_id": 8278976608,
+      "cached_locations": [],
+      "listed": false,
+      "location": "docs/RELEASE_GRADE_REFERENCE_RUN_NOTE_v0.md:864:3",
+      "log_utc": "2026-12-28T10:35:40.6377987Z",
+      "run_id": 29249887581,
+      "status_sequence": [
+        307,
+        404
+      ]
+    },
+    {
+      "artifact_id": 8278977174,
+      "cached_locations": [],
+      "listed": false,
+      "location": "docs/RELEASE_GRADE_REFERENCE_RUN_NOTE_v0.md:865:3",
+      "log_utc": "2026-12-28T10:35:40.7767458Z",
+      "run_id": 29249887581,
+      "status_sequence": [
+        307,
+        404
+      ]
+    },
+    {
+      "artifact_id": 8278987946,
+      "cached_locations": [],
+      "listed": false,
+      "location": "docs/RELEASE_GRADE_REFERENCE_RUN_NOTE_v0.md:866:3",
+      "log_utc": "2026-12-28T10:35:40.8410170Z",
+      "run_id": 29249887581,
+      "status_sequence": [
+        307,
+        404
+      ]
+    },
+    {
+      "artifact_id": 8278994595,
+      "cached_locations": [],
+      "listed": false,
+      "location": "docs/RELEASE_GRADE_REFERENCE_RUN_NOTE_v0.md:867:3",
+      "log_utc": "2026-12-28T10:35:40.9450490Z",
+      "run_id": 29249887581,
+      "status_sequence": [
+        307,
+        404
+      ]
+    },
+    {
+      "artifact_id": 8278995165,
+      "cached_locations": [],
+      "listed": false,
+      "location": "docs/RELEASE_GRADE_REFERENCE_RUN_NOTE_v0.md:868:3",
+      "log_utc": "2026-12-28T10:35:41.0297496Z",
+      "run_id": 29249887581,
+      "status_sequence": [
+        307,
+        404
+      ]
+    },
+    {
+      "artifact_id": 12110163479,
+      "cached_locations": [
+        "docs/compute/PULSEMECH_COMPUTE_REFERENCE_READINESS_v0.md:2092:29"
+      ],
+      "listed": false,
+      "location": "README.md:926:14",
+      "log_utc": "2026-12-28T10:32:30.4819627Z",
+      "run_id": 39057898256,
+      "status_sequence": [
+        307,
+        404
+      ]
+    },
+    {
+      "artifact_id": 14433133494,
+      "cached_locations": [],
+      "listed": true,
+      "location": "docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_EXEC_STOP_GITHUB_v0.md:344:27",
+      "log_utc": "2026-12-28T10:36:02.9582519Z",
+      "run_id": 44318024733,
+      "status_sequence": [
+        307,
+        404
+      ]
+    },
+    {
+      "artifact_id": 14433985923,
+      "cached_locations": [],
+      "listed": true,
+      "location": "docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_EXEC_STOP_GITHUB_v0.md:342:26",
+      "log_utc": "2026-12-28T10:36:02.9562667Z",
+      "run_id": 44318024733,
+      "status_sequence": [
+        307,
+        404
+      ]
+    },
+    {
+      "artifact_id": 14460412647,
+      "cached_locations": [],
+      "listed": true,
+      "location": "docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_EXEC_STOP_GITHUB_v0.md:426:3",
+      "log_utc": "2026-12-28T10:36:03.1214021Z",
+      "run_id": 44375052171,
+      "status_sequence": [
+        307,
+        404
+      ]
+    },
+    {
+      "artifact_id": 14460567554,
+      "cached_locations": [],
+      "listed": true,
+      "location": "docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_EXEC_STOP_GITHUB_v0.md:427:3",
+      "log_utc": "2026-12-28T10:36:03.2607925Z",
+      "run_id": 44375052171,
+      "status_sequence": [
+        307,
+        404
+      ]
+    },
+    {
+      "artifact_id": 14630776595,
+      "cached_locations": [],
+      "listed": true,
+      "location": "docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_ENTRY_STOP_GITHUB_v0.md:315:3",
+      "log_utc": "2026-12-28T10:35:59.8193826Z",
+      "run_id": 44740993943,
+      "status_sequence": [
+        307,
+        404
+      ]
+    },
+    {
+      "artifact_id": 14631066127,
+      "cached_locations": [],
+      "listed": true,
+      "location": "docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_ENTRY_STOP_GITHUB_v0.md:314:3",
+      "log_utc": "2026-12-28T10:35:59.7493456Z",
+      "run_id": 44740993943,
+      "status_sequence": [
+        307,
+        404
+      ]
+    },
+    {
+      "artifact_id": 14855273661,
+      "cached_locations": [],
+      "listed": true,
+      "location": "docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_LOADER_TWO_SLOT_HOSTED_v0.md:283:3",
+      "log_utc": "2026-12-28T10:35:58.8125490Z",
+      "run_id": 45253188286,
+      "status_sequence": [
+        307,
+        404
+      ]
+    },
+    {
+      "artifact_id": 14856708803,
+      "cached_locations": [],
+      "listed": true,
+      "location": "docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_LOADER_TWO_SLOT_HOSTED_v0.md:284:3",
+      "log_utc": "2026-12-28T10:35:58.8875393Z",
+      "run_id": 45253188286,
+      "status_sequence": [
+        307,
+        404
+      ]
+    },
+    {
+      "artifact_id": 15125821404,
+      "cached_locations": [],
+      "listed": true,
+      "location": "docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_LOADER_RESOLUTION_HOSTED_v0.md:339:3",
+      "log_utc": "2026-12-28T10:36:04.5655864Z",
+      "run_id": 45836176266,
+      "status_sequence": [
+        307,
+        404
+      ]
+    },
+    {
+      "artifact_id": 15126560334,
+      "cached_locations": [],
+      "listed": true,
+      "location": "docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_LOADER_RESOLUTION_HOSTED_v0.md:338:3",
+      "log_utc": "2026-12-28T10:36:04.4682854Z",
+      "run_id": 45836176266,
+      "status_sequence": [
+        307,
+        404
+      ]
+    },
+    {
+      "artifact_id": 15147282024,
+      "cached_locations": [],
+      "listed": true,
+      "location": "docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_LOADER_RESOLUTION_HOSTED_v0.md:442:3",
+      "log_utc": "2026-12-28T10:36:04.7390085Z",
+      "run_id": 45881405789,
+      "status_sequence": [
+        307,
+        404
+      ]
+    },
+    {
+      "artifact_id": 15147471320,
+      "cached_locations": [],
+      "listed": true,
+      "location": "docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_LOADER_RESOLUTION_HOSTED_v0.md:441:3",
+      "log_utc": "2026-12-28T10:36:04.6492037Z",
+      "run_id": 45881405789,
+      "status_sequence": [
+        307,
+        404
+      ]
+    },
+    {
+      "artifact_id": 15331040597,
+      "cached_locations": [],
+      "listed": true,
+      "location": "docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_GUARD_HOST_SURVEY_RUN_46313538130_v0.md:37:5",
+      "log_utc": "2026-12-28T10:35:55.3671614Z",
+      "run_id": 46313538130,
+      "status_sequence": [
+        307,
+        404
+      ]
+    },
+    {
+      "artifact_id": 15480146114,
+      "cached_locations": [],
+      "listed": true,
+      "location": "docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_PROBE_BUILD_RUN_46632758372_v0.md:34:5",
+      "log_utc": "2026-12-28T10:35:57.3495140Z",
+      "run_id": 46632758372,
+      "status_sequence": [
+        307,
+        404
+      ]
+    },
+    {
+      "artifact_id": 15753978147,
+      "cached_locations": [],
+      "listed": true,
+      "location": "docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_GUARD_ACQUISITION_HOSTED_v1.md:78:3",
+      "log_utc": "2026-12-28T10:36:00.9607086Z",
+      "run_id": 47163044209,
+      "status_sequence": [
+        307,
+        404
+      ]
+    },
+    {
+      "artifact_id": 15758114544,
+      "cached_locations": [],
+      "listed": true,
+      "location": "docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_GUARD_ACQUISITION_HOSTED_v1.md:77:3",
+      "log_utc": "2026-12-28T10:36:00.9189797Z",
+      "run_id": 47163044209,
+      "status_sequence": [
+        307,
+        404
+      ]
+    },
+    {
+      "artifact_id": 15760511011,
+      "cached_locations": [],
+      "listed": true,
+      "location": "docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_GUARD_ACQUISITION_HOSTED_v1.md:80:3",
+      "log_utc": "2026-12-28T10:36:01.0788993Z",
+      "run_id": 47163044209,
+      "status_sequence": [
+        307,
+        404
+      ]
+    },
+    {
+      "artifact_id": 15759103670,
+      "cached_locations": [],
+      "listed": true,
+      "location": "docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_GUARD_ACQUISITION_HOSTED_v1.md:79:3",
+      "log_utc": "2026-12-28T10:36:01.0481387Z",
+      "run_id": 47174031093,
+      "status_sequence": [
+        307,
+        404
+      ]
+    },
+    {
+      "artifact_id": 15904582067,
+      "cached_locations": [],
+      "listed": true,
+      "location": "docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_GUARD_ACQUISITION_HOSTED_v1.md:390:13",
+      "log_utc": "2026-12-28T10:36:01.5888802Z",
+      "run_id": 47454476879,
+      "status_sequence": [
+        307,
+        404
+      ]
+    },
+    {
+      "artifact_id": 15934378082,
+      "cached_locations": [
+        "docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_GUARD_ACQUISITION_HOSTED_v1.md:446:42"
+      ],
+      "listed": true,
+      "location": "docs/compute/PULSEMECH_B2_HOSTED_AUDIT_OBSERVATION_ROUTE_REVIEW_v0.md:206:1",
+      "log_utc": "2026-12-28T10:35:57.1654461Z",
+      "run_id": 47524205703,
+      "status_sequence": [
+        307,
+        404
+      ]
+    },
+    {
+      "artifact_id": 15934872075,
+      "cached_locations": [],
+      "listed": true,
+      "location": "docs/compute/PULSEMECH_B2_HOSTED_AUDIT_OBSERVATION_ROUTE_REVIEW_v0.md:189:1",
+      "log_utc": "2026-12-28T10:35:57.0421075Z",
+      "run_id": 47524205703,
+      "status_sequence": [
+        307,
+        404
+      ]
+    },
+    {
+      "artifact_id": 15943218446,
+      "cached_locations": [
+        "docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_TASK_GUARD_ACQUISITION_HOSTED_v1.md:499:1"
+      ],
+      "listed": true,
+      "location": "docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_B2_EXIT_STATUS_v1.md:153:1",
+      "log_utc": "2026-12-28T10:35:51.8945197Z",
+      "run_id": 47545605275,
+      "status_sequence": [
+        307,
+        404
+      ]
+    },
+    {
+      "artifact_id": 17397751272,
+      "cached_locations": [],
+      "listed": true,
+      "location": "docs/compute/next_reference_family_v0/README.md:175:14",
+      "log_utc": "2026-12-28T10:36:05.7364093Z",
+      "run_id": 50694277908,
+      "status_sequence": [
+        307,
+        404
+      ]
+    },
+    {
+      "artifact_id": 17541224065,
+      "cached_locations": [],
+      "listed": true,
+      "location": "docs/compute/next_reference_family_v0/README.md:33:14",
+      "log_utc": "2026-12-28T10:36:05.5786073Z",
+      "run_id": 51045287530,
+      "status_sequence": [
+        307,
+        404
+      ]
+    }
+  ],
+  "presence_at_http_request_time": "not_established_by_status",
+  "representation": "uncached_http_status_sequence",
+  "run_attempt": 1,
+  "schema": "rve_artifact_accessibility_verification_v0",
+  "status_sequence_sufficient_for_target": false,
+  "survey_zip_sha256": "a5bcead7d27a24e73ad05441aa719167138b40ff5c67416b0cc30bdb6e5f3fc4",
+  "target": "artifact_id_in_later_captured_run_listing",
+  "witness_artifact_ids": [
+    15943218446,
+    12110163479
+  ]
+}
