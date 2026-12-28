@@ -37707,3 +37707,216 @@ def test_q5_b2_traced_cleanup_changed_before_signal(monkeypatch, fault):
     with pytest.raises(ValueError, match="pre_signal"):
         attempt.retire()
     assert not attempt.sent
+
+
+# Q5 B2 traced cleanup result. Replay only the recorded observations.
+def _b2_traced_result():
+    name = "check_required_gate_idempotence_containment_entry_traced_cleanup_result_v0"
+    return module(name, f"tools/{name}.py")
+
+
+def _b2_traced_evidence():
+    c = _b2_traced_result()
+    members = c.contents((c.DIRECTORY / c.ARCHIVE).read_bytes())
+    return c, members, json.loads((c.DIRECTORY / "github_record_v0.json").read_bytes())
+
+
+def test_q5_b2_traced_cleanup_result_data_only(monkeypatch, capsys):
+    c, raw, service = _b2_traced_evidence()
+    assert tuple(raw) == c.ORDER
+    assert c.ARTIFACT_SHA256 == "b50f3fa792687f4da46e317955f40b549116f9c7916c2b1cdfe264723d6e7e3b"
+    assert c.RUN_SHA256 == "5f7a002fa51d735c77aeca82615fc74a32853fa98474fa1897369796eaf90c73"
+    assert c.RECEIPT_SHA256 == "152165fc4942ed607b8c84daecf69812de1f52c85ef0e9d237a5d4dc9add187c"
+    assert len(raw) == 6 and raw["diagnostic.json"] == b""
+    def forbidden(*args, **kwargs):
+        pytest.fail("live process operation during offline verification")
+    for name in ("fork", "waitid", "waitpid", "pidfd_open"):
+        monkeypatch.setattr(os, name, forbidden, raising=False)
+    monkeypatch.setattr(subprocess, "Popen", forbidden)
+    receipt = c.inspect(raw, service)
+    assert receipt["adoptions"] == ["C", "B"] and receipt["reaped"] == ["C", "A", "B"]
+    assert receipt["tracer_notifications"] == ["C", "B"] and receipt["terminal_wait_count"] == 5
+    assert receipt["original_subreaper"] == 0
+    assert receipt["setup_ns"] == 5395886 and receipt["cleanup_ns"] == 4633881
+    assert receipt["authored_control_complete"] is True
+    assert encoded(receipt) == raw["packet/receipt.json"] == raw["record.json"] == raw["verified.json"]
+    assert c.main(["--artifact-sha256", c.ARTIFACT_SHA256]) == 0
+    stdout, stderr = capsys.readouterr()
+    assert not stderr and stdout.encode() == (c.DIRECTORY / "verification_record_v0.json").read_bytes()
+    report = json.loads(stdout)
+    assert (report["run_id"], report["run_attempt"], report["artifact_id"]) == (52278846971, 1, 18042769657)
+    assert report["event_count"] == 23 and report["receipt_reconstructed"] is True
+    for key in ("tracer_notifications", "terminal_wait_count", "adoptions", "reaped", "setup_ns", "cleanup_ns"):
+        assert report[key] == receipt[key]
+    assert report["members"] == {name: bound(value) for name, value in raw.items()}
+    assert report["archive"] == {"sha256": c.ARTIFACT_SHA256, "size_bytes": 4757}
+    assert report["github_record"] == bound(encoded(service))
+    for boundary in (receipt["boundary"], report["boundary"]):
+        assert boundary["authority_effect"] == "none" and boundary["metric_pass"] is None
+        assert boundary["operator_application_count"] == 0
+        for key in ("b2_complete", "full_host_qualification_completed", "release_authorized",
+                    "native_cleanup_verified", "pid_namespace_teardown_verified", "step5c_complete"):
+            assert boundary[key] is False
+
+
+@pytest.mark.parametrize("fault", ["pin", "archive", "metadata", "link", "hardlink"])
+def test_q5_b2_traced_cleanup_result_reject_before_decode(tmp_path, monkeypatch, fault):
+    c = _b2_traced_result()
+    directory = shutil.copytree(c.DIRECTORY, tmp_path / "saved")
+    archive = directory / c.ARCHIVE
+    if fault == "archive":
+        archive.write_bytes(b"X" + archive.read_bytes()[1:])
+    if fault == "metadata":
+        (directory / "github_record_v0.json").write_bytes(b"{}\n")
+    if fault == "link":
+        archive.unlink()
+        archive.symlink_to(c.DIRECTORY / c.ARCHIVE)
+    if fault == "hardlink":
+        os.link(archive, tmp_path / "alias")
+    monkeypatch.setattr(c, "contents", lambda *_: pytest.fail("unselected archive decoded"))
+    with pytest.raises((ValueError, OSError)):
+        c.replay(directory, "0"*64 if fault == "pin" else c.ARTIFACT_SHA256)
+
+
+@pytest.mark.parametrize("key,field,value", [
+    ("workflow_run", "head_sha", "0"*40), ("workflow_run", "run_attempt", 2),
+    ("workflow_run", "triggering_actor", "other"), ("workflow_run", "head_branch", "other"),
+    ("job", "run_id", 1), ("job", "steps", []), ("job", "conclusion", "failure"),
+    ("artifact", "id", 1), ("artifact", "digest", "sha256:" + "0"*64),
+    ("log_observations", "receipt_sha256", "0"*64), ("log_observations", "run_sha256", "0"*64),
+    ("log_observations", "source_sha256", "0"*64), ("log_observations", "runner_image_version", "other"),
+])
+def test_q5_b2_traced_cleanup_result_service_binding(key, field, value):
+    c, raw, service = _b2_traced_evidence()
+    service[key][field] = value
+    with pytest.raises(ValueError):
+        c.inspect(raw, service)
+
+
+@pytest.mark.parametrize("name", ["record.json", "verified.json", "packet/receipt.json", "packet/events.json",
+                                  "run.json", "diagnostic.json", "extra.json"])
+def test_q5_b2_traced_cleanup_result_member_binding(name):
+    c, raw, service = _b2_traced_evidence()
+    raw[name] = raw.get(name, b"") + b"\n"
+    with pytest.raises(ValueError):
+        c.inspect(raw, service)
+
+
+@pytest.mark.parametrize("fault", ["run", "transition", "timing", "authority"])
+def test_q5_b2_traced_cleanup_result_coordinated_replacement(fault):
+    c, raw, service = _b2_traced_evidence()
+    doc = json.loads(raw["packet/events.json"])
+    receipt = json.loads(raw["record.json"])
+    if fault == "run":
+        doc["run"]["GITHUB_RUN_ID"] = "52278846972"
+        raw["run.json"] = encoded(doc["run"])
+        receipt["run_sha256"] = digest(raw["run.json"])
+    if fault == "transition":
+        doc["events"][14]["value"]["after"]["ppid"] += 1
+    if fault == "timing":
+        # A possible but different run with the same measured endpoints.
+        doc["events"][14]["ns"] += 1
+    if fault == "authority":
+        receipt["boundary"]["b2_complete"] = True
+    raw["packet/events.json"] = encoded(doc)
+    receipt["events"] = bound(raw["packet/events.json"])
+    raw["record.json"] = raw["packet/receipt.json"] = raw["verified.json"] = encoded(receipt)
+    if fault in ("run", "timing"):
+        # Internally valid replacements must still fail the original log binding.
+        assert c.S.derive(raw["packet/events.json"], c.SOURCE_SHA256, receipt["run_sha256"]) == raw["record.json"]
+    with pytest.raises(ValueError):
+        c.inspect(raw, service)
+
+
+@pytest.mark.parametrize("fault", ["archive", "metadata", "reference"])
+def test_q5_b2_traced_cleanup_result_recheck_before_output(tmp_path, monkeypatch, capsys, fault):
+    c = _b2_traced_result()
+    directory = shutil.copytree(c.DIRECTORY, tmp_path / "saved")
+    monkeypatch.setattr(c, "DIRECTORY", directory)
+    inspect = c.inspect
+    def changed(*args, **kwargs):
+        result = inspect(*args, **kwargs)
+        name = {"archive": c.ARCHIVE, "metadata": "github_record_v0.json",
+                "reference": "verification_record_v0.json"}[fault]
+        (directory / name).write_bytes(b"{}\n")
+        return result
+    monkeypatch.setattr(c, "inspect", changed)
+    assert c.main(["--artifact-sha256", c.ARTIFACT_SHA256]) == 2
+    stdout, stderr = capsys.readouterr()
+    assert not stdout and stderr
+
+
+@pytest.mark.parametrize("fault", ["absent", "extra", "alias", "duplicate", "link", "empty", "diagnostic", "comment", "order"])
+def test_q5_b2_traced_cleanup_result_zip_inventory(fault):
+    import zipfile
+    c, raw, _ = _b2_traced_evidence()
+
+    class Stream(io.BytesIO):
+        def seek(self, *args):
+            raise io.UnsupportedOperation()
+
+    if fault == "order":
+        raw = dict(sorted(raw.items()))
+    if fault == "absent":
+        del raw["diagnostic.json"]
+    if fault == "extra":
+        raw["extra.json"] = b"{}"
+    if fault == "alias":
+        raw["packet/../run.json"] = raw.pop("run.json")
+    if fault == "empty":
+        raw["run.json"] = b""
+    if fault == "diagnostic":
+        raw["diagnostic.json"] = b"error"
+    out = Stream()
+    with zipfile.ZipFile(out, "w") as archive:
+        for name, value in raw.items():
+            item = zipfile.ZipInfo(name)
+            item.create_system = 3
+            mode = 0o120777 if fault == "link" and name == "run.json" else 0o100600
+            item.external_attr = mode << 16
+            archive.writestr(item, value, compress_type=zipfile.ZIP_DEFLATED)
+        if fault == "duplicate":
+            with pytest.warns(UserWarning):
+                archive.writestr("run.json", raw["run.json"])
+        if fault == "comment":
+            archive.comment = b"changed"
+    with pytest.raises(ValueError, match="preserved_traced_cleanup_(inventory|zip_entry)"):
+        c.contents(out.getvalue())
+
+
+@pytest.mark.parametrize("when", ["before", "after"])
+def test_q5_b2_traced_cleanup_result_source_selection(monkeypatch, when):
+    c = _b2_traced_result()
+    calls = iter((c.SOURCE_SHA256, "0"*64) if when == "after" else ("0"*64,))
+    monkeypatch.setattr(c.S, "source", lambda: next(calls))
+    if when == "before":
+        monkeypatch.setattr(c, "contents", lambda *_: pytest.fail("unselected source"))
+    with pytest.raises(ValueError, match="traced_cleanup_source"):
+        c.verify(c.DIRECTORY, c.ARTIFACT_SHA256)
+
+
+@pytest.mark.parametrize("index,field,new", [
+    (14, "state", "X"), (14, "poll", 17), (17, "tracer", 2161),
+    (16, "ppid", 2163), (20, "ppid", 2162), (19, "poll", 1),
+])
+def test_q5_b2_traced_cleanup_result_distinguishes_tracer_and_reap(index, field, new):
+    c, raw, service = _b2_traced_evidence()
+    doc = json.loads(raw["packet/events.json"])
+    events = doc["events"]
+    row = events[index]["value"]["prior" if field == "ppid" else "after"]
+    assert row[field] != new
+    row[field] = new
+    raw["packet/events.json"] = encoded(doc)
+    with pytest.raises(ValueError, match="traced_cleanup_terminal"):
+        c.inspect(raw, service)
+
+
+def test_q5_b2_traced_cleanup_result_rejects_relabelled_copy():
+    c, raw, service = _b2_traced_evidence()
+    result = json.loads(raw["record.json"])
+    result["reaped"] = ["A", "B", "C"]
+    result["terminal_wait_count"] = 3
+    for name in c.RECEIPTS:
+        raw[name] = encoded(result)
+    with pytest.raises(ValueError, match="preserved_traced_cleanup_receipt"):
+        c.inspect(raw, service)
