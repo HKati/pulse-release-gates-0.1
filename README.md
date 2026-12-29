@@ -161,6 +161,12 @@ See:
   components from verified system-level matches. Search integration is not
   implemented; `authority_effect = none`.
 
+### LRU diagnosis and the Extraparadoxon path class
+
+[![Six-vertex compatibility graph. For adjacent reachable prefix hit counts h and h + 1, the final requests must be opposite to recover the initial order of A and B from the final hit count alone.](assets/research/PULSEmech_LRU_Extraparadoxon.png)](docs/experiments/PULSEMECH_RVE_LRU_v1.md)
+
+[Proof and offline replay](docs/experiments/PULSEMECH_RVE_LRU_v1.md)
+
 ## Canonical <img src="assets/brand/pulsemech-dark-badge.svg" alt="PULSEmech" height="30"> implementation path
 
 PULSEmech is the artifact-bound release-authority mechanism for AI release decisions.
