@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Preserve the [LRU diagnosis and alternation study](docs/experiments/PULSEMECH_RVE_LRU_v1.md).
+  Record how request order and hit aggregation affect recovery of the
+  initial order of two keys. Include the subsequent feedback proof,
+  Extraparadoxon correspondence and offline replay of all three studies.
+
 - Preserve the [B2 PID namespace cleanup result](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_NATIVE_v0.md#24-preserved-pid-namespace-cleanup-result)
   from run `52545395148/1`. Replay the original archive and check the
   predicted change in C's pidfd while B's terminal status was pending.

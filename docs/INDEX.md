@@ -561,6 +561,11 @@ snapshot.
   per-phase menu distributions but different pairings across phases.
   Includes five original archives, bounds and offline replay.
   Authority effect is `none`.
+- [When the last LRU request must alternate](experiments/PULSEMECH_RVE_LRU_v1.md).
+  **Supporting research.** Compare shortest fixed sequences for the full
+  hit trace and the final count. Relate the two possible feedback rules
+  to the six-state Extraparadoxon component. Includes measurements,
+  counterexamples and offline replay. Authority effect is `none`.
 - Extraparadoxon relations and time — research checkpoint:
   [PULSEMECH_EXTRAPARADOX_RELATIONS_AND_TIME_RESEARCH_STATUS_v0.md](PULSEMECH_EXTRAPARADOX_RELATIONS_AND_TIME_RESEARCH_STATUS_v0.md)
   **Reader / audit surface; supporting research note.** Preserves the declared
