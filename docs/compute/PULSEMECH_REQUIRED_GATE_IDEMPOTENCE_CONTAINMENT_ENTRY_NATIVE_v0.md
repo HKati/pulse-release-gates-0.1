@@ -1608,3 +1608,137 @@ operator pairs remain open under [issue #2879](https://github.com/HKati/pulse-re
 This control retains `native_cleanup_verified=false`,
 `pid_namespace_teardown_verified=false`, `operator_application_count=0`,
 `b2_complete=false`, `metric_pass=null` and `authority_effect=none`.
+
+## 23. PID namespace cleanup control
+
+### Prediction before the hosted run
+
+In the [same-namespace control](#22-preserved-traced-cleanup-and-offline-replay),
+the external observer consumed C's tracer status and later reaped C as its
+adopting parent. This control keeps the staged C, B, A signal order. It
+places B and C inside a new PID namespace with B as PID 1.
+
+**Prediction.** After the first external wait for C, C remains a zombie under
+the stopped B. Signal B. When a global non-consuming wait first offers B's
+terminal status, C's retained pidfd will already show final removal. The
+external observer will have consumed only C's tracer status. The observer
+will subsequently adopt B and consume the final parent waits for A and B.
+
+The [Linux v6.12 teardown implementation](https://github.com/torvalds/linux/blob/v6.12/kernel/pid_namespace.c#L170-L253)
+motivates the prediction. The test observes the states on the selected
+runner. It cannot identify an internal kernel call from a missing wait.
+The fixture changes both the user and PID namespace setup. It does not
+isolate the effect of the user namespace or prove destruction of every
+reference to a namespace object.
+
+### What distinguishes the two C observations
+
+The observer retains the original pidfd. The table gives the expected
+readings at the two checkpoints. Event indices start at zero.
+
+| Observation | 14, after consuming C's tracer status | 16, B offered but still unconsumed |
+| --- | --- | --- |
+| Readable | Yes | Yes |
+| Non-consuming wait on C's pidfd | `ECHILD` | `ECHILD` |
+| Hangup | Absent | Present |
+| PID and namespace PID vector | C and its original outer and inner PIDs | `-1` and `[-1]` |
+| Other evidence | C is a zombie under B, with tracer zero | The offered termination belongs to B |
+
+Readability and the per-handle wait alone give the same reading at both
+checkpoints. Adding the hangup bit separates the two predicted states
+for this pair. The PID fields supply a separate consistency check on that
+distinction. Acceptance requires the complete record, including stable
+device and inode, observed parentage and the final drain. This is a
+two-sample test of observation loss. It makes no general claim about
+other process trees or the scope of the RVE phase-transition theorem.
+
+### Measurement and rejection conditions
+
+The [recorder](../../tools/record_required_gate_idempotence_containment_entry_pid_namespace_v0.py)
+runs in a dedicated nonroot Linux x86-64 process with the
+[section 21 prerequisites](#21-traced-child-cleanup-control). It accepts
+no child program, host PID, namespace path, signal or trace option.
+A requests `CLONE_NEWUSER | CLONE_NEWPID` once before the private
+barrier. It writes no ID maps. A remains in the observer's PID namespace.
+B and C inherit A's new user namespace. The observer stays outside both.
+
+The recorder joins the two fork notifications to the newborn stops in
+either delivery order. It binds the outer PID, start ticks, parent,
+observer-visible IDs, tracer, status vectors and pidfd to each role.
+The held tree must satisfy all of the following.
+
+- A has a single PID. Its namespace for children matches B's active PID namespace.
+- B has inner PID 1. C has another positive inner PID in the same namespace.
+- Task `NSpid`, `NStgid` and pidfd `NSpid` agree. The observer checks
+  the PID, PID-for-children and user namespace objects for all four tasks.
+- A and B are stopped at their fork events. C stays at its initial stop.
+
+The observer sends SIGKILL only through checked, owned pidfds. A single
+consumer selects offers globally. Event 16 records the offer and C's
+handle state before the comparison with the prediction. A contrary
+observation remains in the diagnostic prefix. It cannot produce a
+successful receipt. After consuming B's tracer status the observer
+requires a zombie under A. The final A and B waits may arrive in either
+order. All three handles must show hangup, retired PID fields and
+`ECHILD`. The global wait set must return `ECHILD` before restoration
+of the saved subreaper bit. Four terminal waits follow from this staged
+prediction. A count alone cannot establish completion.
+
+The setup and cleanup budgets are 30 seconds and five seconds. The
+outer job limit is five minutes. An unsupported operation, denial,
+timeout, changed binding or missing observation leaves the attempt
+incomplete. A failure before event 16 leaves the prediction untested.
+Inspect the first failure, cleanup failures, consumed waits and pending
+obligations separately. Keep the existing host policy. No automatic
+retry, elevated execution, substitute backend or same-namespace fallback
+is available.
+
+### Manual run and offline verification
+
+After merge, the owner can select [B2 PID namespace control v0](../../.github/workflows/required_gate_idempotence_containment_entry_pid_namespace_v0.yml)
+on `main`. Only attempt 1 is eligible. The workflow has read-only
+repository permissions. It checks out the selected commit, checks the
+source digest and binds the run context before starting the recorder.
+
+| Input | Value |
+| --- | --- |
+| `expected_source_commit` | Reviewed 40-character main commit containing the new workflow |
+| `source_sha256` | `232fcd3475236e5f7e673925f492ff9dbecf3f3ddc1c47282660aae3954acc36` |
+| `acknowledgement` | `CHECK_B2_PID_NAMESPACE_ONLY` |
+
+Preserve the original `b2-pid-namespace-<run_id>-1` artifact within 30 days.
+Retain the run URL, commit, job log, service artifact identity and digest.
+The artifact may contain process and user identifiers, start ticks, host
+versions, namespace and pidfd identities. On success retain the logged
+`run_sha256` and `receipt_sha256` independently of the artifact.
+
+The [checker](../../tools/check_required_gate_idempotence_containment_entry_pid_namespace_v0.py)
+uses data only. It checks the thirteen selected files and reconstructs
+the receipt from the two-member packet. In a trusted checkout set
+`artifact` to the unpacked artifact directory and the two digest variables
+to their separately recorded values.
+
+```bash
+set -euo pipefail
+check=tools/check_required_gate_idempotence_containment_entry_pid_namespace_v0.py
+pin=232fcd3475236e5f7e673925f492ff9dbecf3f3ddc1c47282660aae3954acc36
+test "$(python3 -I -S -B "$check" source)" = "$pin"
+test ! -s "$artifact/diagnostic.json"
+test -f "$artifact/diagnostic.json"
+test "$(sha256sum "$artifact/run.json" | cut -d ' ' -f1)" = "$run_sha256"
+python3 -I -S -B "$check" verify --packet-dir "$artifact/packet" \
+  --source-sha256 "$pin" --run-sha256 "$run_sha256" \
+  --receipt-sha256 "$receipt_sha256" | cmp - "$artifact/verified.json"
+cmp "$artifact/verified.json" "$artifact/record.json"
+cmp "$artifact/record.json" "$artifact/packet/receipt.json"
+```
+
+The check establishes consistency of the recorded fixture. The hosted
+run, artifact and original source still require separate verification.
+The [original entry plan](PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_PLAN_v0.md#terminal-cleanup-and-incomplete-attempts),
+full same-host qualification, actual L/R/T acquisition and twelve
+operator pairs remain open under [issue #2879](https://github.com/HKati/pulse-release-gates-0.1/issues/2879).
+The boundary retains `native_cleanup_verified=false`,
+`pid_namespace_teardown_verified=false`, `operator_application_count=0`,
+`b2_complete=false`, `step5c_complete=false`, `metric_pass=null` and
+`authority_effect=none`.

@@ -1,0 +1,96 @@
+name: B2 PID namespace control v0
+
+on:
+  workflow_dispatch:
+    inputs:
+      expected_source_commit:
+        description: Exact reviewed main commit
+        required: true
+        type: string
+      source_sha256:
+        description: Reviewed PID namespace source selection digest
+        required: true
+        type: string
+      acknowledgement:
+        description: Enter CHECK_B2_PID_NAMESPACE_ONLY to test cleanup of three traced processes across PID namespaces
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pulsemech-b2-pid-namespace-control-v0
+  cancel-in-progress: false
+
+jobs:
+  control:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      PULSE_SOURCE_COMMIT: ${{ inputs.expected_source_commit }}
+      PULSE_SOURCE_SHA256: ${{ inputs.source_sha256 }}
+      PULSE_ACKNOWLEDGEMENT: ${{ inputs.acknowledgement }}
+    steps:
+      - name: Require exact owner dispatch on main
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = HKati/pulse-release-gates-0.1
+          test "$GITHUB_REPOSITORY_ID" = 1061766508
+          test "$GITHUB_EVENT_NAME" = workflow_dispatch
+          test "$GITHUB_ACTOR" = HKati
+          test "$GITHUB_TRIGGERING_ACTOR" = HKati
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_REF" = refs/heads/main
+          test "$GITHUB_WORKFLOW_REF" = HKati/pulse-release-gates-0.1/.github/workflows/required_gate_idempotence_containment_entry_pid_namespace_v0.yml@refs/heads/main
+          [[ "$GITHUB_RUN_ID" =~ ^[1-9][0-9]{0,18}$ ]]
+          [[ "$GITHUB_RUN_NUMBER" =~ ^[1-9][0-9]{0,18}$ ]]
+          [[ "$PULSE_SOURCE_COMMIT" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$PULSE_SOURCE_SHA256" =~ ^[0-9a-f]{64}$ ]]
+          test "$GITHUB_SHA" = "$PULSE_SOURCE_COMMIT"
+          test "$GITHUB_WORKFLOW_SHA" = "$PULSE_SOURCE_COMMIT"
+          test "$PULSE_ACKNOWLEDGEMENT" = CHECK_B2_PID_NAMESPACE_ONLY
+
+      - name: Check out the selected source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Observe and independently replay process removal across PID namespaces
+        id: measure
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          test "$(git rev-parse HEAD)" = "$PULSE_SOURCE_COMMIT"
+          out="$RUNNER_TEMP/b2-pid-namespace-$GITHUB_RUN_ID-1"
+          mkdir "$out"
+          py=(/usr/bin/python3 -I -S -B)
+          check=tools/check_required_gate_idempotence_containment_entry_pid_namespace_v0.py
+          record=tools/record_required_gate_idempotence_containment_entry_pid_namespace_v0.py
+          test "$("${py[@]}" "$check" source)" = "$PULSE_SOURCE_SHA256"
+          "${py[@]}" "$check" context > "$out/run.json"
+          run_pin=$(sha256sum "$out/run.json" | cut -d ' ' -f1)
+          printf 'run_sha256=%s\n' "$run_pin"
+          args=(--packet-dir "$out/packet" --source-sha256 "$PULSE_SOURCE_SHA256" --run-sha256 "$run_pin")
+          "${py[@]}" "$record" "${args[@]}" > "$out/record.json" 2> "$out/diagnostic.json"
+          receipt=$(sha256sum "$out/record.json" | cut -d ' ' -f1)
+          "${py[@]}" "$check" verify "${args[@]}" --receipt-sha256 "$receipt" > "$out/verified.json"
+          cmp "$out/record.json" "$out/verified.json"
+          cmp "$out/record.json" "$out/packet/receipt.json"
+          test ! -s "$out/diagnostic.json"
+          printf 'receipt_sha256=%s\n' "$receipt"
+
+      - name: Preserve the result or available diagnostic prefix
+        if: always() && (steps.measure.outcome == 'success' || steps.measure.outcome == 'failure')
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: b2-pid-namespace-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/b2-pid-namespace-${{ github.run_id }}-1/
+          retention-days: 30
+          if-no-files-found: error
+          overwrite: false
+          include-hidden-files: false
