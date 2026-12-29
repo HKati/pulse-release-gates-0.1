@@ -554,6 +554,11 @@ snapshot.
   B availability while keeping every compatible state active. Includes
   the original study, offline replay and two local measurement protocols.
   Authority effect is `none`.
+- [When a return restores nonblocking diagnosis](experiments/PULSEMECH_RVE_ACTIVE_DIAGNOSIS_v3_v7.md).
+  **Supporting research.** RVE v3–v7 compares systems with identical
+  per-phase menu distributions but different pairings across phases.
+  Includes five original archives, bounds and offline replay.
+  Authority effect is `none`.
 - Extraparadoxon relations and time — research checkpoint:
   [PULSEMECH_EXTRAPARADOX_RELATIONS_AND_TIME_RESEARCH_STATUS_v0.md](PULSEMECH_EXTRAPARADOX_RELATIONS_AND_TIME_RESEARCH_STATUS_v0.md)
   **Reader / audit surface; supporting research note.** Preserves the declared

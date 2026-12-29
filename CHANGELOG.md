@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Preserve [RVE active diagnosis studies v3–v7](docs/experiments/PULSEMECH_RVE_ACTIVE_DIAGNOSIS_v3_v7.md)
+  with five original archives and a SHA-256 inventory. Summarize when
+  redirecting a transition restores diagnosis and record the proved
+  bounds and open cases for mandatory phase changes.
+
 - Preserve the [RVE active diagnosis study](docs/experiments/PULSEMECH_RVE_ACTIVE_DIAGNOSIS_v2.md)
   with its original archive and SHA-256 inventory. Record the condition
   for nonblocking diagnosis, minimum exclusion costs and replay results
