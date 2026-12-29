@@ -1742,3 +1742,80 @@ The boundary retains `native_cleanup_verified=false`,
 `pid_namespace_teardown_verified=false`, `operator_application_count=0`,
 `b2_complete=false`, `step5c_complete=false`, `metric_pass=null` and
 `authority_effect=none`.
+
+## 24. Preserved PID namespace cleanup result
+
+The [section 23 prediction](#23-pid-namespace-cleanup-control) matched
+[run 52545395148, attempt 1](https://github.com/HKati/pulse-release-gates-0.1/actions/runs/52545395148).
+The prediction was in [the main commit](https://github.com/HKati/pulse-release-gates-0.1/commit/d9b25bef92f36373c6ed0c8175eba9f2ff9345b1)
+before the owner dispatched the [control job](https://github.com/HKati/pulse-release-gates-0.1/actions/runs/52545395148/job/162573692766)
+on 2026-12-29. B was PID 1 and C was PID 2 in the new PID namespace.
+C's retained pidfd already showed removal when the observer saw B's
+terminal status pending. The observer consumed B's status one event later.
+
+### Measured distinction
+
+The observer held the same pidfd for C at both checkpoints (device 6,
+inode 4688). The indices below are zero-based. Event 15 records the
+signal to B between the two observations.
+
+| Recorded field | Event 14, after C's tracer wait | Event 16, B's status pending |
+| --- | --- | --- |
+| Readable | Yes | Yes |
+| Per-handle wait on C | `ECHILD` | `ECHILD` |
+| `POLLHUP` | Absent | Present |
+| Poll mask | `1` | `17` |
+| PID and namespace PID vector | `2165`, `[2165, 2]` | `-1`, `[-1]` |
+
+At event 14 C was a zombie under B with tracer zero. Readability and
+the wait error alone give identical readings for these two states.
+Adding one bit, `POLLHUP`, separates them. The PID fields corroborate
+the distinction. The samples were 1,327,922 ns apart. They bound the
+change without locating the instant of removal.
+
+The external observer consumed four terminal waits in order, C at 14,
+B at 17, A at 19 and B at 20. Only B was adopted. The observer received
+no second wait for C. The [earlier traced control](#22-preserved-traced-cleanup-and-offline-replay)
+recorded C, C, B, A, B. The two controls differ in both PID and user
+namespace setup, so this comparison does not isolate either change.
+
+At event 21 all three pidfds showed retirement and the global wait
+returned `ECHILD`. Event 22 restored the original subreaper bit to zero.
+The receipt records 23 events and zero outstanding tasks.
+
+### Preserved inputs and offline replay
+
+- [Original GitHub ZIP](../../preservation/required_gate_idempotence_containment_entry_pid_namespace_v0/run_52545395148_attempt_1/b2-pid-namespace-52545395148-1.zip)
+  contains six members in 5,215 bytes. Artifact ID is `18155660054`.
+- [GitHub record](../../preservation/required_gate_idempotence_containment_entry_pid_namespace_v0/run_52545395148_attempt_1/github_record_v0.json)
+  retains selected run, job, artifact and log fields.
+- [Verification record](../../preservation/required_gate_idempotence_containment_entry_pid_namespace_v0/run_52545395148_attempt_1/verification_record_v0.json)
+  includes the observed pair, wait order, receipt digest and scope limits.
+
+The [offline checker](../../tools/check_required_gate_idempotence_containment_entry_pid_namespace_result_v0.py)
+checks the compressed archive against the service digest, verifies the
+thirteen selected source files and reconstructs the receipt from the
+events. All three archived copies must match byte for byte. It also
+reads the two observations directly from the event stream and compares
+the complete result with the preserved verification record.
+
+Run from a trusted checkout using the independently recorded ZIP digest.
+
+```bash
+set -euo pipefail
+check=tools/check_required_gate_idempotence_containment_entry_pid_namespace_result_v0.py
+pin=92cdd300bf2d48d274f52bd3f4f5db2e2a2e1c9c29b480db4d8b9336e7d6ee8a
+root=preservation/required_gate_idempotence_containment_entry_pid_namespace_v0
+python3 -I -S -B "$check" --artifact-sha256 "$pin" | \
+  cmp - "$root/run_52545395148_attempt_1/verification_record_v0.json"
+```
+
+Replay checks the preserved evidence for this single control. It does
+not repeat the measurement, authenticate the runner or establish that
+every reference to the namespace was released. Full same-host
+qualification, original L/R/T acquisition and twelve operator pairs
+remain open under [issue #2879](https://github.com/HKati/pulse-release-gates-0.1/issues/2879).
+The boundary retains `native_cleanup_verified=false`,
+`pid_namespace_teardown_verified=false`, `operator_application_count=0`,
+`b2_complete=false`, `step5c_complete=false`, `metric_pass=null` and
+`authority_effect=none`.

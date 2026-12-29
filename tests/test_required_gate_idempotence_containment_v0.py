@@ -38563,3 +38563,290 @@ def test_q5_b2_pid_namespace_abort_keeps_obligations(monkeypatch, fault):
         with pytest.raises(ValueError):
             attempt.abort()
         assert calls == [(502, 9), (501, 9)] and attempt.started and attempt.changed
+
+
+# Q5 B2 PID namespace result. Replay only the recorded observations.
+def _b2_pidns_result():
+    name = "check_required_gate_idempotence_containment_entry_pid_namespace_result_v0"
+    return module(name, f"tools/{name}.py")
+
+
+def _b2_pidns_evidence():
+    c = _b2_pidns_result()
+    members = c.contents((c.DIRECTORY / c.ARCHIVE).read_bytes())
+    return c, members, json.loads((c.DIRECTORY / "github_record_v0.json").read_bytes())
+
+
+def test_q5_b2_pid_namespace_result_data_only(monkeypatch, capsys):
+    import signal
+    c, raw, service = _b2_pidns_evidence()
+    assert tuple(raw) == c.ORDER
+    assert c.ARTIFACT_SHA256 == "92cdd300bf2d48d274f52bd3f4f5db2e2a2e1c9c29b480db4d8b9336e7d6ee8a"
+    assert c.RUN_SHA256 == "5b0d7ff60eb21a15f4cadce0e6572d3febc9e984c2f8dfd18abb542f190e69c6"
+    assert c.RECEIPT_SHA256 == "20a544ea2413411f6d90c4642196093e5c77d0dc7f22c7669ff294c85eb8c2f8"
+    assert len(raw) == 6 and raw["diagnostic.json"] == b""
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("live process operation during offline verification")
+
+    for name in ("fork", "waitid", "waitpid", "pidfd_open", "unshare", "kill"):
+        monkeypatch.setattr(os, name, forbidden, raising=False)
+    monkeypatch.setattr(subprocess, "Popen", forbidden)
+    monkeypatch.setattr(signal, "pidfd_send_signal", forbidden, raising=False)
+    receipt = c.inspect(raw, service)
+    assert receipt["adoptions"] == ["B"] and receipt["outer_parent_waits"] == ["A", "B"]
+    assert receipt["retired_at_B_offer"] == ["C"] and receipt["outstanding_tasks"] == 0
+    assert receipt["prediction"] == c.S.PREDICTION and receipt["prediction_matched_in_record"] is True
+    assert receipt["tracer_notifications"] == ["C", "B"] and receipt["terminal_wait_count"] == 4
+    assert receipt["original_subreaper"] == 0
+    assert receipt["setup_ns"] == 7056700 and receipt["cleanup_ns"] == 4889901
+    assert receipt["authored_control_complete"] is True
+    assert encoded(receipt) == raw["packet/receipt.json"] == raw["record.json"] == raw["verified.json"]
+    assert c.main(["--artifact-sha256", c.ARTIFACT_SHA256]) == 0
+    stdout, stderr = capsys.readouterr()
+    assert not stderr and stdout.encode() == (c.DIRECTORY / "verification_record_v0.json").read_bytes()
+    report = json.loads(stdout)
+    assert (report["run_id"], report["run_attempt"], report["artifact_id"]) == (52545395148, 1, 18155660054)
+    assert report["event_count"] == 23 and report["receipt_reconstructed"] is True
+    for key in ("terminal_wait_count", "adoptions", "outer_parent_waits", "retired_at_B_offer",
+                "original_subreaper", "setup_ns", "cleanup_ns", "prediction_matched_in_record", "outstanding_tasks"):
+        assert report[key] == receipt[key]
+    assert report["members"] == {name: bound(value) for name, value in raw.items()}
+    assert report["archive"] == {"sha256": c.ARTIFACT_SHA256, "size_bytes": 5215}
+    assert report["github_record"] == bound(encoded(service))
+    for boundary in (receipt["boundary"], report["boundary"]):
+        assert boundary["authority_effect"] == "none" and boundary["metric_pass"] is None
+        assert boundary["operator_application_count"] == 0
+        for key in ("b2_complete", "full_host_qualification_completed", "release_authorized",
+                    "native_cleanup_verified", "pid_namespace_teardown_verified", "step5c_complete",
+                    "namespace_object_destruction_verified"):
+            assert boundary[key] is False
+
+
+@pytest.mark.parametrize("fault", ["pin", "archive", "metadata", "link", "hardlink"])
+def test_q5_b2_pid_namespace_result_reject_before_decode(tmp_path, monkeypatch, fault):
+    c = _b2_pidns_result()
+    directory = shutil.copytree(c.DIRECTORY, tmp_path / "saved")
+    archive = directory / c.ARCHIVE
+    if fault == "archive":
+        archive.write_bytes(b"X" + archive.read_bytes()[1:])
+    if fault == "metadata":
+        (directory / "github_record_v0.json").write_bytes(b"{}\n")
+    if fault == "link":
+        archive.unlink()
+        archive.symlink_to(c.DIRECTORY / c.ARCHIVE)
+    if fault == "hardlink":
+        os.link(archive, tmp_path / "alias")
+    monkeypatch.setattr(c, "contents", lambda *_: pytest.fail("unselected archive decoded"))
+    with pytest.raises((ValueError, OSError)):
+        c.replay(directory, "0"*64 if fault == "pin" else c.ARTIFACT_SHA256)
+
+
+@pytest.mark.parametrize("key,field,value", [
+    ("workflow_run", "workflow_id", 471389129), ("workflow_run", "head_sha", "0"*40), ("workflow_run", "run_attempt", 2),
+    ("workflow_run", "triggering_actor", "other"), ("workflow_run", "head_branch", "other"),
+    ("job", "id", 1), ("job", "run_id", 1), ("job", "steps", []), ("job", "conclusion", "failure"),
+    ("artifact", "id", 1), ("artifact", "digest", "sha256:" + "0"*64),
+    ("log_observations", "receipt_sha256", "0"*64), ("log_observations", "run_sha256", "0"*64),
+    ("log_observations", "source_sha256", "0"*64), ("log_observations", "runner_image_version", "other"),
+])
+def test_q5_b2_pid_namespace_result_service_binding(key, field, value):
+    c, raw, service = _b2_pidns_evidence()
+    service[key][field] = value
+    with pytest.raises(ValueError):
+        c.inspect(raw, service)
+
+
+@pytest.mark.parametrize("name", ["record.json", "verified.json", "packet/receipt.json", "packet/events.json",
+                                  "run.json", "diagnostic.json", "extra.json"])
+def test_q5_b2_pid_namespace_result_member_binding(name):
+    c, raw, service = _b2_pidns_evidence()
+    raw[name] = raw.get(name, b"") + b"\n"
+    with pytest.raises(ValueError):
+        c.inspect(raw, service)
+
+
+@pytest.mark.parametrize("fault", ["run", "transition", "timing", "authority", "order", "fork_order"])
+def test_q5_b2_pid_namespace_result_coordinated_replacement(fault):
+    c, raw, service = _b2_pidns_evidence()
+    doc = json.loads(raw["packet/events.json"])
+    receipt = json.loads(raw["record.json"])
+    if fault == "run":
+        doc["run"]["GITHUB_RUN_ID"] = "52545395149"
+        raw["run.json"] = encoded(doc["run"])
+        receipt["run_sha256"] = digest(raw["run.json"])
+    if fault == "transition":
+        doc["events"][14]["value"]["after"]["ppid"] += 1
+    if fault == "timing":
+        # A possible but different run with the same measured endpoints.
+        doc["events"][14]["ns"] += 1
+    if fault == "order":
+        # B then A is legal for the fixture but differs from the original run.
+        left, right = doc["events"][19:21]
+        left["value"], right["value"] = right["value"], left["value"]
+        receipt["outer_parent_waits"] = ["B", "A"]
+    if fault == "fork_order":
+        doc["events"][10]["value"]["waits"].reverse()
+    if fault == "authority":
+        receipt["boundary"]["b2_complete"] = True
+    raw["packet/events.json"] = encoded(doc)
+    receipt["events"] = bound(raw["packet/events.json"])
+    raw["record.json"] = raw["packet/receipt.json"] = raw["verified.json"] = encoded(receipt)
+    if fault in ("run", "timing", "order", "fork_order"):
+        # Internally valid replacements must still fail the original log binding.
+        assert c.S.derive(raw["packet/events.json"], c.SOURCE_SHA256, receipt["run_sha256"]) == raw["record.json"]
+    with pytest.raises(ValueError):
+        c.inspect(raw, service)
+
+
+@pytest.mark.parametrize("fault", ["archive", "metadata", "reference"])
+def test_q5_b2_pid_namespace_result_recheck_before_output(tmp_path, monkeypatch, capsys, fault):
+    c = _b2_pidns_result()
+    directory = shutil.copytree(c.DIRECTORY, tmp_path / "saved")
+    monkeypatch.setattr(c, "DIRECTORY", directory)
+    inspect = c.inspect
+
+    def changed(*args, **kwargs):
+        result = inspect(*args, **kwargs)
+        name = {"archive": c.ARCHIVE, "metadata": "github_record_v0.json",
+                "reference": "verification_record_v0.json"}[fault]
+        (directory / name).write_bytes(b"{}\n")
+        return result
+
+    monkeypatch.setattr(c, "inspect", changed)
+    assert c.main(["--artifact-sha256", c.ARTIFACT_SHA256]) == 2
+    stdout, stderr = capsys.readouterr()
+    assert not stdout and stderr
+
+
+@pytest.mark.parametrize("fault", ["absent", "extra", "alias", "duplicate", "link", "empty",
+                                   "diagnostic", "comment", "order"])
+def test_q5_b2_pid_namespace_result_zip_inventory(fault):
+    import zipfile
+    c, raw, _ = _b2_pidns_evidence()
+
+    class Stream(io.BytesIO):
+        def seek(self, *args):
+            raise io.UnsupportedOperation()
+
+    if fault == "order":
+        raw = dict(reversed(list(raw.items())))
+    if fault == "absent":
+        del raw["diagnostic.json"]
+    if fault == "extra":
+        raw["extra.json"] = b"{}"
+    if fault == "alias":
+        raw["packet/../run.json"] = raw.pop("run.json")
+    if fault == "empty":
+        raw["run.json"] = b""
+    if fault == "diagnostic":
+        raw["diagnostic.json"] = b"error"
+    out = Stream()
+    with zipfile.ZipFile(out, "w") as archive:
+        for name, value in raw.items():
+            item = zipfile.ZipInfo(name)
+            item.create_system = 3
+            mode = 0o120777 if fault == "link" and name == "run.json" else 0o100600
+            item.external_attr = mode << 16
+            archive.writestr(item, value, compress_type=zipfile.ZIP_DEFLATED)
+        if fault == "duplicate":
+            with pytest.warns(UserWarning):
+                archive.writestr("run.json", raw["run.json"])
+        if fault == "comment":
+            archive.comment = b"changed"
+    with pytest.raises(ValueError, match="preserved_pid_namespace_(inventory|zip_entry)"):
+        c.contents(out.getvalue())
+
+
+@pytest.mark.parametrize("when", ["before", "after"])
+def test_q5_b2_pid_namespace_result_source_selection(monkeypatch, when):
+    c = _b2_pidns_result()
+    calls = iter((c.SOURCE_SHA256, "0"*64) if when == "after" else ("0"*64,))
+    monkeypatch.setattr(c.S, "source", lambda: next(calls))
+    if when == "before":
+        monkeypatch.setattr(c, "contents", lambda *_: pytest.fail("unselected source"))
+    with pytest.raises(ValueError, match="pid_namespace_source"):
+        c.verify(c.DIRECTORY, c.ARTIFACT_SHA256)
+
+
+@pytest.mark.parametrize("index,field,new", [
+    (13, "signal", 15), (15, "signal", 0), (18, "signal", 19),
+    (13, "pid", 2164), (15, "pid", 2165), (17, "waited_pid", 2165),
+    (14, "status", 0), (20, "prior", None),
+])
+def test_q5_b2_pid_namespace_result_signal_and_wait_identity(index, field, new):
+    c, raw, service = _b2_pidns_evidence()
+    doc = json.loads(raw["packet/events.json"])
+    row = doc["events"][index]["value"]
+    assert row[field] != new
+    row[field] = new
+    raw["packet/events.json"] = encoded(doc)
+    with pytest.raises(ValueError):
+        c.S.derive(raw["packet/events.json"], c.SOURCE_SHA256, c.RUN_SHA256)
+    with pytest.raises(ValueError):
+        c.inspect(raw, service)
+
+
+def test_q5_b2_pid_namespace_result_rejects_relabelled_copy():
+    c, raw, service = _b2_pidns_evidence()
+    result = json.loads(raw["record.json"])
+    result.update(adoptions=["C", "B"], outer_parent_waits=["C", "A", "B"], terminal_wait_count=5)
+    for name in c.RECEIPTS:
+        raw[name] = encoded(result)
+    with pytest.raises(ValueError):
+        c.inspect(raw, service)
+
+
+def test_q5_b2_pid_namespace_result_two_samples():
+    c, raw, _ = _b2_pidns_evidence()
+    pair = c.compare_observations(json.loads(raw["packet/events.json"])["events"])
+    assert pair == dict(sample_indices=[14, 16], terminal_offer_consumed_at=17,
+                        outer_waits=[[14, "C"], [17, "B"], [19, "A"], [20, "B"]],
+                        handle=[6, 4688], pid_fields=[[2165, [2165, 2]], [-1, [-1]]],
+                        readable_and_wait_errno=[[True, 10], [True, 10]], hangup=[False, True],
+                        sample_interval_ns=1327922)
+    result = c.verify(c.DIRECTORY, c.ARTIFACT_SHA256)
+    assert json.loads(result)["observation_pair"] == pair
+    assert digest(result) == "b67be6223b203cae24939ea1a1f9f9e8531a0cac37dc12ebcdec5400897eb732"
+
+
+@pytest.mark.parametrize("index,keys,new", [
+    (11, "tasks.B.nspid", [2164, 2]), (11, "tasks.C.nspid", [2165, 1]),
+    (14, "after.poll", 17), (14, "after.peek.errno", 3), (14, "after.state", "X"),
+    (14, "after.pidfd.inode", 4687), (14, "after.ppid", 2162),
+    (15, "pid", 2165), (15, "result", False), (15, "signal", 15),
+    (16, "child.poll", 1), (16, "child.poll", 16), (16, "child.poll", 25),
+    (16, "child.peek.errno", 3), (16, "child.pidfd.pid", 2165),
+    (16, "child.pidfd.ns_pid", [2165, 2]), (16, "child.pidfd.inode", 4687),
+    (16, "offered.pid", 2165), (17, "offered.status", 0), (19, "waited_pid", 2165),
+])
+def test_q5_b2_pid_namespace_result_reject_changed_pair(index, keys, new):
+    c, raw, _ = _b2_pidns_evidence()
+    events = json.loads(raw["packet/events.json"])["events"]
+    row = events[index]["value"]
+    *path, last = keys.split(".")
+    for key in path:
+        row = row[key]
+    assert encoded(row[last]) != encoded(new)
+    row[last] = new
+    with pytest.raises(ValueError):
+        c.compare_observations(events)
+
+
+def test_q5_b2_pid_namespace_result_compare_original_controls():
+    # Keep the older service record in its own profile. Derive both wait
+    # sequences from observed role identities, never by comparing host PIDs.
+    previous, first, _ = _b2_traced_evidence()
+    current, second, _ = _b2_pidns_evidence()
+    orders = []
+    for checker, members in ((previous, first), (current, second)):
+        verification = json.loads(checker.verify(checker.DIRECTORY, checker.ARTIFACT_SHA256))
+        events = json.loads(members["packet/events.json"])["events"]
+        joint = events[11]["value"]
+        names = {t["pid"]: role for role, t in joint.get("tasks", joint).items()}
+        waits = [names[row["value"]["waited_pid"]] for row in events if row["kind"] == "wait"]
+        assert len(waits) == verification["terminal_wait_count"]
+        assert events[14]["value"]["after"]["state"] == "Z"
+        assert verification["boundary"]["b2_complete"] is False
+        orders.append(waits)
+    assert orders == [["C", "C", "B", "A", "B"], ["C", "B", "A", "B"]]
