@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Preserve the [B2 PID namespace cleanup result](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_NATIVE_v0.md#24-preserved-pid-namespace-cleanup-result)
+  from run `52545395148/1`. Replay the original archive and check the
+  predicted change in C's pidfd while B's terminal status was pending.
+  The two samples agree on readability and `ECHILD` and differ on `POLLHUP`.
+
 - Add the [B2 PID namespace control](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_NATIVE_v0.md#23-pid-namespace-cleanup-control).
   Record the prediction for C's removal when B is namespace PID 1.
   Check the retained process handles, external waits and final drain
