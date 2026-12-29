@@ -89,6 +89,31 @@ def classify_workflow(path: Path, *, repo_root: Path) -> dict[str, Any]:
     name_l = name.lower()
     identity_l = f"{rel_l}\n{file_l}\n{stem_l}\n{name_l}"
 
+    if (rel == ".github/workflows/required_gate_idempotence_containment_entry_pid_namespace_v0.yml"
+            or name == "B2 PID namespace control v0"
+            or file_l == "required_gate_idempotence_containment_entry_pid_namespace_v0.yml"):
+        expected_sha256 = "a15d2864dfc401cb6dcce0130b5158b6e3db6a00923e11b434ab8125d3337eeb"
+        if (rel != ".github/workflows/required_gate_idempotence_containment_entry_pid_namespace_v0.yml"
+                or name != "B2 PID namespace control v0" or path.is_symlink() or not path.is_file()
+                or hashlib.sha256(path.read_bytes()).hexdigest() != expected_sha256):
+            return entry(
+                name=name, path=rel, surface_type="workflow",
+                primary_role="unclassified workflow", carrier_class="advisory",
+                authority_impacting="conditional",
+                authority_boundary="Changed B2 PID namespace control requires exact source review",
+            )
+        return entry(
+            name=name, path=rel, surface_type="workflow",
+            primary_role="authored B2 PID namespace cleanup control",
+            carrier_class="audit_preservation", authority_impacting="no",
+            authority_boundary="Owner-selected cleanup of three fixed test processes across PID namespaces only.",
+            reads_artifacts=["reviewed source selection and exact main dispatch context"],
+            writes_artifacts=["PID namespace cleanup observations and offline replay receipt"],
+            publishes_artifacts=["bounded control evidence or failure prefix for 30 days"],
+            required_gate_participation=False, attestation_participation=False, release_path_participation=False,
+            notes="No original acquisition, host qualification, policy activation or release authority.",
+        )
+
     if (rel == ".github/workflows/required_gate_idempotence_containment_entry_traced_cleanup_v0.yml"
             or name == "B2 traced cleanup control v0"
             or file_l == "required_gate_idempotence_containment_entry_traced_cleanup_v0.yml"):

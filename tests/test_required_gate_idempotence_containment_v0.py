@@ -37920,3 +37920,646 @@ def test_q5_b2_traced_cleanup_result_rejects_relabelled_copy():
         raw[name] = encoded(result)
     with pytest.raises(ValueError, match="preserved_traced_cleanup_receipt"):
         c.inspect(raw, service)
+
+
+# B2 PID namespace control. These fixtures never create a namespace or a task.
+def _b2_pidns_checker():
+    name = "check_required_gate_idempotence_containment_entry_pid_namespace_v0"
+    return module(name, f"tools/{name}.py")
+
+
+def _b2_pidns_recorder():
+    name = "record_required_gate_idempotence_containment_entry_pid_namespace_v0"
+    return module(name, f"tools/{name}.py")
+
+
+def _b2_pidns_doc(pin, order=0, original=0):
+    # Reuse the two birth-order choices and the A/B final-order choice.
+    # Replace the old outer adoption of C with an independently sampled tuple.
+    doc = _b2_traced_doc(pin, (order & 3) | 4 | ((order & 4) << 1), original)
+    doc["profile"] = "b2_authored_pid_namespace_v0"
+    events = doc["events"]
+    v = [row["value"] for row in events]
+    v[2].update(unshare_flags=0x30000000, result=0)
+    outer, inner, first, second = [4, 201], [4, 202], [4, 301], [4, 302]
+    ns = dict(observer=dict(pid=outer, pid_for_children=outer, user=first),
+              A=dict(pid=outer, pid_for_children=inner, user=second),
+              B=dict(pid=inner, pid_for_children=inner, user=second),
+              C=dict(pid=inner, pid_for_children=inner, user=second))
+    events[11]["value"] = dict(tasks=v[11], namespaces=ns)
+    events[16].update(kind="inner_exit", value=dict(offered=v[17]["offered"], child=v[16]["after"]))
+    final = {"C": v[16]["after"]}
+    for index in (19, 20):
+        row = v[index]
+        final["A" if row["waited_pid"] == 401 else "B"] = row["after"]
+    events[21]["value"] = dict(observer=v[21], handles=final)
+
+    def convert(item):
+        if isinstance(item, list):
+            return [convert(x) for x in item]
+        if not isinstance(item, dict):
+            return item
+        result = {k: convert(x) for k, x in item.items()}
+        if "ns_pid" in result:
+            pid = result["pid"]
+            result["ns_pid"] = {402: [402, 1], 403: [403, 2]}.get(pid, [pid])
+        if "state" in result:
+            vector = result["pidfd"]["ns_pid"]
+            result.update(nspid=list(vector), nstgid=list(vector), uids=[1001]*4, gids=[1010]*4)
+        return result
+
+    return convert(doc)
+
+
+@pytest.mark.parametrize("order", range(8))
+@pytest.mark.parametrize("original", [0, 1])
+def test_q5_b2_pid_namespace_replay(order, original, monkeypatch, tmp_path):
+    import signal
+    c = _b2_pidns_checker()
+    pin = c.source()
+    raw = encoded(_b2_pidns_doc(pin, order, original))
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("live operation in data-only verification")
+
+    for op in ("fork", "unshare", "waitid", "waitpid", "pidfd_open", "kill"):
+        monkeypatch.setattr(os, op, forbidden, raising=False)
+    monkeypatch.setattr(signal, "pidfd_send_signal", forbidden)
+    receipt = c.derive(raw, pin)
+    (tmp_path / "events.json").write_bytes(raw)
+    (tmp_path / "receipt.json").write_bytes(receipt)
+    assert c.verify(tmp_path, pin, digest(receipt)) == receipt
+    result = json.loads(receipt)
+    assert result["event_count"] == 23 and result["original_subreaper"] == original
+    assert result["adoptions"] == ["B"] and result["tracer_notifications"] == ["C", "B"]
+    assert result["outer_parent_waits"] == (["B", "A"] if order & 4 else ["A", "B"])
+    assert result["retired_at_B_offer"] == ["C"] and result["terminal_wait_count"] == 4
+    assert result["retired_handles"] == ["A", "B", "C"] and result["outstanding_tasks"] == 0
+    assert result["prediction"] == c.PREDICTION and result["prediction_matched_in_record"] is True
+    b = result["boundary"]
+    assert b["metric_pass"] is None and b["authority_effect"] == "none"
+    assert b["operator_application_count"] == b["model_call_count"] == 0
+    assert all(b[k] is False for k in ("native_cleanup_verified", "pid_namespace_teardown_verified",
+               "release_authorized", "step5c_complete", "b2_complete", "full_host_qualification_completed",
+               "execution_authorized", "native_execution_observed", "namespace_object_destruction_verified"))
+
+
+@pytest.mark.parametrize("index,path,replacement", [
+    (0, "wait_errno", 0), (1, "subreaper", 0), (2, "sender", [402, 1001, 1010]),
+    (2, "unshare_flags", 0x20000000), (2, "result", False), (2, "sample.nspid", [401, 1]),
+    (3, "options", 31), (4, "result", 1), (5, "sample.tracer", 0), (6, "", 403),
+    (7, "signal", 9), (8, "waits", [[401, 0x1057f]]*2), (8, "child", 401),
+    (8, "newborn.nspid", [402]), (8, "newborn.nstgid", [402, 2]),
+    (8, "newborn.pidfd.ns_pid", [402, True]), (8, "newborn.uids", [1001, 1001, 0, 1001]),
+    (9, "pid", 403), (10, "newborn.start_ticks", 490), (10, "newborn.gids", [1001]*4),
+    (10, "newborn.ppid", 401), (10, "newborn.nspid", [403, 1]), (10, "newborn.pidfd.inode", 9402),
+    (11, "tasks.C.nspid", [403, 1]), (11, "namespaces.A.pid_for_children", [4, 201]),
+    (11, "namespaces.observer.pid_for_children", [4, 202]), (11, "namespaces.C.user", [4, 301]),
+    (11, "namespaces.B.pid", [5, 202]), (11, "namespaces.C.pid_for_children", [4, 201]),
+    (11, "namespaces.B.pid_for_children", [4, 201]), (11, "namespaces.A.extra", 0),
+    (12, "", ["A", "B", "C"]), (13, "pidfd.ns_pid", [403]), (14, "after.peek.errno", 3),
+    (14, "after.state", "t"), (14, "after.poll", 17), (14, "after.ppid", 400),
+    (15, "pid", 403), (16, "offered.pid", 403), (16, "offered.status", 0),
+    (16, "child.poll", 1), (16, "child.pidfd.pid", 403), (16, "child.pidfd.ns_pid", [-1, 2]),
+    (16, "child.pidfd.inode", 9402), (16, "child.peek", None), (17, "offered.uid", 0),
+    (17, "after.tracer", 400), (17, "after.nspid", [402]), (18, "result", -1),
+    (19, "after.poll", 1), (19, "waited_pid", 403), (20, "prior.ppid", 401),
+    (20, "prior.start_ticks", 509), (20, "prior.pidfd.ns_pid", [402]), (20, "status", 0),
+    (21, "observer.wait_errno", 0), (21, "handles.C.poll", 1), (21, "handles.B.peek", None),
+    (21, "handles.A.pidfd.ns_pid", [401]), (22, "subreaper", 1),
+])
+def test_q5_b2_pid_namespace_reject_rebound_evidence(index, path, replacement, tmp_path):
+    c = _b2_pidns_checker()
+    pin = c.source()
+    doc = _b2_pidns_doc(pin)
+    receipt = json.loads(c.derive(encoded(doc), pin))
+    row = doc["events"][index]
+    keys = ["value", *path.split(".")] if path else ["value"]
+    for key in keys[:-1]:
+        row = row[key]
+    assert encoded(row.get(keys[-1])) != encoded(replacement)
+    row[keys[-1]] = replacement
+    raw = encoded(doc)
+    receipt["events"] = bound(raw)
+    (tmp_path / "events.json").write_bytes(raw)
+    (tmp_path / "receipt.json").write_bytes(encoded(receipt))
+    with pytest.raises(ValueError):
+        c.verify(tmp_path, pin, digest(encoded(receipt)))
+
+
+@pytest.mark.parametrize("fault", ["old_tree", "two_init", "one_namespace", "wrong_A", "no_B", "alias",
+                                   "repeated", "reordered", "late_setup", "late_cleanup", "same_clock",
+                                   "child_again", "lost_child", "substitute", "unconsumed", "bad_seq", "handle"])
+def test_q5_b2_pid_namespace_joint_relations(fault):
+    c = _b2_pidns_checker()
+    pin = c.source()
+    doc = _b2_pidns_doc(pin)
+    events = doc["events"]
+    ns = events[11]["value"]["namespaces"]
+    if fault == "old_tree":
+        doc["events"] = _b2_traced_doc(pin)["events"]
+    elif fault == "two_init":
+        doc = json.loads(encoded(doc).replace(b"[403,2]", b"[403,1]"))
+    elif fault == "one_namespace":
+        doc = json.loads(encoded(doc).replace(b"[4,202]", b"[4,201]"))
+    elif fault == "wrong_A":
+        ns["A"] = ns["B"]
+    elif fault == "no_B":
+        del ns["B"]
+    elif fault == "alias":
+        doc = json.loads(encoded(doc).replace(b"[4,302]", b"[4,201]"))
+    elif fault == "handle":
+        doc = json.loads(encoded(doc).replace(b"[4,", b"[5,").replace(b"[5,302]", b"[5,9401]"))
+    elif fault == "repeated":
+        events[20]["value"] = events[19]["value"]
+    elif fault == "reordered":
+        events[16]["kind"] = "wait"
+    elif fault == "late_setup":
+        for row in events[12:]:
+            row["ns"] += c.SETUP_NS - 120_000_000
+    elif fault == "late_cleanup":
+        events[22]["ns"] = events[12]["ns"] + c.CLEANUP_NS
+    elif fault == "same_clock":
+        events[16]["ns"] = events[15]["ns"]
+    elif fault == "child_again":
+        events[19]["value"] = _b2_traced_doc(pin, 4)["events"][16]["value"]
+    elif fault == "lost_child":
+        del events[16]
+    elif fault == "substitute":
+        events[16]["value"]["child"] = events[21]["value"]["handles"]["A"]
+    elif fault == "unconsumed":
+        events[17]["value"]["waited_pid"] = 0
+    else:
+        events[0]["seq"] = False
+    with pytest.raises(ValueError):
+        c.derive(encoded(doc), pin)
+
+
+def _b2_pidns_env(c, pin):
+    return dict(_b2_sub_env(c, pin), PULSE_ACKNOWLEDGEMENT="CHECK_B2_PID_NAMESPACE_ONLY")
+
+
+@pytest.mark.parametrize("fault", ["exact", "renamed", "permission", "trigger", "symlink", "newline"])
+def test_q5_b2_pid_namespace_workflow(tmp_path, fault):
+    import yaml
+    c = _b2_pidns_checker()
+    path = tmp_path / c.WORKFLOW
+    path.parent.mkdir(parents=True)
+    raw = (ROOT / c.WORKFLOW).read_bytes()
+    if fault == "renamed":
+        path = path.with_name("copy.yml")
+    if fault == "symlink":
+        path.symlink_to(ROOT / c.WORKFLOW)
+    else:
+        path.write_bytes({"permission": raw.replace(b"contents: read", b"contents: write"),
+                          "trigger": raw.replace(b"workflow_dispatch:", b"push:"),
+                          "newline": raw + b"\n"}.get(fault, raw))
+    item = hosted_exec_stop_classifier().classify_workflow(path, repo_root=tmp_path)
+    if fault != "exact":
+        assert item["primary_role"] == "unclassified workflow" and item["authority_impacting"] == "conditional"
+        return
+    assert digest(raw) == c.PINS[c.WORKFLOW]
+    assert item["carrier_class"] == "audit_preservation" and item["authority_impacting"] == "no"
+    assert not any(item[key] for key in ("required_gate_participation", "attestation_participation",
+                                         "release_path_participation"))
+    spec = yaml.load(raw, Loader=yaml.BaseLoader)
+    assert spec["name"] == "B2 PID namespace control v0"
+    assert set(spec["on"]) == {"workflow_dispatch"} and spec["permissions"] == {"contents": "read"}
+    inputs = spec["on"]["workflow_dispatch"]["inputs"]
+    assert set(inputs) == {"expected_source_commit", "source_sha256", "acknowledgement"}
+    assert all(v["required"] == "true" and v["type"] == "string" for v in inputs.values())
+    job, = spec["jobs"].values()
+    assert job["runs-on"] == "ubuntu-24.04" and job["timeout-minutes"] == "5"
+    guard, checkout, measure, upload = job["steps"]
+    assert 'test "$GITHUB_RUN_ATTEMPT" = 1' in guard["run"]
+    assert 'test "$PULSE_ACKNOWLEDGEMENT" = CHECK_B2_PID_NAMESPACE_ONLY' in guard["run"]
+    assert checkout["with"]["persist-credentials"] == "false"
+    assert upload["with"]["overwrite"] == "false" and upload["with"]["retention-days"] == "30"
+    assert 'cmp "$out/record.json" "$out/verified.json"' in measure["run"]
+    assert 'test ! -s "$out/diagnostic.json"' in measure["run"]
+
+
+@pytest.mark.parametrize("field,bad", [
+    ("GITHUB_RUN_ID", "0"), ("GITHUB_RUN_NUMBER", "01"), ("GITHUB_RUN_ATTEMPT", "2"),
+    ("GITHUB_WORKFLOW_SHA", "b"*40), ("GITHUB_SHA", "A"*40), ("GITHUB_REF", "refs/heads/other"),
+    ("GITHUB_ACTOR", "other"), ("GITHUB_TRIGGERING_ACTOR", "other"), ("GITHUB_REPOSITORY", "copy"),
+    ("GITHUB_REPOSITORY_ID", "0"), ("GITHUB_WORKFLOW_REF", "other"), ("GITHUB_EVENT_NAME", "push"),
+    ("PULSE_ACKNOWLEDGEMENT", "CHECK_B2_TRACED_CLEANUP_ONLY"), ("PULSE_SOURCE_COMMIT", "abc"),
+    ("PULSE_SOURCE_SHA256", "0"*64), ("ImageOS", "other"), ("ImageVersion", "bad\n"),
+    ("RUNNER_OS", "other"), ("RUNNER_ARCH", "ARM64"),
+])
+def test_q5_b2_pid_namespace_context(field, bad):
+    c = _b2_pidns_checker()
+    pin = "f"*64
+    env = _b2_pidns_env(c, pin)
+    assert c.context(dict(env, OTHER="omit"), pin) == env
+    with pytest.raises(ValueError):
+        c.context(dict(env, **{field: bad}), pin)
+
+
+@pytest.mark.parametrize("fault", ["exact", "omit_pin", "omit_context", "changed_id", "extra", "previous_workflow"])
+def test_q5_b2_pid_namespace_hosted_binding(fault, monkeypatch, tmp_path, capsys):
+    c = _b2_pidns_checker()
+    pin = c.source()
+    run = _b2_pidns_env(c, pin)
+    for k, v in run.items():
+        monkeypatch.setenv(k, v)
+    assert c.main(["context"]) == 0
+    assert capsys.readouterr().out.encode() == encoded(run)
+    doc = dict(_b2_pidns_doc(pin), run=run)
+    run_pin = digest(encoded(run))
+    receipt = json.loads(c.derive(encoded(doc), pin, run_pin))
+    if fault == "omit_context":
+        doc["run"] = None
+    elif fault == "omit_pin":
+        run_pin = None
+    elif fault == "changed_id":
+        run["GITHUB_RUN_ID"] = "439"
+    elif fault in ("previous_workflow", "extra"):
+        if fault == "previous_workflow":
+            run["GITHUB_WORKFLOW_REF"] = _b2_trace_env(_b2_trace_checker(), pin)["GITHUB_WORKFLOW_REF"]
+        else:
+            run["other"] = "unexpected"
+        run_pin = digest(encoded(run))
+    raw = encoded(doc)
+    receipt.update(events=bound(raw), run_sha256=run_pin)
+    (tmp_path / "events.json").write_bytes(raw)
+    (tmp_path / "receipt.json").write_bytes(encoded(receipt))
+    args = (tmp_path, pin, digest(encoded(receipt)), run_pin)
+    if fault == "exact":
+        assert c.verify(*args) == encoded(receipt)
+    else:
+        with pytest.raises(ValueError):
+            c.verify(*args)
+
+
+@pytest.mark.parametrize("fault", ["absent", "extra", "link", "hardlink", "duplicate", "float", "trailing",
+                                   "spacing", "source", "drift", "external", "promotion"])
+def test_q5_b2_pid_namespace_packet(tmp_path, monkeypatch, capsys, fault):
+    c = _b2_pidns_checker()
+    pin = c.source()
+    raw = encoded(_b2_pidns_doc(pin))
+    receipt = c.derive(raw, pin)
+    if fault in ("duplicate", "float", "trailing", "spacing"):
+        bad = {"duplicate": b'{"events":[],' + raw[1:], "float": raw.replace(b'"seq":0', b'"seq":0.0', 1),
+               "trailing": raw+b"{}", "spacing": raw+b"\n"}[fault]
+        with pytest.raises(ValueError):
+            c.derive(bad, pin)
+        return
+    packet = tmp_path / "packet"
+    packet.mkdir()
+    member = packet / "events.json"
+    member.write_bytes(raw)
+    if fault == "promotion":
+        forged = json.loads(receipt)
+        forged["boundary"]["b2_complete"] = True
+        receipt = encoded(forged)
+    (packet / "receipt.json").write_bytes(receipt)
+    if fault == "source":
+        pin = "f"*64
+        monkeypatch.setattr(c.packets, "read_packet", lambda *a, **k: pytest.fail("unselected packet"))
+    elif fault == "drift":
+        answers = iter([pin, "f"*64])
+        monkeypatch.setattr(c, "source", lambda: next(answers))
+    elif fault == "absent":
+        member.unlink()
+    elif fault == "extra":
+        (packet / "extra").write_bytes(b"")
+    elif fault in ("link", "hardlink"):
+        outside = member.rename(tmp_path / "outside")
+        (member.symlink_to if fault == "link" else member.hardlink_to)(outside)
+    assert c.main(["verify", "--packet-dir", str(packet), "--source-sha256", pin,
+                   "--receipt-sha256", "0"*64 if fault == "external" else digest(receipt)]) == 2
+    stdout, stderr = capsys.readouterr()
+    assert not stdout and stderr
+
+
+@pytest.mark.parametrize("fault", ["pin", "output", "hosted", "run_pin", "old_ack"])
+def test_q5_b2_pid_namespace_reject_before_start(tmp_path, monkeypatch, fault):
+    r = _b2_pidns_recorder()
+    monkeypatch.setattr(r.Attempt, "run", lambda *_: pytest.fail("unselected live attempt"))
+    directory = tmp_path / "packet"
+    pin = r.check.source()
+    if fault == "output":
+        directory.mkdir()
+    hosted = fault in ("hosted", "run_pin", "old_ack")
+    monkeypatch.setenv("GITHUB_ACTIONS", "true" if hosted else "false")
+    run_pin = None
+    if fault in ("run_pin", "old_ack"):
+        env = (_b2_trace_env if fault == "old_ack" else _b2_pidns_env)(r.check, pin)
+        for key, value in env.items():
+            monkeypatch.setenv(key, value)
+        run_pin = digest(encoded(env)) if fault == "old_ack" else "0"*64
+    with pytest.raises(ValueError):
+        r.record(directory, "0"*64 if fault == "pin" else pin, r.Attempt(), run_pin)
+    assert directory.exists() == (fault == "output")
+
+
+@pytest.mark.parametrize("order", range(8))
+def test_q5_b2_pid_namespace_scripted_recorder(monkeypatch, tmp_path, order):
+    # Drive the actual recorder state machine. Only the OS-facing operations
+    # are scripted. No fork, ptrace, signal or access to a real PID occurs.
+    r = _b2_pidns_recorder()
+    c = r.check
+    pin = c.source()
+    doc = _b2_pidns_doc(pin, order, original=order % 2)
+    v = [row["value"] for row in doc["events"]]
+    endpoints = iter([v[0], v[1], v[21]["observer"], v[22]])
+    stops = iter([[401, c.STOP], *v[8]["waits"], *v[10]["waits"]])
+    actions, signals, settings, consumed = [], [], [], []
+    closed = []
+    pending = [v[i] for i in (14, 17, 19, 20)]
+    held = v[11]["tasks"]
+
+    class Channel:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            pass
+
+        def close(self):
+            pass
+
+        def setsockopt(self, *args):
+            pass
+
+        def setblocking(self, flag):
+            assert flag is False
+
+    def trace(op, pid, address, data):
+        assert address == 0
+        if op == r.GETEVENTMSG:
+            data._obj.value = pid+1
+        else:
+            assert data == (c.OPTIONS if op == r.SEIZE else 0)
+        actions.append((op, pid))
+        return 0
+
+    def wait(pid, flags):
+        assert flags == os.WNOHANG | 0x40000000
+        if pid == -1:
+            return next(stops)
+        row = pending.pop(0)
+        assert pid == row["offered"]["pid"]
+        consumed.append(pid)
+        return pid, row["status"]
+
+    def sample(pid, fd, *, zombie=False):
+        assert fd == pid+100
+        if not zombie:
+            if not actions:
+                return v[2]["sample"]
+            return held["ABC"[pid-401]]
+        if consumed.count(pid) == 1 and pid == consumed[-1] and pid-1 not in signals:
+            return dict(held["ABC"[pid-401]], tracer=0, state="Z", poll=1, peek={"errno": 10})
+        assert pending[0]["waited_pid"] == pid
+        return pending[0]["prior"]
+
+    def send(fd, sig):
+        assert sig == 9
+        signals.append(fd-100)
+
+    def removed(fd):
+        pid = fd-100
+        assert consumed.count(pid) == (2 if pid == 402 else 1)
+        if pid == 403 and pending:
+            assert consumed == [403] and signals == [403, 402] and pending[0]["waited_pid"] == 402
+        return dict(pidfd=dict(held["ABC"[pid-401]]["pidfd"], pid=-1, ns_pid=[-1]),
+                    poll=17, peek={"errno": 10})
+
+    def peek(kind, number):
+        assert kind == os.P_ALL and number == 0
+        return pending[0]["offered"] if pending else {"errno": 10}
+
+    system = SimpleNamespace(getpid=lambda: 400, getuid=lambda: 1001, environ={},
+        WNOHANG=os.WNOHANG, P_ALL=os.P_ALL, WIFSTOPPED=os.WIFSTOPPED, waitpid=wait,
+        pidfd_open=lambda pid: pid+100, close=closed.append)
+    monkeypatch.setattr(r, "os", system)
+    monkeypatch.setattr(r.trace, "os", system)
+    monkeypatch.setattr(r, "namespaces", lambda pid: v[11]["namespaces"][("observer", "A", "B", "C")[pid-400]])
+    monkeypatch.setattr(r.socket, "socketpair", lambda *_: (Channel(), Channel()))
+    monkeypatch.setattr(r, "signal", SimpleNamespace(SIGKILL=9, pidfd_send_signal=send))
+    monkeypatch.setattr(r, "start", lambda *_: 401)
+    monkeypatch.setattr(r, "sample", sample)
+    monkeypatch.setattr(r, "removal", removed)
+    monkeypatch.setattr(r.R, "LIBC", SimpleNamespace(ptrace=trace))
+    monkeypatch.setattr(r.R, "host", lambda: doc["host"])
+    monkeypatch.setattr(r.R, "endpoint", lambda: next(endpoints))
+    monkeypatch.setattr(r.R, "set_subreaper", settings.append)
+    monkeypatch.setattr(r.R, "receive", lambda *_: (b"ready", [401, 1001, 1010]))
+    monkeypatch.setattr(r.R, "release", lambda _c, token, _d: actions.append(token))
+    monkeypatch.setattr(r.R, "peek", peek)
+    attempt = r.Attempt()
+    monkeypatch.setattr(r.R, "now", lambda: (500+len(attempt.events))*10_000_000)
+    out = tmp_path / "packet"
+    receipt = r.record(out, pin, attempt)
+    assert (out / "events.json").read_bytes() == encoded(doc)
+    assert c.verify(out, pin, digest(receipt)) == receipt
+    assert actions == [(r.SEIZE, 401), (r.INTERRUPT, 401), b"spawn", (r.CONT, 401),
+                       (r.GETEVENTMSG, 401), (r.CONT, 402), (r.GETEVENTMSG, 402)]
+    assert consumed.count(403) == 1 and consumed.count(402) == 2
+    assert signals == [403, 402, 401] and closed == [503, 502, 501]
+    assert not pending and not attempt.started and not attempt.changed
+    assert not attempt.unjoined and not attempt.cleanup_errors and settings == [1, order % 2]
+
+
+@pytest.mark.parametrize("data,expected", [
+    (b"Pid: 403\nNSpid:\t403\t2\n", [403, 2]), (b"Pid: 403\nNSpid: 403\n", [403]),
+    (b"Pid: -1\nNSpid: -1\n", [-1]), (b"Pid: 403\nNSpid: 402 2\n", None),
+    (b"Pid: 403\nNSpid: 403 2 3\n", None), (b"Pid: 403\nNSpid: 403 0\n", None),
+    (b"Pid: 403\nPid: 403\nNSpid: 403 2\n", None), (b"Pid: 403\nNSpid: 403 02\n", None),
+    (b"Pid: 403\n", None), (b"Pid: 403\nNSpid: 403 2\nNSpid: 403 2\n", None),
+    (b"Pid: -1\nNSpid: -1 2\n", None), (b"Pid: 403\nNSpid: -1\n", None),
+])
+def test_q5_b2_pid_namespace_parse_pidfd(monkeypatch, data, expected):
+    r = _b2_pidns_recorder()
+    monkeypatch.setattr(r, "os", SimpleNamespace(fstat=lambda _: SimpleNamespace(st_dev=5, st_ino=8)))
+    monkeypatch.setattr(r.R, "proc", lambda _: data)
+    if expected is None:
+        with pytest.raises(ValueError):
+            r.fdinfo(9)
+    else:
+        assert r.fdinfo(9) == dict(device=5, inode=8, pid=expected[0], ns_pid=expected)
+
+
+@pytest.mark.parametrize("fault", ["exact", "uid", "gid", "duplicate", "changed_fd", "status_vector", "tgid"])
+def test_q5_b2_pid_namespace_live_views(monkeypatch, fault):
+    r = _b2_pidns_recorder()
+    raw = _nes_status(403, 402, tracer=400, nspid=[403, 2]) + b"NStgid:\t403\t2\n"
+    if fault == "duplicate":
+        raw += b"NSpid:\t403\t2\n"
+    elif fault == "status_vector":
+        raw = raw.replace(b"403\t2", b"403\t1")
+    elif fault == "tgid":
+        raw = raw.replace(b"NStgid:\t403\t2", b"NStgid:\t403\t1")
+    def proc(path):
+        return raw if path.endswith("/status") else _nes_stat(403, 402, start=510)
+
+    handle = dict(pid=403, ns_pid=[403, 2], device=5, inode=9403)
+    reads = iter([handle, dict(handle, inode=4403) if fault == "changed_fd" else handle])
+    monkeypatch.setattr(r, "os", SimpleNamespace(getuid=lambda: 1001 if fault == "uid" else 1000,
+                                                 getgid=lambda: 1010 if fault == "gid" else 1000))
+    monkeypatch.setattr(r.R, "proc", proc)
+    monkeypatch.setattr(r.R, "poll", lambda _: 0)
+    monkeypatch.setattr(r, "fdinfo", lambda _: next(reads))
+    if fault == "exact":
+        assert r.sample(403, 503)["nspid"] == [403, 2]
+    else:
+        with pytest.raises(ValueError):
+            r.sample(403, 503)
+
+
+@pytest.mark.parametrize("fault", ["retained", "outer_offer", "wrong_handle", "no_hangup", "no_offer"])
+def test_q5_b2_pid_namespace_preserve_contrary_observation(monkeypatch, fault):
+    r = _b2_pidns_recorder()
+    events = _b2_pidns_doc("f"*64)["events"]
+    attempt = r.Attempt()
+    attempt.events = events[:16]
+    attempt.tasks = events[11]["value"]["tasks"]
+    attempt.handles = {401: 501, 402: 502, 403: 503}
+    attempt.deadline = 7000000000
+    observed = events[16]["value"]
+    if fault == "retained":
+        observed["child"] = events[14]["value"]["after"]
+    elif fault == "outer_offer":
+        observed["offered"]["pid"] = 403
+    elif fault == "wrong_handle":
+        observed["child"]["pidfd"]["inode"] = 9402
+    elif fault == "no_hangup":
+        observed["child"]["poll"] = 1
+    else:
+        observed["offered"] = {"errno": 10}
+    monkeypatch.setattr(r.R, "now", lambda: 5160000000)
+    monkeypatch.setattr(r.R, "peek", lambda *_: observed["offered"])
+    monkeypatch.setattr(r, "removal", lambda _: observed["child"])
+    monkeypatch.setattr(r, "os", SimpleNamespace(P_ALL=os.P_ALL, getuid=lambda: 1001))
+    with pytest.raises(ValueError):
+        attempt.consume({402: ("B", "trace")}, inner_exit=True)
+    assert attempt.events[-1] == events[16] and not attempt.removed and not attempt.terminal_waits
+
+
+@pytest.mark.parametrize("failure", ["unshare_user_pid", "seize", "inner_exit", "drain", "restore"])
+def test_q5_b2_pid_namespace_failure_diagnostic(monkeypatch, tmp_path, capsys, failure):
+    r = _b2_pidns_recorder()
+
+    def failed(directory, pin, attempt, run_pin):
+        attempt.step = failure
+        attempt.started = attempt.changed = True
+        attempt.events = _b2_pidns_doc(pin)["events"][:17 if failure == "inner_exit" else 2]
+        raise PermissionError(errno.EPERM, failure)
+
+    def abort(attempt):
+        if failure == "drain":
+            raise ValueError("drain")
+        attempt.started = False
+        if failure == "restore":
+            raise OSError(errno.EINVAL, "restore")
+        attempt.changed = False
+
+    monkeypatch.setattr(r, "record", failed)
+    monkeypatch.setattr(r.Attempt, "abort", abort)
+    out = tmp_path / "packet"
+    assert r.main(["--source-sha256", "d"*64, "--packet-dir", str(out)]) == 2
+    stdout, stderr = capsys.readouterr()
+    assert not stdout and not out.exists()
+    diagnostic = json.loads(stderr)
+    assert diagnostic["operation"] == failure and diagnostic["first_failure"] == "os_errno_1"
+    assert diagnostic["removal_pending"] == (failure == "drain")
+    assert diagnostic["restoration_pending"] == bool(diagnostic["cleanup_failures"]) == (failure in ("drain", "restore"))
+    assert not diagnostic["authored_control_complete"] and not diagnostic["boundary"]["b2_complete"]
+    if failure == "inner_exit":
+        assert diagnostic["event_prefix"][-1]["kind"] == "inner_exit"
+
+
+def test_q5_b2_pid_namespace_observation_loss():
+    # The hidden label in this two-sample comparison comes from the
+    # retained handle's PID fields. Do not define it using the tested bit.
+    c = _b2_pidns_checker()
+    doc = _b2_pidns_doc(c.source())
+    c.replay(doc["events"])
+    before = doc["events"][14]["value"]["after"]
+    after = doc["events"][16]["value"]["child"]
+    samples = (before, after)
+    assert len({(s["pidfd"]["device"], s["pidfd"]["inode"]) for s in samples}) == 1
+    assert [(s["pidfd"]["pid"], s["pidfd"]["ns_pid"]) for s in samples] == [(403, [403, 2]), (-1, [-1])]
+    assert {(bool(s["poll"] & select.POLLIN), s["peek"]["errno"]) for s in samples} == {(True, errno.ECHILD)}
+    assert [bool(s["poll"] & select.POLLHUP) for s in samples] == [False, True]
+
+
+@pytest.mark.parametrize("error", [0, errno.EPERM, errno.EINVAL])
+def test_q5_b2_pid_namespace_one_child_request(monkeypatch, error):
+    import ctypes
+    r = _b2_pidns_recorder()
+    flags, messages, forks = [], [], []
+
+    def unshare(value):
+        flags.append(value)
+        ctypes.set_errno(error)
+        return -1 if error else 0
+
+    def child_exit(code):
+        raise SystemExit(code)
+
+    def fork():
+        forks.append(1)
+        return 0
+
+    peer = SimpleNamespace(settimeout=lambda _: None, sendall=messages.append, recv=lambda _: b"spawn")
+    monkeypatch.setattr(r, "os", SimpleNamespace(fork=fork, _exit=child_exit))
+    monkeypatch.setattr(r.R, "LIBC", SimpleNamespace(unshare=unshare))
+    prior = ctypes.get_errno()
+    try:
+        with pytest.raises(SystemExit) as exc:
+            r.start(SimpleNamespace(close=lambda: None), peer)
+    finally:
+        ctypes.set_errno(prior)
+    assert exc.value.code == 125 and flags == [0x30000000]
+    assert messages == ([f"errno:{error}".encode()] if error else [b"ready"])
+    assert len(forks) == (1 if error else 3)
+
+
+@pytest.mark.parametrize("fault", ["drained", "still_readable", "no_hangup", "extra_wait", "pending_stop"])
+def test_q5_b2_pid_namespace_abort_keeps_obligations(monkeypatch, fault):
+    r = _b2_pidns_recorder()
+    attempt = r.Attempt()
+    attempt.owner, attempt.original = 400, 0
+    attempt.changed = attempt.started = True
+    attempt.handles = {401: 501, 402: 502, 403: 503}
+    attempt.sent.add(403)
+    if fault == "pending_stop":
+        attempt.unjoined.add(404)
+    calls = []
+    queue = [(403, 9), (402, 9), (401, 9)]
+
+    def wait(pid, flags):
+        assert pid == -1 and flags == os.WNOHANG | r.WAIT_ALL
+        if not queue:
+            raise ChildProcessError(errno.ECHILD, "empty")
+        return queue.pop(0)
+
+    def removed(fd):
+        state = dict(poll=17, pidfd=dict(pid=-1, ns_pid=[-1]), peek={"errno": 10})
+        if fd == 503 and fault == "still_readable":
+            state["pidfd"] = dict(pid=403, ns_pid=[403, 2])
+        if fd == 503 and fault == "no_hangup":
+            state["poll"] = 1
+        return state
+
+    system = SimpleNamespace(waitpid=wait, WNOHANG=os.WNOHANG, P_ALL=os.P_ALL, WIFSTOPPED=os.WIFSTOPPED)
+    monkeypatch.setattr(r, "os", system)
+    monkeypatch.setattr(r.trace, "os", system)
+    monkeypatch.setattr(r, "removal", removed)
+    monkeypatch.setattr(r.trace, "fields", lambda _: dict(tracer=399, state="t", ppid=402))
+    monkeypatch.setattr(r.trace, "signal", SimpleNamespace(SIGKILL=9,
+                        pidfd_send_signal=lambda fd, sig: calls.append((fd, sig))))
+    monkeypatch.setattr(r.R, "now", lambda: 10)
+    monkeypatch.setattr(r.R, "peek", lambda *_: None if fault == "extra_wait" else {"errno": 10})
+    monkeypatch.setattr(r.R, "set_subreaper", calls.append)
+    if fault == "drained":
+        attempt.abort()
+        assert calls == [(502, 9), (501, 9), 0] and not attempt.started and not attempt.changed
+    else:
+        with pytest.raises(ValueError):
+            attempt.abort()
+        assert calls == [(502, 9), (501, 9)] and attempt.started and attempt.changed
