@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Check [staged cleanup order for authored L/R/T traces](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_NATIVE_v0.md#25-staged-cleanup-order-for-authored-lrt-traces).
+  Bind R's adoption to its last held status. Track both final wait orders
+  and every pending removal until the global drain. Rebuild the offline
+  packet from selected sources and events. Test all terminal wait
+  permutations in the three preserved controls.
+
 - Preserve the [LRU diagnosis and alternation study](docs/experiments/PULSEMECH_RVE_LRU_v1.md).
   Record how request order and hit aggregation affect recovery of the
   initial order of two keys. Include the subsequent feedback proof,
