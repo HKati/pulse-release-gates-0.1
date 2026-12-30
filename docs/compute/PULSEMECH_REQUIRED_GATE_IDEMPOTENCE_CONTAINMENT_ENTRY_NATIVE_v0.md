@@ -1961,3 +1961,108 @@ The boundary retains `native_cleanup_verified=false`,
 `pid_namespace_teardown_verified=false`, `operator_application_count=0`,
 `b2_complete=false`, `step5c_complete=false`, `metric_pass=null` and
 `authority_effect=none`.
+
+
+## 26. Handle identity and pending waits in authored cleanup
+
+The [order reader](#25-staged-cleanup-order-for-authored-lrt-traces)
+can establish that the observer sampled T after sending R a signal
+and before consuming R's tracer wait. The same ordered operations allow
+different observations. For example, changing the inode reported for T
+at retirement leaves the descriptor number, poll mask and all wait
+positions unchanged. The order packet also lacks the pending offer
+at that point.
+
+The [evidence reader](../../tools/check_required_gate_idempotence_containment_entry_cleanup_evidence_v0.py)
+checks those distinctions in a stricter, optional development profile.
+It first verifies the selected order packet and requires a complete
+normal cleanup. Keep the extra file outside the three-member packet.
+A missing sample cannot be filled from a different run.
+
+### One packet and one supplement
+
+The supplement is canonical ASCII JSON with sorted keys, compact
+separators and one trailing newline, at most 32,768 bytes. It has six
+fields. All `at` positions refer to the **outer** event sequence.
+
+| Field | Required content |
+| --- | --- |
+| `profile` | `b2_authored_cleanup_evidence_v0` |
+| `record_sha256` | SHA-256 of the verified order record |
+| `events_sha256` | SHA-256 of the original event bytes, including whitespace |
+| `handles` | L, R and T acquisition samples with `at`, `fd`, `mnt_id` and `pidfd` |
+| `joint` | Checkpoint `at` and the three held `tasks` |
+| `steps` | Ordered observations with `at`, `kind` and `value` |
+
+Each pidfd sample carries `device`, `inode`, `pid` and `ns_pid`. The
+acquisition event supplies the descriptor number and raw fdinfo.
+Require a positive mount ID and inode and the complete namespace PID
+vector from proc status, including R's inner PID 1 and T's inner PID.
+Earlier outer-only examples remain valid for the order profile.
+They fail this additional check. The device number is an authored
+declaration. Each mount ID selects one device in this profile, and
+all three device/inode pairs must be distinct. The held stops supply
+the original parent, start ticks, namespace vectors, tracer and credentials.
+Both stat and status at each referenced stop must show a tracing stop.
+
+### What distinguishes the two waits for R
+
+The profile takes one sample at each of 14 operations immediately after
+normal cleanup begins. Each signal and each poll refers to its selected
+handle. A wait includes the offered PID, UID, signal, code and status
+together with the consumed PID and status. Values use the terminal
+observation fields from the [PID namespace control](#24-preserved-pid-namespace-cleanup-result).
+
+1. Check T's signal and tracer wait. The retained T handle is readable
+   with mask 1, zombie state, tracer zero and a per-handle `ECHILD`.
+2. After R's signal, require a pending global offer for R alongside
+   T's retired handle. Its mask is 17, PID is −1, namespace vector is
+   `[-1]` and the peek returns `ECHILD`. The same R offer must appear
+   at the next operation, R's consumed tracer wait.
+3. R is still readable with mask 1 and its original parent. After
+   L's signal, require a fresh R zombie sample with the observer as
+   parent and an available per-handle offer before R's parent wait.
+   L's direct wait may intervene. Each parent wait precedes its
+   corresponding retirement sample.
+4. Require the final global `ECHILD` for the same observer and a fresh
+   retirement sample for each of the three original handles.
+
+The tracer and parent offers for R can have identical field values.
+Their positions relative to R's readable state and adoption distinguish
+them. The terminal checks admit 10 of the 120 permutations of the
+five final parent operations. Of these, seven give `TRLR` and three give
+`TRRL`. These counts describe the finite ordering test, not probabilities.
+
+### Reproduce the checks
+
+The [tests](../../tests/test_required_gate_idempotence_containment_v0.py)
+include a complete example in `_q5_evidence_fixture`. A separate test
+verifies the original pinned archive for run `52545395148/1` and applies
+the same terminal checks to its observations. Combined wait samples
+retain their original event positions. The control's A, B and C keep
+their own identities. Only the role names change for that test.
+The archive supplies no observation to either authored example.
+
+```sh
+python3 -B -m pytest -q tests/test_required_gate_idempotence_containment_v0.py -k test_q5_b2_cleanup_evidence_
+```
+
+For a complete section 25 packet with full fdinfo, use the same Bash
+`args` array from the verify step. Supply independently selected
+digests for the supplement and the additional reader. Exit 0 emits
+one canonical consistency report. Exit 2 rejects the inputs.
+
+```bash
+reader=tools/check_required_gate_idempotence_containment_entry_cleanup_evidence_v0.py
+python3 -I -B "$reader" "${args[@]}" --record-sha256 "$RECORD_SHA256" \
+  --witness-file "$OUT/observations.json" --witness-sha256 "$WITNESS_SHA256" \
+  --reader-sha256 "$READER_SHA256" > "$OUT/consistency.json"
+```
+
+`authored_evidence_consistent=true` concerns only the supplied bytes.
+Actual handle continuity between observations, native collection,
+host qualification, cleanup on incomplete prefixes and the twelve
+paired operator applications remain open. The report preserves
+`native_cleanup_verified=false`, `pid_namespace_teardown_verified=false`,
+`operator_application_count=0`, `b2_complete=false`, `step5c_complete=false`,
+`metric_pass=null` and `authority_effect=none`.

@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Check [handle identity and pending waits in authored B2 cleanup](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_NATIVE_v0.md#26-handle-identity-and-pending-waits-in-authored-cleanup).
+  Bind a separate observation file to one replayed order packet. Check
+  T's retirement at R's pending offer and distinguish R's tracer and
+  parent waits. Exercise the terminal checks on a preserved control.
+
 - Check [staged cleanup order for authored L/R/T traces](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_NATIVE_v0.md#25-staged-cleanup-order-for-authored-lrt-traces).
   Bind R's adoption to its last held status. Track both final wait orders
   and every pending removal until the global drain. Rebuild the offline
