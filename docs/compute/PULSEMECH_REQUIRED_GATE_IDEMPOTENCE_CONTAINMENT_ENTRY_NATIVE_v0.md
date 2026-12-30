@@ -1819,3 +1819,145 @@ The boundary retains `native_cleanup_verified=false`,
 `pid_namespace_teardown_verified=false`, `operator_application_count=0`,
 `b2_complete=false`, `step5c_complete=false`, `metric_pass=null` and
 `authority_effect=none`.
+
+## 25. Staged cleanup order for authored L/R/T traces
+
+The [scripted core](../../tools/check_required_gate_idempotence_containment_entry_v0.py)
+requires a consumed termination for the original parent at the point of
+adoption. In [run 52278846971/1](#22-preserved-traced-cleanup-and-offline-replay)
+the observer reaped C as its new parent at event 16 and consumed B's
+tracer notification at 17. This order rules out using that condition
+as a general test for adoption. The control had its own event format
+and ran outside the new PID namespace used in the next experiment.
+
+### Three independent records
+
+Each row names roles within one run. The letters give the order of
+terminal waits consumed by the outside observer. Repeated letters reflect
+different waits for the same task.
+
+| Preserved control | Measured order | Valid orders / permutations tested |
+| --- | --- | ---: |
+| [Untraced](#20-preserved-child-adoption-control-and-offline-replay) | `ACB` | 6 / 6 |
+| [Traced in one PID namespace](#22-preserved-traced-cleanup-and-offline-replay) | `CCBAB` | 4 / 120 |
+| [Traced with B as namespace PID 1](#24-preserved-pid-namespace-cleanup-result) | `CBAB` | 2 / 24 |
+
+The [regressions](../../tests/test_required_gate_idempotence_containment_v0.py)
+verify each original ZIP with its pinned result reader. They permute
+only terminal wait payloads in the fixed event slots, keeping the
+births, signals, other samples and timestamps fixed. Only the original
+ordering in each row was measured. The other permutations test the
+corresponding replay rules. The totals describe this finite experiment.
+
+In the last row, the second accepted order is `CBBA`. Both orders
+have C's tracer wait, C's retirement while B's offer is pending,
+and B's tracer wait. The two final parent waits concern A and B.
+The older adoption condition rejects the authored variant that reaps
+B first. No additional B-before-A measurement is claimed.
+
+### A separate development reader
+
+The [cleanup order reader](../../tools/required_gate_idempotence_containment_entry_cleanup_order_v0.py)
+exposes `analyze(events, request, payloads, observer_pid)` for in-memory
+authored data. Its profile is `b2_authored_pid_namespace_cleanup_order_v0`.
+It runs the existing loopback transition checks, including all 15 call
+pairs, and the shared outer replay with 13 snapshot relations and the
+joint checkpoint. The tests use the selected entry payloads and construct
+new L/R/T events. They transfer only the last row's two orderings,
+mapping A to L, B to R and C to T. The resulting authored sequences are
+`TRLR` and `TRRL`.
+
+After a successful normal checkpoint this profile requires the following
+ordered evidence within the existing cleanup budget.
+
+1. Signal T through its owned pidfd. Consume its tracer wait and observe
+   poll mask 1. Signal R, then observe mask 17 on T before consuming
+   R's tracer wait. T has no second external wait in this profile.
+2. Consume R's tracer wait and observe mask 1 on R before signaling L.
+3. Check two chains. One consumes L's direct wait and then observes
+   mask 17 on L. The other verifies R's adoption, consumes its parent
+   wait and then observes mask 17 on R. The chains may interleave.
+4. Require the global drained wait with `ECHILD` after all three removals.
+
+R's adoption requires matching PID, start time, original lineage, namespace
+vectors and credentials. Both proc records must show the observer as the
+new parent, one thread and zombie state. The tracer must be zero. The
+adoption leaves L's own wait and removal outstanding if they have yet to
+arrive. Of the 120 permutations of the five operations in step 3, exactly
+10 preserve both chains. The tests check every permutation against those
+two independent ordering conditions.
+
+For this authored profile, R's adoption sample must match its last held
+stop on all five capability fields, `NoNewPrivs`, `Seccomp` and
+`Seccomp_filters`. The last held stop is also checked against the terminal
+snapshot. The positive fixture carries these values forward and changes
+`State`, `PPid` and `TracerPid`. Rebuilding the adoption sample from the
+initial task defaults would restore three capability masks and change
+the filter count from three to two. The reader rejects that change.
+This is a constraint on the constructed data. The preserved PID namespace
+control did not measure these eight fields at adoption.
+
+The returned `cleanup_order` ledger uses inner control sequence numbers.
+It exposes pending waits and removals separately. It is unavailable
+(`null`) if normal staged cleanup never began. A failed prefix keeps the
+inherited cleanup diagnostics. Missing joint coverage, a failed operation,
+an expired deadline or an outstanding obligation precludes
+`authored_order_complete=true`.
+
+### Offline packet replay
+
+The command line adds an externally selected request and source check to
+the in-memory analysis. The selection binds this reader and the full
+section 10 selection, including the observer PID, source witness and
+network contract. Replay checks the interface index actually recorded.
+It validates the shared event and analysis schemas and checks descriptor
+selection rows before the lifecycle and signal joins.
+
+Use the section 6 preparer for a fresh request and supply an authored
+event file with the staged cleanup above. In this Bash example, `OUT`
+is an existing private directory containing `request/`. The `packet/`
+destination must be new. Use the original request digest, observer PID
+and event file digest from outside the packet. Retain the SHA-256 of
+each original selection and record before using it as a replay input.
+
+```bash
+checker=tools/required_gate_idempotence_containment_entry_cleanup_order_v0.py
+args=(--request-dir "$OUT/request" --request-sha256 "$REQUEST_SHA256" --observer-pid "$OBSERVER_PID")
+python3 -I -B "$checker" select "${args[@]}" > "$OUT/selection.json"
+# Pin SELECTION_SHA256 from the selection just produced.
+args+=(--selection-sha256 "$SELECTION_SHA256" --events-sha256 "$EVENTS_SHA256" --packet-dir "$OUT/packet")
+python3 -I -B "$checker" record "${args[@]}" --events-file "$EVENTS" > "$OUT/record.json"
+# Pin RECORD_SHA256 from the original record.
+python3 -I -B "$checker" verify "${args[@]}" --record-sha256 "$RECORD_SHA256" > "$OUT/replayed.json"
+cmp "$OUT/record.json" "$OUT/replayed.json"
+```
+
+Verification reconstructs exactly `selection.json`, `events.json` and
+`record.json` and compares all three byte strings. It preserves the input
+event bytes, including accepted whitespace. A rewritten summary with a
+fresh digest still has to match the replay of the selected events. The
+reader checks the selection again after replay and rereads the packet.
+
+For `record` and `verify`, exit 0 means authored completion, 1 means a
+reproducible incomplete trace and 2 means invalid input or packet failure.
+A trace ending just before the global drain can have both pending lists
+empty. Its `global_wait_drained` and `authored_order_complete` remain false.
+
+Run the focused checks from a Linux checkout with the repository's test
+dependencies and preserved input files.
+
+```sh
+python3 -B -m pytest -q tests/test_required_gate_idempotence_containment_v0.py -k test_q5_b2_cleanup_
+```
+
+This reader leaves the frozen readers, packet formats and source selections
+unchanged. The authored poll records bind descriptor numbers and masks.
+They cannot independently establish live handle continuity, the original
+kernel wait offers or namespace destruction. The separate controls do
+not establish a common host or observer. Full same-host qualification,
+original acquisition and twelve operator pairs remain open under
+[issue #2879](https://github.com/HKati/pulse-release-gates-0.1/issues/2879).
+The boundary retains `native_cleanup_verified=false`,
+`pid_namespace_teardown_verified=false`, `operator_application_count=0`,
+`b2_complete=false`, `step5c_complete=false`, `metric_pass=null` and
+`authority_effect=none`.

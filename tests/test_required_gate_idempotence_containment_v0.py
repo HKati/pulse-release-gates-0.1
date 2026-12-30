@@ -38850,3 +38850,437 @@ def test_q5_b2_pid_namespace_result_compare_original_controls():
         assert verification["boundary"]["b2_complete"] is False
         orders.append(waits)
     assert orders == [["C", "C", "B", "A", "B"], ["C", "B", "A", "B"]]
+
+
+def _q5_cleanup_replays(checker, kind):
+    from itertools import permutations
+
+    report = json.loads(checker.verify(checker.DIRECTORY, checker.ARTIFACT_SHA256))
+    archive = (checker.DIRECTORY / checker.ARCHIVE).read_bytes()
+    assert bound(archive) == report["archive"] and digest(archive) == checker.ARTIFACT_SHA256
+    packet = checker.contents(archive)["packet/events.json"]
+    assert bound(packet) == report["members"]["packet/events.json"]
+    events = json.loads(packet)["events"]
+    slots = [i for i, row in enumerate(events) if row["kind"] == kind]
+    original = tuple(events[i]["value"] for i in slots)
+
+    # Identity first. All other permutations are synthetic, with the original
+    # births, signals, observation slots and clock fixed. Replay events only.
+    for values in permutations(original):
+        candidate = events.copy()
+        for i, value in zip(slots, values):
+            candidate[i] = dict(events[i], value=value)
+        try:
+            checker.S.replay(candidate)
+        except checker.C.NativeEntryError as exc:
+            assert values != original and exc.code.endswith(("_terminal", "_unowned_or_duplicate_wait"))
+            continue
+        yield candidate
+
+
+def _q5_cleanup_orders():
+    for checker, inner in ((_b2_traced_result(), False), (_b2_pidns_result(), True)):
+        for events in _q5_cleanup_replays(checker, "wait"):
+            joint = events[11]["value"]
+            tasks = joint["tasks"] if inner else joint
+            names = {task["pid"]: role for role, task in tasks.items()}
+            order = early = ""
+            for row in events:
+                if row["kind"] != "wait":
+                    continue
+                wait = row["value"]
+                role = names[wait["waited_pid"]]
+                if wait["prior"] is not None and names[tasks[role]["ppid"]] not in order:
+                    early += role
+                order += role
+            yield order, early, inner
+
+
+def test_q5_b2_cleanup_wait_permutations():
+    # The untraced control has three parent waits and no tracer notifications.
+    untraced = ["".join(row["value"]["role"] for row in events if row["kind"] == "reap")
+                for events in _q5_cleanup_replays(_b2_sub_result(), "reap")]
+    assert untraced == ["ACB", "ABC", "CAB", "CBA", "BAC", "BCA"]
+    assert list(_q5_cleanup_orders()) == [
+        ("CCBAB", "C", False),  # measured 52278846971/1
+        ("CCBBA", "CB", False), ("CBCAB", "", False), ("CBCBA", "B", False),
+        ("CBAB", "", True),     # measured 52545395148/1
+        ("CBBA", "B", True),
+    ]
+
+
+def _q5_cleanup_module():
+    return module("required_gate_idempotence_containment_entry_cleanup_order_v0",
+                  "tools/required_gate_idempotence_containment_entry_cleanup_order_v0.py")
+
+
+def _q5_cleanup_journal(case, order="TRRL", child_first=False):
+    # Project the *order* only. These are new authored controls using their
+    # own L/R/T bindings, never converted records of the original subjects.
+    j = _nstate_Journal(case)
+    prefix = _q5lo_events(case, child_first=child_first)
+    start = next(i for i, row in enumerate(prefix) if row.get("control", {}).get("op") == "cleanup_begin")
+    prefix = prefix[:start]
+    held = next(row["stops"]["R"] for row in prefix if row["kind"] == "joint_checkpoint")
+    held_status = prefix[held]["control"]["raw"]["status"]
+    j.add("cleanup_begin", reason="normal", mark="cleanup_begin")
+
+    def signal(pid, role):
+        j.add("pidfd_signal", pid=pid, pidfd=j.tasks[pid]["pidfd"],
+              signal=9, result=0, errno=0, mark="signal_" + role)
+
+    def poll(pid, mask, mark):
+        j.add("pidfd_poll", pid=pid, pidfd=j.tasks[pid]["pidfd"], revents=mask, mark=mark)
+
+    assert order in ("TRLR", "TRRL")
+    signal(j.T, "T")
+    j.wait(j.T, 9, raw={}, mark="first_T")
+    poll(j.T, 1, "readable_T")
+    signal(j.R, "R")
+    poll(j.T, 17, "final_T")
+    j.wait(j.R, 9, raw={}, mark="first_R")
+    poll(j.R, 1, "readable_R")
+    signal(j.L, "L")
+    for role in order[2:]:
+        pid = getattr(j, role)
+        if role == "R":
+            raw = {"stat": _cec_proc_stat(j.R, j.observer, state="Z").hex(),
+                   "status": _q5ns_status(held_status, "TracerPid", "0")}
+            raw["status"] = _q5ns_status(raw["status"], "PPid", str(j.observer))
+            raw["status"] = _q5ns_status(raw["status"], "State", "Z (zombie)")
+            j.add("adopt", pid=j.R, raw=raw, mark="adopt_R")
+        j.wait(pid, 9, raw={}, mark="parent_" + role)
+        poll(pid, 17, "final_" + role)
+    j.add("wait_drained", errno=10, mark="drain")
+    j.stream = _nrev_resequence_stream(prefix + [
+        dict(kind="control", seq=len(prefix) + i, t_ns=row["t_ns"], control=row)
+        for i, row in enumerate(j.events)])
+    j.events = [row["control"] for row in j.stream if row["kind"] == "control"]
+    j.marks = {key: j.stream[start + n]["control"]["seq"] for key, n in j.marks.items()}
+    return j
+
+
+def _q5_cleanup_feed(state, rows):
+    for event in rows:
+        try:
+            state.consume(event)
+        except _nstate().legacy.EntryError:
+            # The first failure and subsequent cleanup failures are retained.
+            pass
+    report = state.finish()
+    report["cleanup_order"] = state.staged_ledger()
+    return report
+
+
+@pytest.mark.parametrize("child_first", [False, True])
+def test_q5_b2_cleanup_order_projection(_cec_case, monkeypatch, child_first):
+    for obj, name in ((subprocess, "Popen"), (subprocess, "run"), (os, "fork"),
+                      (os, "execve"), (os, "kill"), (os, "waitpid")):
+        monkeypatch.setattr(obj, name, _cec_forbidden)
+    check = _q5_cleanup_module()
+    for order, early, inner in _q5_cleanup_orders():
+        if not inner:
+            continue
+        projected = order.translate(str.maketrans("ABC", "LRT"))
+        j = _q5_cleanup_journal(_cec_case, projected, child_first)
+        args = (_cec_case.request, _cec_case.payloads, j.observer)
+        old = _q5lo_replay(_cec_case, j.stream)["analysis"]["control"]
+        if early:
+            assert old["first_failure"] == dict(seq=j.marks["adopt_R"], code="containment_entry_adoption_order")
+        else:
+            assert old["native_transition_subset_complete"]
+        result = check.analyze(j.stream, *args)
+        analysis = result["analysis"]
+        assert result["profile"] == check.PROFILE and result["authored_order_complete"], analysis["first_failure"]
+        assert result["loopback"]["completed_call_pairs"] == 15
+        assert analysis["joint_development_checkpoint"] and len(analysis["snapshot_coverage"]) == 13
+        assert not analysis["native_observation_accepted"] and not analysis["boundary"]["b2_complete"]
+        report = analysis["control"]
+        _cec_assert_boundary(report)
+        assert report["complete"] and report["cleanup_complete"] and not report["cleanup_failures"]
+        assert not report["native_execution_ready"] and not report["native_transition_complete"]
+        assert not report["native_source_closure_complete"]
+        ledger = result["cleanup_order"]
+        assert "".join(role for _, role in ledger["waits"]) == projected
+        assert ledger["reaper_adoption_seq"] == j.marks["adopt_R"]
+        assert ledger["global_wait_drained"] and not ledger["pending_waits"] and not ledger["pending_removals"]
+        assert not result["native_cleanup_verified"] and not result["pid_namespace_teardown_verified"]
+        assert not result["step5c_complete"]
+
+
+@pytest.fixture(scope="module")
+def _q5_cleanup_prefix(_cec_case):
+    j = _q5_cleanup_journal(_cec_case)
+    start = j.marks["cleanup_begin"]
+    state = _q5_cleanup_module().CleanupOrderState(_cec_case.request, _cec_case.payloads, j.observer)
+    for event in j.events[:start]:
+        state.consume(event)
+    return state, j.events[start:], {key: n - start for key, n in j.marks.items() if n >= start}
+
+
+def _q5_cleanup_suffix(prefix, rows):
+    # Preserve the event numbering even for omissions and new interleavings.
+    state = copy.deepcopy(prefix)
+    events = [dict(row, seq=state.seq + i, t_ns=state.time + (i + 1) * 1_000_000)
+              for i, row in enumerate(rows)]
+    return _q5_cleanup_feed(state, events)
+
+
+def test_q5_b2_cleanup_order_all_final_interleavings(_q5_cleanup_prefix):
+    from itertools import permutations
+
+    state, rows, at = _q5_cleanup_prefix
+    # R adoption < R parent wait < R removal. L wait < L removal.
+    # No ordering constraint between the two chains.
+    first = at["adopt_R"]
+    suffix = rows[first:-1]
+    assert len(suffix) == 5
+    count = 0
+    for order in permutations(range(5)):
+        report = _q5_cleanup_suffix(state, rows[:first] + [suffix[i] for i in order] + rows[-1:])
+        expected = order.index(0) < order.index(1) < order.index(2) and order.index(3) < order.index(4)
+        assert report["native_transition_subset_complete"] is expected, order
+        assert report["cleanup_complete"] is expected, order
+        count += expected
+    assert count == 10
+
+
+def test_q5_b2_cleanup_order_all_omissions_and_duplicates(_q5_cleanup_prefix):
+    state, rows, at = _q5_cleanup_prefix
+    for i, row in enumerate(rows):
+        for copies in (0, 2):
+            report = _q5_cleanup_suffix(state, rows[:i] + [row] * copies + rows[i+1:])
+            if copies == 2 and row.get("revents") == 1:
+                # A repeated readability sample in the same interval is harmless.
+                assert report["native_transition_subset_complete"] and report["cleanup_complete"]
+                continue
+            assert not report["native_transition_subset_complete"], (i, copies)
+            assert report["first_failure"] is not None, (i, copies)
+    for key, waits, removals in (("adopt_R", ["L", "R"], ["L", "R"]),
+                                 ("parent_R", ["L"], ["L", "R"]), ("final_R", ["L"], ["L"]),
+                                 ("parent_L", [], ["L"]), ("final_L", [], [])):
+        result = _q5_cleanup_suffix(state, rows[:at[key]+1])["cleanup_order"]
+        assert result["pending_waits"] == waits and result["pending_removals"] == removals
+        assert not result["global_wait_drained"]
+
+
+@pytest.mark.parametrize("name,value", [
+    ("NSpid", "4102 2"), ("NStgid", "4102"), ("NSpid", None),
+    ("Uid", "1010 1010 1010 1010"), ("Gid", "1000 1000 1000 0"),
+    ("PPid", "4101"), ("Pid", "4103"), ("Tgid", "4101"), ("Threads", "2"),
+    ("TracerPid", "4000"), ("State", None), ("State", "t (tracing stop)"),
+    ("CapPrm", "000001ffffffffff"), ("CapEff", "000001ffffffffff"),
+    ("CapBnd", "000001ffffffffff"), ("CapAmb", "0000000000000001"),
+    ("CapInh", "0000000000000001"), ("CapPrm", None), ("NoNewPrivs", "0"),
+    ("Seccomp", "0"), ("Seccomp_filters", "2"),
+    ("start", 999999), ("stat_pid", 4103), ("stat_parent", 4101), ("stat_state", "t"),
+])
+def test_q5_b2_cleanup_order_rejects_changed_adoption(_q5_cleanup_prefix, name, value):
+    state, rows, at = _q5_cleanup_prefix
+    rows = copy.deepcopy(rows)
+    raw = rows[at["adopt_R"]]["raw"]
+    if name.startswith("stat_") or name == "start":
+        raw["stat"] = _cec_proc_stat(value if name == "stat_pid" else 4102,
+            value if name == "stat_parent" else 4000, start=value if name == "start" else None,
+            state=value if name == "stat_state" else "Z").hex()
+    else:
+        raw["status"] = _q5ns_status(raw["status"], name, value)
+    result = _q5_cleanup_suffix(state, rows)
+    assert result["first_failure"]["seq"] == state.seq + at["adopt_R"]
+    assert result["cleanup_order"]["reaper_adoption_seq"] is None
+    assert "R" in result["cleanup_order"]["pending_waits"]
+    assert not result["cleanup_complete"] and not result["complete"]
+
+
+@pytest.mark.parametrize("mark,field,value", [
+    ("final_T", "pidfd", 72), ("final_T", "revents", 1), ("final_T", "revents", 16),
+    ("final_R", "revents", 25), ("final_L", "revents", True), ("readable_R", "revents", 0),
+    ("signal_L", "pidfd", 72), ("signal_L", "result", -1), ("parent_R", "status", 0),
+    ("drain", "errno", 0), ("drain", "errno", 3), ("drain", "errno", True),
+])
+def test_q5_b2_cleanup_order_rejects_changed_exit(_q5_cleanup_prefix, mark, field, value):
+    state, rows, at = _q5_cleanup_prefix
+    rows = copy.deepcopy(rows)
+    rows[at[mark]][field] = value
+    report = _q5_cleanup_suffix(state, rows)
+    # A missing HUP alone becomes conclusive at the next R wait.
+    bad = "first_R" if (mark, field, value) == ("final_T", "revents", 1) else mark
+    assert report["first_failure"]["seq"] == state.seq + at[bad]
+    assert not report["cleanup_complete"] and not report["native_transition_subset_complete"]
+
+
+def test_q5_b2_cleanup_order_failure_and_deadline(_q5_cleanup_prefix):
+    state, rows, at = _q5_cleanup_prefix
+    aborted = copy.deepcopy(rows)
+    aborted[0]["reason"] = "failure"
+    # Parent-first failure cleanup uses the inherited scripted path.
+    aborted = aborted[:at["adopt_R"]] + aborted[at["parent_L"]:at["drain"]] + \
+        aborted[at["adopt_R"]:at["parent_L"]] + aborted[-1:]
+    failed = _q5_cleanup_suffix(state, aborted)
+    assert not failed["complete"] and failed["cleanup_order"] is None
+    raw = next(row["raw"] for row in aborted if row["op"] == "adopt")
+    raw["status"] = _q5ns_status(raw["status"], "Pid", "9" * 4500)
+    report = _q5_cleanup_suffix(state, aborted)
+    assert report["first_failure"]["code"].endswith("authored_abort")
+    assert report["cleanup_failures"] and not report["complete"]
+    assert report["cleanup_order"] is None
+    late = copy.deepcopy(rows)
+    late[-1]["t_ns"] = late[0]["t_ns"] + 5_000_000_001
+    report = _q5_cleanup_feed(copy.deepcopy(state), late)
+    assert report["first_failure"]["code"].endswith("cleanup_deadline")
+    assert not report["cleanup_complete"] and not report["cleanup_order"]["global_wait_drained"]
+
+
+def test_q5_b2_cleanup_order_requires_outer_checkpoint(_cec_case):
+    check = _q5_cleanup_module()
+    j = _q5_cleanup_journal(_cec_case)
+    result = check.analyze(j.stream, _cec_case.request, _cec_case.payloads, j.observer)
+    assert result["authored_order_complete"]
+    check.entry.validate_schema("events", j.stream)
+    check.entry.validate_schema("analysis", result["analysis"])
+    events = _nrev_resequence_stream([row for row in j.stream if row["kind"] != "joint_checkpoint"])
+    result = check.analyze(events, _cec_case.request, _cec_case.payloads, j.observer)
+    assert result["cleanup_order"]["global_wait_drained"]
+    assert not result["authored_order_complete"] and not result["analysis"]["development_checks_complete"]
+    assert result["analysis"]["first_failure"]["code"].endswith("snapshot_coverage_incomplete")
+
+
+@pytest.mark.parametrize("earlier,later", [
+    ("signal_R", "readable_T"), ("final_T", "signal_R"), ("first_R", "final_T"),
+    ("signal_L", "readable_R"), ("adopt_R", "signal_L"), ("drain", "final_L"),
+])
+def test_q5_b2_cleanup_order_rejects_reversed_dependency(_q5_cleanup_prefix, earlier, later):
+    state, rows, at = _q5_cleanup_prefix
+    rows = list(rows)
+    i, j = at[earlier], at[later]
+    assert i == j + 1
+    rows[i], rows[j] = rows[j], rows[i]
+    report = _q5_cleanup_suffix(state, rows)
+    assert report["first_failure"]["seq"] == state.seq + j
+    assert not report["complete"] and not report["cleanup_complete"]
+
+
+@pytest.mark.parametrize("kind,role,fd_kind", [
+    ("terminal_task", "R", "eventfd"), ("terminal_task", "L", "signalfd"),
+    ("l_monitor", "L", "eventfd"), ("l_monitor", "L", "signalfd"),
+])
+def test_q5_b2_cleanup_order_malformed_descriptor(_cec_case, kind, role, fd_kind):
+    check = _q5_cleanup_module()
+    j = _q5_cleanup_journal(_cec_case)
+    rows = next(e["selection"]["fd_expectations"] for e in j.stream if e["kind"] == "snapshot"
+                and e["snapshot"]["kind"] == kind and e["snapshot"]["role"] == role)
+    fd = next(k for k, v in rows.items() if v["kind"] == fd_kind)
+    rows[fd] = None
+    with pytest.raises(check.core.EntryError, match="cleanup_order_fd_expectations"):
+        check.analyze(j.stream, _cec_case.request, _cec_case.payloads, j.observer)
+
+
+@pytest.fixture(scope="module")
+def _q5_cleanup_packet(_q5lo_packet, _cec_case, tmp_path_factory):
+    q = _q5_cleanup_module()
+    root = tmp_path_factory.mktemp("b2_cleanup_order")
+    args = {k: _q5lo_packet.bindings[k] for k in ("request_dir", "request_sha256", "observer_pid")}
+    selected, _, _ = q.select(**args)
+    selection = q.C.parse(selected)
+    assert selection["profile"] == q.PROFILE
+    assert selection["reader"] == {"path": q.READER, **bound((ROOT / q.READER).read_bytes())}
+    assert digest(q.C.canonical(selection["loopback_selection"])) == _q5lo_packet.bindings["selection_sha256"]
+    # Preserve the exact input even when it uses noncanonical whitespace.
+    raw = b" " + q.C.canonical(_q5_cleanup_journal(_cec_case, order="TRRL").stream)
+    path, directory = root / "input.json", root / "packet"
+    path.write_bytes(raw)
+    args.update(selection_sha256=digest(selected), events_sha256=digest(raw))
+    result = q.record(directory, path, **args)
+    assert set(p.name for p in directory.iterdir()) == set(q.route.NAMES)
+    assert (directory / "selection.json").read_bytes() == selected
+    assert (directory / "events.json").read_bytes() == raw
+    assert (directory / "record.json").read_bytes() == result
+    return SimpleNamespace(directory=directory, path=path, bindings=args, record=result)
+
+
+def test_q5_b2_cleanup_order_packet_replay(_q5_cleanup_packet, monkeypatch):
+    import socket
+    q, pack = _q5_cleanup_module(), _q5_cleanup_packet
+    for target, name in ((socket, "socket"), (os, "fork"), (os, "execve"), (os, "kill"),
+                         (os, "waitpid"), (subprocess, "Popen"), (subprocess, "run")):
+        monkeypatch.setattr(target, name, _cec_forbidden)
+    raw = q.verify(pack.directory, digest(pack.record), **pack.bindings)
+    claim = q.C.parse(raw)
+    assert raw == pack.record and claim["authored_order_complete"]
+    assert "".join(role for _, role in claim["cleanup_order"]["waits"]) == "TRRL"
+    assert claim["boundary"] == q.C.BOUNDARY and claim["boundary"]["operator_application_count"] == 0
+    assert claim["boundary"]["authority_effect"] == "none" and claim["boundary"]["metric_pass"] is None
+    with pytest.raises((ValueError, OSError)):
+        q.record(pack.directory, pack.path, **pack.bindings)
+    assert (pack.directory / "record.json").read_bytes() == raw
+
+
+@pytest.mark.parametrize("field", ["record_sha256", "request_sha256", "events_sha256",
+                                     "selection_sha256", "observer_pid"])
+def test_q5_b2_cleanup_order_packet_external_pins(_q5_cleanup_packet, field):
+    q, pack = _q5_cleanup_module(), _q5_cleanup_packet
+    args = dict(pack.bindings, record_sha256=digest(pack.record))
+    args[field] = 4010 if field == "observer_pid" else "0" * 64
+    with pytest.raises(ValueError):
+        q.verify(pack.directory, **args)
+
+
+@pytest.mark.parametrize("fault", ["report", "source", "changed_adoption", "authority", "extra", "missing"])
+def test_q5_b2_cleanup_order_packet_rehashed_changes(_q5_cleanup_packet, tmp_path, fault):
+    q, pack = _q5_cleanup_module(), _q5_cleanup_packet
+    files = {f.name: f.read_bytes() for f in pack.directory.iterdir()}
+    args = dict(pack.bindings)
+    record = q.C.parse(files["record.json"])
+    if fault == "report":
+        record["cleanup_order"]["reaper_adoption_seq"] += 1
+    elif fault == "authority":
+        record["step5c_complete"] = record["boundary"]["execution_authorized"] = True
+    elif fault == "source":
+        selected = q.C.parse(files["selection.json"])
+        selected["reader"]["sha256"] = "0" * 64
+        files["selection.json"] = q.C.canonical(selected)
+        record["selection"] = bound(files["selection.json"])
+        args["selection_sha256"] = record["selection"]["sha256"]
+    elif fault == "changed_adoption":
+        events = q.C.parse(files["events.json"])
+        raw = next(e["control"]["raw"] for e in events if e.get("control", {}).get("op") == "adopt")
+        raw["status"] = _q5ns_status(raw["status"], "Seccomp_filters", "2")
+        files["events.json"] = q.C.canonical(events)
+        record["events"] = bound(files["events.json"])
+        args["events_sha256"] = record["events"]["sha256"]
+    elif fault == "extra":
+        files["unselected.json"] = b"{}\n"
+    else:
+        del files["selection.json"]
+    files["record.json"] = q.C.canonical(record)
+    for name, value in files.items():
+        (tmp_path / name).write_bytes(value)
+    with pytest.raises(ValueError):
+        q.verify(tmp_path, digest(files["record.json"]), **args)
+
+
+def test_q5_b2_cleanup_order_cli_incomplete(_q5_cleanup_packet, _cec_case, tmp_path, capsysbinary):
+    q, pack = _q5_cleanup_module(), _q5_cleanup_packet
+    stream = _q5_cleanup_journal(_cec_case, order="TRLR").stream
+    # Leave only the global drain outstanding.
+    assert stream[-1]["control"]["op"] == "wait_drained"
+    path = tmp_path / "short.json"
+    path.write_bytes(q.C.canonical(stream[:-1]))
+    args = ["--request-dir", str(pack.bindings["request_dir"]),
+            "--request-sha256", pack.bindings["request_sha256"], "--observer-pid", "4000"]
+    assert q.main(["select", *args]) == 0
+    selected = capsysbinary.readouterr().out
+    assert digest(selected) == pack.bindings["selection_sha256"]
+    args.extend(["--packet-dir", str(tmp_path / "out"), "--events-sha256", digest(path.read_bytes()),
+                 "--selection-sha256", digest(selected)])
+    assert q.main(["record", *args, "--events-file", str(path)]) == 1
+    raw = capsysbinary.readouterr().out
+    claim = q.C.parse(raw)
+    assert not claim["authored_order_complete"] and not claim["cleanup_order"]["global_wait_drained"]
+    assert claim["cleanup_order"]["pending_waits"] == claim["cleanup_order"]["pending_removals"] == []
+    assert not claim["analysis"]["development_checks_complete"]
+    assert q.main(["verify", *args, "--record-sha256", digest(raw)]) == 1
+    assert capsysbinary.readouterr().out == raw
+    assert q.main(["verify", *args, "--record-sha256", "0" * 64]) == 2
+    rejected = capsysbinary.readouterr()
+    assert not rejected.out and b"cleanup_order_record_digest" in rejected.err
