@@ -2066,3 +2066,122 @@ paired operator applications remain open. The report preserves
 `native_cleanup_verified=false`, `pid_namespace_teardown_verified=false`,
 `operator_application_count=0`, `b2_complete=false`, `step5c_complete=false`,
 `metric_pass=null` and `authority_effect=none`.
+
+## 27. Continuations of normal cleanup prefixes
+
+The [offline prefix reader](../../tools/required_gate_idempotence_containment_entry_cleanup_prefix_v0.py)
+answers a narrow question. Given the staged ledger at a cut through
+normal cleanup, which observation sequences may still complete the
+specified order? For example, a cut immediately after T's tracer wait
+requires a readability sample next. After that sample the same ledger
+requires R's signal. After the signal the same ledger requires T's
+retirement. A reader that sees only the ledger cannot choose among the
+three.
+
+### What the reader retains
+
+Fix the profile and the sequence number of the normal begin record.
+Count subsequent records from zero, excluding begin. Keep the four
+kinds of information in the [section 25](#25-staged-cleanup-order-for-authored-lrt-traces)
+ledger. These are the ordered wait pairs with their indices, R's adoption
+index, the two lists of outstanding waits and removals, and the global
+drain flag. Both lists can be empty before the final drain. R's tracer
+wait leaves its parent wait outstanding.
+
+The two profiles use different units for counting and for ledger indices.
+
+- `authored_steps` uses the strict [section 26](#26-handle-identity-and-pending-waits-in-authored-cleanup)
+  schedule. Each of the 14 steps has its own inner control index. The
+  first eight steps are fixed. Interleave L's two parent operations and
+  R's three parent operations in their respective orders, then drain.
+  This permits ten words. A repeated readability sample permitted by the
+  broader section 25 protocol lies outside this schedule.
+- `control_rows` uses the [PID namespace control](#23-pid-namespace-cleanup-control)
+  format. Use each original event index once. Each tracer wait includes its
+  readability sample. L's parent wait includes retirement. R's parent wait
+  includes both the prior adoption sample and retirement. A `+` in the
+  output joins names within one indivisible row. These rows give a
+  projection into the ledger fields, with the same index for observations
+  in one row. The two final parent rows may occur in either order. The
+  restoration row follows the modeled interval.
+
+### Minimum extra information
+
+For a valid prefix `p` let `F(p)` be the set of all remaining record
+sequences that lead to a complete word. A complete word has one possible
+suffix, the empty sequence, and no next record. For each fixed ledger,
+count the distinct sets `F(p)` among prefixes with that ledger. A decoder
+must distinguish at least the maximum such count. Otherwise two prefixes
+with different futures would receive identical inputs.
+
+| Profile | Full words | Distinct prefixes | Incomplete | Ledgers | Distinct futures | Minimum tag values |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Individual steps | 10 | 52 | 42 | 41 | 21 | 3 |
+| Grouped rows | 2 | 13 | 11 | 10 | 11 | 2 |
+
+The following lists give all record counts at which a ledger admits
+multiple futures. Each parenthesized group shares one ledger.
+
+- Individual steps have `(0, 1)`, `(2, 3, 4)` and `(6, 7, 8)`.
+  The last two groups each require three values.
+- Grouped rows have `(0, 1)`, `(2, 3)` and `(5, 6)`.
+  Each group requires two values.
+
+The reader enumerates all valid prefixes and compares the entire suffix
+sets in each ledger class. Within each listed group the record count
+modulo three for steps, or modulo two for grouped rows, distinguishes
+every future. All other classes have a unique future. This attains the
+lower bound with two fixed-width bits or one bit respectively. The bound
+assumes a fixed ledger representation, a known begin index and no separate
+current position. If the record count is already available, compute the
+tag directly. No additional observation of a live process is needed for
+this order question.
+
+The tag cannot detect a missing event or prove a history was valid.
+It selects a continuation class only after checking the prefix. The
+bound does not cover arbitrary failures, retries, deadlines, extensions
+of the event grammar or loss inside a combined row.
+
+### Check the projection
+
+Use `project(profile, begin_seq, prefix)` for a sequence of record names.
+For controls that already passed the upstream checks through the cut,
+`from_controls(controls, roles, ledger)` takes the inner controls starting
+at the normal begin, the section 25 control report's `roles` and the
+`cleanup_order` object at that cut. It cross-checks the projected ledger.
+Use `recover(profile, begin_seq, ledger, phase)` to obtain the allowed
+next records, remaining length, suffix count and structural end flag
+from a summary. Treat those names as a description of valid data only.
+The reader cannot authorize or perform a recovery operation.
+
+```sh
+reader=tools/required_gate_idempotence_containment_entry_cleanup_prefix_v0.py
+python3 -I -B "$reader"
+python3 -I -B "$reader" --artifact-sha256 92cdd300bf2d48d274f52bd3f4f5db2e2a2e1c9c29b480db4d8b9336e7d6ee8a
+python3 -B -m pytest -q tests/test_required_gate_idempotence_containment_v0.py -k test_q5_b2_cleanup_prefix_
+```
+
+The first command studies both finite models. The second additionally
+checks the pinned ZIP and service metadata, reconstructs the receipt
+from the stored events, compares all three receipt copies and reads back
+the two inputs. It omits the source inventory and reference report checks
+performed by the [full section 24 verification](#24-preserved-pid-namespace-cleanup-result).
+The command exits 0 for a successful analysis or 2 for invalid inputs.
+The [tests](../../tests/test_required_gate_idempotence_containment_v0.py)
+independently filter all 120 parent permutations and exercise each
+single-record extension of every valid prefix.
+
+For run `52545395148/1` the reader retains the ten cuts at records 12
+through 21, without splitting any measured row. It maps A, B and C to
+L, R and T by role for this projection. The measured final parent order
+was A then B. The reversed order is a synthetic test only. At record 20
+both pending lists are empty. Only record 21 supplies the global drain.
+These cuts are projections of one complete recording. No interrupted
+run was collected.
+
+`word_complete` refers only to the ordering of names. The diagnostic
+leaves offer validity, handle continuity and the underlying observations
+to their respective checks. Native cleanup on interruption, namespace
+teardown and all twelve paired operator applications remain open. The
+report keeps `b2_complete=false`, `step5c_complete=false`,
+`metric_pass=null` and `authority_effect=none`.

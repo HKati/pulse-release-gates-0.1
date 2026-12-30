@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Derive [allowed continuations of normal B2 cleanup prefixes](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_NATIVE_v0.md#27-continuations-of-normal-cleanup-prefixes).
+  Find the minimum extra information needed alongside the staged ledger
+  for separate steps and grouped rows. Check all ten cleanup boundaries
+  in the preserved PID namespace control.
+
 - Check [handle identity and pending waits in authored B2 cleanup](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_NATIVE_v0.md#26-handle-identity-and-pending-waits-in-authored-cleanup).
   Bind a separate observation file to one replayed order packet. Check
   T's retirement at R's pending offer and distinguish R's tracer and
