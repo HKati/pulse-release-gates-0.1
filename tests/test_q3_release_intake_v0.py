@@ -302,7 +302,7 @@ while True:
         def running(pid):
             try:
                 raw = Path(f"/proc/{pid}/stat").read_text()
-            except FileNotFoundError:
+            except (FileNotFoundError, ProcessLookupError):
                 return False
             # A killed orphan can briefly remain a zombie awaiting system reaping.
             return raw.rsplit(")", 1)[1].strip().split()[0] != "Z"
