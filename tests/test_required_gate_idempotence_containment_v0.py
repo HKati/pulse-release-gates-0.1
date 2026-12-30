@@ -39284,3 +39284,328 @@ def test_q5_b2_cleanup_order_cli_incomplete(_q5_cleanup_packet, _cec_case, tmp_p
     assert q.main(["verify", *args, "--record-sha256", "0" * 64]) == 2
     rejected = capsysbinary.readouterr()
     assert not rejected.out and b"cleanup_order_record_digest" in rejected.err
+
+
+def _q5_evidence():
+    return module("check_required_gate_idempotence_containment_entry_cleanup_evidence_v0",
+                  "tools/check_required_gate_idempotence_containment_entry_cleanup_evidence_v0.py")
+
+
+def _q5_evidence_stream(case, sequence, child_first=False):
+    # New authored inputs. Do not repair archived observations or infer a
+    # missing suffix in the verifier.
+    stream = _q5_cleanup_journal(case, sequence, child_first).stream
+    for row in stream:
+        c = row.get("control", {})
+        if c.get("op") == "acquire":
+            inner = {4102: 1, 4103: 2}[c["pid"]]
+            raw = c["raw"]
+            raw["pidfd_info"] = _q5ns_status(raw["pidfd_info"], "NSpid", f"{c['pid']}\t{inner}")
+    return stream
+
+
+def _q5_evidence_fixture(events, record_raw):
+    # Construct declared observations from fixture constants, independently
+    # of the reader and of any control archive.
+    handles, tasks, exits, offers = {}, {}, {}, {}
+    for i, role in enumerate("LRT"):
+        pid = 4101 + i
+        vec = [pid, i] if i else [pid]
+        fd = dict(device=7, inode=12101 + i, pid=pid, ns_pid=vec)
+        own = next(e["seq"] for e in events if e.get("control", {}).get("pidfd") == 71 + i)
+        handles[role] = dict(at=own, fd=71 + i, mnt_id=5, pidfd=fd)
+        tasks[role] = dict(pid=pid, ppid=(4000, 4101, 4102)[i], state="t", tracer=4000,
+                           start_ticks=904101 + i, pidfd=fd, poll=0, nspid=vec, nstgid=vec,
+                           uids=[1000]*4, gids=[1000]*4)
+        exits[role] = dict(pidfd=dict(fd, pid=-1, ns_pid=[-1]), poll=17, peek={"errno": 10})
+        offers[role] = dict(pid=pid, uid=1000, signo=17, code=2, status=9)
+    joint = next(e["seq"] for e in events if e["kind"] == "joint_checkpoint")
+    steps = []
+
+    def step(name, value):
+        steps.append(dict(kind=name, at=joint + 2 + len(steps), value=value))
+
+    def notify(role, phase):
+        step(phase + "_" + role, dict(offered=offers[role], waited_pid=tasks[role]["pid"], status=9))
+
+    for role in "TRL":
+        task = tasks[role]
+        step("signal_" + role, dict(pid=task["pid"], pidfd=task["pidfd"], signal=9, result=0))
+        if role == "L":
+            break
+        if role == "R":
+            step("retire_T", dict(child=exits["T"], offered=offers["R"]))
+        notify(role, "trace")
+        step("readable_" + role, dict(task, state="Z", tracer=0, poll=1, peek={"errno": 10}))
+    for row in events[joint + 10:-1]:
+        event = row["control"]
+        role = {4101: "L", 4102: "R"}[event["pid"]]
+        if event["op"] == "adopt":
+            step("adopt_R", dict(tasks["R"], ppid=4000, state="Z", tracer=0, poll=1, peek=offers["R"]))
+        elif event["op"] == "wait":
+            notify(role, "parent")
+        else:
+            assert event["op"] == "pidfd_poll"
+            step("retire_" + role, exits[role])
+    step("drain", dict(observer_pid=4000, wait_errno=10, handles=exits))
+    return dict(profile="b2_authored_cleanup_evidence_v0", record_sha256=digest(record_raw),
+                events_sha256=json.loads(record_raw)["events"]["sha256"], handles=handles,
+                joint=dict(at=joint, tasks=tasks), steps=steps)
+
+
+@pytest.fixture(scope="module", params=["TRLR", "TRRL"])
+def _q5_evidence_packet(request, _cec_case, _q5_cleanup_packet, tmp_path_factory):
+    q = _q5_evidence()
+    root = tmp_path_factory.mktemp("b2_evidence_" + request.param)
+    events = _q5_evidence_stream(_cec_case, request.param, child_first=request.param == "TRLR")
+    raw = b" " + q.C.canonical(events)
+    path, directory = root / "events.json", root / "packet"
+    path.write_bytes(raw)
+    bindings = dict(_q5_cleanup_packet.bindings, events_sha256=digest(raw))
+    result = q.order.record(directory, path, **bindings)
+    witness = root / "observations.json"
+    witness.write_bytes(q.C.canonical(_q5_evidence_fixture(events, result)))
+    args = dict(bindings, record_sha256=digest(result), witness_file=witness,
+                witness_sha256=digest(witness.read_bytes()), reader_sha256=digest((ROOT / q.READER).read_bytes()))
+    return SimpleNamespace(sequence=request.param, directory=directory, events=events, args=args,
+                           witness=witness, record=result, raw=raw)
+
+
+def test_q5_b2_cleanup_evidence_packet(_q5_evidence_packet, monkeypatch, capsysbinary):
+    import socket
+    p, q = _q5_evidence_packet, _q5_evidence()
+    for target, name in ((socket, "socket"), (os, "fork"), (os, "execve"), (os, "kill"),
+                         (os, "waitpid"), (subprocess, "Popen"), (subprocess, "run")):
+        monkeypatch.setattr(target, name, _cec_forbidden)
+    raw = q.verify(p.directory, **p.args)
+    report = json.loads(raw)
+    assert report["authored_evidence_consistent"] and report["boundary"] == q.C.BOUNDARY
+    assert report["reader"] == dict(path=q.READER, **bound((ROOT / q.READER).read_bytes()))
+    assert report["order_record"] == bound(p.record) and report["events"] == bound(p.raw)
+    assert report["witness"] == bound(p.witness.read_bytes())
+    assert report["wait_order"] == ["trace_T", "trace_R", *["parent_" + r for r in p.sequence[2:]]]
+    assert report["target_retirement_at"] + 1 == report["reaper_tracer_wait_at"]
+    assert report["reaper_adoption_at"] < report["reaper_parent_wait_at"] < report["global_drain_at"]
+    assert report["retired_handles"] == ["L", "R", "T"]
+    assert not any(report[k] for k in ("native_cleanup_verified", "pid_namespace_teardown_verified",
+                                       "step5c_complete"))
+    assert not report["boundary"]["b2_complete"] and report["boundary"]["operator_application_count"] == 0
+    assert report["boundary"]["authority_effect"] == "none" and report["boundary"]["metric_pass"] is None
+    argv = ["--packet-dir", str(p.directory)]
+    for key, value in p.args.items():
+        argv.extend(["--" + key.replace("_", "-"), str(value)])
+    assert q.main(argv) == 0 and capsysbinary.readouterr().out == raw
+    assert q.main([*argv[:-1], "0" * 64]) == 2 and not capsysbinary.readouterr().out
+
+
+def test_q5_b2_cleanup_evidence_control_archive():
+    # Keep every measured PID, owner, vector, offer and fstat pair. Split the
+    # original combined wait values without inventing timestamps or L/R/T IDs.
+    q, checker = _q5_evidence(), _b2_pidns_result()
+    report = json.loads(checker.verify(checker.DIRECTORY, checker.ARTIFACT_SHA256))
+    archive = (checker.DIRECTORY / checker.ARCHIVE).read_bytes()
+    assert bound(archive) == report["archive"] and digest(archive) == checker.ARTIFACT_SHA256
+    packet = checker.contents(archive)["packet/events.json"]
+    assert bound(packet) == report["members"]["packet/events.json"]
+    v = [e["value"] for e in json.loads(packet)["events"]]
+    tasks = {r: v[11]["tasks"][k] for r, k in zip("LRT", "ABC")}
+    steps = []
+
+    def step(at, name, value):
+        steps.append(dict(kind=name, at=at, value=value))
+
+    def wait(at, name):
+        row = v[at]
+        if row["prior"] is not None:
+            step(at, "adopt_R", row["prior"])
+        step(at, name, {k: row[k] for k in ("offered", "waited_pid", "status")})
+        step(at, ("readable_" if name.startswith("trace") else "retire_") + name[-1], row["after"])
+
+    step(13, "signal_T", v[13])
+    wait(14, "trace_T")
+    step(15, "signal_R", v[15])
+    step(16, "retire_T", v[16])
+    wait(17, "trace_R")
+    step(18, "signal_L", v[18])
+    wait(19, "parent_L")
+    wait(20, "parent_R")
+    observer = v[21]["observer"]
+    step(21, "drain", dict(observer_pid=observer["pid"], wait_errno=observer["wait_errno"],
+                           handles={r: v[21]["handles"][k] for r, k in zip("LRT", "ABC")}))
+    at = {s["kind"]: s["at"] for s in steps}
+    facts = q._check_steps(tasks, v[0]["pid"], at, steps)
+    assert facts["wait_order"] == ["trace_T", "trace_R", "parent_L", "parent_R"]
+    assert facts["target_retirement_at"] == 16 and facts["reaper_tracer_wait_at"] == 17
+    assert facts["reaper_parent_wait_at"] == 20
+    # Equal readability and ECHILD alone are insufficient.
+    swapped = copy.deepcopy(steps)
+    swapped[4]["value"]["child"] = v[14]["after"]
+    with pytest.raises(ValueError, match="retire_T"):
+        q._check_steps(tasks, v[0]["pid"], at, swapped)
+
+
+def test_q5_b2_cleanup_evidence_interleavings(_q5_evidence_packet):
+    from itertools import permutations
+
+    p, q = _q5_evidence_packet, _q5_evidence()
+    witness = json.loads(p.witness.read_bytes())
+    tasks = witness["joint"]["tasks"]
+    rows = witness["steps"]
+    accepted = {"TRLR": 0, "TRRL": 0}
+    for tail in permutations(rows[-6:-1]):
+        shuffled = rows[:-6] + list(tail) + rows[-1:]
+        steps = [dict(s, at=t["at"]) for s, t in zip(shuffled, rows)]
+        at = {s["kind"]: s["at"] for s in steps}
+        expected = (at["adopt_R"] < at["parent_R"] < at["retire_R"]
+                    and at["parent_L"] < at["retire_L"])
+        if expected:
+            facts = q._check_steps(tasks, 4000, at, steps)
+            assert facts["global_drain_at"] == at["drain"]
+            accepted["".join(name[-1] for name in facts["wait_order"])] += 1
+        else:
+            with pytest.raises(ValueError, match="parent_order"):
+                q._check_steps(tasks, 4000, at, steps)
+    assert accepted == {"TRLR": 7, "TRRL": 3}
+
+
+def test_q5_b2_cleanup_evidence_missing_or_duplicate(_q5_evidence_packet):
+    p, q = _q5_evidence_packet, _q5_evidence()
+    witness = json.loads(p.witness.read_bytes())
+    steps, record = witness["steps"], json.loads(p.record)
+    for i in range(len(steps)):
+        for copies in (0, 2):
+            bad = steps[:i] + [steps[i]] * copies + steps[i+1:]
+            with pytest.raises(ValueError, match="step_count"):
+                q._join(p.events, record, dict(witness, steps=bad))
+        bad = steps.copy()
+        bad[i] = dict(steps[i], at=steps[i]["at"] - 1)
+        with pytest.raises(ValueError, match=steps[i]["kind"]):
+            q._join(p.events, record, dict(witness, steps=bad))
+
+
+@pytest.mark.parametrize("name,path,value", [
+    ("signal_L", "pidfd.device", 9),
+    ("signal_T", "pidfd.inode", 12101),
+    ("trace_T", "offered.uid", 1001),
+    ("trace_R", "offered.pid", 4103),
+    ("trace_R", "waited_pid", 4101),
+    ("trace_R", "status", 0),
+    ("readable_T", "poll", 17),
+    ("readable_T", "poll", True),
+    ("readable_R", "start_ticks", 904103),
+    ("readable_R", "tracer", 4000),
+    ("readable_R", "pidfd.ns_pid", [4102]),
+    ("retire_T", "offered.pid", 4101),
+    ("retire_T", "offered.code", 1),
+    ("retire_T", "child.pidfd.inode", 12102),
+    ("retire_T", "child.pidfd.pid", 4103),
+    ("retire_T", "child.pidfd.ns_pid", [4103, 2]),
+    ("retire_T", "child.poll", 1),
+    ("retire_T", "child.peek.errno", 0),
+    ("adopt_R", "ppid", 4101),
+    ("adopt_R", "peek.pid", 4101),
+    ("adopt_R", "peek.uid", 0),
+    ("adopt_R", "state", "t"),
+    ("parent_R", "offered.status", 0),
+    ("parent_L", "offered.signo", 9),
+    ("retire_R", "pidfd.device", 6),
+    ("retire_L", "peek.errno", 11),
+    ("drain", "wait_errno", 0),
+    ("drain", "observer_pid", 4001),
+    ("drain", "handles.T.pidfd.inode", 12102),
+])
+def test_q5_b2_cleanup_evidence_mismatch(_q5_evidence_packet, name, path, value):
+    p, q = _q5_evidence_packet, _q5_evidence()
+    witness = json.loads(p.witness.read_bytes())
+    node = next(s["value"] for s in witness["steps"] if s["kind"] == name)
+    *fields, key = path.split(".")
+    for field in fields:
+        node = node[field]
+    assert q.C.canonical(node[key]) != q.C.canonical(value)
+    node[key] = value
+    with pytest.raises(ValueError, match=name):
+        q._join(p.events, json.loads(p.record), witness)
+
+
+def test_q5_b2_cleanup_evidence_binding(_q5_evidence_packet, tmp_path):
+    p, q = _q5_evidence_packet, _q5_evidence()
+    witness = json.loads(p.witness.read_bytes())
+    record = json.loads(p.record)
+    for k in ("events_sha256", "record_sha256"):
+        with pytest.raises(ValueError, match="parent_binding"):
+            q._join(p.events, record, dict(witness, **{k: "a"*64}))
+    with pytest.raises(ValueError, match="incomplete_order"):
+        q._join(p.events, dict(record, authored_order_complete=False), witness)
+    with pytest.raises(ValueError, match="fields"):
+        q._join(p.events, record, dict(witness, native_cleanup_verified=True))
+    for k, v in (("mnt_id", 9), ("at", 0), ("fd", 71)):
+        other = copy.deepcopy(witness)
+        other["handles"]["R"][k] = v
+        with pytest.raises(ValueError, match="acquisition"):
+            q._join(p.events, record, other)
+    other = copy.deepcopy(witness)
+    other["handles"]["R"]["pidfd"]["device"] = 91
+    with pytest.raises(ValueError, match="mount_device"):
+        q._join(p.events, record, other)
+    other = copy.deepcopy(witness)
+    other["joint"]["tasks"]["R"]["nspid"] = [4102, True]
+    with pytest.raises(ValueError, match="joint"):
+        q._join(p.events, record, other)
+    for pin in ("witness_sha256", "reader_sha256", "record_sha256"):
+        with pytest.raises(ValueError, match="digest"):
+            q.verify(p.directory, **dict(p.args, **{pin: "a"*64}))
+    raw = p.witness.read_bytes()
+    path = tmp_path / "input.json"
+    for data in (b" " + raw, b'{"profile":"other",' + raw[1:], b"0" * (q.LIMIT + 1)):
+        path.write_bytes(data)
+        with pytest.raises(ValueError):
+            q.verify(p.directory, **dict(p.args, witness_file=path, witness_sha256=digest(data)))
+    link = tmp_path / "link"
+    link.symlink_to(p.witness)
+    with pytest.raises((ValueError, OSError)):
+        q.verify(p.directory, **dict(p.args, witness_file=link))
+    # Rehash the changed supplement, keeping all staged bytes and pins fixed.
+    item = next(s for s in witness["steps"] if s["kind"] == "retire_T")
+    del item["value"]["offered"]
+    path.write_bytes(q.C.canonical(witness))
+    with pytest.raises(ValueError, match="retire_T"):
+        q.verify(p.directory, **dict(p.args, witness_file=path, witness_sha256=digest(path.read_bytes())))
+
+
+def test_q5_b2_cleanup_evidence_reselected_inputs(_q5_cleanup_packet, _cec_case):
+    # The previous reader intentionally admits these examples. Each has a
+    # freshly selected event digest and a newly derived valid order record.
+    q = _q5_evidence()
+    for field, value, reason in (("NSpid", "4102", "fdinfo_vector"), ("ino", None, "fdinfo_ino"),
+                                 ("mnt_id", None, "fdinfo_mnt_id"), ("ino", "12101", "aliased_handle")):
+        events = _q5_evidence_stream(_cec_case, "TRRL")
+        raw = next(c["control"]["raw"] for c in events if c.get("control", {}).get("pidfd") == 72)
+        raw["pidfd_info"] = _q5ns_status(raw["pidfd_info"], field, value)
+        data = q.C.canonical(events)
+        args = dict(_q5_cleanup_packet.bindings, events_sha256=digest(data))
+        packet = q.order.reconstruct(events_raw=data, **args)
+        record = json.loads(packet["record.json"])
+        assert record["authored_order_complete"]
+        witness = _q5_evidence_fixture(events, packet["record.json"])
+        if reason == "aliased_handle":
+            witness["handles"]["R"]["pidfd"]["inode"] = 12101
+        with pytest.raises(ValueError, match=reason):
+            q._join(events, record, witness)
+
+
+def test_q5_b2_cleanup_evidence_conflicting_stop(_q5_cleanup_packet, _cec_case):
+    q = _q5_evidence()
+    events = _q5_evidence_stream(_cec_case, "TRRL")
+    joint = next(row for row in events if row["kind"] == "joint_checkpoint")
+    raw = events[joint["stops"]["R"]]["control"]["raw"]
+    # stat still reports a tracing stop. A zombie at the same stop would
+    # contradict both the stat field and the terminal snapshot.
+    raw["status"] = _q5ns_status(raw["status"], "State", "Z (zombie)")
+    data = q.C.canonical(events)
+    args = dict(_q5_cleanup_packet.bindings, events_sha256=digest(data))
+    packet = q.order.reconstruct(events_raw=data, **args)
+    record = json.loads(packet["record.json"])
+    assert record["authored_order_complete"]
+    witness = _q5_evidence_fixture(events, packet["record.json"])
+    with pytest.raises(ValueError, match="held_stop"):
+        q._join(events, record, witness)
