@@ -2747,27 +2747,6 @@ For the shortest canonical references, start with:
 - `examples/q1_groundedness_summary.example.json` — checked-in summary example
 - `tests/test_q1_reference_golden_path.py` — end-to-end golden-path smoke
 
----
-
-## How to cite
-
-If you use this software, please cite the **versioned release** below.
-
-- **Release DOI (versioned):** [10.5281/zenodo.17373002](https://doi.org/10.5281/zenodo.17373002)  
-- **Concept DOI (all versions):** [10.5281/zenodo.17214908](https://doi.org/10.5281/zenodo.17214908)
-
-### BibTeX
-```bibtex
-@software{pulse_v1_0_2,
-  title        = {PULSE: Deterministic Release Gates for Safe \& Useful AI},
-  author       = {Horvat, Katalin and EPLabsAI},
-  year         = {2025},
-  version      = {v1.0.2},
-  doi          = {10.5281/zenodo.17373002},
-  url          = {https://doi.org/10.5281/zenodo.17373002}
-}
-
-```
 
 ---
 
@@ -2792,6 +2771,32 @@ fail-closed release-authority layer for LLM applications, with:
 
 This repository contains the reference implementation of the safe-pack, profiles, schemas, tools and
 CI wiring corresponding to the preprint.
+
+
+## Publication — PULSEmech Mathematical Research (2026)
+
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25808654.svg)](https://doi.org/10.5281/zenodo.25808654)
+
+> K. Horvat. *When does exact recovery force a counter to cycle?*
+> Extraparadoxon paths, LRU diagnosis and Q5/B2 continuations.
+> Research report, Zenodo, 2026. Version 1.3.
+>
+> DOI: [10.5281/zenodo.25808654](https://doi.org/10.5281/zenodo.25808654)
+
+This PULSEmech research report investigates exact recovery,
+forced counter periodicity and minimum auxiliary memory
+across three mathematical models:
+
+- Extraparadoxon paths and alternating exits
+- LRU cache initial-state diagnosis
+- Q5/B2 cleanup continuations
+
+The publication includes mathematical proofs, Python
+verification programs and reproducible reference outputs.
+
+- [Published report and verification archive](https://zenodo.org/records/25808654)
+- [All versions](https://doi.org/10.5281/zenodo.25808653)
+- [Author ORCID](https://orcid.org/0009-0001-9745-3764)
 
 ---
 
