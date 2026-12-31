@@ -39852,3 +39852,305 @@ def test_q5_b2_cleanup_prefix_roster():
         q.from_controls(controls, roles, None)
     with pytest.raises(ValueError):
         q.from_controls([], roles, _q5_prefix_ledger((), 0))
+
+
+def _q5_cut_reader():
+    name = "check_required_gate_idempotence_containment_entry_cleanup_cut_v0"
+    return module(name, f"tools/{name}.py")
+
+
+def _q5_cut_stream(case, word):
+    # Only the test fixture has a template. Supply no later row to the
+    # order replay or evidence reader, even for the zero-step prefix.
+    source = _q5_evidence_stream(case, "TRRL")
+    joint = next(row["seq"] for row in source if row["kind"] == "joint_checkpoint")
+    template = ("signal_T", "trace_T", "readable_T", "signal_R", "retire_T", "trace_R",
+                "readable_R", "signal_L", "adopt_R", "parent_R", "retire_R", "parent_L",
+                "retire_L", "drain")
+    rows = dict(zip(template, source[joint + 2:], strict=True))
+    return _nrev_resequence_stream(source[:joint + 2] + [copy.deepcopy(rows[name]) for name in word])
+
+
+def _q5_cut_case(case, word, mutate=None):
+    q = _q5_cut_reader()
+    events = _q5_cut_stream(case, word)
+    if mutate:
+        mutate(events)
+    result = q.order.analyze(events, case.request, case.payloads, 4000)
+    record = dict(result, observer_pid=4000, events=bound(encoded(events)))
+    witness = _q5_evidence_fixture(_q5_evidence_stream(case, "TRRL"), encoded(record))
+    by_name = {s["kind"]: s for s in witness["steps"]}
+    witness["steps"] = [dict(by_name[name], at=witness["joint"]["at"] + 2 + i)
+                        for i, name in enumerate(word)]
+    return events, record, witness
+
+
+def test_q5_b2_cleanup_cut_all_prefixes(_cec_case):
+    q = _q5_cut_reader()
+    futures = _q5_prefix_oracle(False)
+    complete = partial = 0
+    for word, suffixes in futures.items():
+        events, record, witness = _q5_cut_case(_cec_case, word)
+        facts = q._join(events, record, witness)
+        proj = facts["projection"]
+        begin = witness["joint"]["at"] + 1
+        inner = events[begin]["control"]["seq"]
+        assert inner != begin and facts["begin_at"] == begin
+        assert facts["last_at"] == begin + len(word) == len(events) - 1
+        assert facts["anchors"] == {s: begin + i for i, s in enumerate(word, 1)}
+        assert proj["ledger"] == _q5_prefix_ledger(word, inner)
+        assert proj["phase"] == len(word) % 3 and proj["record_count"] == len(word)
+        assert q.recover_history(q.prefix.STEPS, inner, proj["ledger"], facts["history_tag"]) == word
+        assert proj["next_records"] == sorted({s[0] for s in suffixes if s})
+        assert proj["suffix_count"] == len(suffixes) and proj["remaining_records"] == 14 - len(word)
+        pending = facts["pending_reaper_offer"]
+        if "retire_T" in word and "trace_R" not in word:
+            assert pending == dict(at=begin + 5, scope="global", wait="trace_R",
+                                   offered=witness["steps"][4]["value"]["offered"])
+        elif "adopt_R" in word and "parent_R" not in word:
+            i = word.index("adopt_R")
+            assert pending == dict(at=begin + i + 1, scope="pidfd", wait="parent_R",
+                                   offered=witness["steps"][i]["value"]["peek"])
+        else:
+            assert pending is None
+        if suffixes == {()}:
+            complete += 1
+            assert proj["word_complete"] and facts["first_failure"] is None
+            assert facts["terminal_evidence"] == q.evidence._join(events, record, witness)
+        else:
+            partial += 1
+            assert not proj["word_complete"] and facts["terminal_evidence"] is None
+            assert facts["first_failure"] == dict(seq=len(events), code="containment_entry_cleanup_incomplete")
+            if len(word) == 13:
+                assert proj["ledger"]["pending_waits"] == proj["ledger"]["pending_removals"] == []
+                assert proj["next_records"] == ["drain"]
+    assert (partial, complete) == (42, 10)
+
+
+def test_q5_b2_cleanup_cut_same_summary_wrong_retirements(_cec_case):
+    # Different orders can give exactly the same ledger, phase and futures.
+    q = _q5_cut_reader()
+    word = q.prefix.FIXED + ("adopt_R", "parent_R", "parent_L", "retire_R", "retire_L")
+    events, record, witness = _q5_cut_case(_cec_case, word)
+    other = word[:-2] + word[-2:][::-1]
+    result = q._join(events, record, witness)["projection"]
+    assert result == q.prefix.project(q.prefix.STEPS, result["begin_seq"], other)
+    rows = witness["steps"]
+    rows[-2:] = [dict(s, at=t["at"]) for s, t in zip(rows[-2:][::-1], rows[-2:])]
+    with pytest.raises(ValueError, match="retire_R"):
+        q._join(events, record, witness)
+
+
+def test_q5_b2_cleanup_cut_rejects_replayed_failures(_cec_case):
+    q = _q5_cut_reader()
+
+    def late(events):
+        last = events[-1]
+        last["t_ns"] = last["control"]["t_ns"] = events[-4]["t_ns"] + 5_000_000_001
+
+    def change_adoption(events):
+        raw = events[-1]["control"]["raw"]
+        raw["status"] = _q5ns_status(raw["status"], "Seccomp_filters", "99")
+
+    def abort(events):
+        events[-1]["control"]["reason"] = "failure"
+
+    for word, mutate in ((q.prefix.FIXED[:3], late), (q.prefix.FIXED + ("adopt_R",), change_adoption),
+                         ((), abort)):
+        events, record, witness = _q5_cut_case(_cec_case, word, mutate)
+        failure = copy.deepcopy(record["analysis"]["first_failure"])
+        assert failure["seq"] < len(events)
+        if mutate is late:
+            roles = record["analysis"]["control"]["roles"]
+            controls = [row["control"] for row in events[-4:]]
+            projection = q.prefix.from_controls(controls, roles, record["cleanup_order"])
+            assert projection["next_records"] == ["signal_R"] and "deadline" in failure["code"]
+        with pytest.raises(ValueError, match=f"replay_failure_at_{failure['seq']}_{failure['code']}"):
+            q._join(events, record, witness)
+        assert record["analysis"]["first_failure"] == failure
+
+
+def test_q5_b2_cleanup_cut_rejects_extra_readability(_cec_case):
+    q = _q5_cut_reader()
+    events, record, witness = _q5_cut_case(_cec_case, q.prefix.FIXED[:3] + ("readable_T",))
+    assert record["analysis"]["first_failure"] == dict(seq=len(events), code=q.EOF)
+    with pytest.raises(ValueError, match="prefix_order"):
+        q._join(events, record, witness)
+
+
+def test_q5_b2_cleanup_cut_rejects_changed_samples(_cec_case):
+    q = _q5_cut_reader()
+    word = q.prefix.FIXED + ("adopt_R", "parent_L", "retire_L")
+    events, record, witness = _q5_cut_case(_cec_case, word)
+    assert q._join(events, record, witness)["pending_reaper_offer"]["wait"] == "parent_R"
+    for path, replacement in (
+        (("events_sha256",), "0"*64), (("record_sha256",), "0"*64),
+        (("handles", "R", "fd"), 71), (("handles", "R", "pidfd", "inode"), 12101),
+        (("joint", "tasks", "T", "start_ticks"), 904102),
+        (("steps", 0, "at"), events[-len(word)]["control"]["seq"]),
+        (("steps", 0, "value", "signal"), 15), (("steps", 1, "value", "waited_pid"), 4102),
+        (("steps", 2, "value", "poll"), True), (("steps", 4, "value", "offered", "pid"), 4103),
+        (("steps", 5, "value", "offered", "uid"), 0), (("steps", 6, "value", "nspid"), [4102, True]),
+        (("steps", 8, "value", "peek", "pid"), 4101), (("steps", 8, "value", "ppid"), 4101),
+        (("steps", 9, "value", "status"), 0), (("steps", 10, "value", "pidfd", "inode"), 12102),
+    ):
+        bad = copy.deepcopy(witness)
+        target = bad
+        for key in path[:-1]:
+            target = target[key]
+        target[path[-1]] = replacement
+        with pytest.raises(ValueError):
+            q._join(events, record, bad)
+    for i in range(len(word)):
+        steps = witness["steps"]
+        for copies in (0, 2):
+            bad = dict(witness, steps=steps[:i] + [steps[i]] * copies + steps[i+1:])
+            with pytest.raises(ValueError, match="step_count"):
+                q._join(events, record, bad)
+
+
+def _q5_cut_args(pack, witness_path):
+    q = _q5_cut_reader()
+    return dict(pack.bindings, record_sha256=digest(pack.record), witness_file=witness_path,
+                witness_sha256=digest(witness_path.read_bytes()), reader_sha256=digest((ROOT / q.READER).read_bytes()),
+                evidence_sha256=digest((ROOT / q.evidence.READER).read_bytes()),
+                prefix_sha256=digest((ROOT / q.PREFIX_READER).read_bytes()))
+
+
+def _q5_cut_cli(directory, args, capsysbinary, expected):
+    argv = ["--packet-dir", str(directory)]
+    for key, value in args.items():
+        argv.extend(["--" + key.replace("_", "-"), str(value)])
+    assert _q5_cut_reader().main(argv) == expected
+    streams = capsysbinary.readouterr()
+    if expected == 2:
+        assert not streams.out and streams.err
+        return streams.err
+    assert streams.out and not streams.err
+    return json.loads(streams.out)
+
+
+def test_q5_b2_cleanup_cut_packet(_q5_cleanup_packet, _cec_case, tmp_path, monkeypatch, capsysbinary):
+    import socket
+    q = _q5_cut_reader()
+    for target, name in ((socket, "socket"), (os, "fork"), (os, "execve"), (os, "kill"),
+                         (os, "waitpid"), (subprocess, "Popen"), (subprocess, "run")):
+        monkeypatch.setattr(target, name, _cec_forbidden)
+    source = _q5_evidence_stream(_cec_case, "TRRL")
+    events = source[:-9]
+    raw = b" " + encoded(events)
+    bindings = dict(_q5_cleanup_packet.bindings, events_sha256=digest(raw))
+    packet = q.order.reconstruct(events_raw=raw, **bindings)
+    folder = tmp_path / "packet"
+    q.order.route.packets.publish_packet(folder, packet, expected_names=q.order.route.NAMES)
+    record = packet["record.json"]
+    witness = _q5_evidence_fixture(source, record)
+    witness["steps"] = witness["steps"][:5]
+    path = tmp_path / "supplement.json"
+    path.write_bytes(encoded(witness))
+    args = _q5_cut_args(SimpleNamespace(record=record, bindings=bindings), path)
+    result = _q5_cut_cli(folder, args, capsysbinary, 1)
+    assert result["authored_prefix_consistent"] and not result["authored_evidence_complete"]
+    assert result["terminal_evidence"] is None and result["projection"]["next_records"] == ["trace_R"]
+    assert result["pending_reaper_offer"]["scope"] == "global"
+    assert result["order_record"] == bound(record) and result["events"] == bound(raw)
+    assert result["witness"] == bound(path.read_bytes()) and result["readers"] == q._sources()
+    assert result["boundary"] == q.C.BOUNDARY and result["boundary"]["metric_pass"] is None
+    assert not any(result[k] for k in ("native_cleanup_verified", "pid_namespace_teardown_verified",
+                                       "step5c_complete"))
+    assert not any(result["boundary"][k] for k in ("execution_authorized", "b2_complete",
+                                                    "model_call_count", "operator_application_count"))
+    assert result["boundary"]["authority_effect"] == "none"
+    for key in ("reader_sha256", "prefix_sha256", "evidence_sha256", "record_sha256",
+                "witness_sha256", "events_sha256"):
+        _q5_cut_cli(folder, dict(args, **{key: "0" * 64}), capsysbinary, 2)
+    # Rehash the invalid witness, including the case of extra future data.
+    for bad, code in ((b" " + encoded(witness), b"canonical"),
+                      (encoded(_q5_evidence_fixture(source, record)), b"step_count")):
+        path.write_bytes(bad)
+        assert code in _q5_cut_cli(folder, dict(args, witness_sha256=digest(bad)), capsysbinary, 2)
+    path.write_bytes(encoded(witness))
+    sources = q._sources()
+    readings = iter([sources, sources[:-1]])
+    monkeypatch.setattr(q, "_sources", lambda: next(readings))
+    assert b"cut_drift" in _q5_cut_cli(folder, args, capsysbinary, 2)
+
+
+def test_q5_b2_cleanup_cut_complete_packet(_q5_evidence_packet, capsysbinary):
+    p, q = _q5_evidence_packet, _q5_cut_reader()
+    args = _q5_cut_args(SimpleNamespace(bindings=p.args, record=p.record), p.witness)
+    result = _q5_cut_cli(p.directory, args, capsysbinary, 0)
+    assert result["authored_evidence_complete"] and result["first_failure"] is None
+    assert result["pending_reaper_offer"] is None and result["projection"]["next_records"] == []
+    facts = q.evidence._join(p.events, json.loads(p.record), json.loads(p.witness.read_bytes()))
+    assert result["terminal_evidence"] == facts and not result["boundary"]["b2_complete"]
+
+
+@pytest.mark.parametrize("grouped", [False, True])
+def test_q5_b2_cleanup_cut_history(grouped):
+    # The oracle has its own permutations, ledger construction and counts.
+    from collections import Counter, defaultdict
+
+    q = _q5_cut_reader()
+    profile, modulus = ("control_rows", 2) if grouped else ("authored_steps", 3)
+    words = _q5_prefix_oracle(grouped)
+    by_ledger, by_counter, by_tag = Counter(), defaultdict(list), set()
+    begin = 41
+    for word in words:
+        ledger = _q5_prefix_ledger(word, begin)
+        key = encoded(ledger)
+        by_ledger[key] += 1
+        by_counter[key, len(word) % modulus].append(word)
+        tag = q.history_tag(profile, word)
+        assert type(tag) is int and 0 <= tag < modulus
+        if grouped or "retire_L" not in word:
+            expected = len(word) % modulus
+        else:
+            before = word.index("retire_L")
+            expected = (len(word) - 1 - 2 * before) % 3
+        assert tag == expected
+        assert q.recover_history(profile, begin, ledger, tag) == word
+        by_tag.add((key, tag))
+    assert max(by_ledger.values()) == modulus
+    assert len(by_tag) == len(words) == (13 if grouped else 52)
+    assert Counter(map(len, by_counter.values())) == ({1: 13} if grouped else {1: 40, 2: 6})
+    pairs = [bucket for bucket in by_counter.values() if len(bucket) == 2]
+    assert Counter(len(a) for a, _ in pairs) == ({} if grouped else {13: 3, 14: 3})
+    for a, b in pairs:
+        assert len(a) == len(b) and a[:11] == b[:11] and a[13:] == b[13:]
+        assert {a[11:13], b[11:13]} == {("retire_L", "retire_R"), ("retire_R", "retire_L")}
+        assert words[a] == words[b]
+        assert q.history_tag(profile, a) != q.history_tag(profile, b)
+    for invalid in (False, None, -1, modulus, 1.0, "0"):
+        with pytest.raises(ValueError):
+            q.recover_history(profile, begin, _q5_prefix_ledger((), begin), invalid)
+    with pytest.raises(ValueError, match="history_summary"):
+        q.recover_history(profile, begin, dict(_q5_prefix_ledger((), begin), global_wait_drained=0), 0)
+    with pytest.raises(ValueError):
+        q.history_tag(profile, ("retire_L",))
+
+
+def test_q5_b2_cleanup_cut_missing_begin_and_eof(_cec_case):
+    q = _q5_cut_reader()
+    events, record, witness = _q5_cut_case(_cec_case, ())
+    assert q._join(events, record, witness)["projection"]["next_records"] == ["signal_T"]
+    for change in ("inner", "failure", "setup"):
+        bad = copy.deepcopy(record)
+        analysis = bad["analysis"]
+        if change == "inner":
+            analysis["control"]["first_failure"]["seq"] -= 1
+        elif change == "failure":
+            analysis["cleanup_failures"].append(dict(seq=5, code="unexpected"))
+        else:
+            analysis["missing_snapshot_coverage"] = ["absent"]
+        with pytest.raises(ValueError, match="replay_failure|setup"):
+            q._join(events, bad, dict(witness, record_sha256=digest(encoded(bad))))
+    # No normal cleanup_begin. A bare joint checkpoint can also end with
+    # cleanup_incomplete, but it does not identify a cut at step zero.
+    short = events[:-1]
+    result = q.order.analyze(short, _cec_case.request, _cec_case.payloads, 4000)
+    missing = dict(result, observer_pid=4000, events=bound(encoded(short)))
+    rebound = dict(witness, record_sha256=digest(encoded(missing)), events_sha256=digest(encoded(short)))
+    assert missing["cleanup_order"] is None
+    with pytest.raises(ValueError, match="tail|setup|replay_failure"):
+        q._join(short, missing, rebound)
