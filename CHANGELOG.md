@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Check [evidence through a normal B2 cleanup cut](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_NATIVE_v0.md#28-evidence-and-history-at-a-normal-cleanup-cut).
+  Reject earlier failures and mismatched observations. Separate six
+  pairs of histories that share a ledger and exact count using a
+  three-state update that recognizes L's retirement.
+
 - Derive [allowed continuations of normal B2 cleanup prefixes](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_NATIVE_v0.md#27-continuations-of-normal-cleanup-prefixes).
   Find the minimum extra information needed alongside the staged ledger
   for separate steps and grouped rows. Check all ten cleanup boundaries

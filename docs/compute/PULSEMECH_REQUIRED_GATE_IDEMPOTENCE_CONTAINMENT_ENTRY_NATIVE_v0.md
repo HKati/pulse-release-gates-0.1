@@ -2185,3 +2185,132 @@ to their respective checks. Native cleanup on interruption, namespace
 teardown and all twelve paired operator applications remain open. The
 report keeps `b2_complete=false`, `step5c_complete=false`,
 `metric_pass=null` and `authority_effect=none`.
+
+## 28. Evidence and history at a normal cleanup cut
+
+Consider two authored traces after the eight fixed steps in
+[section 27](#27-continuations-of-normal-cleanup-prefixes). Both record
+`adopt_R`, `parent_R` and `parent_L`. One then records `retire_L` followed
+by `retire_R`. The other records the two retirements in reverse order.
+At step 13 both ledgers show the same waits and adoption, both lists of
+pending tasks are empty, and both traces require `drain` next. Even the
+exact step count cannot distinguish which handle retired first.
+
+This difference matters when checking observations. Swapping the two
+retirement samples and correcting their positions leaves the summary
+unchanged. A verifier that compares only summaries could accept the
+wrong sample for each control.
+
+### Checking the recorded part
+
+The [cut reader](../../tools/check_required_gate_idempotence_containment_entry_cleanup_cut_v0.py)
+takes a [section 25 packet](#25-staged-cleanup-order-for-authored-lrt-traces)
+whose event file ends at the cut. Supply a separate
+[section 26 supplement](#26-handle-identity-and-pending-waits-in-authored-cleanup)
+with the same six fields, profile and byte limit. Bind it to that packet's
+record and event bytes. Include only the steps present, in order. The
+first possible cut contains the joint checkpoint and normal
+`cleanup_begin` with an empty `steps` list. A stream that ends at the
+checkpoint alone has no such cut.
+
+1. Reconstruct the packet. Require the joint checkpoint, snapshot coverage,
+   loopback prefix and terminal task control. A partial replay must have
+   exactly one diagnostic, `containment_entry_cleanup_incomplete`, at
+   the end of each stream. Check the first failure and cleanup failure
+   lists on both clocks. Reject earlier failures even when a rejected
+   control would have left the ledger unchanged.
+2. Check the three acquisitions and held tasks. Match every observation
+   to its actual control by operation, role, outer position and value.
+   Check the strict order and the staged ledger using inner indices.
+   A repeated readability sample is outside this profile.
+3. At T's retirement retain the global R offer until `trace_R`. At R's
+   adoption retain the per-handle R offer until `parent_R`, even when L's
+   wait or retirement intervenes. An unconsumed offer stays pending.
+4. Decode the continuation from the ledger and phase. Independently
+   recover the ordered names from the ledger and history tag below.
+   At step 14 also require the original complete evidence check.
+
+The report gives outer anchors, the unresolved offer if present, the
+section 27 projection, the history tag and the original end diagnostic.
+Only a complete trace has `terminal_evidence`. The reader accepts no
+later observations and constructs no missing suffix.
+
+### Recovering the history of names
+
+Fix the profile and begin index. Assume a valid prefix, its section 27
+ledger and one auxiliary state. The decoder receives no separate position
+or event log. The state starts at zero and updates once per record.
+The following counts group distinct name prefixes by equal decoder inputs.
+
+| Profile | Prefixes | Ledger alone | Ledger and phase | Ledger and exact count | Ledger and history tag |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Individual steps | 52 | 41 | 46 | 46 | 52 |
+| Grouped rows | 13 | 10 | 13 | 13 | 13 |
+
+For individual steps, 40 of the 46 ledger-and-phase classes contain one
+prefix each. The other six contain two each. To see the six pairs, order
+`adopt_R`, `parent_R` and `parent_L` before either final retirement.
+There are three orders because adoption precedes R's parent wait. Each
+allows both retirement orders. The ambiguity remains after the final
+drain, giving three pairs at length 13 and three at length 14. The tests
+enumerate every legal interleaving and exclude further collisions.
+Every counter updated solely by the number of steps has identical state
+within each pair, regardless of its size. Both swapped controls use the same
+operation (`pidfd_poll`) and mask (17). An update that reads only those
+two fields also receives identical inputs. The distinguishing observation
+in the following construction is the role of the retiring handle.
+
+**Three states suffice for exact name history when the update can
+recognize one event.** For individual steps, keep a state `z` modulo
+three. On `retire_L` replace `z` by `−z`. On every other step advance
+to `z + 1`. Before either final retirement this agrees with the ordinary
+phase. The early collisions at lengths (0, 1), (2, 3, 4) and (6, 7, 8)
+therefore remain separated. Starting at a common state `z`, L then R
+gives `1 − z` and R then L gives `−1 − z`. Their difference is two
+modulo three. The common drain preserves it. A ledger shared by the
+three prefixes of lengths 2, 3 and 4 proves the matching lower bound.
+
+For grouped rows, parity already separates every prefix within its
+ledger class. The shared ledger at lengths 0 and 1 requires at least
+two states. Count each original row once, including a combined row.
+
+Use `history_tag(profile, word)` and
+`recover_history(profile, begin_seq, ledger, tag)` for these finite
+models. The ordinary `phase` still selects continuations in section 27.
+Keep the two fields distinct. Recovering a name sequence from a valid
+summary cannot authenticate field values, prove absence of dropped
+observations or recover events inside a grouped row. Only the individual
+step profile is accepted for the packet and supplement check.
+
+### Reproduce the cut checks
+
+Run the [offline tests](../../tests/test_required_gate_idempotence_containment_v0.py)
+from the repository root. They use independent permutations and ledgers,
+check all 42 partial and ten complete individual prefixes, and exercise
+both complete wait orders and a partial packet through the CLI.
+
+```sh
+python3 -B -m pytest -q tests/test_required_gate_idempotence_containment_v0.py -k test_q5_b2_cleanup_cut_
+```
+
+For an independently selected packet use the section 25 verify arguments
+for that cut. Supply the record and supplement digests and the digests
+of the cut, evidence and prefix readers in sections 28, 26 and 27.
+
+```bash
+reader=tools/check_required_gate_idempotence_containment_entry_cleanup_cut_v0.py
+python3 -I -B "$reader" "${args[@]}" --record-sha256 "$RECORD_SHA256" \
+  --witness-file "$OUT/observations.json" --witness-sha256 "$WITNESS_SHA256" \
+  --reader-sha256 "$CUT_READER_SHA256" --evidence-sha256 "$EVIDENCE_READER_SHA256" \
+  --prefix-sha256 "$PREFIX_READER_SHA256" > "$OUT/cut.json"
+```
+
+Exit 1 emits a consistent but incomplete prefix. Exit 0 emits a complete
+authored result after the global drain. Exit 2 rejects the input and
+emits no report. A consistent cut establishes agreement of the supplied
+bytes only. Actual interrupted cleanup, continuous handle identity,
+namespace teardown, host qualification and all twelve paired operator
+applications remain open. No execution is authorized. The report retains
+`native_cleanup_verified=false`, `pid_namespace_teardown_verified=false`,
+`operator_application_count=0`, `model_call_count=0`, `b2_complete=false`,
+`step5c_complete=false`, `metric_pass=null` and `authority_effect=none`.
