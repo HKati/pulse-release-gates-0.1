@@ -40447,3 +40447,323 @@ def test_q5_b2_cleanup_wait_archive_drift(monkeypatch, capsysbinary):
     assert q.main(argv) == 2
     streams = capsysbinary.readouterr()
     assert not streams.out and b"cleanup_wait_drift" in streams.err
+
+
+# Q5/B2 final-parent handoff to the pinned recorder's abort loop.
+def _q5_fallback_reader():
+    name = "check_required_gate_idempotence_containment_entry_cleanup_fallback_v0"
+    return module(name, f"tools/{name}.py")
+
+
+def _q5_fallback_trial(monkeypatch, capsysbinary, out, events, index, mode, tail, fault=None):
+    # Start at the joint stop. Exercise retire(), both forms of consume(),
+    # inherited abort(), confirm() and stderr serialization with scripted I/O.
+    r = _b2_pidns_recorder()
+    pin = _q5_wait_reader().archive.SOURCE_SHA256
+    v = [row["value"] for row in events]
+    tasks = v[11]["tasks"]
+    pids = {role: tasks[role]["pid"] for role in "ABC"}
+    handles = {pid: fd for fd, pid in enumerate(pids.values(), 501)}
+    queue = [pids[role] for role in tail]
+    normal = [14, 17, 19, 20]
+    sent, done, restored = [], [], []
+
+    def checkpoint(name):
+        # This list exists only in the harness, outside the diagnostic.
+        if name == fault:
+            raise OSError(errno.EIO, name)
+        done.append(name)
+
+    def now():
+        if len(attempt.events) == index and mode in ("deadline", "after_deadline"):
+            operations = ("direct_A", "adopt_B")
+            if mode == "after_deadline":
+                operations = tuple("after_" + op for op in operations)
+            if attempt.step in operations:
+                return attempt.cleanup_deadline
+        return events[len(attempt.events)]["ns"]
+
+    def sample(pid, fd, *, zombie=False):
+        assert handles[pid] == fd
+        if not zombie:
+            return next(t for t in tasks.values() if t["pid"] == pid)
+        row = v[len(attempt.events)]
+        assert row["waited_pid"] == pid
+        return row["prior" if row["prior"] else "after"]
+
+    def removed(fd):
+        if attempt.step == "inner_exit":
+            assert fd == 503
+            return v[16]["child"]
+        if not aborting:
+            row = v[len(attempt.events)]
+            assert handles[row["waited_pid"]] == fd
+            if len(attempt.events) == index and mode == "after":
+                raise OSError(errno.EIO, "parent sample")
+            return row["after"]
+        role = "ABC"[fd - 501]
+        checkpoint("handle_" + role)
+        return r.check.retired(tasks[role])
+
+    def peek(kind, target):
+        assert kind == os.P_ALL and target == 0
+        if not aborting:
+            return v[normal[0]]["offered"]
+        checkpoint("global" if attempt.started else "restore_guard")
+        return {"errno": errno.ECHILD}
+
+    def wait(pid, flags):
+        assert flags == os.WNOHANG | 0x40000000
+        if pid == -1:
+            assert aborting
+            if queue:
+                return queue.pop(0), 9
+            checkpoint("echild")
+            raise ChildProcessError(errno.ECHILD, "empty")
+        pos = normal.pop(0)
+        assert not aborting and pos == len(attempt.events) and pid == v[pos]["waited_pid"]
+        if pos == index:
+            if mode == "before":
+                raise OSError(errno.EIO, "wait")
+            if mode == "zero":
+                return 0, 0
+        return pid, 9
+
+    def invoke(directory, selection, instance, run_pin):
+        nonlocal attempt, aborting
+        assert directory == out and selection == pin and run_pin is None
+        attempt = instance
+        attempt.events = events[:12]
+        attempt.tasks = tasks
+        attempt.handles = handles
+        attempt.started = attempt.changed = True
+        attempt.original = v[0]["subreaper"]
+        attempt.deadline = events[0]["ns"] + r.check.SETUP_NS
+        attempt.stop_waits = [[v[5]["pid"], v[5]["status"]], *v[8]["waits"], *v[10]["waits"]]
+        try:
+            attempt.retire()
+        finally:
+            aborting = True
+        pytest.fail("expected parent interruption")
+
+    attempt, aborting = None, False
+    system = SimpleNamespace(getpid=lambda: v[0]["pid"], getuid=lambda: v[0]["uid"],
+                             WNOHANG=os.WNOHANG, P_ALL=os.P_ALL, WIFSTOPPED=os.WIFSTOPPED, waitpid=wait)
+    with monkeypatch.context() as m:
+        m.setattr(r, "os", system)
+        m.setattr(r.trace, "os", system)
+        fake = SimpleNamespace(SIGKILL=9, pidfd_send_signal=lambda fd, sig: sent.append((fd, sig)))
+        m.setattr(r, "signal", fake)
+        m.setattr(r.trace, "signal", SimpleNamespace(SIGKILL=9, pidfd_send_signal=_cec_forbidden))
+        m.setattr(r, "record", invoke)
+        m.setattr(r, "sample", sample)
+        m.setattr(r, "removal", removed)
+        m.setattr(r.R, "now", now)
+        m.setattr(r.R, "peek", peek)
+        m.setattr(r.R, "set_subreaper", restored.append)
+        assert r.main(["--source-sha256", pin, "--packet-dir", str(out)]) == 2
+    streams = capsysbinary.readouterr()
+    assert not streams.out and not out.exists() and not queue
+    assert sent == [(503, 9), (502, 9), (501, 9)]
+    d = json.loads(streams.err)
+    assert d["event_prefix"] == events[:index] and encoded(d) == streams.err
+    assert d["cleanup_waits"] == [[pids[role], 9] for role in tail]
+    assert restored == ([] if d["restoration_pending"] else [v[0]["subreaper"]])
+    return streams.err, done
+
+
+@pytest.mark.parametrize("order", [0, 4])
+@pytest.mark.parametrize("index", [19, 20])
+def test_q5_b2_cleanup_fallback_same_diagnostic(monkeypatch, capsysbinary, tmp_path, order, index):
+    q = _q5_fallback_reader()
+    events = _b2_pidns_doc(q.wait.archive.SOURCE_SHA256, order)["events"]
+    tail = ("B" if order == 0 else "A") if index == 19 else ""
+    steps = ["echild", "handle_A", "handle_B", "handle_C", "global"]
+    outputs = []
+    for position, fault in enumerate(steps):
+        raw, done = _q5_fallback_trial(monkeypatch, capsysbinary, tmp_path / "packet", events,
+                                       index, "after", tail, fault)
+        assert done == steps[:position]
+        outputs.append(raw)
+    assert len(outputs) == 5 and len(set(outputs)) == 1
+    report = q.audit(json.loads(outputs[0]))
+    assert report["first_failure"] == "os_errno_5"
+    assert report["reported_after_abort"]["cleanup_failures"] == ["os_errno_5"]
+    assert report["reported_after_abort"]["removal_pending"]
+    assert report["reported_after_abort"]["restoration_pending"]
+    assert report["both_parent_results_recorded"] and report["parents_without_receipts"] == []
+    assert not any(report[k] for k in ("fallback_verified", "fallback_echild_verified",
+        "fallback_handles_verified", "fallback_drain_verified", "restoration_verified",
+        "authored_control_complete", "recovery_authorized", "missing_row_reconstructed"))
+
+
+@pytest.mark.parametrize("order", [0, 4])
+@pytest.mark.parametrize("index", [19, 20])
+def test_q5_b2_cleanup_fallback_receipts(monkeypatch, capsysbinary, tmp_path, order, index):
+    q = _q5_fallback_reader()
+    word = "AB" if order == 0 else "BA"
+    events = _b2_pidns_doc(q.wait.archive.SOURCE_SHA256, order, original=order // 4)["events"]
+    count = index - 19
+    for mode in ("before", "zero", "after"):
+        start = count + int(mode == "after")
+        tail = word[start:]
+        for fault in (None, "restore_guard"):
+            raw, done = _q5_fallback_trial(monkeypatch, capsysbinary, tmp_path / "packet", events,
+                                           index, mode, tail, fault)
+            assert done == ["echild", "handle_A", "handle_B", "handle_C", "global"] + (
+                [] if fault else ["restore_guard"])
+            report = q.audit(json.loads(raw))
+            assert report["last_complete_row"]["last_seq"] == index - 1
+            assert report["last_complete_row"]["drain_recorded"] is False
+            assert not report["reported_after_abort"]["removal_pending"]
+            assert report["reported_after_abort"]["restoration_pending"] is bool(fault)
+            assert report["both_parent_results_recorded"] and report["parents_without_receipts"] == []
+            assert report["wait_state"] == {"before": "no_result_recorded", "zero": "no_status_returned",
+                                            "after": "terminal_status_without_row"}[mode]
+            sources = [("event_prefix", 19)] * count
+            if mode == "after":
+                sources.append(("terminal_waits", count + 2))
+            sources.extend(("cleanup_waits", i) for i in range(len(tail)))
+            assert len(sources) == 2
+            assert report["parent_receipts"] == [
+                dict(role=role, source=source, index=i, result=[401 if role == "A" else 402, 9])
+                for role, (source, i) in zip(word, sources)]
+            assert not any(report[k] for k in ("restoration_verified", "fallback_verified",
+                "fallback_drain_verified", "authored_control_complete", "recovery_authorized"))
+            assert report["boundary"] == q.wait.S.BOUNDARY
+
+
+def test_q5_b2_cleanup_fallback_words(monkeypatch, capsysbinary, tmp_path):
+    # Independent oracle: every accounted word is an initial segment of AB
+    # or BA. A cleared removal flag requires the entire word.
+    from itertools import product
+
+    q = _q5_fallback_reader()
+    counts = {(pending, valid): 0 for pending in (False, True) for valid in (False, True)}
+    for index, order, mode in product((19, 20), (0, 4), ("before", "zero", "after")):
+        events = _b2_pidns_doc(q.wait.archive.SOURCE_SHA256, order)["events"]
+        raw, _ = _q5_fallback_trial(monkeypatch, capsysbinary, tmp_path / "packet", events,
+                                    index, mode, "", "echild")
+        data = json.loads(raw)
+        first = ("AB" if order == 0 else "BA")[:index - 19 + int(mode == "after")]
+        for n in range(4):
+            for suffix in product("ABCD", repeat=n):
+                pairs = [[401 + "ABCD".index(role), 9] for role in suffix]
+                word = first + "".join(suffix)
+                for pending in (True, False):
+                    case = dict(data, cleanup_waits=pairs, removal_pending=pending,
+                                restoration_pending=pending, cleanup_failures=["os_errno_5"] if pending else [])
+                    valid = word in (("", "A", "B", "AB", "BA") if pending else ("AB", "BA"))
+                    counts[pending, valid] += 1
+                    if not valid:
+                        with pytest.raises(ValueError, match="cleanup_fallback_"):
+                            q.audit(case)
+                        continue
+                    report = q.audit(case)
+                    assert "".join(item["role"] for item in report["parent_receipts"]) == word
+                    assert report["both_parent_results_recorded"] is (len(word) == 2)
+                    assert report["parents_without_receipts"] == [r for r in "AB" if r not in word]
+    assert counts == {(True, True): 34, (True, False): 986, (False, True): 16, (False, False): 1004}
+
+
+@pytest.mark.parametrize("mode", ["deadline", "after_deadline"])
+def test_q5_b2_cleanup_fallback_deadline(monkeypatch, capsysbinary, tmp_path, mode):
+    q = _q5_fallback_reader()
+    events = _b2_pidns_doc(q.wait.archive.SOURCE_SHA256)["events"]
+    raw, done = _q5_fallback_trial(monkeypatch, capsysbinary, tmp_path / "packet", events, 19, mode, "")
+    data = json.loads(raw)
+    assert not done and data["cleanup_failures"] == [data["first_failure"]] == [q.DEADLINE]
+    assert data["removal_pending"] and data["restoration_pending"]
+    report = q.audit(data)
+    assert report["parents_without_receipts"] == (["A", "B"] if mode == "deadline" else ["B"])
+    for change in (dict(cleanup_waits=[[402, 9]]), dict(cleanup_failures=["os_errno_5"]),
+                   dict(cleanup_failures=[q.DEADLINE] * 2), dict(removal_pending=False)):
+        with pytest.raises(ValueError, match="expired_"):
+            q.audit(dict(data, **change))
+
+
+def test_q5_b2_cleanup_fallback_input(monkeypatch, capsysbinary, tmp_path):
+    q = _q5_fallback_reader()
+    # Use different identifiers and timestamps from a verified successful
+    # control as scripted inputs only. No failure was observed in that run.
+    a, members, _ = _b2_pidns_evidence()
+    a.verify(a.DIRECTORY, a.ARTIFACT_SHA256)
+    events = json.loads(members["packet/events.json"])["events"]
+    raw, _ = _q5_fallback_trial(monkeypatch, capsysbinary, tmp_path / "packet", events,
+                                19, "after", "B", "global")
+    data = json.loads(raw)
+    assert data["run_sha256"] is None
+    target = tmp_path / "diagnostic.json"
+    target.write_bytes(raw)
+    args = ["--diagnostic-file", str(target), "--diagnostic-sha256", digest(raw)]
+    for name in ("waitpid", "waitid", "fork", "kill", "pidfd_open"):
+        monkeypatch.setattr(os, name, _cec_forbidden, raising=False)
+    monkeypatch.setattr(subprocess, "Popen", _cec_forbidden)
+    assert q.main(args) == 1
+    streams = capsysbinary.readouterr()
+    report = json.loads(streams.out)
+    assert not streams.err and encoded(report) == streams.out == q.diagnostic(target, digest(raw))
+    assert report["diagnostic"] == bound(raw)
+    assert report["reader"] == bound(Path(q.__file__).read_bytes())
+    assert report["wait_reader_sha256"] == digest(Path(q.wait.__file__).read_bytes())
+    assert report["last_complete_row"]["rows"] == bound(encoded(events[:19]))
+    a_pid, b_pid = (events[11]["value"]["tasks"][k]["pid"] for k in "AB")
+    assert [r["result"] for r in report["parent_receipts"]] == [[a_pid, 9], [b_pid, 9]]
+    assert report["run_verified"] is report["fallback_verified"] is False
+
+    def reject(content, pin=None):
+        target.write_bytes(content)
+        assert q.main([*args[:-1], pin or digest(content)]) == 2
+        rejected = capsysbinary.readouterr()
+        assert rejected.err and not rejected.out
+
+    reject(raw, "0" * 64)
+    reject(b" " + raw)
+    reject(b'{"operation":0,' + raw[1:])
+    reject(b" " * (q.wait.LIMIT + 1))
+    for value in (True, 0, 0x1057f, 9 << 8, 15):
+        reject(encoded(dict(data, cleanup_waits=[[b_pid, value]])))
+    for change in (dict(cleanup_waits=[[a_pid, 9]]), dict(terminal_waits=data["terminal_waits"][:-1]),
+                   dict(operation="after_adopt_B"), dict(boundary=dict(data["boundary"], authority_effect="allow")),
+                   dict(removal_pending=False, restoration_pending=False, cleanup_failures=[q.DEADLINE])):
+        reject(encoded(dict(data, **change)))
+    with monkeypatch.context() as m:
+        m.setattr(q, "WAIT_READER_SHA256", "0" * 64)
+        reject(raw)
+    with monkeypatch.context() as m:
+        readings = iter([q._sources(), {}])
+        m.setattr(q, "_sources", lambda: next(readings))
+        reject(raw)
+    original = q.audit
+
+    def replace(d):
+        result = original(d)
+        target.write_bytes(raw + b" ")
+        return result
+
+    monkeypatch.setattr(q, "audit", replace)
+    reject(raw)
+
+
+@pytest.mark.parametrize("index", [14, 17])
+def test_q5_b2_cleanup_fallback_excludes_tracer_interruptions(monkeypatch, capsysbinary, tmp_path, index):
+    q = _q5_fallback_reader()
+    d = _q5_wait_failure(monkeypatch, capsysbinary, tmp_path / "packet", 0, index, "after")
+    assert q.wait.diagnose(d)["wait_state"] == "terminal_status_without_row"
+    with pytest.raises(ValueError, match="cleanup_fallback_cut"):
+        q.audit(d)
+
+
+def test_q5_b2_cleanup_fallback_premature_end(monkeypatch, capsysbinary, tmp_path):
+    # Inject a contradictory end of the scripted queue. Two cleared flags
+    # cannot supply the absent parent receipt, even with no fallback error.
+    q = _q5_fallback_reader()
+    events = _b2_pidns_doc(q.wait.archive.SOURCE_SHA256)["events"]
+    raw, done = _q5_fallback_trial(monkeypatch, capsysbinary, tmp_path / "packet",
+                                   events, 19, "after", "")
+    d = json.loads(raw)
+    assert done[-1] == "restore_guard" and d["cleanup_failures"] == []
+    assert d["restoration_pending"] is d["removal_pending"] is False
+    assert q.wait.diagnose(d)["wait_operation"] == "direct_A"
+    with pytest.raises(ValueError, match="missing_parent"):
+        q.audit(d)
