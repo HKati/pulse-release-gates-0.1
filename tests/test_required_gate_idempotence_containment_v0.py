@@ -39609,3 +39609,246 @@ def test_q5_b2_cleanup_evidence_conflicting_stop(_q5_cleanup_packet, _cec_case):
     witness = _q5_evidence_fixture(events, packet["record.json"])
     with pytest.raises(ValueError, match="held_stop"):
         q._join(events, record, witness)
+
+
+def _q5_prefix_reader():
+    name = "required_gate_idempotence_containment_entry_cleanup_prefix_v0"
+    return module(name, f"tools/{name}.py")
+
+
+def _q5_prefix_oracle(grouped):
+    # Use independent complete-word enumeration and filter permutations
+    # directly, without calling the diagnostic's interleaving generator.
+    from itertools import permutations
+
+    if grouped:
+        fixed = ("signal_T", "trace_T+readable_T", "signal_R", "retire_T",
+                 "trace_R+readable_R", "signal_L")
+        tails = permutations(("parent_L+retire_L", "adopt_R+parent_R+retire_R"))
+    else:
+        fixed = ("signal_T", "trace_T", "readable_T", "signal_R",
+                 "retire_T", "trace_R", "readable_R", "signal_L")
+        choices = permutations(("adopt_R", "parent_R", "retire_R", "parent_L", "retire_L"))
+        tails = [p for p in choices if p.index("parent_L") < p.index("retire_L")
+                 and p.index("adopt_R") < p.index("parent_R") < p.index("retire_R")]
+    futures = {}
+    for tail in tails:
+        word = fixed + tail + ("drain",)
+        for i in range(len(word) + 1):
+            futures.setdefault(word[:i], set()).add(word[i:])
+    return futures
+
+
+def _q5_prefix_ledger(word, begin):
+    pending, removal = set("LRT"), set("LRT")
+    adopted, waits = None, []
+    for i, record in enumerate(word, begin + 1):
+        for name in record.split("+"):
+            if name in ("parent_L", "parent_R", "trace_T", "trace_R"):
+                waits.append([i, name[-1]])
+                if name != "trace_R":
+                    pending.remove(name[-1])
+            if name == "adopt_R":
+                adopted = i
+            if name in ("retire_L", "retire_R", "retire_T"):
+                removal.remove(name[-1])
+    return dict(waits=waits, reaper_adoption_seq=adopted,
+                pending_waits=sorted(pending), pending_removals=sorted(removal),
+                global_wait_drained="drain" in word)
+
+
+@pytest.mark.parametrize("grouped", [False, True])
+def test_q5_b2_cleanup_prefix_all_cuts(grouped):
+    q = _q5_prefix_reader()
+    profile, modulus = (q.ROWS, 2) if grouped else (q.STEPS, 3)
+    oracle = _q5_prefix_oracle(grouped)
+    symbols = next(iter(oracle[()]))
+    buckets, outcomes = {}, [0, 0]
+    for prefix, suffixes in oracle.items():
+        ledger = _q5_prefix_ledger(prefix, 37)
+        expected = dict(next_records=sorted({w[0] for w in suffixes if w}),
+                        suffix_count=len(suffixes), remaining_records=len(symbols) - len(prefix),
+                        word_complete=() in suffixes)
+        result = q.project(profile, 37, prefix)
+        assert result == dict(profile=profile, begin_seq=37, record_count=len(prefix),
+                              phase=len(prefix) % modulus, ledger=ledger, **expected)
+        assert q.recover(profile, 37, ledger, result["phase"]) == expected
+        buckets.setdefault(encoded(ledger), set()).add(frozenset(suffixes))
+        for symbol in symbols:
+            extended = prefix + (symbol,)
+            if extended in oracle:
+                assert q.project(profile, 37, extended)["suffix_count"] == len(oracle[extended])
+                outcomes[0] += 1
+            else:
+                with pytest.raises(ValueError, match="cleanup_prefix_order"):
+                    q.project(profile, 37, extended)
+                outcomes[1] += 1
+    assert outcomes == ([12, 105] if grouped else [51, 677])
+    assert len(oracle) == (13 if grouped else 52)
+    assert len(oracle[()]) == (2 if grouped else 10)
+    assert len(buckets) == (10 if grouped else 41)
+    assert max(map(len, buckets.values())) == modulus
+    summary = q.study(profile)
+    assert summary["continuation_languages"] == (11 if grouped else 21)
+    assert summary["minimum_phase_values"] == modulus
+    assert summary["widths"] == ({"1": 7, "2": 3} if grouped else {"1": 38, "2": 1, "3": 2})
+    assert summary["ambiguous_record_counts"] == (
+        [[0, 1], [2, 3], [5, 6]] if grouped else [[0, 1], [2, 3, 4], [6, 7, 8]])
+
+
+def _q5_prefix_controls(word, begin):
+    roles = {r: dict(pid=4001 + i, pidfd=70 + i) for i, r in enumerate("LRT")}
+    controls = [dict(op="cleanup_begin", seq=begin, reason="normal")]
+    for i, name in enumerate(word, begin + 1):
+        if name == "drain":
+            event = dict(op="wait_drained", errno=10)
+        else:
+            verb, role = name.split("_")
+            task = roles[role]
+            if verb == "signal":
+                event = dict(op="pidfd_signal", **task, signal=9, result=0, errno=0)
+            elif verb in ("trace", "parent"):
+                event = dict(op="wait", pid=task["pid"], status=9)
+            elif verb == "adopt":
+                event = dict(op="adopt", pid=task["pid"])
+            else:
+                event = dict(op="pidfd_poll", **task, revents=1 if verb == "readable" else 17)
+        controls.append(dict(seq=i, **event))
+    return controls, roles
+
+
+def test_q5_b2_cleanup_prefix_control_projection():
+    q = _q5_prefix_reader()
+    closed, undrained = [], 0
+    for word in _q5_prefix_oracle(False):
+        controls, roles = _q5_prefix_controls(word, 89)
+        ledger = _q5_prefix_ledger(word, 89)
+        row = q.from_controls(controls, roles, ledger)
+        assert row == q.project(q.STEPS, 89, word)
+        if row["word_complete"]:
+            closed.append("".join(r for _, r in ledger["waits"]))
+        elif not ledger["pending_waits"] and not ledger["pending_removals"]:
+            assert not ledger["global_wait_drained"] and row["next_records"] == ["drain"]
+            undrained += 1
+        if "trace_R" in word and "parent_R" not in word:
+            assert "R" in ledger["pending_waits"]
+        with pytest.raises(ValueError, match="ledger"):
+            q.from_controls(controls, roles, dict(ledger, global_wait_drained=int(row["word_complete"])))
+    assert closed.count("TRLR") == 7 and closed.count("TRRL") == 3 and undrained == 10
+
+
+def test_q5_b2_cleanup_prefix_ambiguity():
+    q = _q5_prefix_reader()
+    word = next(iter(_q5_prefix_oracle(False)[()]))
+    rows = [q.project(q.STEPS, 0, word[:i]) for i in (2, 3, 4)]
+    assert rows[0]["ledger"] == rows[1]["ledger"] == rows[2]["ledger"]
+    assert [r["next_records"] for r in rows] == [["readable_T"], ["signal_R"], ["retire_T"]]
+    # Identical parity at 2 and 4. A residue alone never binds a history.
+    assert rows[0]["record_count"] % 2 == rows[2]["record_count"] % 2
+    for residue in (True, -1, 3, 1.0, None):
+        with pytest.raises(ValueError):
+            q.recover(q.STEPS, 0, rows[0]["ledger"], residue)
+    with pytest.raises(ValueError):
+        q.recover(q.STEPS, 1, rows[0]["ledger"], 0)
+    with pytest.raises(ValueError):
+        q.recover(q.STEPS, 0, dict(rows[0]["ledger"], waits=[[True, "T"]]), 0)
+    with pytest.raises(ValueError):
+        q.recover(q.STEPS, 0, _q5_prefix_ledger((), 0), 2)
+    for profile, start, prefix in (("bad", 0, ()), (q.STEPS, True, ()), (q.ROWS, -1, ()),
+                                   (q.STEPS, 0, "signal_T"), (q.STEPS, 0, [[]]),
+                                   (q.STEPS, 0, word[:3] + (word[2],)), (q.ROWS, 0, word[:2])):
+        with pytest.raises(ValueError):
+            q.project(profile, start, prefix)
+
+
+@pytest.mark.parametrize("index,field,value", [
+    (0, "reason", "failure"), (0, "op", "wait"), (0, "seq", False),
+    (1, "seq", True), (2, "seq", 1), (1, "pidfd", 71), (1, "signal", 0),
+    (1, "result", False), (2, "status", 0), (3, "revents", True),
+    (5, "revents", 1), (6, "pid", 9999), (8, "op", "unknown"), (14, "errno", 0),
+])
+def test_q5_b2_cleanup_prefix_rejects_mutation(index, field, value):
+    q = _q5_prefix_reader()
+    word = next(iter(_q5_prefix_oracle(False)[()]))
+    controls, roles = _q5_prefix_controls(word, 0)
+    controls[index][field] = value
+    with pytest.raises(ValueError):
+        q.from_controls(controls, roles, _q5_prefix_ledger(word, 0))
+
+
+def test_q5_b2_cleanup_prefix_archive(monkeypatch, capsys):
+    q, archive = _q5_prefix_reader(), _b2_pidns_result()
+    for obj, name in ((subprocess, "Popen"), (os, "fork"), (os, "waitpid"), (os, "kill")):
+        monkeypatch.setattr(obj, name, _cec_forbidden)
+    assert q.main(["--artifact-sha256", "0" * 64]) == 2
+    assert not capsys.readouterr().out
+    args = ["--artifact-sha256", archive.ARTIFACT_SHA256]
+    assert q.main(args) == 0
+    raw = capsys.readouterr().out
+    assert q.main(args) == 0 and capsys.readouterr().out == raw
+    report = json.loads(raw)
+    assert report["order_projection_only"] and not report["execution_authorized"]
+    assert not report["native_cleanup_verified"] and not report["pid_namespace_teardown_verified"]
+    assert not report["step5c_complete"] and not report["b2_complete"]
+    assert report["operator_application_count"] == report["model_call_count"] == 0
+    assert report["authority_effect"] == "none" and report["metric_pass"] is None
+    data = report["preserved_control"]
+    assert (data["run_id"], data["attempt"]) == (52545395148, 1)
+    assert data["receipt_reconstructed"] and not data["source_inventory_rechecked"]
+    assert data["archive"]["sha256"] == archive.ARTIFACT_SHA256
+    assert [c["seq"] for c in data["cuts"]] == list(range(12, 22))
+    assert data["recorded_rows"][-3:] == ["parent_L+retire_L", "adopt_R+parent_R+retire_R", "drain"]
+    assert data["cuts"][4]["next_records"] == ["trace_R+readable_R"]
+    for cut in data["cuts"]:
+        assert cut["word_complete"] == (cut["seq"] == 21)
+        assert cut["phase"] == (cut["seq"] - 12) % 2
+        assert cut["ledger"] == _q5_prefix_ledger(data["recorded_rows"][:cut["seq"]-12], 12)
+    penultimate = data["cuts"][-2]
+    assert penultimate["ledger"]["pending_waits"] == penultimate["ledger"]["pending_removals"] == []
+    assert penultimate["next_records"] == ["drain"] and not penultimate["ledger"]["global_wait_drained"]
+
+
+def test_q5_b2_cleanup_prefix_grouped_orders():
+    q, archive = _q5_prefix_reader(), _b2_pidns_result()
+    raw, _ = archive.inputs(archive.DIRECTORY, archive.ARTIFACT_SHA256)
+    measured = json.loads(archive.contents(raw)["packet/events.json"])["events"]
+    # One archived order and a separate, synthetic order-only permutation.
+    # Never present the latter as a checked service packet.
+    words = set()
+    for swap, expected in ((False, ["A", "B"]), (True, ["B", "A"])):
+        rows = copy.deepcopy(measured)
+        if swap:
+            rows[19]["value"], rows[20]["value"] = rows[20]["value"], rows[19]["value"]
+        order = archive.S.replay(rows)["outer_parent_waits"]
+        assert order == expected
+        word = ("signal_T", "trace_T+readable_T", "signal_R", "retire_T",
+                "trace_R+readable_R", "signal_L")
+        bundles = {"A": "parent_L+retire_L", "B": "adopt_R+parent_R+retire_R"}
+        word += tuple(bundles[r] for r in order) + ("drain",)
+        assert q.project(q.ROWS, 12, word)["word_complete"]
+        words.add(word)
+    assert words == _q5_prefix_oracle(True)[()]
+
+
+def test_q5_b2_cleanup_prefix_archive_drift(monkeypatch, capsys):
+    q, archive = _q5_prefix_reader(), _b2_pidns_result()
+    raw, meta = archive.inputs(archive.DIRECTORY, archive.ARTIFACT_SHA256)
+    reads = iter([(raw, meta), (raw, meta + b" ")])
+    monkeypatch.setattr(archive, "inputs", lambda *args: next(reads))
+    assert q.main(["--artifact-sha256", archive.ARTIFACT_SHA256]) == 2
+    streams = capsys.readouterr()
+    assert "input_drift" in streams.err and not streams.out
+
+
+def test_q5_b2_cleanup_prefix_roster():
+    q = _q5_prefix_reader()
+    controls, roles = _q5_prefix_controls((), 0)
+    for field in ("pid", "pidfd"):
+        bad = copy.deepcopy(roles)
+        bad["L"][field] = roles["R"][field]
+        with pytest.raises(ValueError, match="alias"):
+            q.from_controls(controls, bad, _q5_prefix_ledger((), 0))
+    with pytest.raises(ValueError):
+        q.from_controls(controls, roles, None)
+    with pytest.raises(ValueError):
+        q.from_controls([], roles, _q5_prefix_ledger((), 0))
