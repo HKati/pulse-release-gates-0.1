@@ -40154,3 +40154,296 @@ def test_q5_b2_cleanup_cut_missing_begin_and_eof(_cec_case):
     assert missing["cleanup_order"] is None
     with pytest.raises(ValueError, match="tail|setup|replay_failure"):
         q._join(short, missing, rebound)
+
+
+# Q5/B2 grouped evidence and the interval between a wait result and its row.
+def _q5_wait_reader():
+    name = "check_required_gate_idempotence_containment_entry_cleanup_wait_v0"
+    return module(name, f"tools/{name}.py")
+
+
+def test_q5_b2_cleanup_wait_preserved(monkeypatch, capsysbinary):
+    q = _q5_wait_reader()
+    archive, files, _ = _b2_pidns_evidence()
+    packet = files["packet/events.json"]
+    events = json.loads(packet)["events"]
+    for target, name in ((os, "waitpid"), (os, "waitid"), (os, "fork"), (os, "kill"),
+                         (os, "pidfd_open"), (subprocess, "Popen")):
+        monkeypatch.setattr(target, name, _cec_forbidden, raising=False)
+
+    original = q.check_rows
+    calls = []
+
+    def bounded(rows):
+        assert rows == events[:len(rows)]
+        calls.append(len(rows))
+        return original(rows)
+
+    monkeypatch.setattr(q, "check_rows", bounded)
+    argv = ["preserved", "--artifact-sha256", archive.ARTIFACT_SHA256]
+    assert q.main(argv) == 0
+    raw = capsysbinary.readouterr().out
+    report = json.loads(raw)
+    assert calls == list(range(13, 23))
+    assert q.main(argv) == 0 and capsysbinary.readouterr().out == raw
+    assert (report["run_id"], report["attempt"]) == (52545395148, 1)
+    assert report["events"] == bound(packet)
+    assert report["verification_record"] == bound((archive.DIRECTORY / "verification_record_v0.json").read_bytes())
+    assert report["archive"]["sha256"] == archive.ARTIFACT_SHA256
+    assert report["restored_at"] == 22 and report["actual_interruption_observed"] is False
+    assert report["boundary"] == archive.S.BOUNDARY
+    cuts = report["cuts"]
+    assert [c["last_seq"] for c in cuts] == list(range(12, 22))
+    assert [c["last_seq"] for c in cuts if c["drain_recorded"]] == [21]
+    assert [c["last_seq"] for c in cuts if c["offer_at_row_boundary"]] == [16]
+    assert cuts[4]["offer_at_row_boundary"]["offered"] == events[17]["value"]["offered"]
+    assert [w["operation"] for w in cuts[-1]["recorded_waits"]] == [
+        "trace_C", "trace_B", "direct_A", "adopt_B"]
+    assert [w["seq"] for w in cuts[-1]["recorded_waits"]] == [14, 17, 19, 20]
+    assert cuts[-2]["row_projection"]["next_records"] == ["drain"]
+    assert not any(cuts[-2]["row_projection"]["ledger"][k] for k in ("pending_waits", "pending_removals"))
+    for c in cuts:
+        assert c["rows"] == bound(encoded(events[:c["last_seq"] + 1]))
+    assert q.main([*argv[:-1], "0"*64]) == 2 and not capsysbinary.readouterr().out
+
+
+def test_q5_b2_cleanup_wait_all_grouped_cuts():
+    q, lookup = _q5_wait_reader(), _q5_cut_reader()
+    oracle = _q5_prefix_oracle(True)
+    seen = set()
+    for order in range(8):
+        for original in (0, 1):
+            events = _b2_pidns_doc(q.archive.SOURCE_SHA256, order, original)["events"]
+            q.S.replay(events)
+            for last in range(12, 22):
+                # No access to even one event beyond this cut.
+                cut = q.check_rows(events[:last + 1])
+                word = tuple(cut["grouped_names"])
+                seen.add(word)
+                proj = cut["row_projection"]
+                assert proj["ledger"] == _q5_prefix_ledger(word, 12)
+                assert proj["record_count"] == len(word) == last - 12
+                assert proj["next_records"] == sorted({s[0] for s in oracle[word] if s})
+                assert proj["phase"] == lookup.history_tag("control_rows", word)
+                assert lookup.recover_history("control_rows", 12, proj["ledger"], proj["phase"]) == word
+                assert cut["drain_recorded"] is (last == 21)
+                assert bool(cut["offer_at_row_boundary"]) is (last == 16)
+                if last == 19:
+                    assert word[-1] == ("adopt_R+parent_R+retire_R" if order & 4 else "parent_L+retire_L")
+    assert seen == set(oracle) and len(seen) == 13
+
+
+def test_q5_b2_cleanup_wait_reject_changed_row():
+    q = _q5_wait_reader()
+    events = _b2_pidns_doc(q.archive.SOURCE_SHA256)["events"]
+    for idx, path, value in (
+        (0, ("threads",), True), (2, ("sample", "pidfd", "inode"), 9402),
+        (11, ("namespaces", "C", "pid"), [4, 201]), (12, (0,), "B"),
+        (13, ("signal",), 15), (14, ("after", "poll"), True),
+        (15, ("pidfd", "ns_pid"), [402, 2]), (16, ("child", "pidfd", "inode"), 9402),
+        (16, ("child", "poll"), 1), (16, ("offered", "pid"), 401),
+        (17, ("offered", "uid"), 0), (17, ("waited_pid",), 401),
+        (18, ("result",), False), (19, ("prior",), {}), (20, ("prior", "ppid"), 401),
+        (20, ("after", "peek", "errno"), 0), (21, ("observer", "wait_errno"), 0),
+        (21, ("handles", "B", "poll"), 1),
+    ):
+        bad = copy.deepcopy(events[:max(idx, 12) + 1])
+        target = bad[idx]["value"]
+        for key in path[:-1]:
+            target = target[key]
+        target[path[-1]] = value
+        with pytest.raises(ValueError):
+            q.check_rows(bad)
+    for i, key, value in ((12, "ns", events[0]["ns"] + q.S.SETUP_NS),
+                          (13, "ns", events[12]["ns"]), (16, "seq", 17), (17, "kind", "inner_exit"),
+                          (20, "value", events[19]["value"]), (21, "ns", events[12]["ns"] + q.S.CLEANUP_NS)):
+        with pytest.raises(ValueError):
+            q.check_rows(events[:i] + [dict(events[i], **{key: value})])
+    for bad in (events[:12], events, events[:16] + events[17:22], events[:16] + events[15:21]):
+        with pytest.raises(ValueError):
+            q.check_rows(bad)
+
+
+def _q5_wait_failure(monkeypatch, capsysbinary, out, order, index, mode):
+    # Exercise the unchanged consume() and stderr serializer. All OS-facing
+    # operations and recovery are scripted. No real process is selected.
+    r, q = _b2_pidns_recorder(), _q5_wait_reader()
+    pin = q.archive.SOURCE_SHA256
+    events = _b2_pidns_doc(pin, order)["events"]
+    row = events[index]["value"]
+    pid = row["waited_pid"]
+    role = {401: "A", 402: "B", 403: "C"}[pid]
+    phase = "trace" if index < 19 else ("adopt" if role == "B" else "direct")
+    prefix = events[:16 if index == 17 else index]
+
+    def wait(target, flags):
+        assert (target, flags) == (pid, os.WNOHANG | 0x40000000)
+        if mode == "before":
+            raise OSError(errno.EIO, "wait")
+        return (0, 0) if mode == "zero" else (pid, 9)
+
+    def sample(target, fd, *, zombie):
+        assert zombie and target == pid and fd == pid + 100
+        if phase == "adopt":
+            return row["prior"]
+        raise OSError(errno.EIO, "post-tracer sample")
+
+    def removal(fd):
+        if index == 17 and fd == 503:
+            return events[16]["value"]["child"]
+        assert fd == pid + 100 and phase != "trace"
+        raise OSError(errno.EIO, "post-parent sample")
+
+    def invoke(directory, selection, attempt, run_pin):
+        assert selection == pin and directory == out
+        attempt.events = list(prefix)
+        attempt.tasks = events[11]["value"]["tasks"]
+        attempt.handles = {401: 501, 402: 502, 403: 503}
+        attempt.stop_waits = [[401, r.check.STOP], *events[8]["value"]["waits"], *events[10]["value"]["waits"]]
+        attempt.terminal_waits = [[e["value"]["waited_pid"], 9] for e in prefix if e["kind"] == "wait"]
+        attempt.started = attempt.changed = True
+        attempt.deadline = 7000000000
+        pending = {pid: (role, phase)}
+        if index == 19:
+            pending = {401: ("A", "direct"), 402: ("B", "adopt")}
+        attempt.consume(pending, inner_exit=index == 17)
+        pytest.fail("missing interruption")
+
+    def abort(attempt):
+        raise OSError(errno.ETIMEDOUT, "separate fallback failure")
+
+    system = SimpleNamespace(P_ALL=os.P_ALL, WNOHANG=os.WNOHANG, waitpid=wait,
+                             getpid=lambda: 400, getuid=lambda: 1001)
+    with monkeypatch.context() as m:
+        m.setattr(r, "os", system)
+        m.setattr(r.trace, "os", system)
+        m.setattr(r, "record", invoke)
+        m.setattr(r.Attempt, "abort", abort)
+        m.setattr(r, "sample", sample)
+        m.setattr(r, "removal", removal)
+        m.setattr(r.R, "now", lambda: events[index - 1]["ns"])
+        m.setattr(r.R, "peek", lambda *_: row["offered"])
+        assert r.main(["--source-sha256", pin, "--packet-dir", str(out)]) == 2
+    streams = capsysbinary.readouterr()
+    assert not streams.out and not out.exists()
+    d = json.loads(streams.err)
+    assert d["event_prefix"] == events[:index] and encoded(d) == streams.err
+    assert d["operation"] == ("after_" if mode == "after" else "") + phase + "_" + role
+    return d
+
+
+@pytest.mark.parametrize("order", [0, 4])
+@pytest.mark.parametrize("index", [14, 17, 19, 20])
+def test_q5_b2_cleanup_wait_interrupted(monkeypatch, tmp_path, capsysbinary, order, index):
+    q = _q5_wait_reader()
+    results = []
+    for mode, expected in (("before", "no_result_recorded"), ("zero", "no_status_returned"),
+                           ("after", "terminal_status_without_row")):
+        d = _q5_wait_failure(monkeypatch, capsysbinary, tmp_path / "packet", order, index, mode)
+        result = q.diagnose(d)
+        results.append(result)
+        assert result["wait_state"] == expected
+        assert result["first_failure"] == ("native_entry_pid_namespace_consumption" if mode == "zero"
+                                            else "os_errno_5")
+        assert result["reported_after_abort"]["cleanup_failures"] == ["os_errno_110"]
+        assert result["reported_after_abort"]["removal_pending"] is True
+        assert result["last_complete_row"]["last_seq"] == index - 1
+        assert not result["last_complete_row"]["drain_recorded"]
+        assert not result["authored_control_complete"] and not result["recovery_authorized"]
+        assert not result["missing_row_reconstructed"] and not result["fallback_verified"]
+        assert not result["run_verified"] and result["declared_run_sha256"] is None
+        assert result["boundary"] == q.S.BOUNDARY
+    before, zero, after = results
+    assert before["last_complete_row"] == zero["last_complete_row"] == after["last_complete_row"]
+    assert before["wait_result"] is None and zero["wait_result"] == [0, 0]
+    assert after["wait_result"] == [d["event_prefix"][11]["value"]["tasks"][d["operation"][-1]]["pid"], 9]
+    if index == 17:
+        assert after["last_complete_row"]["offer_at_row_boundary"]["operation"] == "trace_B"
+        assert after["wait_result"] == [402, 9]
+
+
+def test_q5_b2_cleanup_wait_equal_prefix_equal_count(monkeypatch, tmp_path, capsysbinary):
+    q = _q5_wait_reader()
+    a, b = [_q5_wait_failure(monkeypatch, capsysbinary, tmp_path / "packet", order, 19, "after")
+            for order in (0, 4)]
+    assert a["event_prefix"] == b["event_prefix"]
+    assert len(a["terminal_waits"]) == len(b["terminal_waits"]) == 3
+    assert a["terminal_waits"] == [[403, 9], [402, 9], [401, 9]]
+    assert b["terminal_waits"] == [[403, 9], [402, 9], [402, 9]]
+    ra, rb = q.diagnose(a), q.diagnose(b)
+    assert ra["last_complete_row"] == rb["last_complete_row"]
+    assert (ra["wait_operation"], rb["wait_operation"]) == ("direct_A", "adopt_B")
+    for left, right in ((a, b), (b, a)):
+        with pytest.raises(ValueError, match="returned_wait"):
+            q.diagnose(dict(left, terminal_waits=right["terminal_waits"]))
+
+
+def test_q5_b2_cleanup_wait_diagnostic_binding(monkeypatch, tmp_path, capsysbinary):
+    q = _q5_wait_reader()
+    d = _q5_wait_failure(monkeypatch, capsysbinary, tmp_path / "packet", 1, 17, "after")
+    path = tmp_path / "diagnostic.json"
+
+    def run(raw, code, pin=None):
+        path.write_bytes(raw)
+        assert q.main(["diagnostic", "--diagnostic-file", str(path),
+                       "--diagnostic-sha256", pin or digest(raw)]) == code
+        out = capsysbinary.readouterr()
+        if code == 2:
+            assert out.err and not out.out
+            return
+        assert out.out and not out.err
+        return json.loads(out.out)
+
+    data = encoded(d)
+    run(data, 2, "0"*64)
+    run(b" " + data, 2)
+    run(b'{"operation":0,' + data[1:], 2)
+    valid = run(data, 1)
+    assert valid["diagnostic"] == bound(data) and valid["first_failure"] == "os_errno_5"
+    deadline = dict(d, first_failure="native_entry_subreaper_deadline", restoration_pending=False,
+                    removal_pending=False, cleanup_failures=[])
+    replayed = run(encoded(deadline), 1)
+    assert replayed["wait_state"] == "terminal_status_without_row" and not replayed["authored_control_complete"]
+    run(encoded(dict(d, operation="trace_B", terminal_waits=[[403, 9], [0, 0]])), 2)
+    run(encoded(dict(d, operation="trace_B", terminal_waits=[[403, 9]],
+                     first_failure="native_entry_pid_namespace_consumption")), 2)
+    tagged = run(encoded(dict(d, run_sha256="b"*64, cleanup_waits=[[401, 0x1057f]])), 1)
+    assert tagged["declared_run_sha256"] == "b"*64 and tagged["run_verified"] is False
+    assert tagged["reported_after_abort"]["cleanup_waits"] == [[401, 0x1057f]]
+    assert tagged["last_complete_row"]["recorded_waits"] == valid["last_complete_row"]["recorded_waits"]
+    for key, value in (
+        ("first_failure", "native_entry_pid_namespace_consumption"), ("first_failure", ""),
+        ("operation", "after_adopt_B"), ("operation", "trace_B"), ("stop_waits", []),
+        ("terminal_waits", [[403, 9]]), ("terminal_waits", [[403, 9], [402, True]]),
+        ("terminal_waits", [[403, 9], [402, 0]]), ("terminal_waits", [[403, 9], [402, 9], [401, 9]]),
+        ("terminal_waits", [[402, 9], [402, 9]]), ("prediction", "other"), ("run_sha256", "bad"),
+        ("authored_control_complete", True), ("source_sha256", "0"*64), ("unjoined_stops", [404]),
+        ("cleanup_failures", []), ("restoration_pending", False), ("removal_pending", 1),
+        ("boundary", dict(d["boundary"], authority_effect="allow")),
+    ):
+        run(encoded(dict(d, **{key: value})), 2)
+    initial = q._sources()
+    reads = iter([initial, dict(initial, size_bytes=0)])
+    monkeypatch.setattr(q, "_sources", lambda: next(reads))
+    run(data, 2)
+
+
+def test_q5_b2_cleanup_wait_archive_drift(monkeypatch, capsysbinary):
+    q = _q5_wait_reader()
+    argv = ["preserved", "--artifact-sha256", q.archive.ARTIFACT_SHA256]
+    old_inputs, old_check = q.archive.inputs, q.check_rows
+    replayed = []
+
+    def track(rows):
+        replayed.append(len(rows))
+        return old_check(rows)
+
+    def changed(*args):
+        raw, meta = old_inputs(*args)
+        return (raw, meta + b" ") if replayed else (raw, meta)
+
+    monkeypatch.setattr(q, "check_rows", track)
+    monkeypatch.setattr(q.archive, "inputs", changed)
+    assert q.main(argv) == 2
+    streams = capsysbinary.readouterr()
+    assert not streams.out and b"cleanup_wait_drift" in streams.err

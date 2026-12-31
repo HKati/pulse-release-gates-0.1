@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Check [B2 wait results before a complete row](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_NATIVE_v0.md#29-a-wait-result-before-its-row).
+  Replay ten boundaries of the preserved PID namespace control. Identify
+  a terminal status recorded before the next grouped event and keep
+  the missing observation separate from later fallback waits.
+
 - Check [evidence through a normal B2 cleanup cut](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_NATIVE_v0.md#28-evidence-and-history-at-a-normal-cleanup-cut).
   Reject earlier failures and mismatched observations. Separate six
   pairs of histories that share a ledger and exact count using a

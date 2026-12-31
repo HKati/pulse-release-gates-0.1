@@ -2314,3 +2314,129 @@ applications remain open. No execution is authorized. The report retains
 `native_cleanup_verified=false`, `pid_namespace_teardown_verified=false`,
 `operator_application_count=0`, `model_call_count=0`, `b2_complete=false`,
 `step5c_complete=false`, `metric_pass=null` and `authority_effect=none`.
+
+## 29. A wait result before its row
+
+The [PID namespace recorder](../../tools/record_required_gate_idempotence_containment_entry_pid_namespace_v0.py)
+records each successful terminal wait in two places. In `Attempt.consume` it appends the return
+pair to `terminal_waits`, checks the PID and status, and advances to an
+`after_*` operation. It then samples the task or the retained handle
+and appends the grouped `wait` event. A failure during sampling can
+leave a consumed status in the first log only.
+
+### Two failures with the same recorded history
+
+In the scripted fixture the last complete row is 18, the signal to A.
+The observer has already consumed the tracer notifications for C and B.
+Both parent waits are eligible. Let the next wait return successfully
+and make the following handle sample fail with `EIO`.
+
+| Last complete row | PIDs in the terminal log | Failing operation | Missing row |
+| --- | --- | --- | --- |
+| 18 | 403, 402, 401 | `after_direct_A` | A's parent wait and retirement |
+| 18 | 403, 402, 402 | `after_adopt_B` | B's adoption, parent wait and retirement |
+
+The event arrays through row 18 are byte-identical under canonical
+encoding. Both logs have three entries, each with status 9. The second
+402 in the last log belongs to the parent phase. The first belongs to
+the tracer phase. The recorder's operation and returned PID must agree
+with the same allowed next row. Swapping the two logs fails that check.
+
+This gives a limit on the [section 28](#28-evidence-and-history-at-a-normal-cleanup-cut)
+result. Any function of the completed rows and the exact log length
+has identical inputs in these two cases. It cannot determine which
+parent status was consumed. At this particular boundary, given that
+one of the two expected waits returned, one bit distinguishing A from
+B suffices to identify that status. The checker uses the existing PID,
+status and operation. It leaves the missing sample and row absent.
+
+### Evidence at the original row boundaries
+
+The [offline reader](../../tools/check_required_gate_idempotence_containment_entry_cleanup_wait_v0.py)
+has two inputs with different origins. In `preserved` mode it first
+checks the entire [section 24 archive](#24-preserved-pid-namespace-cleanup-result),
+including the source inventory, the three receipts and the stored
+verification record. It then gives `check_rows` only rows 0 through
+the requested boundary, for each index 12 through 21. The reader
+checks the observer, births, joint task and namespace identities,
+clocks, signals, offers, waits and handle samples available so far.
+Each grouped wait occupies one index. A, B and C map to L, R and T
+only in the [section 27 projection](#27-continuations-of-normal-cleanup-prefixes).
+
+| Last row | Evidence available through this row |
+| --- | --- |
+| 16 | C's handle shows removal while B's tracer offer is visible. |
+| 17 | The recorded tracer wait matches the offer at 16. |
+| 18 | A was signalled. Either parent wait may come next. |
+| 19 | The preserved control records A first. |
+| 20 | Both parent waits are recorded and the two pending lists are empty. |
+| 21 | The observer records the global drain and all three retired handles. |
+
+Restoration of the saved subreaper bit at 22 is checked separately.
+These are ten prefixes of one completed control. The original archive
+contains no interrupted run. Only the scripted fixtures exercise both
+final orders and failures inside a row.
+
+### Reading a failure diagnostic
+
+In `diagnostic` mode supply the original canonical JSON emitted on
+standard error and its independently retained SHA-256. The reader checks
+the pinned recorder sources and reconciles the stop log and every
+completed wait with the event prefix. The supported operations are
+`trace_C`, `trace_B`, `direct_A`, `adopt_B` and their `after_*` phases.
+The table describes the additional result beyond the completed rows.
+
+| Operation | Additional pair | Diagnostic state |
+| --- | --- | --- |
+| Before the `after_*` phase | None | `no_result_recorded` |
+| Before the `after_*` phase | `[0, 0]` | `no_status_returned` |
+| In the `after_*` phase | `[expected_pid, 9]` | `terminal_status_without_row` |
+
+The middle case requires the recorder's consumption failure. The other
+two cases cover an OS error or the recorder's deadline. A missing result
+does not establish that no system call occurred. An unexpected status,
+an incomplete birth, a failure outside these phases or a contradictory
+log falls outside this profile.
+
+`last_complete_row` describes the earlier record boundary. In particular,
+an offer at row 16 can coexist with a later logged result for B before
+row 17. The possible next rows in that projection describe normal
+ordering only. A retry could consume another status. The reader
+authorizes no action and never appends a row. It preserves the first
+failure separately from the reported fallback waits, errors and pending
+flags. The fallback outcome and any supplied run digest remain unverified.
+
+### Offline replay
+
+From a trusted checkout, run either command with the corresponding
+previously selected input.
+
+```bash
+reader=tools/check_required_gate_idempotence_containment_entry_cleanup_wait_v0.py
+pin=92cdd300bf2d48d274f52bd3f4f5db2e2a2e1c9c29b480db4d8b9336e7d6ee8a
+python3 -I -S -B "$reader" preserved --artifact-sha256 "$pin"
+python3 -I -S -B "$reader" diagnostic --diagnostic-file "$DIAGNOSTIC" \
+  --diagnostic-sha256 "$DIAGNOSTIC_SHA256"
+```
+
+Exit 0 reports the preserved control. Exit 1 reports a consistent
+failure diagnostic and leaves it incomplete. Exit 2 rejects the input
+without a report. A digest binds the selected bytes. It cannot establish
+who produced a diagnostic or whether the reported failure occurred.
+
+The [tests](../../tests/test_required_gate_idempotence_containment_v0.py)
+exercise the recorder's wait logic and diagnostic serialization with
+scripted operating system calls. They check four wait positions, both
+parent orders and three outcomes at each position.
+
+```sh
+python3 -B -m pytest -q tests/test_required_gate_idempotence_containment_v0.py -k test_q5_b2_cleanup_wait_
+```
+
+Actual interrupted cleanup, continuous handle observation, namespace
+teardown, host qualification and all twelve operator pairs remain open
+under [issue #2879](https://github.com/HKati/pulse-release-gates-0.1/issues/2879).
+The boundary retains `native_cleanup_verified=false`,
+`pid_namespace_teardown_verified=false`, `operator_application_count=0`,
+`model_call_count=0`, `b2_complete=false`, `step5c_complete=false`,
+`metric_pass=null` and `authority_effect=none`.
