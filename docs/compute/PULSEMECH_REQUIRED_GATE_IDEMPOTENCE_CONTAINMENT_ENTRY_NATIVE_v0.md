@@ -2555,3 +2555,130 @@ The boundary retains `native_cleanup_verified=false`,
 `pid_namespace_teardown_verified=false`, `operator_application_count=0`,
 `model_call_count=0`, `b2_complete=false`, `step5c_complete=false`,
 `metric_pass=null` and `authority_effect=none`.
+
+## 31. Five fallback checkpoints with repeated waits
+
+Can the total number of calls distinguish the five failures in
+[section 30](#30-parent-waits-across-fallback-cleanup)? With one parent
+result outstanding, all five failures can occur on **call six** of the
+scripted fallback. The recorder emits exactly the same bytes in each
+case. Even a counter with unlimited range loses the distinction if its
+only input is the number of calls.
+
+### What the observer measures
+
+The [test harness](../../tests/test_required_gate_idempotence_containment_v0.py)
+wraps the scripted calls during the existing `abort()` only. It passes
+each return or exception to a passive observer and preserves the
+recorder's diagnostic separately. The observer never receives the
+injected fault name. Count one call for each global wait, each
+`removal(fd)` sample and the final global peek. A handle sample can
+itself contain several system calls.
+
+The primary failure is an I/O error after a checked parent return and
+before row 19 or 20 is complete. Both parent results appear somewhere
+in the three sources checked in section 30. Both pending flags remain
+set. There is one fallback error, also I/O, and no run claim.
+
+If the interrupted row is 19, fallback records the remaining parent
+result (`P`). The script allows zero through four empty `(0, 0)` returns
+(`Z`) before that result. The abort loop takes another turn on each
+empty return without adding it to the diagnostic. If the interrupted
+row is 20, both results are already accounted for at handoff. This
+profile then permits neither `Z` nor `P`. These bounds define the test
+population and make no prediction about scheduling on a host.
+
+After the last parent result, `E` denotes a global wait that raises
+`ChildProcessError(ECHILD)`. Letters `A`, `B` and `C` denote successful
+samples of the corresponding retained handle, in that order. The
+following examples all start from the same interruption at row 19.
+Each word excludes the sixth call, which raises `OSError(EIO)`.
+
+| First five outcomes | Failing call | Phase |
+| --- | --- | --- |
+| `ZZZZP` | Global wait | 0 |
+| `ZZZPE` | Sample A | 1 |
+| `ZZPEA` | Sample B | 2 |
+| `ZPEAB` | Sample C | 3 |
+| `PEABC` | Global peek | 4 |
+
+### Minimum information given the call count
+
+Let `j` be the length of the completed prefix of `EABC`. The online
+label starts at zero, stays there through empty waits and the parent
+return, changes to one at `E` and advances once per completed handle
+sample. A failing call leaves it unchanged.
+
+For row 19 with `z` empty waits, the total including the failure is
+`n = 2 + z + j`. Fix an upper bound `r` on `z`, from zero to four.
+For a given `n`, possible phases form an interval of at most `r + 1`
+consecutive integers. At `n = 2 + r` every phase from zero through
+`r` occurs with identical diagnostic bytes. Thus exactly `r + 1`
+labels are necessary and sufficient alongside the count. The residue
+of `j` modulo `r + 1` separates every such interval. For row 20,
+`n = 1 + j` and the count already suffices.
+
+With four permitted empty waits, exact classification needs five
+values, or three fixed-width bits. One bit still answers whether the
+global wait reported `ECHILD`. These sizes apply to classification of
+valid traces. They exclude the observations needed to check validity.
+
+### Checking the observations
+
+The [offline reader](../../tools/check_required_gate_idempotence_containment_entry_cleanup_checkpoint_v0.py)
+checks the diagnostic through the [fallback reader](../../tools/check_required_gate_idempotence_containment_entry_cleanup_fallback_v0.py).
+It then checks the complete ordered calls against the diagnostic and
+the joint task identities from row 11. It verifies the global wait
+arguments, every empty return, the exact remaining PID and status when
+present, the exception type and number, and the full returned handle
+samples. A failed sample has a target and an exception, with no claimed
+result. A missing suffix never establishes an error. The reader requires
+an explicit final I/O error at the next call and compares the resulting
+phase with the separately recorded label.
+
+Swapping A's and B's retired samples preserves their unordered values,
+the phase, the target order and the diagnostic. Both samples have poll
+mask 17, retired PID fields and an empty peek. The scripted recorder
+reaches the same failing global peek. The reader rejects the swap
+because the device and inode pair must match the specific task.
+
+The trace carries the diagnostic's size and digest. Supply a separate
+expected digest for each file. Several valid traces can match the same
+diagnostic. Selecting a trace by digest cannot establish that the two
+files came from the same attempt. An old diagnostic alone remains
+ambiguous. The live recorder produces no companion file.
+
+```bash
+reader=tools/check_required_gate_idempotence_containment_entry_cleanup_checkpoint_v0.py
+python3 -I -S -B "$reader" --diagnostic-file "$DIAGNOSTIC" \
+  --diagnostic-sha256 "$DIAGNOSTIC_SHA256" --trace-file "$TRACE" \
+  --trace-sha256 "$TRACE_SHA256"
+```
+
+Exit 1 emits the incomplete diagnostic with a `scripted_observation`.
+Exit 2 rejects the input without a report. A consistent trace preserves
+the original error, the missing normal row and both pending flags.
+
+### Reproduction and limits
+
+```bash
+python3 -B -m pytest -q tests/test_required_gate_idempotence_containment_v0.py -k test_q5_b2_cleanup_checkpoint_
+```
+
+The tests cover four birth notification orders, two parent orders and
+two original subreaper values. For each of these 16 settings, row 19
+gives 25 traces and row 20 gives five, for 480 trials. A separate test
+pairs every word of length zero through four over `E,A,B,C` with all
+five possible failing calls after both receipts. Exactly five of the
+1,705 combinations pass. The tests also check stale pins, substitution,
+missing observations and changes during reading.
+
+The [preserved control](#24-preserved-pid-namespace-cleanup-result)
+supplies additional scripted inputs only. No native interruption,
+continuous handle observation, namespace teardown, restored state or
+host qualification has been verified here. All twelve operator pairs
+remain open under [issue #2879](https://github.com/HKati/pulse-release-gates-0.1/issues/2879).
+The boundary retains `native_cleanup_verified=false`,
+`pid_namespace_teardown_verified=false`, `operator_application_count=0`,
+`model_call_count=0`, `b2_complete=false`, `step5c_complete=false`,
+`metric_pass=null` and `authority_effect=none`.

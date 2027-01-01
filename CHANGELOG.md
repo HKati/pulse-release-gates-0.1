@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Distinguish [five B2 fallback checkpoints](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_NATIVE_v0.md#31-five-fallback-checkpoints-with-repeated-waits).
+  Check a separate scripted trace against parent results and retained
+  handle identities. Show how five failures can share both the original
+  diagnostic and the exact call count.
+
 - Reconcile [B2 parent waits across fallback cleanup](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_NATIVE_v0.md#30-parent-waits-across-fallback-cleanup).
   Check A and B across the event rows and both wait logs. Reject a
   cleared removal flag when a parent result is missing. Show how five
