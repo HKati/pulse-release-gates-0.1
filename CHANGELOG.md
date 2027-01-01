@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Compare [two stops at the sixth B2 cleanup operation](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_NATIVE_v0.md#34-interrupting-the-sixth-cleanup-operation).
+  Check when a wait consumes a child exit status before the outer loop
+  logs it. Replay paired local observations with no release effect.
+
 - Add a [local Linux control for the sixth B2 cleanup operation](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_NATIVE_v0.md#33-forecasting-the-sixth-cleanup-operation).
   Check five possible next operations against forecasts recorded before
   each call, with separate offline replay and no release effect.
