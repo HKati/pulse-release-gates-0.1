@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Reconcile [B2 parent waits across fallback cleanup](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_NATIVE_v0.md#30-parent-waits-across-fallback-cleanup).
+  Check A and B across the event rows and both wait logs. Reject a
+  cleared removal flag when a parent result is missing. Show how five
+  scripted failure points produce an identical diagnostic.
+
 - Check [B2 wait results before a complete row](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_NATIVE_v0.md#29-a-wait-result-before-its-row).
   Replay ten boundaries of the preserved PID namespace control. Identify
   a terminal status recorded before the next grouped event and keep

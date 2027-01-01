@@ -2440,3 +2440,118 @@ The boundary retains `native_cleanup_verified=false`,
 `pid_namespace_teardown_verified=false`, `operator_application_count=0`,
 `model_call_count=0`, `b2_complete=false`, `step5c_complete=false`,
 `metric_pass=null` and `authority_effect=none`.
+
+## 30. Parent waits across fallback cleanup
+
+After row 18 the observer has signalled all three tasks. C's handle has
+shown retirement and the observer has consumed the tracer notifications
+for C and B. It still expects two parent results, one for A and one for B.
+After row 19 it has recorded one of those results. If the next parent
+wait fails, which results can we account for when the recorder returns?
+
+The [offline checker](../../tools/check_required_gate_idempotence_containment_entry_cleanup_fallback_v0.py)
+takes the original failure diagnostic. It first applies the
+[section 29 checks](#29-a-wait-result-before-its-row). The additional
+profile covers interruptions inside the waits for rows 19 and 20 only.
+Earlier failures can leave a different set of tasks to signal or reap.
+
+### Accounting for each parent once
+
+Use the outer PIDs from the joint observation at row 11. Read the
+following sources in order. Each receipt reports its role, PID/status
+pair, source name and zero-based index in that source.
+
+| Source | Rule |
+| --- | --- |
+| `event_prefix` | Count a completed parent row once. Its copy in the terminal log is already checked. |
+| `terminal_waits` | Count an additional positive result only when the interrupted operation and the pair agree. |
+| `cleanup_waits` | Accept each remaining A or B once in either order, with raw status 9. |
+
+The tracer wait for B and the parent wait for B share a PID. Only the
+latter counts here. An absent return and a zero return contribute no
+receipt. The former leaves the call outcome unknown. A role listed in
+`parents_without_receipts` has no matching return in these records.
+This list gives no instruction to wait again.
+
+The [abort loop](../../tools/record_required_gate_idempotence_containment_entry_traced_cleanup_v0.py)
+inherits the cleanup deadline. With the same working monotonic clock,
+an already expired deadline stops the loop before its first wait.
+The checker requires an empty fallback log, one fallback deadline
+error and pending removal in this case. The first deadline error ends
+the loop. Other error strings remain unverified.
+
+The checker rejects a cleared removal flag with a missing parent
+result. Both results can be present while removal and restoration
+are still pending.
+
+### Five failures with the same diagnostic
+
+In one scripted example the observer consumes A's status and loses its
+next handle sample. The last complete row is 18. The fallback loop then
+records B's parent status. Inject one additional I/O error at any one
+of the following calls. The test records the preceding successful
+checkpoints separately from the recorder's standard error.
+
+| Failing call | Completed checkpoints after the last parent result |
+| --- | --- |
+| Next global wait | None |
+| Sample A's handle | Global wait returned `ECHILD` |
+| Sample B's handle | `ECHILD`, A |
+| Sample C's handle | `ECHILD`, A, B |
+| Global non-consuming check | `ECHILD`, A, B, C |
+
+The five complete diagnostics are byte-identical. The original failure,
+both wait logs, the fallback error and both pending flags agree. Even
+the question of whether the global wait returned `ECHILD` has different
+answers for identical input. The [recorder](../../tools/record_required_gate_idempotence_containment_entry_pid_namespace_v0.py)
+clears its removal flag only after all three handle checks and the
+global check succeed.
+
+For these five cases a separate count of completed checkpoints, from
+zero through four, identifies the failing call. Fewer than five values
+would assign the same value to at least two cases. Thus a fixed-width
+label requires three bits. A single bit suffices for the narrower
+question about `ECHILD`. The current diagnostic carries neither value.
+Only the test harness observes the checkpoints. This calculation assumes
+the indicated call order and one injected fallback failure. It makes no
+claim about which errors a particular kernel will produce.
+
+### Reproduction and limits
+
+From a trusted checkout, use the original canonical JSON from standard
+error and its separately retained digest.
+
+```bash
+reader=tools/check_required_gate_idempotence_containment_entry_cleanup_fallback_v0.py
+python3 -I -S -B "$reader" --diagnostic-file "$DIAGNOSTIC" \
+  --diagnostic-sha256 "$DIAGNOSTIC_SHA256"
+```
+
+Exit 1 emits a consistent, incomplete diagnostic. Exit 2 rejects the
+input without a report. A cleared flag describes the recorder's claim.
+The returned data cannot independently verify the fallback observations
+or the restored subreaper bit. A matching pair never fills a missing
+event row. The original failure stands.
+
+The [regressions](../../tests/test_required_gate_idempotence_containment_v0.py)
+drive the existing cleanup and abort code with scripted system calls.
+They repeat the five failures for both parent orders and both interrupted
+rows. A separate enumeration checks the two orders, two rows, three
+primary outcomes, two removal flags and all sequences of length zero
+through three over A, B, C and a foreign PID. Of 2,040 combinations,
+50 satisfy the receipt rules and 1,990 fail. The counts describe the enumerated inputs only.
+
+```bash
+python3 -B -m pytest -q tests/test_required_gate_idempotence_containment_v0.py -k test_q5_b2_cleanup_fallback_
+```
+
+The [preserved control](#24-preserved-pid-namespace-cleanup-result)
+completed successfully. Its identifiers and timestamps also serve as
+scripted test inputs. No native interruption was observed. Verification
+of interrupted cleanup, handle continuity, namespace teardown, host
+qualification and all twelve operator pairs remains open under
+[issue #2879](https://github.com/HKati/pulse-release-gates-0.1/issues/2879).
+The boundary retains `native_cleanup_verified=false`,
+`pid_namespace_teardown_verified=false`, `operator_application_count=0`,
+`model_call_count=0`, `b2_complete=false`, `step5c_complete=false`,
+`metric_pass=null` and `authority_effect=none`.
