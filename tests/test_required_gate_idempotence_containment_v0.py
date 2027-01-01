@@ -40767,3 +40767,321 @@ def test_q5_b2_cleanup_fallback_premature_end(monkeypatch, capsysbinary, tmp_pat
     assert q.wait.diagnose(d)["wait_operation"] == "direct_A"
     with pytest.raises(ValueError, match="missing_parent"):
         q.audit(d)
+
+
+# Q5/B2 optional trace of the scripted fallback, outside recorder output.
+def _q5_checkpoint_reader():
+    name = "check_required_gate_idempotence_containment_entry_cleanup_checkpoint_v0"
+    return module(name, f"tools/{name}.py")
+
+
+def _q5_checkpoint_trial(monkeypatch, capsysbinary, out, events, index, fault, empty=0, swap=False):
+    r = _b2_pidns_recorder()
+    capture = _q5_checkpoint_reader().Capture()
+    abort = r.Attempt.abort
+    tasks = events[11]["value"]["tasks"]
+    first = events[19]["value"]["waited_pid"]
+    tail = ("B" if first == tasks["A"]["pid"] else "A") if index == 19 else ""
+    sleeps = []
+
+    def observe(call, fn, *args):
+        try:
+            value = fn(*args)
+        except OSError as exc:
+            capture.raised(call, exc)
+            raise
+        capture.returned(call, value)
+        return value
+
+    def observed(instance):
+        # The old trial already installed scripted primitives. Wrap only the
+        # abort interval and let the existing abort loop make every decision.
+        wait, removal, peek = r.trace.os.waitpid, r.removal, r.R.peek
+        by_fd = {fd: pid for pid, fd in instance.handles.items()}
+        pending = empty
+
+        def delayed(pid, flags):
+            nonlocal pending
+            if pending:
+                pending -= 1
+                return 0, 0
+            return wait(pid, flags)
+
+        def sample(fd):
+            result = removal(fd)
+            if swap:
+                for role, other in (("A", "B"), ("B", "A")):
+                    if by_fd[fd] == tasks[role]["pid"]:
+                        return r.check.retired(tasks[other])
+            return result
+
+        def get_status(pid, flags):
+            return observe(dict(op="waitpid", pid=pid, flags=flags), delayed, pid, flags)
+
+        def get_handle(fd):
+            return observe(dict(op="removal", outer_pid=by_fd[fd]), sample, fd)
+
+        def get_global(kind, target):
+            return observe(dict(op="peek", kind=kind, target=target), peek, kind, target)
+
+        with monkeypatch.context() as m:
+            m.setattr(r.trace, "time", SimpleNamespace(sleep=sleeps.append))
+            m.setattr(r.trace.os, "waitpid", get_status)
+            m.setattr(r, "removal", get_handle)
+            m.setattr(r.R, "peek", get_global)
+            return abort(instance)
+
+    with monkeypatch.context() as m:
+        m.setattr(r.Attempt, "abort", observed)
+        raw, _ = _q5_fallback_trial(m, capsysbinary, out, events, index, "after", tail, fault)
+    assert sleeps == [0.001] * empty
+    return raw, capture.seal(raw)
+
+
+@pytest.mark.parametrize("order", range(8))
+@pytest.mark.parametrize("original", [0, 1])
+@pytest.mark.parametrize("index", [19, 20])
+def test_q5_b2_cleanup_checkpoint_capture(monkeypatch, capsysbinary, tmp_path, order, original, index):
+    q = _q5_checkpoint_reader()
+    events = _b2_pidns_doc(q.fallback.wait.archive.SOURCE_SHA256, order, original)["events"]
+    faults = ("echild", "handle_A", "handle_B", "handle_C", "global")
+    names = ("waitpid_all", "removal_A", "removal_B", "removal_C", "peek_all")
+    raw_set, traces, lengths = set(), set(), {}
+    for retries in range(5 if index == 19 else 1):
+        for phase, fault in enumerate(faults):
+            raw, side = _q5_checkpoint_trial(monkeypatch, capsysbinary, tmp_path / "packet",
+                                             events, index, fault, retries)
+            raw_set.add(raw)
+            traces.add(side)
+            d, trace = json.loads(raw), json.loads(side)
+            assert trace["diagnostic"] == bound(raw) and encoded(trace) == side
+            report = q.audit(d, trace)
+            observation = report["scripted_observation"]
+            assert observation == dict(
+                phase=phase, empty_waits=retries, call_count=retries + (20 - index) + phase + 1,
+                wait_echild_observed=phase != 0, sampled_roles=[[], [], ["A"], ["A", "B"], list("ABC")][phase],
+                failed_call=names[phase])
+            lengths.setdefault(observation["call_count"], []).append((retries, observation["phase"]))
+            assert report["first_failure"] == "os_errno_5"
+            assert report["both_parent_results_recorded"] and report["boundary"] == q.fallback.wait.S.BOUNDARY
+            assert not any(report[k] for k in ("actual_interruption_observed", "run_verified",
+                "fallback_verified", "fallback_echild_verified", "fallback_handles_verified",
+                "fallback_drain_verified", "restoration_verified", "missing_row_reconstructed",
+                "authored_control_complete", "recovery_authorized"))
+    assert len(raw_set) == 1 and len(traces) == (25 if index == 19 else 5)
+    if index == 19:
+        assert sorted(lengths[6]) == [(z, 4 - z) for z in range(5)]
+    # Given the total call count, group phases by the allowed retry budget.
+    # A phase residue of exactly the largest group size identifies each one.
+    for budget in range(5):
+        groups = [{k for z, k in entries if z <= budget} for entries in lengths.values()]
+        width = max(map(len, groups))
+        assert width == (budget + 1 if index == 19 else 1)
+        assert all(len({k % width for k in group}) == len(group) for group in groups)
+
+
+def test_q5_b2_cleanup_checkpoint_handle_identity(monkeypatch, capsysbinary, tmp_path):
+    q = _q5_checkpoint_reader()
+    events = _b2_pidns_doc(q.fallback.wait.archive.SOURCE_SHA256)["events"]
+    args = (monkeypatch, capsysbinary, tmp_path / "packet", events, 19, "global")
+    raw, side = _q5_checkpoint_trial(*args)
+    other, swapped = _q5_checkpoint_trial(*args, swap=True)
+    # confirm() reaches the same failing peek after swapping the two retired
+    # identities. Even the unordered collection of samples stays the same.
+    assert other == raw and swapped != side
+    good, bad = json.loads(side), json.loads(swapped)
+    assert bad["phase"] == good["phase"] == 4
+    assert bad["calls"][-1] == good["calls"][-1]
+    assert bad["calls"][2]["returned"] == good["calls"][3]["returned"]
+    assert bad["calls"][3]["returned"] == good["calls"][2]["returned"]
+    assert [row["call"] for row in bad["calls"]] == [row["call"] for row in good["calls"]]
+    assert q.audit(json.loads(raw), good)["scripted_observation"]["sampled_roles"] == list("ABC")
+    with pytest.raises(ValueError, match="checkpoint_completed"):
+        q.audit(json.loads(raw), bad)
+
+
+def test_q5_b2_cleanup_checkpoint_words(monkeypatch, capsysbinary, tmp_path):
+    # Every word of up to four successes over E,A,B,C with each possible
+    # final fault. Only EABC prefixes with exactly the next fault survive.
+    from itertools import product
+
+    q = _q5_checkpoint_reader()
+    events = _b2_pidns_doc(q.fallback.wait.archive.SOURCE_SHA256)["events"]
+    tasks = events[11]["value"]["tasks"]
+    args = (monkeypatch, capsysbinary, tmp_path / "packet", events, 20)
+    examples = [_q5_checkpoint_trial(*args, f) for f in ("echild", "handle_A", "handle_B", "handle_C", "global")]
+    stops = [json.loads(side)["calls"][-1] for _, side in examples]
+    choices = dict(zip("EABC", json.loads(examples[-1][1])["calls"][:-1]))
+    accepted = []
+    rejected = 0
+    for size in range(5):
+        for word in product("EABC", repeat=size):
+            for position, stop in enumerate(stops):
+                calls = [choices[k] for k in word] + [stop]
+                if "".join(word) == "EABC"[:size] and position == size:
+                    result = q._decode(calls, tasks, [])
+                    accepted.append(result["phase"])
+                else:
+                    with pytest.raises(ValueError, match="cleanup_checkpoint_"):
+                        q._decode(calls, tasks, [])
+                    rejected += 1
+    assert accepted == list(range(5)) and rejected == 1700
+
+
+def test_q5_b2_cleanup_checkpoint_reject(monkeypatch, capsysbinary, tmp_path):
+    q = _q5_checkpoint_reader()
+    events = _b2_pidns_doc(q.fallback.wait.archive.SOURCE_SHA256)["events"]
+    args = (monkeypatch, capsysbinary, tmp_path / "packet", events)
+    raw, side = _q5_checkpoint_trial(*args, 19, "global", 1)
+    data, trace = json.loads(raw), json.loads(side)
+    calls = trace["calls"]
+    zero, parent, end, a, b, c, fault = calls
+    assert q.audit(data, trace)["scripted_observation"]["phase"] == 4
+
+    def reject(**changes):
+        with pytest.raises(ValueError, match="cleanup_checkpoint_"):
+            q.audit(data, dict(trace, **changes))
+
+    for phase in (True, 0, 3, 5, -1):
+        reject(phase=phase)
+    reject(profile="native")
+    reject(recovery_authorized=True)
+    reject(diagnostic=bound(b"different"))
+    for i in range(len(calls)):
+        if i:  # Omitting an unlogged zero leaves a different possible trace.
+            reject(calls=calls[:i] + calls[i+1:])
+        if i != 0:
+            reject(calls=calls[:i] + [calls[i]] + calls[i:])
+    reject(calls=[])
+    reject(calls=[parent, zero, *calls[2:]])
+    reject(calls=[zero] * 5 + [parent, end, a, b, c, fault])
+    reject(calls=[zero, parent, a, end, b, c, fault])
+    reject(calls=[zero, parent, end, b, a, c, fault])
+    reject(calls=[zero, parent, end, a, b, c, dict(call=fault["call"], returned={"errno": 10})])
+    reject(calls=[*calls, fault])
+    for i, bad in (
+        (0, dict(zero, returned=[False, 0])),
+        (0, dict(zero, returned=[0, 9])),
+        (1, dict(parent, returned=[401, 9])),
+        (1, dict(parent, returned=[402, True])),
+        (1, dict(parent, call=dict(parent["call"], flags=1))),
+        (2, dict(end, raised=dict(type="OSError", errno=10))),
+        (2, dict(call=end["call"], returned={"errno": 10})),
+        (3, dict(a, call=b["call"])),
+        (3, dict(a, returned=dict(a["returned"], poll=1))),
+        (4, dict(b, returned=dict(b["returned"], pidfd=dict(b["returned"]["pidfd"], device=6)))),
+        (5, dict(c, returned=dict(c["returned"], peek=None))),
+        (6, dict(fault, call=dict(fault["call"], target=False))),
+        (6, dict(fault, raised=dict(type="OSError", errno=4))),
+    ):
+        reject(calls=calls[:i] + [bad] + calls[i+1:])
+    for change in (dict(first_failure="os_errno_4"), dict(run_sha256="1" * 64),
+                   dict(cleanup_failures=["os_errno_4"]), dict(cleanup_failures=["os_errno_5"] * 2),
+                   dict(cleanup_waits=[]), dict(removal_pending=False)):
+        changed = dict(data, **change)
+        with pytest.raises(ValueError, match="checkpoint_scope"):
+            q.audit(changed, dict(trace, diagnostic=bound(encoded(changed))))
+    raw2, side2 = _q5_checkpoint_trial(*args, 20, "global")
+    with pytest.raises(ValueError, match="checkpoint_binding"):
+        q.audit(json.loads(raw2), trace)
+    d2 = json.loads(side2)
+    with pytest.raises(ValueError, match="checkpoint_empty_wait"):
+        q.audit(json.loads(raw2), dict(d2, calls=[zero, *d2["calls"]]))
+    raw3, side3 = _q5_checkpoint_trial(*args, 19, "echild", 5)
+    with pytest.raises(ValueError, match="checkpoint_empty_wait"):
+        q.audit(json.loads(raw3), json.loads(side3))
+
+
+def test_q5_b2_cleanup_checkpoint_capture_lifetime():
+    q = _q5_checkpoint_reader()
+    capture = q.Capture()
+    pair = [402, 9]
+    capture.returned(q.WAIT, pair)
+    pair[1] = 0
+    with pytest.raises(ValueError, match="checkpoint_capture_end"):
+        capture.seal(b"diagnostic")
+    capture.raised(q.WAIT, OSError(errno.EIO, "wait"))
+    with pytest.raises(ValueError, match="checkpoint_capture_extent"):
+        capture.returned(q.WAIT, pair)
+    trace = json.loads(capture.seal(b"diagnostic"))
+    assert trace["calls"][0]["returned"] == [402, 9]
+    with pytest.raises(ValueError, match="checkpoint_capture_end"):
+        capture.seal(b"another")
+    capture = q.Capture()
+    for _ in range(10):
+        capture.returned(q.WAIT, [0, 0])
+    with pytest.raises(ValueError, match="checkpoint_capture_extent"):
+        capture.returned(q.WAIT, [0, 0])
+
+
+def test_q5_b2_cleanup_checkpoint_input(monkeypatch, capsysbinary, tmp_path):
+    q = _q5_checkpoint_reader()
+    # Use different identifiers from the preserved successful run as test
+    # inputs. Only the scripted abort has a second observation stream.
+    archive, members, _ = _b2_pidns_evidence()
+    archive.verify(archive.DIRECTORY, archive.ARTIFACT_SHA256)
+    events = json.loads(members["packet/events.json"])["events"]
+    base = (monkeypatch, capsysbinary, tmp_path / "packet", events, 19)
+    raw, side = _q5_checkpoint_trial(*base, "global")
+    same, other = _q5_checkpoint_trial(*base, "handle_C", 1)
+    assert raw == same and side != other
+    target, trace = tmp_path / "diagnostic.json", tmp_path / "trace.json"
+    target.write_bytes(raw)
+    trace.write_bytes(side)
+    args = ["--diagnostic-file", str(target), "--diagnostic-sha256", digest(raw),
+            "--trace-file", str(trace), "--trace-sha256", digest(side)]
+    for name in ("waitpid", "waitid", "fork", "kill", "pidfd_open"):
+        monkeypatch.setattr(os, name, _cec_forbidden, raising=False)
+    monkeypatch.setattr(subprocess, "Popen", _cec_forbidden)
+    assert q.main(args) == 1
+    streams = capsysbinary.readouterr()
+    report = json.loads(streams.out)
+    assert not streams.err and encoded(report) == streams.out
+    assert report["reader"] == bound(Path(q.__file__).read_bytes())
+    assert report["fallback_reader_sha256"] == digest(Path(q.fallback.__file__).read_bytes())
+    assert report["trace"] == bound(side) and report["diagnostic"] == bound(raw)
+    assert report["scripted_observation"]["failed_call"] == "peek_all"
+    assert report["actual_interruption_observed"] is report["fallback_verified"] is False
+    assert report["boundary"]["authority_effect"] == "none"
+
+    def reject(argv):
+        assert q.main(argv) == 2
+        streams = capsysbinary.readouterr()
+        assert not streams.out and streams.err
+
+    reject([*args[:3], "0" * 64, *args[4:]])
+    trace.write_bytes(other)
+    reject(args)
+    # A separately selected pin allows the other, equally compatible trace.
+    # The diagnostic alone cannot establish which script supplied it.
+    other_report = json.loads(q.diagnostic(target, digest(raw), trace, digest(other)))
+    assert other_report["scripted_observation"]["failed_call"] == "removal_C"
+    for content in (b" " + side, b'{"calls":[],' + side[1:], b" " * (q.LIMIT + 1),
+                    encoded(dict(json.loads(side), phase=0)), encoded(dict(json.loads(side), calls=[]))):
+        trace.write_bytes(content)
+        reject([*args[:-1], digest(content)])
+    trace.unlink()
+    reject(args)
+    backup = tmp_path / "other.json"
+    backup.write_bytes(side)
+    trace.symlink_to(backup)
+    reject(args)
+    trace.unlink()
+    trace.write_bytes(side)
+    with monkeypatch.context() as m:
+        m.setattr(q, "FALLBACK_SHA256", "0" * 64)
+        reject(args)
+    with monkeypatch.context() as m:
+        readings = iter([q._sources(), {}])
+        m.setattr(q, "_sources", lambda: next(readings))
+        reject(args)
+    original = q.audit
+    for path in (target, trace):
+        def replace(data, observed):
+            result = original(data, observed)
+            path.write_bytes(b"changed")
+            return result
+        with monkeypatch.context() as m:
+            m.setattr(q, "audit", replace)
+            reject(args)
+        path.write_bytes(raw if path == target else side)
