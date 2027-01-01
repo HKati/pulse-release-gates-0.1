@@ -2682,3 +2682,101 @@ The boundary retains `native_cleanup_verified=false`,
 `pid_namespace_teardown_verified=false`, `operator_application_count=0`,
 `model_call_count=0`, `b2_complete=false`, `step5c_complete=false`,
 `metric_pass=null` and `authority_effect=none`.
+
+## 32. Pairing scripted trials with fallback traces
+
+Which trial stopped on the global peek? In the five examples from
+[section 31](#31-five-fallback-checkpoints-with-repeated-waits), a trace
+identifies the failing call. All five trials have the same diagnostic
+bytes and all five traces contain six calls. With the traces shuffled
+and their original filenames and order discarded, any trace is
+compatible with any of the five diagnostics.
+
+### What the harness observes
+
+The [harness](../../tests/test_required_gate_idempotence_containment_v0.py) chooses
+five distinct trial IDs before assigning the scripted faults. A trial ID
+is an opaque 64-character lowercase hexadecimal value. The controller
+must keep it unique within the batch. The observer never receives the
+selected fault name.
+
+1. Bind the observer to the fresh recorder attempt before the scripted
+   retirement starts. Record the primary exception object and freeze the
+   normal prefix, wait results, handles, task identities, retirement
+   state and deadlines at entry to `abort()`.
+2. Collect the existing checkpoint trace from calls made during that
+   attempt. Check that the terminal exception is the one leaving
+   `abort()` and that the frozen fields still match. Both errors can
+   have errno 5, so comparing errno alone would lose their identities.
+3. At the recorder's stderr write, check the original exception object,
+   frozen fields, fallback waits and cleanup failures. The harness
+   checks exit 2, empty stdout, absence of an output packet and exact
+   stderr readback before collecting the pair digest. The observer is
+   single-use. A failed transition invalidates it.
+
+The controller keeps the trial ID and pair digest separately from the
+two candidate files. The digest covers the canonical JSON object with
+`profile` set to `b2_scripted_fallback_pair_v0`, `trial_id`,
+`checkpoint_reader_sha256`, and the two named bindings `diagnostic`
+and `trace`. Each binding carries the size in bytes and SHA-256 of
+the original bytes. The encoding uses sorted keys, compact separators,
+ASCII and one trailing newline.
+
+### How much association information is missing?
+
+Assume a known complete pool of five distinct valid traces, five
+known slots, one trace per slot and no other ordering information.
+There are 5! = 120 possible assignments. Fixing any k correct
+slot-to-trace equalities leaves exactly (5 − k)! permutations of the
+remaining slots.
+
+| Fixed pairs | Possible assignments |
+| ---: | ---: |
+| 0 | 120 |
+| 1 | 24 |
+| 2 | 6 |
+| 3 | 2 |
+| 4 | 1 |
+| 5 | 1 |
+
+Four exact pairs suffice under these assumptions. With only three, the
+two remaining traces can still be exchanged. For a single fixed-width
+code specifying the whole permutation, seven bits are necessary and
+sufficient. Six bits encode 64 choices. Ranking the permutations in
+lexicographic order gives codes 0 through 119. This bound concerns the
+assignment alone. The reader checks every supplied pair individually
+and never infers an absent file or an unobserved event.
+
+The tests run all 120 permutations and every subset of fixed slots
+in each of 16 settings (four birth orders, two parent orders and two
+initial subreaper values). They also repeat each fault at row 20 under
+two distinct trial IDs. In each repeat the two files are byte-identical
+across trials. Their physical exchange cannot be detected from those
+files, even though the retained pair digests differ.
+
+### Offline replay and limits
+
+Use the [pair reader](../../tools/check_required_gate_idempotence_containment_entry_cleanup_pair_v0.py)
+with the ID and digest saved by the controller at capture time.
+
+```bash
+reader=tools/check_required_gate_idempotence_containment_entry_cleanup_pair_v0.py
+python3 -I -S -B "$reader" --diagnostic-file "$DIAGNOSTIC" \
+  --trace-file "$TRACE" --trial-id "$TRIAL_ID" --pair-sha256 "$PAIR_SHA256"
+python3 -B -m pytest -q tests/test_required_gate_idempotence_containment_v0.py -k test_q5_b2_cleanup_pair_
+```
+
+Exit 1 emits a report for the matching failed trial. Exit 2 rejects
+the input without a report. A matching digest still requires the
+complete checkpoint validation. Replacing the independently held
+selection along with the files is outside this check. Earlier callers
+who retained both file digests per trial already had sufficient
+information for byte comparison. The new observer checks the handoff
+during the scripted run and binds that selection to the assigned slot.
+
+The report retains `same_attempt_authenticated=false`,
+`actual_interruption_observed=false`, `fallback_verified=false`,
+`missing_row_reconstructed=false`, `recovery_authorized=false` and
+`authority_effect=none`. The native recorder is unchanged. Native
+interruption and all twelve operator pairs remain open under
+[issue #2879](https://github.com/HKati/pulse-release-gates-0.1/issues/2879).
