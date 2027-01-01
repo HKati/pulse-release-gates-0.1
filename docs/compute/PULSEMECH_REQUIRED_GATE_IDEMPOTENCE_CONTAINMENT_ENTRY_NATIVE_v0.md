@@ -2780,3 +2780,104 @@ The report retains `same_attempt_authenticated=false`,
 `authority_effect=none`. The native recorder is unchanged. Native
 interruption and all twelve operator pairs remain open under
 [issue #2879](https://github.com/HKati/pulse-release-gates-0.1/issues/2879).
+
+## 33. Forecasting the sixth cleanup operation
+
+Can the phase rule from [section 31](#31-five-fallback-checkpoints-with-repeated-waits)
+identify the next operation **before it starts**, with real Linux wait
+results? This local control allows the sixth operation to finish so that
+the prediction can be scored against the actual call.
+
+### Controlled inputs and measured outcomes
+
+The [recorder](../../tools/record_required_gate_idempotence_containment_entry_cleanup_forecast_v0.py)
+creates three direct children in order A, B, C. Each waits for one
+byte on a private pipe, with a timeout. The parent keeps all three
+pidfds and reaps C and one of A or B before measurement. The other
+child stays alive for exactly `z` empty global waits. The controller
+then releases it and waits for pidfd readiness before the next wait.
+Ten fresh groups cover both outstanding roles and all five values of
+`z` from zero to four. The schedule is fixed in the source.
+
+This exercises the existing `abort()` wait loop and `confirm()` checks.
+Emergency signalling is disabled for this fixture. The children exit
+normally. The fixture uses no tracing, adoption, namespace setup or
+subreaper change. A wait, a complete handle sample and a global peek
+each count as one operation. Setup, release barriers and operations
+inside a handle sample are outside this count.
+
+Write `Z` for an empty wait, `P` for the one remaining exit receipt,
+`E` for a global wait raising `ECHILD`, and `A B C` for completed
+handle samples. A per-handle `ECHILD` stays inside its sample. The final
+global peek is `G`. The required complete sequence is `Z^z P E A B C G`.
+
+The predictor receives the completed receipt, global wait exhaustion
+and each completed sample as event types. It has no slot, delay, role,
+clock, call count or upcoming target as input. Each of its five choices
+is recorded after the preceding operation ends and before control
+returns to the loop. At the cut after five operations, the number of
+completed symbols of `EABC` is `j = 4 - z`.
+
+| First five outcomes | Phase j | Next operation | Global ECHILD already seen |
+| --- | ---: | --- | --- |
+| `ZZZZP` | 0 | Global wait | No |
+| `ZZZPE` | 1 | Sample A | Yes |
+| `ZZPEA` | 2 | Sample B | Yes |
+| `ZPEAB` | 3 | Sample C | Yes |
+| `PEABC` | 4 | Global peek | Yes |
+
+For either outstanding role, the completed count, role of the single
+exit receipt and exit status are identical in all five rows. A decoder
+given just that projection must give the same answer in all five.
+Distinguishing the five targets needs five labels (three fixed-width
+bits), and the phase supplies them. The Boolean question in the last
+column needs one bit. This comparison drops task IDs, handle identities
+and times. The raw traces differ. The control checks the next operation
+on a fixed path and makes no prediction about scheduling or failures.
+
+### Capture and replay
+
+Run the [tests](../../tests/test_required_gate_idempotence_containment_v0.py)
+with inert fixtures. They do not start the live control.
+
+```bash
+python3 -B -m pytest -q tests/test_required_gate_idempotence_containment_v0.py -k test_q5_b2_cleanup_forecast_
+```
+
+Local capture is optional. Use a fresh, single-threaded interpreter on
+Linux x86-64 with glibc, procfs, pidfds and 100 clock ticks per second.
+The recorder rejects a pre-existing child and a GitHub Actions environment.
+Compare the source digest with an independently reviewed value and set
+`SOURCE` to that value before capture.
+
+```bash
+reader=tools/check_required_gate_idempotence_containment_entry_cleanup_forecast_v0.py
+recorder=tools/record_required_gate_idempotence_containment_entry_cleanup_forecast_v0.py
+python3 -I -S -B "$reader" --print-source
+WORK=$(mktemp -d)
+python3 -I -S -B "$recorder" --local-direct-children --source-sha256 "$SOURCE" > "$WORK/packet.json"
+sha256sum "$WORK/packet.json"
+```
+
+Retain the source and packet digests separately. Set `PACKET` to the
+retained packet digest for offline replay with the
+[reader](../../tools/check_required_gate_idempotence_containment_entry_cleanup_forecast_v0.py).
+
+```bash
+python3 -I -S -B "$reader" --source-sha256 "$SOURCE" \
+  --packet-file "$WORK/packet.json" --packet-sha256 "$PACKET"
+```
+
+The reader treats recorded PIDs as data. It checks the full batch,
+task and handle identities, order, release times, actual outcomes,
+observer endpoints and every forecast against the recorded operation
+intervals. Exit 0 emits the report. Exit 2 rejects the selection or
+data without a report. A digest and internal clock order alone cannot
+authenticate physical execution or establish when a file was written.
+
+The direct-child control does not reproduce an interrupted B2 run.
+The inherited native flags describe the B2 target. They remain false.
+The report keeps `actual_interruption_observed=false`,
+`fallback_verified=false`, `metric_pass=null` and `authority_effect=none`.
+Native interruption and the twelve operator pairs remain open under
+[issue #2879](https://github.com/HKati/pulse-release-gates-0.1/issues/2879).
