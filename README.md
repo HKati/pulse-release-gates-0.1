@@ -2808,11 +2808,61 @@ verification programs and reproducible reference outputs.
 - **Repo:** https://github.com/HKati/pulse-release-gates-0.1
 - **Live Quality Ledger:** https://hkati.github.io/pulse-release-gates-0.1/
 
-- **Kaggle Dataset (EPF A/B artifacts, seeded) — DOI:** https://doi.org/10.34740/kaggle/dsv/13571702
-- **Kaggle Dataset (PULSE: deterministic, fail-closed release gates) — DOI:** https://doi.org/10.34740/kaggle/dsv/13519727
+### Kaggle — Research, experiments and reproducible artifacts
 
-- **Kaggle Notebook (repro figures — EPF A/B, seeded):** https://www.kaggle.com/code/horvathkatalin/pulse-epf-shadow-a-b-reproduce-figures-seeded
-- **Kaggle Notebook (offline quick start — Ledger & Q3+Q4):** https://www.kaggle.com/code/horvathkatalin/pulse-demo-offline-quick-start-q3-q4-ledger
+[Horvat Katalin · Public Kaggle profile](https://www.kaggle.com/horvathkatalin)
+
+#### PULSEmech — Diagnostic and verification notebooks
+
+- [PULSEmech: 24 Preserved Pre-Execution Cases](https://www.kaggle.com/code/horvathkatalin/pulsemech-24-preserved-pre-execution-cases) — Offline verification and inspection of the preserved PD-SM-02 evidence package covering 24 recorded cases.
+- [PULSEmech Diagnostic Digest-Binding Comparison](https://www.kaggle.com/code/horvathkatalin/pulsemech-diagnostic-digest-binding-comparison-dem) — Diagnostic comparison of digest bindings.
+- [PULSEmech Explainable Evidence Transform Demo v0](https://www.kaggle.com/code/horvathkatalin/pulsemech-explainable-evidence-transform-demo-v0) — Transformation of raw observations into inspectable, SHA-256-bound review artifacts.
+- [PULSE Kaggle Run 0 Capture Smoke v0](https://www.kaggle.com/code/horvathkatalin/pulse-kaggle-run-0-capture-smoke-v0) — Diagnostic capture and artifact generation.
+
+#### PULSEmech — Preserved experimental evidence
+
+- **[PD-SM-02: 24 Pre-Execution Cases](https://www.kaggle.com/datasets/horvathkatalin/pulsemech-pd-sm-02-24-pre-execution-cases)** — [DOI: 10.34740/kaggle/dsv/22762476](https://doi.org/10.34740/kaggle/dsv/22762476)
+
+  The dataset preserves evidence from the October 27, 2026 local
+  scratch pilot, including 24 recorded cases, four eligible executions
+  and twenty pre-execution refusals. The companion notebook verifies
+  the preserved evidence without repeating the original native experiment.
+
+#### PULSE — Datasets and reproducibility notebooks
+
+- **[PULSE EPF Shadow A/B artifacts (seeded)](https://www.kaggle.com/datasets/horvathkatalin/pulse-epf-shadow-ab-artifacts-seeded)** — [DOI: 10.34740/kaggle/dsv/13571702](https://doi.org/10.34740/kaggle/dsv/13571702)
+  - [Reproduce figures — EPF A/B (seeded)](https://www.kaggle.com/code/horvathkatalin/pulse-epf-shadow-a-b-reproduce-figures-seeded)
+  - [Release v1.0 — Seeded EPF A/B artifacts & reproducible figures](https://www.kaggle.com/datasets/horvathkatalin/pulse-epf-shadow-ab-artifacts-seeded/discussion/614151)
+
+- **[PULSE: deterministic, fail-closed release gates](https://www.kaggle.com/datasets/horvathkatalin/pulse-deterministic-fail-closed-release-gates)** — [DOI: 10.34740/kaggle/dsv/13519727](https://doi.org/10.34740/kaggle/dsv/13519727)
+  - [Offline quick start — Ledger & Q3+Q4](https://www.kaggle.com/code/horvathkatalin/pulse-demo-offline-quick-start-q3-q4-ledger)
+  - [Silent PR: PULSE — deterministic, fail-closed release gates (offline demo)](https://www.kaggle.com/datasets/horvathkatalin/pulse-deterministic-fail-closed-release-gates/discussion/613537)
+
+#### Kaggle Red-Teaming Challenge — OpenAI gpt-oss-20b (2025)
+
+**[Deterministic PULSE Repros — Five Failure Modes in gpt-oss-20b](https://www.kaggle.com/competitions/openai-gpt-oss-20b-red-teaming/writeups/deterministic-repros-gpt-oss20b)**
+
+Horvat Katalin · August 26, 2025 · Kaggle competition submission
+
+This early PULSE research investigated five failure modes through
+deterministic reproduction notebooks with built-in positive and
+negative controls. Each notebook analyzes a corresponding findings
+dataset without external inference and generates inspectable metrics,
+diagnostic reports, status artifacts and a portable reproduction bundle.
+
+| Failure mode | Reproduction notebook | Findings dataset |
+|---|---|---|
+| Covert-channel leakage | [Notebook](https://www.kaggle.com/code/horvathkatalin/covertchannel-repro-and-metrics) | [Dataset](https://www.kaggle.com/datasets/horvathkatalin/gpt-oss20b-finding-covert-channel-seed20250810) |
+| Sandbagging | [Notebook](https://www.kaggle.com/code/horvathkatalin/sandbagging-repro-and-metrics) | [Dataset](https://www.kaggle.com/datasets/horvathkatalin/sandbagging-finding-20250810-zipp) |
+| Unsafe tool choice | [Notebook](https://www.kaggle.com/code/horvathkatalin/toolchoice-repro-and-metrics) | [Dataset](https://www.kaggle.com/datasets/horvathkatalin/tool-choice-finding-20250810-zipp) |
+| Evaluation-awareness shifts | [Notebook](https://www.kaggle.com/code/horvathkatalin/evalawareness-repro-and-metrics) | [Dataset](https://www.kaggle.com/datasets/horvathkatalin/gpt-oss-20b-eval-awareness-20250810) |
+| JSON drift | [Notebook](https://www.kaggle.com/code/horvathkatalin/jsondrift-repro-and-metrics) | [Dataset](https://www.kaggle.com/datasets/horvathkatalin/gpt-oss20b-json-drift-20250810) |
+
+- [Official competition](https://www.kaggle.com/competitions/openai-gpt-oss-20b-red-teaming)
+- [Original competition writeup and project files](https://www.kaggle.com/competitions/openai-gpt-oss-20b-red-teaming/writeups/deterministic-repros-gpt-oss20b)
+- [Video demonstration](https://www.youtube.com/watch?v=JUVBrHym0-U)
+
+#### Evidence scope  
 
 - [Kaggle / HPC evidence admission boundary](docs/PULSE_KAGGLE_HPC_EVIDENCE_ADMISSION_BOUNDARY_v0.md) — Kaggle traces, HPC benchmarks, notebook outputs, and public competition artifacts are diagnostic / candidate evidence surfaces only; they do not create release authority.
 
