@@ -40775,25 +40775,28 @@ def _q5_checkpoint_reader():
     return module(name, f"tools/{name}.py")
 
 
-def _q5_checkpoint_trial(monkeypatch, capsysbinary, out, events, index, fault, empty=0, swap=False):
+def _q5_checkpoint_trial(monkeypatch, capsysbinary, out, events, index, fault, empty=0, swap=False, trial=None):
     r = _b2_pidns_recorder()
-    capture = _q5_checkpoint_reader().Capture()
+    capture = _q5_checkpoint_reader().Capture() if trial is None else trial
     abort = r.Attempt.abort
     tasks = events[11]["value"]["tasks"]
     first = events[19]["value"]["waited_pid"]
     tail = ("B" if first == tasks["A"]["pid"] else "A") if index == 19 else ""
     sleeps = []
 
-    def observe(call, fn, *args):
+    def observe(instance, call, fn, *args):
+        context = () if trial is None else (instance,)
         try:
             value = fn(*args)
         except OSError as exc:
-            capture.raised(call, exc)
+            capture.raised(*context, call, exc)
             raise
-        capture.returned(call, value)
+        capture.returned(*context, call, value)
         return value
 
     def observed(instance):
+        if trial is not None:
+            trial.begin(instance, sys.exc_info()[1])
         # The old trial already installed scripted primitives. Wrap only the
         # abort interval and let the existing abort loop make every decision.
         wait, removal, peek = r.trace.os.waitpid, r.removal, r.R.peek
@@ -40816,25 +40819,48 @@ def _q5_checkpoint_trial(monkeypatch, capsysbinary, out, events, index, fault, e
             return result
 
         def get_status(pid, flags):
-            return observe(dict(op="waitpid", pid=pid, flags=flags), delayed, pid, flags)
+            return observe(instance, dict(op="waitpid", pid=pid, flags=flags), delayed, pid, flags)
 
         def get_handle(fd):
-            return observe(dict(op="removal", outer_pid=by_fd[fd]), sample, fd)
+            return observe(instance, dict(op="removal", outer_pid=by_fd[fd]), sample, fd)
 
         def get_global(kind, target):
-            return observe(dict(op="peek", kind=kind, target=target), peek, kind, target)
+            return observe(instance, dict(op="peek", kind=kind, target=target), peek, kind, target)
 
         with monkeypatch.context() as m:
             m.setattr(r.trace, "time", SimpleNamespace(sleep=sleeps.append))
             m.setattr(r.trace.os, "waitpid", get_status)
             m.setattr(r, "removal", get_handle)
             m.setattr(r.R, "peek", get_global)
-            return abort(instance)
+            try:
+                return abort(instance)
+            except OSError as exc:
+                if trial is not None:
+                    trial.abort_failed(instance, exc)
+                raise
 
     with monkeypatch.context() as m:
         m.setattr(r.Attempt, "abort", observed)
+        if trial is not None:
+            init = r.Attempt.__init__
+
+            def initialize(instance):
+                init(instance)
+                trial.bind(instance)
+
+                def emit(raw):
+                    trial.emit(instance, raw, sys.exc_info()[1])
+                    return sys.stderr.buffer.write(raw)
+
+                # Only this recorder sees the forwarding writer.
+                stream = SimpleNamespace(buffer=SimpleNamespace(write=emit))
+                m.setattr(r, "sys", SimpleNamespace(stdout=sys.stdout, stderr=stream))
+
+            m.setattr(r.Attempt, "__init__", initialize)
         raw, _ = _q5_fallback_trial(m, capsysbinary, out, events, index, "after", tail, fault)
     assert sleeps == [0.001] * empty
+    if trial is not None:
+        return trial.finish(raw)
     return raw, capture.seal(raw)
 
 
@@ -41085,3 +41111,222 @@ def test_q5_b2_cleanup_checkpoint_input(monkeypatch, capsysbinary, tmp_path):
             m.setattr(q, "audit", replace)
             reject(args)
         path.write_bytes(raw if path == target else side)
+
+
+def _q5_pair_reader():
+    name = "check_required_gate_idempotence_containment_entry_cleanup_pair_v0"
+    return module(name, f"tools/{name}.py")
+
+
+def _q5_pair_pin(trial_id, raw, side):
+    # Independent encoding of the controller's commitment.
+    return digest(encoded(dict(profile="b2_scripted_fallback_pair_v0", trial_id=trial_id,
+                               checkpoint_reader_sha256=digest(Path(_q5_checkpoint_reader().__file__).read_bytes()),
+                               diagnostic=bound(raw), trace=bound(side))))
+
+
+@pytest.mark.parametrize("order", range(8))
+@pytest.mark.parametrize("original", [0, 1])
+def test_q5_b2_cleanup_pair_assignments(monkeypatch, capsysbinary, tmp_path, order, original):
+    from itertools import combinations, permutations
+
+    q = _q5_pair_reader()
+    events = _b2_pidns_doc(q.checkpoint.fallback.wait.archive.SOURCE_SHA256, order, original)["events"]
+    slots = [digest(f"batch-{original}-{order}-slot-{i}".encode()) for i in range(5)]
+    # Select slots before assigning the scripted faults in non-phase order.
+    observers = [q.Trial(slot) for slot in slots]
+    phases = (3, 0, 4, 2, 1)
+    faults = ("echild", "handle_A", "handle_B", "handle_C", "global")
+    results = [_q5_checkpoint_trial(monkeypatch, capsysbinary, tmp_path / "packet", events, 19,
+                                    faults[k], 4 - k, trial=t) for t, k in zip(observers, phases)]
+    assert len({raw for raw, _, _ in results}) == 1
+    assert len({side for _, side, _ in results}) == len({pin for _, _, pin in results}) == 5
+    compatible, matched = set(), set()
+    for i, (raw, side, pin) in enumerate(results):
+        assert pin == _q5_pair_pin(slots[i], raw, side)
+        for j, (_, candidate, candidate_pin) in enumerate(results):
+            prior = q.checkpoint.audit(json.loads(raw), json.loads(candidate))
+            observation = prior["scripted_observation"]
+            assert observation["call_count"] == 6 and observation["phase"] == phases[j]
+            compatible.add((i, j))
+            if i != j:
+                for supplied in (pin, candidate_pin):
+                    with pytest.raises(ValueError, match="cleanup_pair_mismatch"):
+                        q.audit(raw, candidate, slots[i], supplied)
+                continue
+            report = q.audit(raw, candidate, slots[i], pin)
+            assert report["scripted_pair_matched"] and report["scripted_observation"] == observation
+            assert not any(report[k] for k in ("same_attempt_authenticated", "actual_interruption_observed",
+                           "fallback_verified", "recovery_authorized", "missing_row_reconstructed"))
+            matched.add((i, j))
+    # Shuffle the available pool. For every subset of pinned slots count
+    # surviving bijections, including the case of no external information.
+    pool = (2, 4, 3, 1, 0)
+    possible = [p for p in permutations(range(5)) if all((i, pool[j]) in compatible for i, j in enumerate(p))]
+    assert len(possible) == 120
+    for size, count in enumerate((120, 24, 6, 2, 1, 1)):
+        for chosen in combinations(range(5), size):
+            remaining = [p for p in possible if all((i, pool[p[i]]) in matched for i in chosen)]
+            assert len(remaining) == count
+            if count == 1:
+                assert tuple(pool[j] for j in remaining[0]) == tuple(range(5))
+
+
+def test_q5_b2_cleanup_pair_equal_bytes(monkeypatch, capsysbinary, tmp_path):
+    q = _q5_pair_reader()
+    events = _b2_pidns_doc(q.checkpoint.fallback.wait.archive.SOURCE_SHA256)["events"]
+    slots = [digest(b"first"), digest(b"second")]
+    for fault in ("echild", "handle_A", "handle_B", "handle_C", "global"):
+        first, second = [q.Trial(slot) for slot in slots]
+        args = (monkeypatch, capsysbinary, tmp_path / "packet", events, 20, fault)
+        raw, side, pin = _q5_checkpoint_trial(*args, trial=first)
+        other, twin, other_pin = _q5_checkpoint_trial(*args, trial=second)
+        assert raw == other and side == twin and pin != other_pin
+        # The controller distinguishes slots. Exchanging identical bytes is invisible.
+        assert not q.audit(other, twin, slots[0], pin)["same_attempt_authenticated"]
+        with pytest.raises(ValueError, match="cleanup_pair_mismatch"):
+            q.audit(raw, side, slots[0], other_pin)
+        with pytest.raises(ValueError, match="cleanup_pair_sequence"):
+            first.finish(raw)
+    with pytest.raises(ValueError, match="checkpoint_completed"):
+        _q5_checkpoint_trial(*args, swap=True, trial=q.Trial(digest(b"swapped")))
+
+
+def test_q5_b2_cleanup_pair_lifetime():
+    q = _q5_pair_reader()
+    r = _b2_pidns_recorder()
+    trial = q.Trial(digest(b"preflight"))
+    instance = r.Attempt()
+    trial.bind(instance)
+    with pytest.raises(ValueError, match="cleanup_pair_sequence"):
+        trial.begin(copy.copy(instance), OSError(errno.EIO, "parent"))
+    with pytest.raises(ValueError, match="cleanup_pair_sequence"):
+        trial.begin(instance, OSError(errno.EIO, "parent"))
+    other = q.Trial(digest(b"reuse"))
+    other.bind(instance)
+    with pytest.raises(ValueError, match="cleanup_pair_sequence"):
+        other.bind(instance)
+    late = q.Trial(digest(b"late"))
+    instance.events.append({})
+    with pytest.raises(ValueError, match="cleanup_pair_late_bind"):
+        late.bind(instance)
+    with pytest.raises(ValueError, match="cleanup_pair_sequence"):
+        late.finish(b"")
+
+
+@pytest.mark.parametrize("change", ["primary", "terminal", "instance", "removed", "clock",
+                                     "waits", "bytes", "missed", "repeat", "readback"])
+def test_q5_b2_cleanup_pair_interruption(monkeypatch, capsysbinary, tmp_path, change):
+    q = _q5_pair_reader()
+    events = _b2_pidns_doc(q.checkpoint.fallback.wait.archive.SOURCE_SHA256)["events"]
+    trial = q.Trial(digest(change.encode()))
+    escape, emit, finish = trial.abort_failed, trial.emit, trial.finish
+    failures = []
+
+    def interrupted(instance, error):
+        if change == "terminal":
+            error = OSError(errno.EIO, "global")
+        if change == "removed":
+            instance.removed.clear()
+        if change == "clock":
+            instance.cleanup_deadline += 1
+        try:
+            escape(instance, error)
+        except ValueError as exc:
+            # main() serializes cleanup exceptions, so retain the first rejection.
+            failures.append(str(exc))
+            raise
+
+    def writing(instance, raw, error):
+        if change == "missed":
+            return
+        if change == "primary":
+            error = OSError(errno.EIO, "parent sample")
+        if change == "instance":
+            instance = copy.copy(instance)
+        if change == "waits":
+            instance.fallback_waits.clear()
+        if change == "bytes":
+            raw = encoded(dict(json.loads(raw), terminal_waits=[]))
+        emit(instance, raw, error)
+        if change == "repeat":
+            emit(instance, raw, error)
+
+    monkeypatch.setattr(trial, "abort_failed", interrupted)
+    monkeypatch.setattr(trial, "emit", writing)
+    if change == "readback":
+        monkeypatch.setattr(trial, "finish", lambda raw: finish(raw + b" "))
+    with pytest.raises(ValueError, match="cleanup_pair_"):
+        _q5_checkpoint_trial(monkeypatch, capsysbinary, tmp_path / "packet", events, 19, "global", trial=trial)
+    if change in ("removed", "clock"):
+        assert failures == ["native_entry_cleanup_pair_entry_drift"]
+    elif change == "terminal":
+        assert failures == ["native_entry_cleanup_pair_escaped_error"]
+    with pytest.raises(ValueError, match="cleanup_pair_sequence"):
+        finish(b"")
+
+
+def test_q5_b2_cleanup_pair_cli(monkeypatch, capsysbinary, tmp_path):
+    q = _q5_pair_reader()
+    events = _b2_pidns_doc(q.checkpoint.fallback.wait.archive.SOURCE_SHA256)["events"]
+    slot = digest(b"run slot")
+    raw, side, pin = _q5_checkpoint_trial(monkeypatch, capsysbinary, tmp_path / "packet", events,
+                                          19, "handle_C", 1, trial=q.Trial(slot))
+    target, trace = tmp_path / "diagnostic", tmp_path / "trace"
+    target.write_bytes(raw)
+    trace.write_bytes(side)
+    args = ["--diagnostic-file", str(target), "--trace-file", str(trace),
+            "--trial-id", slot, "--pair-sha256", pin]
+    assert q.main(args) == 1
+    streams = capsysbinary.readouterr()
+    report = json.loads(streams.out)
+    assert not streams.err and encoded(report) == streams.out
+    assert report["trial_id"] == slot and report["pair_sha256"] == pin
+    assert report["diagnostic"] == bound(raw) and report["trace"] == bound(side)
+    assert report["reader"] == bound(Path(q.__file__).read_bytes())
+    assert report["scripted_observation"]["failed_call"] == "removal_C"
+    assert report["boundary"]["authority_effect"] == "none"
+    assert report["scripted_pair_matched"] and not report["same_attempt_authenticated"]
+
+    def reject(argv):
+        assert q.main(argv) == 2
+        streams = capsysbinary.readouterr()
+        assert not streams.out and streams.err
+
+    for bad in (slot.upper(), "1" * 64, slot[:-1], slot + " "):
+        reject([*args[:5], bad, *args[6:]])
+        reject([*args[:-1], bad])
+    reject([args[0], str(trace), args[2], str(target), *args[4:]])
+    altered = json.loads(side)
+    altered["calls"][1]["returned"][1] = 0
+    for data, evidence in ((raw, encoded(altered)), (b" " + raw, side), (raw, side + b" "),
+                           (raw, b'{"calls":[],' + side[1:]), (raw, b"0" * (q.checkpoint.LIMIT + 1))):
+        target.write_bytes(data)
+        trace.write_bytes(evidence)
+        reject([*args[:-1], _q5_pair_pin(slot, data, evidence)])
+    for path, content in ((target, raw), (trace, side)):
+        path.write_bytes(content)
+    with monkeypatch.context() as m:
+        m.setattr(q, "CHECKPOINT_SHA256", "0" * 64)
+        reject(args)
+    with monkeypatch.context() as m:
+        readings = iter([q._sources(), {}])
+        m.setattr(q, "_sources", lambda: next(readings))
+        reject(args)
+    original = q.audit
+    for path in (target, trace):
+        def replace(*values):
+            result = original(*values)
+            path.write_bytes(b"changed")
+            return result
+        with monkeypatch.context() as m:
+            m.setattr(q, "audit", replace)
+            reject(args)
+        path.unlink()
+        reject(args)
+        backup = tmp_path / (path.name + ".saved")
+        backup.write_bytes(raw if path == target else side)
+        path.symlink_to(backup)
+        reject(args)
+        path.unlink()
+        backup.rename(path)

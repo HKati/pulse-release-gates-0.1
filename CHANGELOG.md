@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Bind each [scripted B2 fallback trace](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_NATIVE_v0.md#32-pairing-scripted-trials-with-fallback-traces)
+  to its trial and diagnostic. Check all 120 assignments of five distinct
+  traces and document the limit when two traces have identical bytes.
+
 - Distinguish [five B2 fallback checkpoints](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_NATIVE_v0.md#31-five-fallback-checkpoints-with-repeated-waits).
   Check a separate scripted trace against parent results and retained
   handle identities. Show how five failures can share both the original
