@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Add a [local Linux control for the sixth B2 cleanup operation](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_NATIVE_v0.md#33-forecasting-the-sixth-cleanup-operation).
+  Check five possible next operations against forecasts recorded before
+  each call, with separate offline replay and no release effect.
+
 - Bind each [scripted B2 fallback trace](docs/compute/PULSEMECH_REQUIRED_GATE_IDEMPOTENCE_CONTAINMENT_ENTRY_NATIVE_v0.md#32-pairing-scripted-trials-with-fallback-traces)
   to its trial and diagnostic. Check all 120 assignments of five distinct
   traces and document the limit when two traces have identical bytes.

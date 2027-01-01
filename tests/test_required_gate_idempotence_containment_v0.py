@@ -41330,3 +41330,224 @@ def test_q5_b2_cleanup_pair_cli(monkeypatch, capsysbinary, tmp_path):
         reject(args)
         path.unlink()
         backup.rename(path)
+
+
+def _q5_forecast(tool="check"):
+    name = tool + "_required_gate_idempotence_containment_entry_cleanup_forecast_v0"
+    return module(name, f"tools/{name}.py")
+
+
+def _q5_forecast_fixture():
+    # Build every byte from a fixed, inert example. No PID is looked up.
+    q = _q5_forecast()
+    before = dict(pid=100, ppid=99, start_ticks=80, uid=1000, gid=1000, subreaper=0,
+                  sigchld_flags=0, sigchld_handler=0, threads=1, wait_errno=10)
+    rows = []
+    for slot, (role, delay) in enumerate(q.PLAN):
+        pids = {r: 201 + slot*3 + i for i, r in enumerate("ABC")}
+        start = (100 + 10*slot)*10_000_000
+        tasks = {r: dict(pid=p, ppid=100, state="S", poll=0, tracer=0,
+                         start_ticks=start//10_000_000 + 1,
+                         pidfd=dict(pid=p, ns_pid=p, device=5, inode=p+700))
+                 for r, p in pids.items()}
+        prior = [[pids["C"], 0], [pids["B" if role == "A" else "A"], 0]]
+        wait = dict(op="waitpid", pid=-1, flags=0x40000001)
+        receipt = [pids[role], 0]
+        events = [(wait, dict(returned=[0, 0])) for _ in range(delay)]
+        events.extend([(wait, dict(returned=receipt)), (wait, dict(raised="ChildProcessError", errno=10))])
+        for r, p in pids.items():
+            value = dict(poll=17, peek={"errno": 10}, pidfd=dict(device=5, inode=p+700, pid=-1, ns_pid=[-1]))
+            events.append((dict(op="removal", outer_pid=p), dict(returned=value)))
+        events.append((dict(op="peek", kind=0, target=0), dict(returned={"errno": 10})))
+        ready = start + 35_000_000
+        base = ready + 100
+        calls = [dict(call=call, outcome=outcome, begin=base + 100*i, end=base + 100*i + 10)
+                 for i, (call, outcome) in enumerate(events)]
+        names = ("waitpid_all", "removal_A", "removal_B", "removal_C", "peek_all")
+        forecasts = [dict(ns=calls[delay+j]["end"] + 1,
+                          prediction=dict(phase=j, global_echild_seen=bool(j), next_call=name))
+                     for j, name in enumerate(names)]
+        rows.append(dict(slot=slot, start=start, ready=ready, end=calls[-1]["end"] + 10,
+                         release=calls[delay]["begin"]-2, available=calls[delay]["begin"]-1,
+                         prior=prior, waits=[receipt], tasks=tasks, calls=calls, forecasts=forecasts, after=before))
+    return json.loads(encoded(dict(profile=q.PROFILE, source_sha256=q.source(), before=before, trials=rows,
+                      host=dict(machine="x86_64", glibc="2.41", python="3.12.16", ticks_per_second=100,
+                                kernel="6.8.0"), boundary=q.BOUNDARY)))
+
+
+def test_q5_b2_cleanup_forecast_projection():
+    q = _q5_forecast()
+    packet = _q5_forecast_fixture()
+    result = q.replay(encoded(packet), q.source())
+    assert result["forecasts_checked"] == 50 and result["distinct_sixth_calls"] == 5
+    assert len(set(q.PLAN)) == len(q.PLAN) == 10
+    for role in "AB":
+        rows = [r for r in result["results"] if r["pending"] == role]
+        assert {r["empty_waits"] for r in rows} == set(range(5))
+        assert {r["sixth_call"] for r in rows} == set(q.TARGETS)
+        assert [r["global_echild_before_sixth"] for r in rows].count(False) == 1
+        for r in rows:
+            trial = packet["trials"][r["slot"]]
+            sixth = trial["calls"][5]
+            prediction, = [p["prediction"] for p in trial["forecasts"]
+                           if trial["calls"][4]["end"] < p["ns"] < sixth["begin"]]
+            assert prediction["phase"] == 4 - r["empty_waits"]
+            assert prediction["next_call"] == r["sixth_call"]
+            assert prediction["global_echild_seen"] is (sixth["call"]["op"] != "waitpid")
+    boundary = result["boundary"]
+    assert boundary["authority_effect"] == "none" and boundary["metric_pass"] is None
+    assert boundary["operator_application_count"] == boundary["model_call_count"] == 0
+    assert not any(boundary[k] for k in ("native_cleanup_verified", "pid_namespace_teardown_verified",
+                   "b2_complete", "step5c_complete", "actual_interruption_observed", "same_attempt_authenticated"))
+
+
+@pytest.mark.parametrize("change", (
+    "clock", "early", "late", "release", "available", "deadline", "birth_order", "duplicate_handle",
+    "wrong_parent", "prior", "empty", "wrong_flags", "status", "swap_handles", "swap_targets",
+    "receipt", "wrong_errno", "drain", "lost", "missing_prediction", "boolean", "next", "phase",
+    "injected", "endpoint", "slot", "missing_trial", "reuse", "reordered", "promote", "extra",
+))
+def test_q5_b2_cleanup_forecast_reject(change):
+    q = _q5_forecast()
+    packet = _q5_forecast_fixture()
+    rows = packet["trials"]
+    t = rows[0]  # Two empty waits, B outstanding.
+    calls, choices, tasks = t["calls"], t["forecasts"], t["tasks"]
+    if change == "clock":
+        calls[1]["begin"] = calls[0]["end"]
+    elif change == "early":
+        choices[0]["ns"] = calls[2]["end"]
+    elif change == "late":
+        choices[2]["ns"] = calls[5]["begin"]
+    elif change == "release":
+        t["release"] = calls[1]["begin"]
+    elif change == "available":
+        t["available"] = calls[2]["begin"]
+    elif change == "deadline":
+        rows[-1]["end"] = rows[-1]["start"] + q.S.CLEANUP_NS
+    elif change == "birth_order":
+        tasks["A"]["start_ticks"] += 1  # In range, but later than B and C.
+    elif change == "duplicate_handle":
+        tasks["A"]["pidfd"]["inode"] = tasks["B"]["pidfd"]["inode"]
+    elif change == "wrong_parent":
+        tasks["A"]["ppid"] = tasks["C"]["pid"]
+    elif change == "prior":
+        t["prior"].reverse()
+    elif change == "empty":
+        calls[0]["outcome"]["returned"][0] = False
+    elif change == "wrong_flags":
+        calls[2]["call"]["flags"] = 1
+    elif change == "status":
+        calls[2]["outcome"]["returned"][1] = t["waits"][0][1] = 9
+    elif change == "swap_handles":
+        calls[4]["outcome"], calls[5]["outcome"] = calls[5]["outcome"], calls[4]["outcome"]
+    elif change == "swap_targets":
+        calls[4]["call"], calls[5]["call"] = calls[5]["call"], calls[4]["call"]
+    elif change == "receipt":
+        t["waits"] = []
+    elif change == "wrong_errno":
+        calls[3]["outcome"]["errno"] = 5
+    elif change == "drain":
+        calls[-1]["outcome"] = calls[3]["outcome"]
+    elif change == "lost":
+        calls.pop()
+    elif change == "missing_prediction":
+        choices.pop()
+    elif change == "boolean":
+        choices[0]["prediction"]["global_echild_seen"] = 0
+    elif change == "next":
+        choices[2]["prediction"]["next_call"] = "removal_A"
+    elif change == "phase":
+        choices[0]["prediction"]["phase"] = False
+    elif change == "injected":
+        calls[5]["outcome"] = dict(raised="OSError", errno=5)
+    elif change == "endpoint":
+        t["after"]["subreaper"] = 1
+    elif change == "slot":
+        t["slot"] = False
+    elif change == "missing_trial":
+        rows.pop()
+    elif change == "reuse":
+        rows[1]["tasks"]["A"]["pidfd"]["inode"] = tasks["A"]["pidfd"]["inode"]
+    elif change == "reordered":
+        rows[0], rows[1] = rows[1], rows[0]
+    elif change == "promote":
+        packet["boundary"]["native_cleanup_verified"] = True
+    else:
+        t["label"] = 2
+    with pytest.raises(ValueError):
+        q.replay(encoded(packet), q.source())
+
+
+def test_q5_b2_cleanup_forecast_inert_loop(monkeypatch):
+    # Exercise the actual wrappers and both inherited methods without forking.
+    r = _q5_forecast("record")
+    real_wait = os.waitpid
+    with pytest.raises(ValueError, match="local_only"):
+        r.run_trial(0)
+    for t in _q5_forecast_fixture()["trials"]:
+        expected = t["calls"]
+        pending, delay = r.check.PLAN[t["slot"]]
+        instance = r.Control()
+        instance.started = True
+        instance.handles = {task["pid"]: i for i, task in enumerate(t["tasks"].values())}
+        pid = t["tasks"][pending]["pid"]
+        queue = iter([(0, 0)] * delay + [(pid, 0)])
+        trial = dict(calls=[], forecasts=[])
+        released = []
+
+        def wait(target, flags):
+            result = next(queue, None)
+            if result is None:
+                raise ChildProcessError(10, "done")
+            return result
+
+        with monkeypatch.context() as m:
+            m.setattr(r, "os", SimpleNamespace(waitpid=wait, WNOHANG=1, WIFSTOPPED=os.WIFSTOPPED,
+                                               P_ALL=0, P_PIDFD=3))
+            m.setattr(r.linux, "removal", lambda fd: expected[delay+2+fd]["outcome"]["returned"])
+            m.setattr(r.R, "peek", lambda kind, target: {"errno": 10})
+            m.setattr(r.linux.trace, "time", SimpleNamespace(sleep=lambda _: None))
+            r.run_loop(instance, trial, pid, delay, lambda p: released.append((p, len(trial["calls"]))))
+        assert os.waitpid is real_wait and released == [(pid, delay)]
+        assert not instance.started and instance.fallback_waits == t["waits"]
+        for key in ("call", "outcome"):
+            assert encoded([c[key] for c in trial["calls"]]) == encoded([c[key] for c in expected])
+        assert [c["prediction"] for c in trial["forecasts"]] == [c["prediction"] for c in t["forecasts"]]
+
+
+def test_q5_b2_cleanup_forecast_cli(tmp_path, capsysbinary, monkeypatch):
+    q = _q5_forecast()
+    packet = _q5_forecast_fixture()
+    raw, pin = encoded(packet), q.source()
+    path = tmp_path / "packet.json"
+    args = ["--packet-file", str(path), "--source-sha256", pin, "--packet-sha256"]
+    path.write_bytes(raw)
+    assert q.main(["--print-source"]) == 0
+    assert capsysbinary.readouterr().out == (pin + "\n").encode()
+    assert q.main(args + [digest(raw)]) == 0
+    assert capsysbinary.readouterr().out == encoded(q.replay(raw, pin))
+
+    def reject(data, selection=None):
+        path.write_bytes(data)
+        assert q.main(args + [selection or digest(data)]) == 2
+        assert not capsysbinary.readouterr().out
+
+    reject(raw, "0"*64)
+    reject(b" " + raw)
+    reject(b'{"trials":[],' + raw[1:])
+    reject(b" " * (q.LIMIT+1))
+    reject(encoded(dict(packet, source_sha256="0"*64)))
+    with monkeypatch.context() as m:
+        readings = iter([pin, "0"*64])
+        m.setattr(q, "source", lambda: next(readings))
+        reject(raw)
+    replay = q.replay
+
+    def replace(data, pin):
+        value = replay(data, pin)
+        path.write_bytes(b"changed")
+        return value
+
+    monkeypatch.setattr(q, "replay", replace)
+    reject(raw)
