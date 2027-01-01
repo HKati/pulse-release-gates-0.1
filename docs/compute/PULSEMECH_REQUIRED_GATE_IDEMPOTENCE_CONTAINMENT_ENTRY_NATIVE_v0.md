@@ -2881,3 +2881,132 @@ The report keeps `actual_interruption_observed=false`,
 `fallback_verified=false`, `metric_pass=null` and `authority_effect=none`.
 Native interruption and the twelve operator pairs remain open under
 [issue #2879](https://github.com/HKati/pulse-release-gates-0.1/issues/2879).
+
+## 34. Interrupting the sixth cleanup operation
+
+[Section 33](#33-forecasting-the-sixth-cleanup-operation) predicts which
+operation the loop will enter next. If the loop stops before it gets the
+result, can its wait log and a fresh inspection tell us whether the
+wrapper already saw that result?
+
+### Two cuts at the same operation
+
+The [recorder](../../tools/record_required_gate_idempotence_containment_entry_cleanup_interrupt_v0.py)
+runs the existing fallback loop with three direct children. Each child
+acknowledges startup over a pipe before the parent samples it. C and one
+of A or B exit and are reaped during setup. The remaining role is called
+`pending` throughout the report, even after its status has been collected.
+A separate pipe controls when that child exits. No child receives a signal
+from the observer.
+
+After five completed operations the observer enters a sixth wrapper.
+The wrapper raises `SIGUSR1` in the observer itself at one of two points.
+
+| Cut | State when the observer raises the signal | Has the outer loop received outcome six? |
+| --- | --- | --- |
+| Before | The wrapper has recorded its target and has yet to call it. | No |
+| After | The wrapper has recorded the return value or caught the expected global `ECHILD`. | No |
+
+The handler records whether the wrapper has stored an outcome and raises
+a dedicated exception. The recorder restores the previous handler, saves
+the outer wait log, samples all three retained pidfds and performs a
+global `WNOWAIT` peek before any additional reap. A handle sample counts
+as one operation, including its internal peek. Setup, release barriers
+and the post-stop survey are outside the count.
+
+Each pair uses two fresh groups of children. The order of the two cuts
+alternates across pairs. The ten schedules from section 33 give **20
+scored entries**. The predictor receives completed events only. Its last
+choice must precede entry into wrapper six, including when the wrapper
+stops before dispatch. The score concerns the target entered. The two
+extra pairs below exercise a consuming wait without scoring a forecast.
+
+### What the reduced observation can recover
+
+Keep the initially pending role, wrapper entry count, outer wait log
+with role and status, three post-stop poll masks in A/B/C order and the
+role offered by the global peek, if any. Drop the schedule, clocks,
+numeric identities, full prefix, forecasts and internal wrapper record.
+
+For either fixed role `r`, the reduced observation in all five rows is
+`(r, 6, [(r, 0)], [17, 17, 17], no offer)` at both cuts. Here `17`
+means `POLLIN | POLLHUP`. Symbols follow section 33.
+
+| Completed prefix | Sixth target | Outcome recorded only at the after cut |
+| --- | --- | --- |
+| `ZZZZP` | Global wait | `ChildProcessError(ECHILD)` |
+| `ZZZPE` | Sample A | Retired A |
+| `ZZPEA` | Sample B | Retired B |
+| `ZPEAB` | Sample C | Retired C |
+| `PEABC` | Global peek | No child |
+
+For one fixed observation, the joint question *which target and had the
+wrapper seen its outcome?* has ten possible answers. Three fixed-width
+bits give at most eight labels. Four suffice by encoding the phase from
+section 33 and the handler's `outcome_seen` bit. With the target already
+known, both answers still occur and **one additional bit** is necessary
+and sufficient. The raw traces retain the distinctions. This bound
+applies to classifying valid observations at these two cuts. It does
+not authenticate a trace or specify a crash-safe logging protocol.
+
+### Consuming wait as a control
+
+For each role, let the first five waits return empty (`ZZZZZ`). Release
+the child and establish pidfd readiness before wrapper six in both runs.
+The outer wait log is empty at both cuts.
+
+| Cut | Pending pidfd poll | Global peek | Additional reap |
+| --- | ---: | --- | --- |
+| Before the positive wait | 1 | Pending role, exit status 0 | Once, after the survey |
+| After the positive wait | 17 | `ECHILD` | None |
+
+Here the wait consumes the only remaining exit status. The survey
+distinguishes the two cuts even though the outer log is empty. The
+recorder never inserts the inner result into that log.
+
+### Reproduce the control locally
+
+The [regression tests](../../tests/test_required_gate_idempotence_containment_v0.py)
+use inert inputs and simulated delivery.
+
+```bash
+python3 -B -m pytest -q tests/test_required_gate_idempotence_containment_v0.py -k test_q5_b2_cleanup_interrupt_
+```
+
+For optional live capture, use a fresh, single-threaded CPython process
+on Linux x86-64 with glibc, procfs, pidfds and 100 clock ticks per second.
+The recorder requires a default, unblocked, nonpending `SIGUSR1` and
+rejects an existing child or a GitHub Actions environment. Compare the
+printed source digest with an independently reviewed value and set
+`SOURCE` to that value before capture.
+
+```bash
+reader=tools/check_required_gate_idempotence_containment_entry_cleanup_interrupt_v0.py
+recorder=tools/record_required_gate_idempotence_containment_entry_cleanup_interrupt_v0.py
+python3 -I -S -B "$reader" --print-source
+WORK=$(mktemp -d)
+python3 -I -S -B "$recorder" --local-self-signal --source-sha256 "$SOURCE" > "$WORK/packet.json"
+sha256sum "$WORK/packet.json"
+```
+
+Retain both digests separately. Set `PACKET` to the retained packet
+digest. The [offline reader](../../tools/check_required_gate_idempotence_containment_entry_cleanup_interrupt_v0.py)
+uses recorded PIDs only as data. It reconstructs the target from the
+prefix, checks the forecast times, handler record, wait log, retained
+handle identities, survey, final reap and observer endpoints, then
+compares the two cuts. Exit 0 emits a complete report. Exit 2 rejects
+invalid input without a report.
+
+```bash
+python3 -I -S -B "$reader" --source-sha256 "$SOURCE" \
+  --packet-file "$WORK/packet.json" --packet-sha256 "$PACKET"
+```
+
+The signal stops a Python wrapper at a chosen boundary. The interval
+between kernel completion and storage of a result is untested. This
+control establishes neither an in-flight `EINTR` result nor recovery
+from an interrupted native B2 acquisition. The inherited B2 flags
+remain `actual_interruption_observed=false`, `fallback_verified=false`,
+`b2_complete=false`, `metric_pass=null` and `authority_effect=none`.
+The twelve operator pairs and [issue #2879](https://github.com/HKati/pulse-release-gates-0.1/issues/2879)
+remain open.

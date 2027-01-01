@@ -41337,13 +41337,13 @@ def _q5_forecast(tool="check"):
     return module(name, f"tools/{name}.py")
 
 
-def _q5_forecast_fixture():
+def _q5_forecast_fixture(plan=None):
     # Build every byte from a fixed, inert example. No PID is looked up.
     q = _q5_forecast()
     before = dict(pid=100, ppid=99, start_ticks=80, uid=1000, gid=1000, subreaper=0,
                   sigchld_flags=0, sigchld_handler=0, threads=1, wait_errno=10)
     rows = []
-    for slot, (role, delay) in enumerate(q.PLAN):
+    for slot, (role, delay) in enumerate(q.PLAN if plan is None else plan):
         pids = {r: 201 + slot*3 + i for i, r in enumerate("ABC")}
         start = (100 + 10*slot)*10_000_000
         tasks = {r: dict(pid=p, ppid=100, state="S", poll=0, tracer=0,
@@ -41551,3 +41551,296 @@ def test_q5_b2_cleanup_forecast_cli(tmp_path, capsysbinary, monkeypatch):
 
     monkeypatch.setattr(q, "replay", replace)
     reject(raw)
+
+
+def _q5_interrupt(tool="check"):
+    name = tool + "_required_gate_idempotence_containment_entry_cleanup_interrupt_v0"
+    return module(name, f"tools/{name}.py")
+
+
+def _q5_interrupt_fixture():
+    # Build both cuts from complete inert paths, including the consuming wait.
+    q = _q5_interrupt()
+    packet = _q5_forecast_fixture([(r, z) for r, z, _ in q.PLAN])
+    packet.update(profile=q.PROFILE, source_sha256=q.source(), boundary=q.BOUNDARY)
+    for t, (role, z, when) in zip(packet["trials"], q.PLAN):
+        calls, waits = t.pop("calls"), t.pop("waits")
+        start = calls[5]["begin"]
+        seen = when == "after"
+        witness = dict(ns=start+1, outcome=calls[5]["outcome"]) if seen else None
+        delivery = dict(ns=start+3, number=10, pid=100, outcome_seen=seen)
+        t["edge"] = dict(begin=start, call=calls[5]["call"], observation=witness, sent=start+2, delivery=delivery)
+        t["prefix"] = calls[:5]
+        t["forecasts"] = t["forecasts"][:5-z]
+        t["unwound"] = start + 4
+        t["outer"] = dict(waits=waits if z < 5 else [], pending=True, changed=False, errors=[])
+        handles = {r: calls[z+2+i]["outcome"]["returned"] for i, r in enumerate("ABC")}
+        peek = {"errno": 10}
+        t["reap"] = None
+        if z == 5 and not seen:
+            pid = waits[0][0]
+            peek = dict(pid=pid, uid=1000, signo=17, code=1, status=0)
+            handles[role] = dict(poll=1, peek=peek, pidfd=dict(t["tasks"][role]["pidfd"], ns_pid=[pid]))
+            t["reap"] = dict(result=waits[0], ns=start+7)
+        t["survey"] = dict(begin=start+5, handles=handles, peek=peek, end=start+6)
+        t["end"] = start + 8
+    return json.loads(encoded(packet))
+
+
+def test_q5_b2_cleanup_interrupt_projection():
+    q = _q5_interrupt()
+    packet = _q5_interrupt_fixture()
+    report = q.replay(encoded(packet), packet["source_sha256"])
+    assert report["wrapper_stops"] == 24 and report["forecasts_at_six"] == 20
+    assert report["equal_projection_pairs"] == 10 and report["consuming_pairs"] == 2
+    for role in "AB":
+        rows = [r for r in report["results"] if r["projection"]["pending"] == role]
+        scored = [r for r in rows if r["empty_waits"] < 5]
+        assert len({encoded(r["projection"]) for r in scored}) == 1
+        assert {(r["sixth"], r["outcome_seen"]) for r in scored} == {
+            (name, bit) for name in q.F.TARGETS for bit in (False, True)}
+        controls = [r for r in rows if r["empty_waits"] == 5]
+        assert {(r["outcome_seen"], r["projection"]["offer"]) for r in controls} == {
+            (False, role), (True, None)}
+        assert all(r["projection"]["waits"] == [] for r in controls)
+    boundary = report["boundary"]
+    assert boundary["wrapper_control_only"] is True and boundary["authority_effect"] == "none"
+    assert boundary["metric_pass"] is None and boundary["operator_application_count"] == 0
+    assert not any(boundary[k] for k in ("syscall_eintr_observed", "interrupted_cleanup_verified",
+                   "native_cleanup_verified", "actual_interruption_observed", "b2_complete",
+                   "step5c_complete", "recovery_authorized", "same_attempt_authenticated"))
+
+
+@pytest.mark.parametrize("change", (
+    "missing", "first", "swap", "reuse", "prefix", "clock", "early", "late", "release", "available",
+    "phase", "wrong_call", "target", "missing_witness", "fabricated", "side", "false_bit", "integer",
+    "signal", "pid", "sent", "delivery", "unwind", "exception", "sample", "peek", "positive",
+    "receipt", "pending", "survey", "handle", "offer", "uid", "poll", "reap", "repeat", "prior",
+    "forecast_control", "endpoint", "deadline", "extra", "promote",
+))
+def test_q5_b2_cleanup_interrupt_reject(change):
+    q = _q5_interrupt()
+    packet = _q5_interrupt_fixture()
+    rows = packet["trials"]
+    before, after = rows[:2]  # Two empty waits, sixth operation samples B.
+    edge = after["edge"]
+    offered, consumed = rows[20:22]
+    if change == "missing":
+        rows.pop()
+    elif change == "first":
+        rows[0] = None
+    elif change == "swap":
+        rows[0], rows[1] = after, before
+    elif change == "reuse":
+        after["tasks"]["C"]["pidfd"]["inode"] = before["tasks"]["B"]["pidfd"]["inode"]
+    elif change == "prefix":
+        after["prefix"][0]["outcome"]["returned"][0] = False
+    elif change == "clock":
+        after["prefix"][2]["begin"] = after["prefix"][1]["end"]
+    elif change == "early":
+        after["forecasts"][0]["ns"] = after["prefix"][2]["end"]
+    elif change == "late":
+        after["forecasts"][-1]["ns"] = edge["begin"]
+    elif change == "release":
+        after["release"] = after["prefix"][1]["end"]
+    elif change == "available":
+        offered["available"] = offered["edge"]["begin"]
+    elif change == "phase":
+        after["forecasts"][-1]["prediction"]["phase"] = 1
+    elif change == "wrong_call":
+        after["forecasts"][-1]["prediction"]["next_call"] = "removal_A"
+    elif change == "target":
+        edge["call"]["outer_pid"] = after["tasks"]["A"]["pid"]
+    elif change == "missing_witness":
+        edge["observation"] = None
+    elif change == "fabricated":
+        before["edge"]["observation"] = dict(ns=before["edge"]["begin"]+1, outcome={})
+    elif change == "side":
+        edge["observation"] = None
+        edge["delivery"]["outcome_seen"] = False
+    elif change == "false_bit":
+        edge["delivery"]["outcome_seen"] = False
+    elif change == "integer":
+        edge["delivery"]["outcome_seen"] = 1
+    elif change == "signal":
+        edge["delivery"]["number"] = 12
+    elif change == "pid":
+        edge["delivery"]["pid"] = after["tasks"]["B"]["pid"]
+    elif change == "sent":
+        edge["sent"] = edge["observation"]["ns"]
+    elif change == "delivery":
+        edge["delivery"]["ns"] = edge["sent"]
+    elif change == "unwind":
+        after["unwound"] = edge["delivery"]["ns"]
+    elif change == "exception":
+        rows[6]["edge"]["observation"]["outcome"]["errno"] = 4
+    elif change == "sample":
+        edge["observation"]["outcome"]["returned"] = after["survey"]["handles"]["A"]
+    elif change == "peek":
+        rows[2]["edge"]["observation"]["outcome"]["returned"]["errno"] = 5
+    elif change == "positive":
+        consumed["edge"]["observation"]["outcome"]["returned"] = [0, 0]
+    elif change == "receipt":
+        consumed["outer"]["waits"] = [consumed["edge"]["observation"]["outcome"]["returned"]]
+    elif change == "pending":
+        before["outer"]["pending"] = False
+    elif change == "survey":
+        after["survey"]["begin"] = after["unwound"]
+    elif change == "handle":
+        after["survey"]["handles"]["B"]["pidfd"]["inode"] += 1
+    elif change == "offer":
+        offered["survey"]["peek"] = {"errno": 10}
+    elif change == "uid":
+        offered["survey"]["peek"]["uid"] = 99
+    elif change == "poll":
+        offered["survey"]["handles"]["B"]["poll"] = 17
+    elif change == "reap":
+        offered["reap"] = None
+    elif change == "repeat":
+        consumed["reap"] = offered["reap"]
+    elif change == "prior":
+        after["prior"].reverse()
+    elif change == "forecast_control":
+        offered["forecasts"] = after["forecasts"][:1]
+    elif change == "endpoint":
+        after["after"]["threads"] = 2
+    elif change == "deadline":
+        rows[-1]["end"] = rows[-1]["start"] + q.F.S.CLEANUP_NS
+    elif change == "extra":
+        after["answer"] = True
+    else:
+        packet["boundary"]["interrupted_cleanup_verified"] = True
+    with pytest.raises(ValueError):
+        q.replay(encoded(packet), packet["source_sha256"])
+
+
+def test_q5_b2_cleanup_interrupt_inert_loop(monkeypatch):
+    # Simulate the outcome and stop. No children or signals in the test process.
+    r = _q5_interrupt("record")
+    with pytest.raises(ValueError, match="local_only"):
+        r.trial(0)
+    with pytest.raises(ValueError, match="local_only"):
+        r.interrupt({})
+    real_wait, sample, trace_os, reader = os.waitpid, r.linux.removal, r.linux.trace.os, r.linux.R
+    for t in _q5_interrupt_fixture()["trials"]:
+        role, z, when = r.check.PLAN[t["slot"]]
+        instance = r.fixture.Control()
+        instance.started = True
+        instance.handles = {task["pid"]: i for i, task in enumerate(t["tasks"].values())}
+        pending = t["tasks"][role]["pid"]
+        queue = iter([(0, 0)] * z + [(pending, 0)])
+        trial = dict(prefix=[], forecasts=[])
+        released, calls = [], []
+
+        def wait(target, flags):
+            calls.append("waitpid")
+            value = next(queue, None)
+            if value is None:
+                raise ChildProcessError(10, "done")
+            return value
+
+        def handle(fd):
+            calls.append("removal")
+            return t["survey"]["handles"]["ABC"[fd]]
+
+        def peek(kind, target):
+            calls.append("peek")
+            return {"errno": 10}
+
+        def stop(edge):
+            assert (edge["observation"] is not None) == (when == "after")
+            raise r.BoundaryStop
+
+        with monkeypatch.context() as m:
+            m.setattr(r, "os", SimpleNamespace(waitpid=wait, WNOHANG=1, WIFSTOPPED=os.WIFSTOPPED,
+                                               P_ALL=0, P_PIDFD=3))
+            m.setattr(r, "interrupt", stop)
+            m.setattr(r.linux, "removal", handle)
+            m.setattr(r.R, "peek", peek)
+            m.setattr(r.linux.trace, "time", SimpleNamespace(sleep=lambda _: None))
+            r.measure(instance, trial, z, when, lambda: released.append(len(calls)))
+        assert os.waitpid is real_wait and r.linux.removal is sample
+        assert r.linux.trace.os is trace_os and r.linux.R is reader
+        assert released == [z] and trial["outer"] == t["outer"]
+        assert calls == [c["call"]["op"] for c in [*t["prefix"], t["edge"]][:5 + (when == "after")]]
+        for key in ("call", "outcome"):
+            assert encoded([c[key] for c in trial["prefix"]]) == encoded([c[key] for c in t["prefix"]])
+        assert trial["edge"]["call"] == t["edge"]["call"]
+        witness = trial["edge"]["observation"]
+        if when == "after":
+            assert encoded(witness["outcome"]) == encoded(t["edge"]["observation"]["outcome"])
+        else:
+            assert witness is None
+        assert [f["prediction"] for f in trial["forecasts"]] == [f["prediction"] for f in t["forecasts"]]
+
+
+def test_q5_b2_cleanup_interrupt_signal_state(monkeypatch):
+    r = _q5_interrupt("record")
+    # Replace the entire signal interface before allowing the simulated local call.
+    handlers, blocked, pending = {10: 0}, set(), set()
+
+    def install(sig, handler):
+        previous, handlers[sig] = handlers[sig], handler
+        return previous
+
+    fake = SimpleNamespace(SIGUSR1=10, SIG_DFL=0, SIG_BLOCK=0, getsignal=handlers.get,
+                           sigpending=lambda: pending, pthread_sigmask=lambda how, mask: blocked,
+                           signal=install, raise_signal=lambda sig: handlers[sig](sig, None))
+    monkeypatch.setattr(r, "signal", fake)
+    monkeypatch.setattr(r, "local", lambda: None)
+    for disallowed in (blocked, pending):
+        disallowed.add(10)
+        with pytest.raises(ValueError, match="signal_state"):
+            r.interrupt({})
+        disallowed.clear()
+    handlers[10] = 1
+    with pytest.raises(ValueError, match="signal_state"):
+        r.interrupt({})
+    assert handlers[10] == 1
+    handlers[10] = 0
+    for value in (None, {"outcome": {}}):
+        edge = dict(observation=value)
+        with pytest.raises(r.BoundaryStop):
+            r.interrupt(edge)
+        assert edge["delivery"]["outcome_seen"] is (value is not None)
+        assert handlers[10] == 0
+    fake.raise_signal = lambda sig: None
+    with pytest.raises(ValueError, match="no_delivery"):
+        r.interrupt({})
+    assert handlers[10] == 0
+
+
+def test_q5_b2_cleanup_interrupt_cli(tmp_path, capsysbinary, monkeypatch):
+    q = _q5_interrupt()
+    packet = _q5_interrupt_fixture()
+    raw, pin = encoded(packet), q.source()
+    path = tmp_path / "packet.json"
+    args = ["--packet-file", str(path), "--source-sha256", pin, "--packet-sha256"]
+    path.write_bytes(raw)
+    assert q.main(["--print-source"]) == 0
+    assert capsysbinary.readouterr().out == (pin + "\n").encode()
+    assert q.main(args + [digest(raw)]) == 0
+    assert capsysbinary.readouterr().out == encoded(q.replay(raw, pin))
+    link = tmp_path / "link"
+    link.symlink_to(path)
+    for bad in ([], ["--print-source", "--packet-file", str(path)], args + ["0"*64],
+                ["--packet-file", str(link), *args[2:], digest(raw)]):
+        assert q.main(bad) == 2 and not capsysbinary.readouterr().out
+    for bad in (b" " + raw, b'{"profile":null,' + raw[1:], b" " * (q.LIMIT+1),
+                encoded(dict(packet, source_sha256="0"*64))):
+        path.write_bytes(bad)
+        assert q.main(args + [digest(bad)]) == 2 and not capsysbinary.readouterr().out
+    path.write_bytes(raw)
+    with monkeypatch.context() as m:
+        readings = iter([pin, "0"*64])
+        m.setattr(q, "source", lambda: next(readings))
+        assert q.main(args + [digest(raw)]) == 2 and not capsysbinary.readouterr().out
+    replay = q.replay
+
+    def replace(data, pin):
+        value = replay(data, pin)
+        path.write_bytes(b"changed")
+        return value
+
+    monkeypatch.setattr(q, "replay", replace)
+    assert q.main(args + [digest(raw)]) == 2 and not capsysbinary.readouterr().out
