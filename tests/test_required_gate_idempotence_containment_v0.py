@@ -41844,3 +41844,146 @@ def test_q5_b2_cleanup_interrupt_cli(tmp_path, capsysbinary, monkeypatch):
 
     monkeypatch.setattr(q, "replay", replace)
     assert q.main(args + [digest(raw)]) == 2 and not capsysbinary.readouterr().out
+
+
+def _q5_gap_reader():
+    name = "check_required_gate_idempotence_containment_entry_cleanup_gap_v0"
+    return module(name, f"tools/{name}.py")
+
+
+def test_q5_b2_cleanup_gap_report(monkeypatch, capsysbinary):
+    q = _q5_gap_reader()
+    for obj, name in ((subprocess, "Popen"), (os, "fork"), (os, "execve"), (os, "kill"),
+                      (os, "waitpid"), (os, "waitid"), (select, "poll")):
+        monkeypatch.setattr(obj, name, _cec_forbidden)
+    assert q.main([]) == 0
+    raw = capsysbinary.readouterr().out
+    report = json.loads(raw)
+    assert encoded(report) == raw and report["profile"] == "b2_cleanup_wait_gap_v0"
+    assert report["rejected_incomplete_streams"] == 196
+    assert report["boundary"] == dict(offline_only=True, loss_injected_in_memory=True,
+        raw_receipt_restored=False, actual_interruption_observed=False, fallback_verified=False,
+        native_cleanup_verified=False, native_retry_authorized=False, b2_complete=False,
+        step5c_complete=False, metric_pass=None, release_authorized=False, authority_effect="none")
+    for family, run, measured, tested, count, typed, histories in (
+        ("untraced", 52184150746, "ACB", 6, 18, 18, 0),
+        ("traced", 52278846971, "CCBAB", 120, 20, 10, 2),
+        ("pid_namespace", 52545395148, "CBAB", 24, 8, 5, 3),
+    ):
+        src = report["sources"][family]
+        assert (src["run_id"], src["attempt"], src["measured_order"], src["permutations"]) == (
+            run, 1, measured, tested)
+        assert measured not in src["synthetic_orders"]
+        s = report["results"][family]["one_loss"]
+        assert s["instances"] == s["role_multiset"]["resolved"] == count
+        assert s["typed_multiset"]["resolved"] == typed
+        assert s["order_and_slots"]["resolved"] == histories
+    total = report["results"]["combined"]
+    for key, n, groups, phases, histories, slots, masks, pmax, hmax in (
+        ("one_loss", 46, 20, 33, 5, 46, 8, 2, 4),
+        ("any_loss", 196, 54, 102, 6, 108, 10, 4, 14),
+        ("including_intact", 208, 66, 114, 18, 120, 22, 4, 14),
+    ):
+        r = total[key]
+        assert (r["instances"], r["distinct_observations"]) == (n, groups)
+        assert r["role_multiset"] == dict(resolved=n, max_alternatives=1)
+        assert r["typed_multiset"] == dict(resolved=phases, max_alternatives=pmax)
+        assert r["order_and_slots"] == dict(resolved=histories, max_alternatives=hmax)
+        assert (r["order_with_slots"], r["order_with_masks"]) == (slots, masks)
+        assert r["typed_with_tracer_flags"] == r["order_with_order_code"] == n
+    assert total["one_loss"]["typed_with_tracer_parity"] == 46
+    assert total["one_loss"]["order_with_slot_sum_mod4"] == 46
+    assert total["any_loss"]["typed_with_tracer_parity"] == 172
+    assert total["any_loss"]["order_with_slot_sum_mod4"] == 81
+
+
+def test_q5_b2_cleanup_gap_collisions():
+    q = _q5_gap_reader()
+    _, _, rows = q.enumerate_control("pid_namespace")
+    assert {(c.word, c.lost, c.missing, c.retained_masks) for c in rows if c.visible == "CBA"} == {
+        ("CBAB", (4,), ("B:parent",), (1, 1, 17)),
+        ("CBBA", (2,), ("B:tracer",), (1, 17, 17)),
+        ("CBBA", (3,), ("B:parent",), (1, 1, 17)),
+    }
+    # Even keeping every surviving slot and mask can leave both orders possible.
+    assert {c.word for c in rows if c.visible == "CB" and c.slots == (1, 2)
+            and c.retained_masks == (1, 1)} == {"CBAB", "CBBA"}
+    _, _, rows = q.enumerate_control("traced")
+    for word, count, phases in (("CCBA", 4, 2), ("CB", 14, 4)):
+        group = [c for c in rows if c.visible == word]
+        assert len({(c.word, c.lost) for c in group}) == count
+        assert len({c.missing for c in group}) == phases
+    assert all(0 <= c.order_code < 16 for c in rows)
+
+
+@pytest.mark.parametrize("fault", ["flag", "archive", "member", "replay", "drift", "phase"])
+def test_q5_b2_cleanup_gap_reject_without_output(monkeypatch, capsysbinary, fault):
+    q = _q5_gap_reader()
+    r = q.N
+    if fault == "archive":
+        archive, meta = r.inputs(r.DIRECTORY, r.ARTIFACT_SHA256)
+        verify = r.verify(r.DIRECTORY, r.ARTIFACT_SHA256)
+        monkeypatch.setattr(r, "verify", lambda *_: verify)
+        monkeypatch.setattr(r, "inputs", lambda *_: (archive + b"x", meta))
+    if fault in ("member", "drift"):
+        raw = r.verify(r.DIRECTORY, r.ARTIFACT_SHA256)
+        report = json.loads(raw)
+        report["members"]["packet/events.json"]["sha256"] = "0"*64
+        replies = iter([raw, encoded(report)] if fault == "drift" else [encoded(report)])
+        monkeypatch.setattr(r, "verify", lambda *_: next(replies))
+    if fault == "replay":
+        replay = r.S.replay
+        monkeypatch.setattr(r.S, "replay", lambda rows: replay(rows) if len(rows) == 23 else {})
+    if fault == "phase":
+        labels = q._labels
+
+        def changed(family, rows, slots):
+            if family == "pid_namespace":
+                rows = copy.deepcopy(rows)
+                rows[14]["value"]["after"]["poll"] = 17
+                with pytest.raises(q.C.NativeEntryError, match="gap_phase_poll"):
+                    labels(family, rows, slots)
+            return labels(family, rows, slots)
+
+        monkeypatch.setattr(q, "_labels", changed)
+    assert q.main(["--execute"] if fault == "flag" else []) == 2
+    assert capsysbinary.readouterr().out == b""
+
+
+def test_q5_b2_cleanup_gap_staged_all_losses(_q5_cleanup_prefix):
+    # A separate authored L/R/T test, including all ten legal suffixes.
+    # Leave all polls, signals, adoption and final drain in place. Resequence
+    # after omissions so that an event-number hole cannot be the rejection.
+    from itertools import combinations
+
+    state, rows, at = _q5_cleanup_prefix
+    start = at["adopt_R"]
+    prefix = rows[:start]
+    suffix = rows[start:-1]
+    assert len(suffix) == 5 and rows[-1]["op"] == "wait_drained"
+    orders = {"TRLR": 0, "TRRL": 0}
+    tested = 0
+    for r_slots in combinations(range(5), 3):
+        right, left = iter(suffix[:3]), iter(suffix[3:])
+        tail = [next(right) if i in r_slots else next(left) for i in range(5)]
+        full = prefix + tail + rows[-1:]
+        intact = _q5_cleanup_suffix(state, full)
+        assert intact["cleanup_complete"] and intact["native_transition_subset_complete"]
+        word = "".join(role for _, role in intact["cleanup_order"]["waits"])
+        orders[word] += 1
+        waits = [i for i, row in enumerate(full) if row["op"] == "wait"]
+        assert len(waits) == 4
+        # The two R waits have equal (PID, status) pairs in either order.
+        pairs = [(full[i]["pid"], full[i]["status"]) for i in waits]
+        assert pairs[1] == pairs[word.rindex("R")] and pairs[1][1] == 9
+        for pattern in range(1, 16):
+            omitted = {pos for i, pos in enumerate(waits) if pattern & (1 << i)}
+            partial = [row for i, row in enumerate(full) if i not in omitted]
+            result = _q5_cleanup_suffix(state, partial)
+            assert not result["cleanup_complete"] and not result["native_transition_subset_complete"]
+            assert not result["complete"] and not result["cleanup_order"]["global_wait_drained"]
+            assert result["first_failure"]["code"] == result["cleanup_failures"][0]
+            assert len(result["cleanup_order"]["waits"]) <= 4 - len(omitted)
+            _cec_assert_boundary(result)
+            tested += 1
+    assert orders == {"TRLR": 7, "TRRL": 3} and tested == 150
