@@ -167,6 +167,36 @@ See:
 
 [Proof and offline replay](docs/experiments/PULSEMECH_RVE_LRU_v1.md)
 
+### From Mathematical Prediction to Native Linux Validation
+
+The conflict criterion introduced in the
+[published mathematical research report](https://doi.org/10.5281/zenodo.25808654)
+was applied to predict which additional observations would restore
+exact recovery in controlled Linux process experiments.
+
+Across 60 native trials involving 180 child processes, both
+CPython versions reproduced the predicted case counts.
+
+| Recovery target | Exact recovery per interpreter |
+| --- | ---: |
+| Known collection, fixed observation | 4/6 |
+| Known collection, context-dependent observation | 6/6 |
+| Uncertain collection, two selected observations | 9/9 |
+| Collection outcome including empty returns | 12/12 |
+| Call invocation from all three final observations | 6/12 |
+
+**The same final observations can determine what was collected
+while leaving it impossible to determine whether the call ran.**
+
+The mathematical extension establishes the minimum worst-case
+observation cost for n roles under the declared model.
+
+[Mathematical proof, prospective predictions, native Linux
+measurements and offline replay](docs/compute/PULSEMECH_Q5_B2_EXACT_RECOVERY_v0.md)
+
+These research results leave release authority unchanged.
+Full native B2 qualification remains open.
+
 ## Canonical <img src="assets/brand/pulsemech-dark-badge.svg" alt="PULSEmech" height="30"> implementation path
 
 PULSEmech is the artifact-bound release-authority mechanism for AI release decisions.
