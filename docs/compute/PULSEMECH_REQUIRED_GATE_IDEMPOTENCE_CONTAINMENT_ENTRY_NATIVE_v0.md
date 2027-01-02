@@ -3010,3 +3010,136 @@ remain `actual_interruption_observed=false`, `fallback_verified=false`,
 `b2_complete=false`, `metric_pass=null` and `authority_effect=none`.
 The twelve operator pairs and [issue #2879](https://github.com/HKati/pulse-release-gates-0.1/issues/2879)
 remain open.
+
+## 35. Missing waits in a completed cleanup order
+
+The [offline checker](../../tools/check_required_gate_idempotence_containment_entry_cleanup_gap_v0.py)
+asks which terminal wait was lost when a log preserves only the ordered
+roles of its surviving waits. In the traced controls a task can produce
+a tracer notification and a parent wait with the same PID and status.
+The two waits discharge different obligations.
+
+### Observation and scope
+
+The checker verifies the three original ZIPs, source selections and
+verification records from sections 20, 22 and 24. It repeats the payload
+permutations from [section 25](#25-staged-cleanup-order-for-authored-lrt-traces)
+in the original event slots. The three measured orders are `ACB`,
+`CCBAB` and `CBAB` respectively. The other nine accepted orders are
+synthetic. Every deletion below is simulated in memory.
+
+Assume a complete accepted order in a known control family. Each case
+consists of that order and a subset of its terminal waits to delete.
+Wait ordinals start at one and exclude signals, samples and other events.
+The base observation consists of the family and the surviving role string.
+It excludes times, ordinals, phase tags, poll masks, the original order,
+other events and any private copy of a lost receipt. The experiment
+models information loss after completion. It cannot determine whether
+a real interruption prevented a wait from running.
+
+A target is resolved only when it is constant over **all** cases with the
+same observation. Counts refer to cases, with no frequency or probability
+assumption. The targets are the missing role multiset, the missing
+(role, tracer or parent) multiset and the complete wait order together
+with the deleted ordinals. The last target excludes the order of other
+operations and all raw bytes.
+
+| Exactly one lost wait | Orders | Cases | Role | Role and phase | Order and lost ordinal |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Untraced | 6 | 18 | 18 | 18 | 0 |
+| Traced, shared PID namespace | 4 | 20 | 20 | 10 | 2 |
+| Traced, nested PID namespace | 2 | 8 | 8 | 5 | 3 |
+| Total | 12 | 46 | 46 | 33 | 5 |
+
+For example, the nested control has three sources of the surviving
+string `CBA`. The masks are the samples attached to the surviving waits,
+in their original relative order. They are excluded from the base key.
+
+| Complete order | Lost ordinal | Lost event | Surviving masks |
+| --- | ---: | --- | --- |
+| `CBAB` | 4 | B parent | 1, 1, 17 |
+| `CBBA` | 2 | B tracer | 1, 17, 17 |
+| `CBBA` | 3 | B parent | 1, 1, 17 |
+
+The second and third cases start from the same word. Any summary solely
+of that word still leaves their missing phases ambiguous. The first and
+third cases have equal surviving masks, yet their missing ordinals differ.
+Within this control C has one external tracer wait. Its later retirement
+does not add an external parent wait.
+
+### Side information in the finite model
+
+Each family fixes its full multiset. Subtracting surviving role counts
+therefore gives the missing role counts. The following tight bounds
+assume reliable additional data available to the decoder. Some codes
+require the original ordinals or an independently retained order index.
+
+| Target | Exactly one deletion | One or more deletions |
+| --- | ---: | ---: |
+| Missing role multiset | 0 bits | 0 bits |
+| Missing role and phase multiset | 1 bit | 2 bits |
+| Wait order and deletion positions | 2 bits | 4 bits |
+
+For each observation let `k` be the number of distinct target values.
+Any fixed-width supplement needs at least `ceil(log2(k))` bits for
+that observation. The following witnesses and encodings attain the
+worst-case bounds across these three families.
+
+- For one deletion, `CBA` above requires a phase distinction. In the
+  validated wait rows, tracer samples have mask 1 and parent samples
+  have mask 17. The parity of the number of surviving tracer samples,
+  compared with the known total parity, determines the missing phase.
+  This use of masks is specific to these wait rows.
+- The shared-namespace observation `CCBA` has four possible pairs of
+  order and deleted ordinal. The sum of surviving wait ordinals modulo
+  four separates the pairs for every single-deletion observation in
+  the enumeration. Knowing the full ordinals works as well.
+- Under unrestricted nonempty deletions, shared-namespace `CB` has
+  four missing typed multisets and fourteen order/position pairs.
+  Two flags indicating whether the B and C tracer rows survive determine
+  the typed multiset by subtraction. For the full target, retain the
+  complete order index as well. The shared-namespace family has four
+  orders and needs at most two index bits plus two flags. The nested
+  family has two orders and only B repeats. The untraced family has six
+  orders with distinct roles, so its order index alone suffices.
+  With the order fixed, the surviving multiplicities and tracer flags
+  select the exact positions of every repeated role.
+
+There are `6 × (2³ − 1) + 4 × (2⁵ − 1) + 2 × (2⁴ − 1) = 196` cases
+with losses, including the 46 single deletions. The base observation
+resolves the three targets in 196, 102 and 6 cases respectively.
+Keeping every surviving ordinal resolves the full target in 108 cases.
+For example, losing both final waits leaves the same first two slots in
+`CBAB` and `CBBA`. The report also includes the 12 intact orders as a
+separate comparison with 208 total cases.
+
+### Evidence boundary and regression
+
+The original event readers reject all 196 shortened streams at the
+event-count check even after resequencing. A separate
+[regression](../../tests/test_required_gate_idempotence_containment_v0.py)
+uses the authored L/R/T state machine. All ten valid interleavings
+of the final chains pass its normal cleanup checks. Seven have wait
+order `TRLR` and three have `TRRL`. Each has fifteen nonempty subsets
+of its four waits. Removing only those waits while retaining signals,
+polls, adoption and the final drain gives 150 incomplete results.
+The test resequences the events and requires a recorded first failure,
+cleanup diagnostics, no completed drain and no acceptance. These
+interleavings exercise the staged reader separately from the grouped
+archive events. Their counts are not added to the 196.
+
+Run from the repository root with the preserved files in place.
+
+```bash
+python3 -I -S -B tools/check_required_gate_idempotence_containment_entry_cleanup_gap_v0.py
+python3 -m pytest -q tests/test_required_gate_idempotence_containment_v0.py -k test_q5_b2_cleanup_gap_
+```
+
+The checker accepts no arguments. Exit 0 emits a deterministic diagnostic
+report. Exit 2 emits no report. A role or phase inference cannot supply
+a raw receipt, certify a cleanup, or establish the ordering of a syscall
+and the first store of its result. No runtime recording channel is added.
+The original native acquisition, all twelve operator pairs and
+[issue #2879](https://github.com/HKati/pulse-release-gates-0.1/issues/2879)
+remain open. The report keeps `b2_complete=false`, `step5c_complete=false`,
+`metric_pass=null` and `authority_effect=none`.
